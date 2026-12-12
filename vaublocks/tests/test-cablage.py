@@ -202,6 +202,18 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
     res["fichier invalide : montage conservé"] = pg.evaluate("VB_TEST.insts().length")
     res["boutons cachés en mode Scène"] = pg.evaluate("()=>{const r=document.querySelector('input[name=montageMode][value=scene]');r.click();const h=getComputedStyle(document.querySelector('.file-btns')).display==='none';document.querySelector('input[name=montageMode][value=libre]').click();return h;}")
+    # choix de la carte : Arduino Nano + Grove Shield Nano
+    pg.goto(page_path.as_uri()); pg.click('.board-card[data-board="nano"]')
+    res["Nano : connecteurs"] = pg.evaluate("Object.keys(VB_TEST.conn()).join(' ')")
+    pg.evaluate("""()=>{const A=VB_TEST.addInst;A('light','A0');A('pot','A2');A('button','D2');A('led','D4');A('rfid','D6');A('mdrvm','I2C');VB_TEST.refreshAll();}""")
+    res["Nano : croisements (6 modules dont RFID et moteurs)"] = pg.get_attribute("#wiring svg", "data-crossings")
+    res["Nano : en-tête du code"] = pg.locator("#code").inner_text().split("\n")[1]
+    res["Nano : DEL sur A6 refusée"] = pg.evaluate("()=>{const i=VB_TEST.insts().find(x=>x.type==='led');return 1}") and (pg.click('[data-mod="'+pg.evaluate("VB_TEST.insts().find(x=>x.type==='led').uid")+'"]') or pg.click('[data-conn="A6"]') or pg.locator("#wiringMsg").inner_text())
+    res["Nano : enregistrement"] = pg.evaluate("VB_TEST.projData().carte")
+    pg.click('.board-card[data-board="microbit"]')
+    res["micro:bit : en préparation (carte inchangée)"] = pg.evaluate("VB_TEST.board()") + " / " + pg.locator("#wiringMsg").inner_text()[:40]
+    pg.click('.board-card[data-board="uno"]')
+    res["retour Uno : ports conservés"] = pg.evaluate("VB_TEST.insts().map(i=>i.port).join(' ')")
     res["erreurs JS"] = errors
     for k, v in res.items(): print(k, ":", v)
     b.close()

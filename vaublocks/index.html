@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261212d"></script>
+<script src="grove-modules.js?v=20261212e"></script>
 <script src="vaublocks-scene.js?v=20261212q"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
@@ -51,7 +51,7 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}select{w
 
 /* sélecteur de mode (Scène / Maquettes / Libre) : la page s'adapte au mode choisi */
 .modesel{display:flex;gap:6px;margin:0 0 14px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 12px rgba(70,48,39,.06);flex-wrap:wrap;align-items:center}
-.modesel .lbl{font:600 14px Asap,'Fira Sans',sans-serif;padding:0 8px 0 6px}
+.boardsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 12px rgba(70,48,39,.06)}.boardsel .lbl{font:600 14px Asap,'Fira Sans',sans-serif;padding:0 8px 0 6px}.board-card{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:12px;background:#faf6f2;border:2px solid transparent;text-align:left;font-weight:500;box-shadow:none}.board-card svg{width:64px;height:50px;flex:none}.board-card b{display:block;font:600 14px 'Fira Sans',sans-serif}.board-card small{display:block;font-size:12px;color:var(--muted)}.board-card:hover{border-color:#cfe6e8}.board-card[aria-checked="true"]{border-color:#008e96;background:#e8f5f6}.board-card.soon small{color:#b8203f;font-weight:600}.board-card:focus-visible{outline:3px solid #fecc00;outline-offset:2px}.modesel .lbl{font:600 14px Asap,'Fira Sans',sans-serif;padding:0 8px 0 6px}
 .modesel label{position:relative;display:inline-flex;align-items:center;gap:8px;margin:0;padding:9px 16px;border-radius:10px;font:600 14px 'Fira Sans',sans-serif;color:var(--ink);cursor:pointer}
 .modesel label small{font-weight:400;color:var(--muted);font-size:12px}
 .modesel input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
@@ -67,7 +67,7 @@ body.mode-scene .layout{grid-template-columns:minmax(0,1fr) minmax(320px,500px)}
 </style>
 </head>
 <body>
-<header><div class="header-brand"><div class="brand"><img src="vaublocks-logo.png" alt="VauBlocks — Imagine. Programme. Construis. La programmation au service de la technologie."></div><div class="sub only-carte">Arduino Uno R3<br>Grove Base Shield V2.1</div></div><nav class="head-nav" aria-label="Liens VAUBLOCKS"><span class="proto">Prototype en développement</span>
+<header><div class="header-brand"><div class="brand"><img src="vaublocks-logo.png" alt="VauBlocks — Imagine. Programme. Construis. La programmation au service de la technologie."></div><div class="sub only-carte" id="boardSub">Arduino Uno R3<br>Grove Base Shield V2.1</div></div><nav class="head-nav" aria-label="Liens VAUBLOCKS"><span class="proto">Prototype en développement</span>
 <a href="#aide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>Aide</a>
 <a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>Espace Technologie</a></nav></header>
 <main>
@@ -75,6 +75,10 @@ body.mode-scene .layout{grid-template-columns:minmax(0,1fr) minmax(320px,500px)}
 <label><input type="radio" name="montageMode" value="scene"> 🎭 Scène <small>animations et jeux</small></label><span class="sep" aria-hidden="true"></span>
 <label><input type="radio" name="montageMode" value="maquette"> 🧩 Maquettes <small>montage imposé</small></label>
 <label><input type="radio" name="montageMode" value="libre" checked> 🔧 Libre <small>je choisis mes modules</small></label></div>
+<div class="boardsel only-carte" role="radiogroup" aria-label="Choix de la carte"><span class="lbl">Ma carte :</span>
+<button type="button" class="board-card" data-board="uno" role="radio" aria-checked="true"><svg viewBox="0 0 76 60" aria-hidden="true"><rect x="2" y="12" width="12" height="11" rx="1" fill="#c9ced3" stroke="#7d848b"/><rect x="6" y="3" width="68" height="54" rx="3" fill="#00878f"/><rect x="8" y="5" width="64" height="50" rx="2.5" fill="#23272d"/><g fill="#f6f3ec"><rect x="24" y="9" width="5" height="9" rx="1"/><rect x="35" y="9" width="5" height="9" rx="1"/><rect x="46" y="9" width="5" height="9" rx="1"/><rect x="57" y="9" width="5" height="9" rx="1"/><rect x="24" y="23" width="5" height="9" rx="1"/><rect x="35" y="23" width="5" height="9" rx="1"/><rect x="46" y="23" width="5" height="9" rx="1"/><rect x="57" y="23" width="5" height="9" rx="1"/><rect x="24" y="37" width="5" height="9" rx="1"/><rect x="35" y="37" width="5" height="9" rx="1"/><rect x="46" y="37" width="5" height="9" rx="1"/><rect x="57" y="37" width="5" height="9" rx="1"/><rect x="11" y="8" width="8" height="9" rx="1"/><rect x="11" y="19" width="8" height="9" rx="1"/><rect x="11" y="30" width="8" height="9" rx="1"/><rect x="11" y="41" width="8" height="9" rx="1"/></g></svg><span><b>Arduino Uno</b><small>+ Grove Base Shield</small></span></button>
+<button type="button" class="board-card" data-board="nano" role="radio" aria-checked="false"><svg viewBox="0 0 76 60" aria-hidden="true"><rect x="10" y="4" width="56" height="52" rx="2" fill="#1d1f23"/><g fill="#f6f3ec"><rect x="11" y="5" width="12.5" height="7" rx="1"/><rect x="11" y="48" width="12.5" height="7" rx="1"/><rect x="24.5" y="5" width="12.5" height="7" rx="1"/><rect x="24.5" y="48" width="12.5" height="7" rx="1"/><rect x="38" y="5" width="12.5" height="7" rx="1"/><rect x="38" y="48" width="12.5" height="7" rx="1"/><rect x="51.5" y="5" width="12.5" height="7" rx="1"/><rect x="51.5" y="48" width="12.5" height="7" rx="1"/></g><rect x="12" y="19" width="53" height="22" rx="1.5" fill="#00878f"/><rect x="8" y="25" width="9" height="9" rx="1" fill="#c9ced3" stroke="#7d848b"/><rect x="34" y="25" width="9" height="9" fill="#26282b" transform="rotate(45 38.5 29.5)"/></svg><span><b>Arduino Nano</b><small>+ Grove Shield Nano</small></span></button>
+<button type="button" class="board-card soon" data-board="microbit" role="radio" aria-checked="false"><svg viewBox="0 0 76 60" aria-hidden="true"><rect x="8" y="6" width="60" height="46" rx="5" fill="#1f2328"/><g fill="#ff4d3d"><rect x="29.0" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="29.0" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="29.0" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="29.0" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="29.0" y="31.6" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="31.6" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="31.6" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="31.6" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="31.6" width="2.2" height="2.2" rx=".4"/></g><circle cx="17" cy="29" r="5" fill="#2e333a" stroke="#555"/><circle cx="59" cy="29" r="5" fill="#2e333a" stroke="#555"/><rect x="8" y="46" width="60" height="9" fill="#d9a520"/><g fill="#1f2328"><circle cx="16" cy="50" r="2.4"/><circle cx="28" cy="50" r="2.4"/><circle cx="38" cy="50" r="2.4"/><circle cx="48" cy="50" r="2.4"/><circle cx="60" cy="50" r="2.4"/></g></svg><span><b>micro:bit V2</b><small>bientôt</small></span></button></div>
 <div class="steps only-scene">
 <div class="step"><b>1</b><span>Lutins, décor et sons<small>Je choisis mes lutins, mes arrière-plans et mes sons.</small></span></div>
 <div class="step"><b>2</b><span>Programmation<small>Je construis les scripts avec les blocs.</small></span></div>
@@ -152,8 +156,8 @@ const CATALOGUE=[
 ['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur suiveur de ligne'],['Capteur IR réfléchissant'],['Capteur température/humidité DHT11'],['Capteur humidité du sol (résistif)'],['Capteur humidité du sol (capacitif)'],['Capteur de niveau d’eau']]],
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur'],['Microrupteur'],['Touche tactile'],['Joystick','joy']]],
 ['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD'],['Afficheur 4 digits','disp4']]],
-['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Pompe PM3V (avec relais)','relayp']]],
-['communication / identification',[['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
+['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur + 2 moteurs','mdrvm'],['Pompe PM3V (avec relais)','relayp']]],
+['communication / identification',[['Lecteur RFID 125 kHz','rfid'],['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
 ];
 // chaque famille est rangée par fonction (ordre des groupes = ordre d'affichage) ; dans un groupe, ordre alphabétique
 const FONCTIONS=[
@@ -162,8 +166,8 @@ const FONCTIONS=[
 ['Suivi de ligne',['Capteur suiveur de ligne']],['Eau et sol',['Capteur humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de niveau d’eau']],
 ['Appui et contact',['Bouton','Interrupteur','Microrupteur','Touche tactile']],['Réglage et direction',['Potentiomètre','Joystick']],
 ['Signal lumineux',['DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD','Afficheur 4 digits']],
-['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Contrôleur de 2 moteurs (I²C)']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
-['Sans fil (radio)',['Module Bluetooth']],['Infrarouge',['Émetteur infrarouge','Récepteur infrarouge']]];
+['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Contrôleur de 2 moteurs (I²C)','Contrôleur + 2 moteurs']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
+['Identification (RFID)',['Lecteur RFID 125 kHz']],['Sans fil (radio)',['Module Bluetooth']],['Infrarouge',['Émetteur infrarouge','Récepteur infrarouge']]];
 function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?FONCTIONS.indexOf(f):-1;}
 // mode maquettes : liste définitive à fournir par l'enseignant
 const MAQUETTES=[{id:'abribus',name:'Abribus (exemple, liste à confirmer)',items:[['led'],['led'],['pir'],['light'],[null,'Écran LCD']]}];
@@ -171,7 +175,7 @@ const ADVISED_MODULES=6;  // repère d'usage en classe (5 ou 6), pas une limite 
 // connecteurs encore disponibles pour un type de branchement (un joystick occupe la place de deux)
 function freeSlots(kind){const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind).reduce((n,i)=>n+(TYPES[i.type].pins===2?2:1),0);}
 // raison pour laquelle un module ne peut pas être ajouté ('' si c'est possible)
-function addBlock(t){if(t==='mdrv'&&INSTS.some(i=>i.type==='mdrv'))return 'un seul contrôleur (adresse I²C 0x14)';return freeSlots(TYPES[t].kind)>=(TYPES[t].pins===2?2:1)?'':'plus de connecteur libre';}
+function addBlock(t){if(blocksTypeOf(t)==='mdrv'&&INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'))return 'un seul contrôleur (adresse I²C 0x14)';return freeSlots(TYPES[t].kind)>=(TYPES[t].pins===2?2:1)?'':'plus de connecteur libre';}
 function canAdd(t){return !addBlock(t);}
 let INSTS=[],uidSeq=0,montageMode='libre',maquetteId='';
 function relabel(){const c={};INSTS.forEach(i=>{c[i.type]=(c[i.type]||0)+1;});const n={};INSTS.forEach(i=>{n[i.type]=(n[i.type]||0)+1;i.label=TYPES[i.type].name+(c[i.type]>1?' '+n[i.type]:'');});}
@@ -181,7 +185,7 @@ function nextPin(p){return p[0]+(+p.slice(1)+1);}
 // broches occupées ; un module I²C occupe le bus (A4 = SDA, A5 = SCL sur l'Uno), partagé entre modules I²C
 function pinsOf(i,port){const p=port||i.port;if(!p)return [];if(TYPES[i.type].kind==='I')return ['A4','A5'];return TYPES[i.type].pins===2?[p,nextPin(p)]:[p];}
 // types qui utilisent les blocs d'un autre type (le relais qui commande la pompe utilise les blocs du relais)
-const BLOCK_ALIAS={relayp:'relay'};const blocksTypeOf=t=>BLOCK_ALIAS[t]||t;
+const BLOCK_ALIAS={relayp:'relay',mdrvm:'mdrv'};const blocksTypeOf=t=>BLOCK_ALIAS[t]||t;
 // broche lue par un bloc : la 2e broche du connecteur pour la position Y du joystick (joystick sur A0 : X = A0, Y = A1)
 const PIN_OF_BLOCK={vb_joy_y:1};
 function instOptions(type,k=0){return function(){const l=INSTS.filter(i=>blocksTypeOf(i.type)===type);return l.length?l.map(i=>[i.label,i.uid]):[['(module non choisi)','']];};}
@@ -339,7 +343,7 @@ if(disps.length){head+='#include "TM1637.h"  // bibliothèque Seeed « Grove 4-D
 if(needs.dispNum)glob+='\n// affiche un nombre entier de 0 à 9999, sans zéros inutiles à gauche\nvoid afficherNombre(TM1637 &a, long n) {\n  n = constrain(n, 0, 9999);\n  a.point(false);\n  for (int i = 3; i >= 0; i--) {\n    if (n == 0 && i < 3) a.display(i, 0x7f);  // position éteinte\n    else a.display(i, n % 10);\n    n = n / 10;\n  }\n}\n';
 if(needs.dispPos)glob+='\n// affiche un nombre sur nb chiffres à partir de la position debut (0 = chiffre de gauche), sans toucher aux autres\nvoid afficherPosition(TM1637 &a, int debut, int nb, long n) {\n  n = constrain(n, 0, nb == 2 ? 99 : 9);\n  for (int i = debut + nb - 1; i >= debut; i--) {\n    if (n == 0 && i < debut + nb - 1) a.display(i, 0x7f);  // zéro inutile éteint\n    else a.display(i, n % 10);\n    n = n / 10;\n  }\n}\n';
 if(needs.dispTwo)glob+='\n// affiche deux nombres de 0 à 99 séparés par deux points (exemple : 12:34)\nvoid afficherDeux(TM1637 &a, long g, long d) {\n  g = constrain(g, 0, 99);\n  d = constrain(d, 0, 99);\n  a.point(true);\n  a.display(0, g / 10);\n  a.display(1, g % 10);\n  a.display(2, d / 10);\n  a.display(3, d % 10);\n}\n';}
-const drivers=plugged.filter(i=>i.type==='mdrv'&&needs[i.uid]);
+const drivers=plugged.filter(i=>blocksTypeOf(i.type)==='mdrv'&&needs[i.uid]);
 if(drivers.length){head+='#include <Wire.h>\n#include "Grove_Motor_Driver_TB6612FNG.h"  // bibliothèque Seeed Grove Motor Driver TB6612FNG à installer\n';glob+='MotorDriver moteurs;  // '+drivers[0].label+' (adresse I2C 0x14) ; moteurs alimentés par le bornier Power In (2,5 à 12 V)\n';init+='  Wire.begin();\n  moteurs.init();\n';}
 const servos=plugged.filter(i=>TYPES[i.type].servo&&needs[i.uid]);
 if(servos.length){head+='#include <Servo.h>  // bibliothèque Servo (fournie avec l\'IDE Arduino)\n';servos.forEach(i=>{const n=(i.type==='servo'?'servo_':'rotation_')+digitalPin(i.port);glob+='Servo '+n+';  // '+i.label+'\n';init+='  '+n+'.attach('+digitalPin(i.port)+');  // '+i.label+'\n';});}
@@ -349,7 +353,7 @@ if(needs.tempHelper)glob+='\n// température à partir de la thermistance (formu
 plugged.forEach(i=>{if(TYPES[i.type].kind==='D'&&i.type!=='ultra'&&!TYPES[i.type].servo&&!TYPES[i.type].noPinMode)init+='  pinMode('+digitalPin(i.port)+', '+(TYPES[i.type].dir==='out'?'OUTPUT':'INPUT')+');  // '+i.label+'\n';});
 const warnTxt=warnings.length?warnings.map(w=>'// ATTENTION : '+w).join('\n')+'\n\n':'';
 const cablage=plugged.length?'// Câblage : '+plugged.map(i=>i.label+' sur '+i.port+(TYPES[i.type].pins===2?' (utilise '+pinsOf(i).join(' et ')+')':TYPES[i.type].kind==='I'?' (bus I2C : SDA = A4, SCL = A5)':'')).join(', ')+'\n':'';
-const code=warnTxt+'// Programme généré par VAUBLOCKS — prototype Grove\n// Arduino Uno R3 + Grove Base Shield V2.1\n'+cablage+(head?'\n'+head:'')+(glob?'\n'+glob:'')+'\nvoid setup() {\n'+init+setupBody+'}\n\nvoid loop() {\n'+loopBody+'}\n';
+const code=warnTxt+'// Programme généré par VAUBLOCKS — prototype Grove\n// '+BOARDS[board].name+' + '+BOARDS[board].shield+'\n'+(BOARDS[board].ide?'// Arduino IDE : '+BOARDS[board].ide+'\n':'')+cablage+(head?'\n'+head:'')+(glob?'\n'+glob:'')+'\nvoid setup() {\n'+init+setupBody+'}\n\nvoid loop() {\n'+loopBody+'}\n';
 $('code').innerHTML=colorCode(code);
 if(warnings.length)$('status').textContent='⚠ '+warnings.length+(warnings.length>1?' points à vérifier':' point à vérifier')+' : voir le haut du code';
 else if(show)$('status').textContent='Code généré · '+ws.getAllBlocks(false).length+' blocs';
@@ -360,13 +364,50 @@ return code;
 // cotes mesurées sur la vue de dessus du fabricant (Grove Base Shield V2, contour Arduino Uno 68,58 × 53,34 mm)
 const SH={x:66,y:6,w:68.58,h:53.34},VBW=201;
 const CONN={};
+// cartes disponibles (choix en haut de la page) ; le micro:bit est en préparation
+const BOARDS={
+uno:{name:'Arduino Uno R3',shield:'Grove Base Shield V2.1',ide:'',size:{w:68.58,h:53.34},
+ kindMsg:{A:'est une entrée analogique : branche-le sur un connecteur A0 à A3.',D:'se branche sur un connecteur numérique D2 à D8.',I:'se branche sur un connecteur I2C (I2C1 à I2C4).'}},
+nano:{name:'Arduino Nano',shield:'Grove Shield pour Arduino Nano',ide:'Outils › Type de carte › Arduino Nano (processeur ATmega328P, sinon « Old Bootloader »)',size:{w:45,h:41},
+ kindMsg:{A:'est une entrée analogique : branche-le sur un connecteur A0, A2 ou A6.',D:'se branche sur un connecteur numérique D2, D4 ou D6.',I:'se branche sur le connecteur I2C.'}},
+microbit:{name:'micro:bit V2',shield:'',soon:true}};
+let board='uno';
+function buildConn(){Object.keys(CONN).forEach(k=>delete CONN[k]);Object.assign(SH,{w:BOARDS[board].size.w,h:BOARDS[board].size.h});
+if(board==='nano'){
+// Grove Shield pour Arduino Nano (Seeed 103100124, Gotronic : 45 × 41 × 11 mm) : 8 connecteurs couchés,
+// D2, D4, D6, UART sur le bord du haut et A0, A2, A6, I2C sur le bord du bas (photo du fabricant, de gauche à droite)
+const X=[0.8,12,23,33.8];
+['D2','D4','D6','UART'].forEach((id,c)=>{const kind=id==='UART'?'U':'D',n=+id.slice(1);CONN[id]={x:SH.x+X[c],y:SH.y+0.6,w:10.6,h:6,kind,horiz:true,dir:[0,-1],ax:SH.x+X[c]+5.3,ay:SH.y+0.6,pins:kind==='U'?['GND','VCC','TX','RX']:['GND','VCC','D'+(n+1),id]};});
+['A0','A2','A6','I2C'].forEach((id,c)=>{const kind=id==='I2C'?'I':'A',n=+id.slice(1);CONN[id]={x:SH.x+X[c],y:SH.y+34.4,w:10.6,h:6,kind,horiz:true,dir:[0,1],ax:SH.x+X[c]+5.3,ay:SH.y+40.4,pins:kind==='I'?['GND','VCC','SDA','SCL']:['GND','VCC','A'+(n+1),id]};});
+return;}
 // connecteurs analogiques sur le bord gauche, ouverture vers l'extérieur ; broches lues sur la sérigraphie
 [['A3',0.2],['A2',11.8],['A1',23.0],['A0',34.6]].forEach(([id,y])=>{const n=+id[1];CONN[id]={x:SH.x+2.6,y:SH.y+y,w:8.5,h:10.2,kind:'A',side:true,ax:SH.x+2.6,ay:SH.y+y+5.1,pins:['GND','VCC','A'+(n+1),id]};});
 // grille de 12 connecteurs verticaux : 4 colonnes × 3 rangées
 const GRID=[['D4','D3','D2','UART'],['D8','D7','D6','D5'],['I2C1','I2C2','I2C3','I2C4']],GX=[15.85,27.85,40.45,52.65],GY=[5.1,18.9,32.7];
 GRID.forEach((row,r)=>row.forEach((id,c)=>{const kind=id==='UART'?'U':id.startsWith('I2C')?'I':'D',n=+id.slice(1);
-CONN[id]={x:SH.x+GX[c],y:SH.y+GY[r],w:5.3,h:10.2,kind,ax:SH.x+GX[c]+2.65,ay:SH.y+GY[r]+5.1,pins:kind==='U'?['GND','VCC','TX','RX']:kind==='I'?['GND','VCC','SDA','SCL']:['GND','VCC','D'+(n+1),id]};}));
-function shieldSVG(){const X=SH.x,Y=SH.y,P=(x,y)=>(X+x)+' '+(Y+y);let t='';
+CONN[id]={x:SH.x+GX[c],y:SH.y+GY[r],w:5.3,h:10.2,kind,ax:SH.x+GX[c]+2.65,ay:SH.y+GY[r]+5.1,pins:kind==='U'?['GND','VCC','TX','RX']:kind==='I'?['GND','VCC','SDA','SCL']:['GND','VCC','D'+(n+1),id]};}));}
+buildConn();
+function shieldSVG(){return board==='nano'?nanoSVG():unoSVG();}
+// Arduino Nano (Gotronic : 45 × 18 mm, prise mini-USB) montée sur le Grove Shield pour Nano (45 × 41 mm)
+function nanoSVG(){const X=SH.x,Y=SH.y;let t='';
+t+='<rect x="'+X+'" y="'+Y+'" width="45" height="41" rx="1" fill="#1d1f23" stroke="#0e1013" stroke-width="0.9"/>';
+[[1.2,9],[43.8,9],[1.2,32.2],[43.8,32.2]].forEach(([x,y])=>{t+='<circle cx="'+(X+x)+'" cy="'+(Y+y)+'" r="1.25" fill="#ffffff" stroke="#0e1013" stroke-width="0.3"/>';});
+// rangées de broches recopiées sur le shield (sérigraphie)
+const top=['D12','D11','D10','D9','D8','D7','D6','D5','D4','D3','D2','GND','RST','RX','TX'],bot=['D13','3V3','REF','A0','A1','A2','A3','A4','A5','A6','A7','5V','RST','GND','VIN'];
+top.forEach((n,k)=>{const x=X+4.6+k*2.54;t+='<circle cx="'+x+'" cy="'+(Y+8.9)+'" r="0.7" fill="#c9a227"/><text x="'+x+'" y="'+(Y+11.1)+'" font-size="0.75" fill="#e8e8e8" text-anchor="middle">'+n+'</text>';});
+bot.forEach((n,k)=>{const x=X+4.6+k*2.54;t+='<circle cx="'+x+'" cy="'+(Y+32.3)+'" r="0.7" fill="#c9a227"/><text x="'+x+'" y="'+(Y+30.6)+'" font-size="0.75" fill="#e8e8e8" text-anchor="middle">'+n+'</text>';});
+// la carte Nano posée sur le shield
+const nx=X+1.2,ny=Y+11.8,nw=43.2,nh=17.8;
+t+='<rect x="'+(nx+0.3)+'" y="'+(ny+0.4)+'" width="'+nw+'" height="'+nh+'" rx="0.8" fill="#000" opacity="0.35"/><rect x="'+nx+'" y="'+ny+'" width="'+nw+'" height="'+nh+'" rx="0.8" fill="#00878f" stroke="#005c63" stroke-width="0.35"/>';
+for(let k=0;k<15;k++){const x=nx+3.4+k*2.54;t+='<rect x="'+(x-0.75)+'" y="'+(ny+0.5)+'" width="1.5" height="1.5" rx="0.3" fill="#d9a520"/><rect x="'+(x-0.75)+'" y="'+(ny+nh-2)+'" width="1.5" height="1.5" rx="0.3" fill="#d9a520"/>';}
+t+='<rect x="'+(nx-1.6)+'" y="'+(ny+5.1)+'" width="7.6" height="7.6" rx="0.6" fill="#c9ced3" stroke="#7d848b" stroke-width="0.35"/><rect x="'+(nx-1.6)+'" y="'+(ny+6.7)+'" width="1.2" height="4.4" rx="0.2" fill="#8f969c"/>';
+t+='<rect x="'+(nx+18)+'" y="'+(ny+5.4)+'" width="7" height="7" rx="0.4" fill="#26282b" transform="rotate(45 '+(nx+21.5)+' '+(ny+8.9)+')"/><text x="'+(nx+21.5)+'" y="'+(ny+9.4)+'" font-size="1.1" fill="#bbb" text-anchor="middle">ATmega328P</text>';
+t+='<rect x="'+(nx+30.5)+'" y="'+(ny+6.6)+'" width="4.6" height="4.6" rx="0.6" fill="#e2e2e2" stroke="#8c8c8c" stroke-width="0.3"/><circle cx="'+(nx+32.8)+'" cy="'+(ny+8.9)+'" r="1.2" fill="#6d6d6d"/>';
+[0,1,2].forEach(k=>{t+='<rect x="'+(nx+9.5+k*2)+'" y="'+(ny+12.6)+'" width="1.1" height="0.8" rx="0.2" fill="'+['#2fc24f','#f2a62f','#f2a62f'][k]+'"/>';});
+t+='<text x="'+(nx+38.5)+'" y="'+(ny+9.6)+'" font-size="2" fill="#fff" text-anchor="middle" font-weight="700">NANO</text><text x="'+(X-3.4)+'" y="'+(ny+9.2)+'" font-size="1.7" fill="#77716c" text-anchor="middle" transform="rotate(-90 '+(X-3.4)+' '+(ny+9.2)+')">USB</text>';
+t+='<text x="'+(X+22.5)+'" y="'+(Y+41+5)+'" font-size="2.6" fill="#77716c" text-anchor="middle">Grove Shield pour Arduino Nano · 45 × 41 mm</text><text x="'+(X+22.5)+'" y="'+(Y+41+8.2)+'" font-size="2.3" fill="#77716c" text-anchor="middle">d\'après la photo du fabricant · Arduino Nano montée dessus</text>';
+return t;}
+function unoSVG(){const X=SH.x,Y=SH.y,P=(x,y)=>(X+x)+' '+(Y+y);let t='';
 // carte Arduino Uno sous le shield : on devine son bord bleu-vert, la prise USB-B (dépasse de 6,35 mm) et la prise d'alimentation (cotes standard de l'Uno)
 t+='<rect x="'+(X-6.35)+'" y="'+(Y+9.5)+'" width="18" height="12.1" rx="0.7" fill="#c9ced3" stroke="#7d848b" stroke-width="0.35"/><rect x="'+(X-6.35)+'" y="'+(Y+11.3)+'" width="1.6" height="8.5" rx="0.3" fill="#8f969c"/><rect x="'+(X-5.4)+'" y="'+(Y+12.4)+'" width="3.2" height="6.3" rx="0.6" fill="#4b5157"/>';
 t+='<rect x="'+(X-1.8)+'" y="'+(Y+41.1)+'" width="13.7" height="8.9" rx="0.9" fill="#26282b" stroke="#0e1013" stroke-width="0.35"/><circle cx="'+(X-0.6)+'" cy="'+(Y+45.55)+'" r="1.6" fill="#3d4146"/>';
@@ -385,6 +426,7 @@ return t;}
 function connSVG(id,c,ok,used){let t='<g data-conn="'+id+'" tabindex="0" role="button" aria-label="Connecteur '+id+(used?', utilisé par '+used.label:'')+'" style="cursor:pointer">';
 t+='<rect x="'+(c.x-0.9)+'" y="'+(c.y-0.9)+'" width="'+(c.w+1.8)+'" height="'+(c.h+1.8)+'" rx="1" fill="'+(ok?'#008e96':'transparent')+'" opacity="0.6"/>';
 t+='<rect x="'+(c.x+0.3)+'" y="'+(c.y+0.4)+'" width="'+c.w+'" height="'+c.h+'" rx="0.9" fill="#0b0d10" opacity="0.5"/><rect x="'+c.x+'" y="'+c.y+'" width="'+c.w+'" height="'+c.h+'" rx="0.9" fill="#f6f3ec" stroke="'+(used?'#008e96':'#a9a193')+'" stroke-width="'+(used?0.8:0.35)+'"/>';
+if(c.horiz){t+='<rect x="'+(c.x+1)+'" y="'+(c.y+0.8)+'" width="'+(c.w-2)+'" height="'+(c.h-1.6)+'" rx="0.5" fill="#e4ddd0"/>';[0,1,2,3].forEach(k=>{t+='<circle cx="'+(c.x+2.1+k*2.13)+'" cy="'+(c.y+c.h/2)+'" r="0.45" fill="#d9a520"/>';});const up=c.dir[1]<0;t+='<text x="'+(c.x+c.w/2)+'" y="'+(up?c.y+c.h+2.7:c.y-1)+'" font-size="2.4" font-weight="bold" fill="#fff" text-anchor="middle">'+id+'</text>';return t+'</g>';}
 const sx=c.side?c.x+0.7:c.x+1,sw=c.side?4.6:c.w-2;t+='<rect x="'+sx+'" y="'+(c.y+1)+'" width="'+sw+'" height="'+(c.h-2)+'" rx="0.5" fill="#e4ddd0"/>';
 const px=c.side?c.x+3:c.x+c.w/2;[0,1,2,3].forEach(k=>{t+='<circle cx="'+px+'" cy="'+(c.y+2.1+k*2)+'" r="0.45" fill="#d9a520"/>';});
 const lx=c.side?c.x+c.w+0.4:c.x+c.w+0.6;c.pins.forEach((p,k)=>{t+='<text x="'+lx+'" y="'+(c.y+2.5+k*2)+'" font-size="'+(c.side?1:1.15)+'" fill="#e8e8e8">'+p+'</text>';});
@@ -392,7 +434,7 @@ const name=id.startsWith('I2C')?'I2C':id;
 if(c.side)t+='<text transform="translate('+(c.x-0.9)+' '+(c.y+c.h/2)+') rotate(-90)" font-size="2.3" font-weight="bold" fill="#fff" text-anchor="middle">'+name+'</text>';
 else t+='<text x="'+(c.x+c.w/2+1.5)+'" y="'+(c.y+c.h+2.9)+'" font-size="2.6" font-weight="bold" fill="#fff" text-anchor="middle">'+name+'</text>';
 return t+'</g>';}
-const KIND_MSG={A:'est une entrée analogique : branche-le sur un connecteur A0 à A3.',D:'se branche sur un connecteur numérique D2 à D8.',I:'se branche sur un connecteur I2C (I2C1 à I2C4).'};
+const KIND_MSG=new Proxy({},{get:(o,k)=>(BOARDS[board].kindMsg||{})[k]});
 let picked=null,lastCrossings=0;
 function portsFor(kind){return Object.keys(CONN).filter(id=>CONN[id].kind===kind);}
 // disposition : modules à gauche, à droite, au-dessus ou en dessous du shield ;
@@ -409,7 +451,7 @@ if(r===180)return Object.assign(g,{px:x+t.w-21.75,py:y,ex:0,ey:-1,plug:H(x+t.w-2
 if(t.bottom)return Object.assign(g,{px:x+21.75,py:y+t.h,ex:0,ey:1,plug:H(x+21.75,y+18.7)});
 if(side==='L')return Object.assign(g,{flip:true,px:x+t.w-1.6,py:y+t.h/2,ex:1,ey:0,plug:V(x+t.w-3.6,y+t.h/2)});
 return Object.assign(g,{px:x+1.6,py:y+t.h/2,ex:-1,ey:0,plug:V(x+3.6,y+t.h/2)});}
-function cableCtrl(i,g){const c=CONN[i.port],d=SIDE_DIR[g.side];return [c.ax,c.ay,c.ax+d[0]*14,c.ay+d[1]*14,g.px+g.ex*14,g.py+g.ey*14,g.px,g.py];}
+function cableCtrl(i,g){const c=CONN[i.port],d=c.dir||SIDE_DIR[g.side];return [c.ax,c.ay,c.ax+d[0]*14,c.ay+d[1]*14,g.px+g.ex*14,g.py+g.ey*14,g.px,g.py];}
 function cablePath(k){return 'M'+k[0]+' '+k[1]+'C'+k[2]+' '+k[3]+' '+k[4]+' '+k[5]+' '+k[6]+' '+k[7];}
 function cablePoints(k){const pts=[];for(let n=0;n<=20;n++){const t=n/20,u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;pts.push([a*k[0]+b*k[2]+c*k[4]+d*k[6],a*k[1]+b*k[3]+c*k[5]+d*k[7]]);}return pts;}
 function segCross(a,b,c,d){const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const d1=o(c,d,a),d2=o(c,d,b),d3=o(a,b,c),d4=o(a,b,d);return d1*d2<0&&d3*d4<0;}
@@ -491,14 +533,14 @@ if(r===180)return '<g transform="matrix(-1 0 0 -1 '+t.w+' '+t.h+')">'+g+'</g>';
 return g;}
 function drawWiring(){
 const L=layout(),geo=L.geo,vw=Math.ceil(L.x1-L.x0),vh=Math.ceil(L.y1-L.y0);
-let s='<svg viewBox="'+L.x0+' '+L.y0+' '+vw+' '+vh+'" width="'+Math.round(vw*3.4)+'" height="'+Math.round(vh*3.4)+'" data-crossings="'+lastCrossings+'" role="group" aria-label="Schéma de câblage : Grove Base Shield et modules" style="max-width:100%;height:auto;display:block">';
+let s='<svg viewBox="'+L.x0+' '+L.y0+' '+vw+' '+vh+'" width="'+Math.round(vw*3.4)+'" height="'+Math.round(vh*3.4)+'" data-crossings="'+lastCrossings+'" role="group" aria-label="Schéma de câblage : '+BOARDS[board].shield+' et modules" style="max-width:100%;height:auto;display:block">';
 s+=shieldSVG();
 if(L.paletteY)s+='<text x="'+(L.x0+1)+'" y="'+(L.paletteY+1)+'" font-size="2.8" fill="#77716c">Modules à brancher</text>';
 const target=picked&&instOf(picked);
 Object.keys(CONN).forEach(id=>{const c=CONN[id],used=INSTS.find(i=>i.port===id),ok=target&&c.kind===TYPES[target.type].kind&&!used;s+=connSVG(id,c,ok,used);});
 let plugsSVG='';INSTS.forEach(i=>{if(!i.port)return;const g=geo[i.uid],t=TYPES[i.type],k=CONN[i.port];
 // fiches orientées comme les connecteurs où elles sont enfoncées
-const pa=k.side?{cx:k.x+2.6,cy:k.y+k.h/2,w:5.2,h:10.2}:{cx:k.x+k.w/2,cy:k.y+k.h/2,w:5.6,h:10.6};
+const pa=k.horiz?{cx:k.x+k.w/2,cy:k.y+k.h/2,w:10.6,h:5.6}:k.side?{cx:k.x+2.6,cy:k.y+k.h/2,w:5.2,h:10.2}:{cx:k.x+k.w/2,cy:k.y+k.h/2,w:5.6,h:10.6};
 const pb=g.plug;
 const c=groveCable(cableCtrl(i,g),[pa,pb]);s+='<g pointer-events="none">'+c.wires+'</g>';plugsSVG+=c.plugs;});
 INSTS.forEach(i=>{const t=TYPES[i.type],g=geo[i.uid],sel=picked===i.uid;
@@ -593,16 +635,30 @@ if(Blockly.svgResize)Blockly.svgResize(ws);}
 document.querySelector('.modesel').addEventListener('change',e=>{if(e.target.name==='montageMode')setMode(e.target.value);});
 // affichage par défaut : la carte et le shield seuls, l'élève ajoute ses modules
 buildMontage();refreshAll();wiringMsg('Commence par ajouter tes modules avec les menus ci-dessus (Capteurs, Actionneurs…).');
+// --- choix de la carte : Arduino Uno + Grove Base Shield, Arduino Nano + Grove Shield Nano (micro:bit V2 en préparation) ---
+function setBoard(b,quiet){if(!BOARDS[b])return;
+ if(BOARDS[b].soon){wiringMsg('micro:bit V2 : environnement en préparation. Choisis pour l’instant une carte Arduino.');return;}
+ if(b===board){return;}
+ const prev=board;board=b;buildConn();
+ // les modules gardent leur port s'il existe sur la nouvelle carte (I2C1… → I2C sur la Nano), sinon ils sont débranchés
+ const lost=[];INSTS.forEach(i=>{if(!i.port)return;let p=i.port;if(!CONN[p]&&/^I2C/.test(p))p=Object.keys(CONN).find(k=>CONN[k].kind==='I'&&!INSTS.some(o=>o!==i&&o.port===k));
+  if(p&&CONN[p]&&!INSTS.some(o=>o!==i&&o.port===p)&&CONN[p].kind===TYPES[i.type].kind)i.port=p;else{lost.push(i.label);i.port=null;}});
+ document.querySelectorAll('.board-card').forEach(c=>c.setAttribute('aria-checked',c.dataset.board===b));
+ $('boardSub').innerHTML=BOARDS[b].name+'<br>'+BOARDS[b].shield;
+ picked=null;buildMontage();refreshAll();syncLabels();generate(false);
+ if(!quiet)wiringMsg('Carte : '+BOARDS[b].name+' + '+BOARDS[b].shield+'.'+(lost.length?' Modules à rebrancher : '+lost.join(', ')+'.':''));}
+document.querySelector('.boardsel').addEventListener('click',e=>{const c=e.target.closest('.board-card');if(c)setBoard(c.dataset.board);});
 // --- enregistrer / ouvrir un programme (modes Maquettes et Libre) ---
 // fichier .vaublocks (texte JSON) : mode, maquette, modules avec leurs ports, blocs du programme
 let projName='mon-programme.vaublocks';
-function projData(){return {app:'VAUBLOCKS',format:1,date:new Date().toISOString(),mode:montageMode==='maquette'?'maquette':'libre',maquette:maquetteId||'',modules:INSTS.map(i=>({uid:i.uid,type:i.type,port:i.port||null})),blocs:saveWs()};}
+function projData(){return {app:'VAUBLOCKS',format:1,date:new Date().toISOString(),carte:board,mode:montageMode==='maquette'?'maquette':'libre',maquette:maquetteId||'',modules:INSTS.map(i=>({uid:i.uid,type:i.type,port:i.port||null})),blocs:saveWs()};}
 async function projSave(){if(montageMode==='scene')return;const txt=JSON.stringify(projData(),null,1);
  if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:projName,types:[{description:'Programme VAUBLOCKS',accept:{'application/json':['.vaublocks']}}]});const w=await h.createWritable();await w.write(txt);await w.close();projName=h.name;$('status').textContent='Programme enregistré : '+h.name;return;}catch(e){if(e&&e.name==='AbortError')return;}}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=projName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  $('status').textContent='Programme enregistré dans Téléchargements : '+projName;}
 function projLoad(d,name){if(!d||d.app!=='VAUBLOCKS'||!Array.isArray(d.modules))throw new Error('format');
  const m=d.mode==='maquette'?'maquette':'libre';
+ INSTS=[];setBoard(BOARDS[d.carte]&&!BOARDS[d.carte].soon?d.carte:'uno',true);
  if(montageMode!==m){setMode(m);const r=document.querySelector('.modesel input[value="'+m+'"]');if(r)r.checked=true;}
  const ok=d.modules.filter(x=>x&&TYPES[x.type]),lost=d.modules.length-ok.length;
  INSTS=ok.map(x=>({uid:String(x.uid||''),type:x.type,port:x.port||null}));
@@ -615,7 +671,7 @@ function projLoad(d,name){if(!d||d.app!=='VAUBLOCKS'||!Array.isArray(d.modules))
 $('projSave').addEventListener('click',projSave);
 $('projOpen').addEventListener('click',()=>{const hasBlocks=ws.getAllBlocks&&ws.getAllBlocks(false).length;if((hasBlocks||INSTS.length)&&!confirm('Ouvrir un programme remplacera le montage et le programme actuels. Continuer ?'))return;$('projFile').value='';$('projFile').click();});
 $('projFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{try{projLoad(JSON.parse(t),f.name);}catch(err){alert('Ce fichier n’est pas un programme VAUBLOCKS valide.');}});});
-window.VB_TEST={insts:()=>INSTS,refreshAll,addInst,projData,projLoad,famOf:t=>CATALOGUE.findIndex(([f,items])=>items.some(x=>x[1]===t))};  // accès pour les tests automatiques
+window.VB_TEST={insts:()=>INSTS,refreshAll,addInst,projData,projLoad,setBoard,board:()=>board,conn:()=>CONN,famOf:t=>CATALOGUE.findIndex(([f,items])=>items.some(x=>x[1]===t))};  // accès pour les tests automatiques
 // --- fin câblage graphique ---
 ws.addChangeListener(e=>{if(montageMode==='scene'){if(window.VBScene)VBScene.onWsEvent(e);}else if(!e.isUiEvent)generate(false);});
 // moteur du mode Scène (scène, lutins, interpréteur) : vaublocks-scene.js

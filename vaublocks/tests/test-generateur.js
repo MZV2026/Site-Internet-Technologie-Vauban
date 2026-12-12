@@ -16,7 +16,7 @@ const TYPES = { light: { kind: 'A', dir: 'in' }, temp: { kind: 'A', dir: 'in' },
 let INSTS = [];
 const dom = { code: {}, status: {} };
 let tops = [];
-const env = new Function('$', 'ws', 'stmt', 'syncLabels', 'TYPES', 'instOf', 'INSTS', 'nextPin', 'pinsOf', gen + '; return generate;');
+const env = new Function('$', 'ws', 'stmt', 'syncLabels', 'TYPES', 'instOf', 'INSTS', 'nextPin', 'pinsOf', "const blocksTypeOf=t=>({relayp:'relay',mdrvm:'mdrv'}[t]||t);const BOARDS={uno:{name:'Arduino Uno R3',shield:'Grove Base Shield V2.1',ide:''}};let board='uno';" + gen + '; return generate;');
 const VARS = { v1: 'compteur', v2: 'Lumière ambiante', v3: 'appui', v4: 'température', v5: 'int', v6: 'oubliée' };
 const generate = env(id => dom[id], { getTopBlocks: () => tops, getAllBlocks: () => [], getVariableById: id => (VARS[id] ? { name: VARS[id] } : null) }, (b, n) => b && b.getInputTargetBlock(n), () => {}, TYPES, uid => INSTS.find(i => i.uid === uid), INSTS, p => p[0] + (+p.slice(1) + 1), i => TYPES[i.type].kind === 'I' ? ['A4', 'A5'] : TYPES[i.type].pins === 2 ? [i.port, i.port[0] + (+i.port.slice(1) + 1)] : [i.port]);
 

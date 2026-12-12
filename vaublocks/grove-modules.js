@@ -20,7 +20,11 @@ disp4:{name:'Afficheur 4 digits',ref:'104030003',kind:'D',w:42,h:24,dir:'out',ca
 // commande I2C de 2 moteurs CC (TB6612FNG) : 60 × 40 mm (Gotronic), adresse I2C 0x14
 mdrv:{name:'Contrôleur de 2 moteurs (I²C)',ref:'108020103',kind:'I',w:60,h:40,dir:'out',cat:'Actionneurs Grove'},
 // relais qui commande une pompe PM3V alimentée par 2 piles AA (3 V) : le dessin montre tout le circuit de puissance
-relayp:{name:'Relais + pompe PM3V',ref:'103020005 + PM3V',kind:'D',w:116,h:72,dir:'out',cat:'Actionneurs Grove',blocksOf:'relay',noLib:true}
+relayp:{name:'Relais + pompe PM3V',ref:'103020005 + PM3V',kind:'D',w:116,h:72,dir:'out',cat:'Actionneurs Grove',blocksOf:'relay',noLib:true},
+// contrôleur I²C avec deux moteurs à courant continu sur les borniers A et B (moteurs « TT » jaunes à réducteur, cotes usuelles 70 × 22,5 × 18,8 mm, axe double 37,5 mm)
+mdrvm:{name:'Contrôleur + 2 moteurs',ref:'108020103 + 2 moteurs CC',kind:'I',w:142,h:75,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true},
+// lecteur RFID 125 kHz : carte 40 × 20 × 15 mm et antenne 43 × 33 × 3 mm (Gotronic) ; liaison série (UART, 9600 bauds) : 2 broches
+rfid:{name:'Lecteur RFID 125 kHz',ref:'113020002',kind:'D',w:89,h:33,dir:'in',cat:'Capteurs Grove',pins:2,noBlocks:true}
 };
 // servomoteurs (vue de dessus, cotes Gotronic) : prise JR + câble adaptateur Grove au bout du cordon ; corps DF9GMS 22 × 12,5 mm, FS90R 23 × 12 mm, pattes de fixation (32 mm)
 // charte : servomoteur 180° = corps bleu, palonnier à un bras et graduations ; rotation continue = corps noir, roue et flèche circulaire orange
@@ -101,5 +105,30 @@ ultra:()=>{const B='#ffffff';let g='<rect width="43" height="21.1" rx="1.6" fill
 g+='<text x="15" y="3" font-size="2.4" font-weight="bold" fill="#fff">T</text><text x="35.3" y="3" font-size="2.4" font-weight="bold" fill="#fff">R</text>';
 g+='<rect x="17.3" y="14.5" width="8.9" height="8.5" rx="0.6" fill="#f3efe6" stroke="#a9a193" stroke-width="0.35"/><rect x="18" y="18" width="7.5" height="4.6" rx="0.4" fill="#e4ddd0"/>'+[18.8,20.55,22.3,24.05].map(x=>'<circle cx="'+x+'" cy="15.8" r="0.45" fill="#e0a11b"/>').join('');
 g+=['GND','VCC','NC','SIG'].map((n,k)=>'<text transform="translate('+(19.3+k*1.75)+' 14) rotate(-90)" font-size="1" fill="#fff">'+n+'</text>').join('');
+return g;}
+
+,mdrvm:()=>{let g='<g transform="translate(0 17.5)">'+DRAW.mdrv()+'</g>';
+// moteur « TT » vu de dessus : bloc moteur (cylindre Ø 18,8, 25 mm) côté contrôleur, réducteur jaune 45 × 22,5 mm, axe blanc traversant (37,5 mm)
+const mot=(y,lab)=>{let m='<g transform="translate(72 '+y+')">';
+m+='<rect x="0" y="1.85" width="25" height="18.8" rx="2.5" fill="#c3c8cd" stroke="#7d848b" stroke-width="0.4"/><path d="M4 1.85v18.8M21 1.85v18.8" stroke="#a3a9af" stroke-width="0.5"/>';
+m+='<rect x="-2.6" y="6.6" width="3" height="2.2" rx="0.4" fill="#c9a227"/><rect x="-2.6" y="13.7" width="3" height="2.2" rx="0.4" fill="#c9a227"/>';
+m+='<rect x="25" y="0" width="45" height="22.5" rx="1.4" fill="#f2c230" stroke="#b8901c" stroke-width="0.45"/><rect x="31" y="-3" width="6" height="3.2" rx="0.6" fill="#f2c230" stroke="#b8901c" stroke-width="0.4"/>';
+m+='<rect x="56.4" y="-7.5" width="5.4" height="37.5" rx="1" fill="#f7f7f5" stroke="#a9a9a3" stroke-width="0.4"/><rect x="57.6" y="-7.5" width="3" height="37.5" fill="#e6e6e1"/>';
+m+='<text x="44" y="12.6" font-size="2.6" fill="#5b4510" text-anchor="middle" font-weight="700">'+lab+'</text><text x="12.5" y="12.2" font-size="2" fill="#4b5157" text-anchor="middle">moteur CC</text></g>';return m;};
+g+=mot(7.5,'Moteur B')+mot(45,'Moteur A');
+// fils : borniers B1/B2 et A1/A2 du contrôleur → cosses des moteurs (rouge et noir)
+const w=(x1,y1,x2,y2,c)=>'<path d="M'+x1+' '+y1+'C'+(x1+7)+' '+y1+' '+(x2-7)+' '+y2+' '+x2+' '+y2+'" stroke="#2a2a2a" stroke-width="1.05" fill="none" stroke-linecap="round"/><path d="M'+x1+' '+y1+'C'+(x1+7)+' '+y1+' '+(x2-7)+' '+y2+' '+x2+' '+y2+'" stroke="'+c+'" stroke-width="0.75" fill="none" stroke-linecap="round"/>';
+g+=w(56,22.6,69.4,15.2,'#d32f2f')+w(56,27.4,69.4,22.3,'#1b1b1b');
+g+=w(56,47.6,69.4,52.6,'#d32f2f')+w(56,52.4,69.4,59.7,'#1b1b1b');
+return g;}
+,rfid:()=>{let g='<g transform="translate(0 6.5)">'+pcb(40,20)+plugV(20);
+g+='<rect x="15" y="5" width="9" height="9" rx="0.6" fill="#26282b"/><text x="19.5" y="16.8" font-size="1.7" fill="#fff" text-anchor="middle">125 kHz</text>';
+g+='<rect x="30" y="3" width="6" height="5.5" rx="0.5" fill="#f3efe6" stroke="#a9a193" stroke-width="0.3"/><circle cx="31.9" cy="5.75" r="0.5" fill="#e0a11b"/><circle cx="34.1" cy="5.75" r="0.5" fill="#e0a11b"/><text x="33" y="11" font-size="1.6" fill="#fff" text-anchor="middle">antenne</text>';
+g+='<text x="27" y="17.6" font-size="1.6" fill="#fff" text-anchor="middle">UART / Wiegand</text></g>';
+// antenne plate 43 × 33 mm : bobine de fil de cuivre sous film
+g+='<rect x="46" y="0" width="43" height="33" rx="3" fill="#f4e7c8" stroke="#b07a2a" stroke-width="0.5"/>';
+[2.2,3.6,5].forEach(d=>{g+='<rect x="'+(46+d)+'" y="'+d+'" width="'+(43-2*d)+'" height="'+(33-2*d)+'" rx="'+Math.max(0.6,3-d/2)+'" fill="none" stroke="#c4802b" stroke-width="0.7"/>';});
+g+='<text x="67.5" y="15.6" font-size="2.6" fill="#7a4c12" text-anchor="middle" font-weight="700">Antenne RFID</text><text x="67.5" y="19.6" font-size="2" fill="#7a4c12" text-anchor="middle">badges 125 kHz · 7 cm max.</text>';
+g+='<path d="M33 12.2C40 12.2 40 4 48.2 4" stroke="#c4802b" stroke-width="0.6" fill="none"/><path d="M35 12.2C42 12.2 42 7 49.6 7" stroke="#c4802b" stroke-width="0.6" fill="none"/>';
 return g;}
 };

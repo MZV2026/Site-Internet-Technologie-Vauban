@@ -39,6 +39,10 @@ L'ordre des trois cotes **n'est pas le même sur toutes les fiches** :
 - Coupleur 2 piles AA (pour la pompe, 3 V) : **plan coté fourni par l'enseignant** : 53 × 38 × 13 mm, piles côte à côte, 2 trous de fixation au centre.
 - Afficheur 4 digits 104030003 (TM1637) : https://www.gotronic.fr/art-afficheur-4-digits-grove-104030003-19020.htm — 42 × 24 × 14 mm (longueur × largeur × hauteur, **confirmé par l'enseignant sur la fiche Gotronic**) ; CLK = fil jaune, DIO = fil blanc ; bibliothèque Seeed « Grove 4-Digit Display » (TM1637.h).
 - Grove Base Shield V2 : https://www.gotronic.fr/art-module-grove-base-shield-sld12148p-19068.htm
+- Arduino Nano A000005 : https://www.gotronic.fr/art-arduino-nano-a000005-12422.htm — 45 × 18 × 18 mm ; ATmega328 16 MHz ; prise mini-USB ; 14 E/S dont 6 PWM, 8 entrées analogiques.
+- Grove Shield pour Arduino Nano 103100124 (v1.3) : https://www.gotronic.fr/art-shield-grove-nano-103100124-30913.htm — 45 × 41 × 11 mm ; 8 connecteurs : 3 analogiques, 3 numériques, 1 I2C, 1 UART ; sélecteur 3,3 V / 5 V (5 V pour la Nano classique). Brochage (wiki Seeed, https://wiki.seeedstudio.com/Grove_Shield_for_Arduino_Nano/) : A0, A2, A6 (A6/A7 = entrées analogiques seulement sur la Nano), D2, D4, D6. **Position des connecteurs relevée sur la photo du fabricant** : D2, D4, D6, UART sur le bord du haut ; A0, A2, A6, I2C sur le bord du bas ; prise USB de la Nano à gauche.
+- Lecteur RFID Grove 125 kHz 113020002 : https://www.gotronic.fr/art-lecteur-rfid-grove-125-khz-113020002-19038.htm — carte 40 × 20 × 15 mm, antenne 43 × 33 × 3 mm ; UART TTL 9600 bauds ou Wiegand 26 bits (cavalier) ; 5 V ; badges 125 kHz, 7 cm maxi. Dessiné sur un connecteur numérique (liaison série logicielle sur Dn / Dn+1, comme l'exemple Seeed) ; blocs à venir.
+- Moteurs sur le contrôleur I2C : moteurs « TT » jaunes à réducteur supposés (cotes usuelles 70 × 22,5 × 18,8 mm, axe double 37,5 mm) — **référence à confirmer par l'enseignant**.
 
 ## Fabricant : Seeed Studio
 
