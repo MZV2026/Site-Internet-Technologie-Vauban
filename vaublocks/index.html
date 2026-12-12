@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261212e"></script>
+<script src="grove-modules.js?v=20261212f"></script>
 <script src="vaublocks-scene.js?v=20261212q"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
@@ -156,7 +156,7 @@ const CATALOGUE=[
 ['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur suiveur de ligne'],['Capteur IR réfléchissant'],['Capteur température/humidité DHT11'],['Capteur humidité du sol (résistif)'],['Capteur humidité du sol (capacitif)'],['Capteur de niveau d’eau']]],
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur'],['Microrupteur'],['Touche tactile'],['Joystick','joy']]],
 ['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD'],['Afficheur 4 digits','disp4']]],
-['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur + 2 moteurs','mdrvm'],['Pompe PM3V (avec relais)','relayp']]],
+['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
 ['communication / identification',[['Lecteur RFID 125 kHz','rfid'],['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
 ];
 // chaque famille est rangée par fonction (ordre des groupes = ordre d'affichage) ; dans un groupe, ordre alphabétique
@@ -166,7 +166,7 @@ const FONCTIONS=[
 ['Suivi de ligne',['Capteur suiveur de ligne']],['Eau et sol',['Capteur humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de niveau d’eau']],
 ['Appui et contact',['Bouton','Interrupteur','Microrupteur','Touche tactile']],['Réglage et direction',['Potentiomètre','Joystick']],
 ['Signal lumineux',['DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD','Afficheur 4 digits']],
-['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Contrôleur de 2 moteurs (I²C)','Contrôleur + 2 moteurs']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
+['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Contrôleur de 2 moteurs (I²C)','Contrôleur + 2 moteurs TT','Contrôleur + 2 motoréducteurs FIT0564','Contrôleur + 2 motoréducteurs WT751']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
 ['Identification (RFID)',['Lecteur RFID 125 kHz']],['Sans fil (radio)',['Module Bluetooth']],['Infrarouge',['Émetteur infrarouge','Récepteur infrarouge']]];
 function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?FONCTIONS.indexOf(f):-1;}
 // mode maquettes : liste définitive à fournir par l'enseignant
@@ -185,7 +185,7 @@ function nextPin(p){return p[0]+(+p.slice(1)+1);}
 // broches occupées ; un module I²C occupe le bus (A4 = SDA, A5 = SCL sur l'Uno), partagé entre modules I²C
 function pinsOf(i,port){const p=port||i.port;if(!p)return [];if(TYPES[i.type].kind==='I')return ['A4','A5'];return TYPES[i.type].pins===2?[p,nextPin(p)]:[p];}
 // types qui utilisent les blocs d'un autre type (le relais qui commande la pompe utilise les blocs du relais)
-const BLOCK_ALIAS={relayp:'relay',mdrvm:'mdrv'};const blocksTypeOf=t=>BLOCK_ALIAS[t]||t;
+const BLOCK_ALIAS={relayp:'relay',mdrvm:'mdrv'};const blocksTypeOf=t=>(TYPES[t]&&TYPES[t].blocksOf)||BLOCK_ALIAS[t]||t;
 // broche lue par un bloc : la 2e broche du connecteur pour la position Y du joystick (joystick sur A0 : X = A0, Y = A1)
 const PIN_OF_BLOCK={vb_joy_y:1};
 function instOptions(type,k=0){return function(){const l=INSTS.filter(i=>blocksTypeOf(i.type)===type);return l.length?l.map(i=>[i.label,i.uid]):[['(module non choisi)','']];};}
@@ -443,14 +443,14 @@ const SIDE_DIR={L:[-1,0],R:[1,0],T:[0,-1],B:[0,1]};
 // rotation : un module placé au-dessus (T) ou en dessous (B) du shield pivote pour présenter son connecteur au shield
 function rotOf(i,side){const t=TYPES[i.type];if(t.flat)return 0;if(side==='T')return t.bottom?0:-90;if(side==='B')return t.bottom?180:90;return 0;}
 function boxOf(i,side){const t=TYPES[i.type],r=rotOf(i,side);return Math.abs(r)===90?{w:t.h,h:t.w}:{w:t.w,h:t.h};}
-function placeGeom(i,side,x,y){const t=TYPES[i.type],r=rotOf(i,side),bx=boxOf(i,side),H=(cx,cy)=>({cx,cy,w:10.4,h:5.4}),V=(cx,cy)=>({cx,cy,w:5.4,h:10.4});
+function placeGeom(i,side,x,y){const t=TYPES[i.type],r=rotOf(i,side),bx=boxOf(i,side),pY=t.plugY!=null?t.plugY:t.h/2,H=(cx,cy)=>({cx,cy,w:10.4,h:5.4}),V=(cx,cy)=>({cx,cy,w:5.4,h:10.4});
 const g={x,y,side,rot:r,bw:bx.w,bh:bx.h,flip:false,labelAbove:side==='T'||(r===0&&!!t.bottom)};
-if(r===-90)return Object.assign(g,{px:x+t.h/2,py:y+t.w-1.6,ex:0,ey:1,plug:H(x+t.h/2,y+t.w-3.6)});
-if(r===90)return Object.assign(g,{px:x+t.h/2,py:y+1.6,ex:0,ey:-1,plug:H(x+t.h/2,y+3.6)});
+if(r===-90)return Object.assign(g,{px:x+pY,py:y+t.w-1.6,ex:0,ey:1,plug:H(x+pY,y+t.w-3.6)});
+if(r===90)return Object.assign(g,{px:x+t.h-pY,py:y+1.6,ex:0,ey:-1,plug:H(x+t.h-pY,y+3.6)});
 if(r===180)return Object.assign(g,{px:x+t.w-21.75,py:y,ex:0,ey:-1,plug:H(x+t.w-21.75,y+t.h-18.7)});
 if(t.bottom)return Object.assign(g,{px:x+21.75,py:y+t.h,ex:0,ey:1,plug:H(x+21.75,y+18.7)});
-if(side==='L')return Object.assign(g,{flip:true,px:x+t.w-1.6,py:y+t.h/2,ex:1,ey:0,plug:V(x+t.w-3.6,y+t.h/2)});
-return Object.assign(g,{px:x+1.6,py:y+t.h/2,ex:-1,ey:0,plug:V(x+3.6,y+t.h/2)});}
+if(side==='L')return Object.assign(g,{flip:true,px:x+t.w-1.6,py:y+pY,ex:1,ey:0,plug:V(x+t.w-3.6,y+pY)});
+return Object.assign(g,{px:x+1.6,py:y+pY,ex:-1,ey:0,plug:V(x+3.6,y+pY)});}
 function cableCtrl(i,g){const c=CONN[i.port],d=c.dir||SIDE_DIR[g.side];return [c.ax,c.ay,c.ax+d[0]*14,c.ay+d[1]*14,g.px+g.ex*14,g.py+g.ey*14,g.px,g.py];}
 function cablePath(k){return 'M'+k[0]+' '+k[1]+'C'+k[2]+' '+k[3]+' '+k[4]+' '+k[5]+' '+k[6]+' '+k[7];}
 function cablePoints(k){const pts=[];for(let n=0;n<=20;n++){const t=n/20,u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;pts.push([a*k[0]+b*k[2]+c*k[4]+d*k[6],a*k[1]+b*k[3]+c*k[5]+d*k[7]]);}return pts;}

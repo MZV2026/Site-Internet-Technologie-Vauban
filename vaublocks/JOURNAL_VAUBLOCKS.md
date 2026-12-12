@@ -617,3 +617,13 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Contrôleur + 2 moteurs** : nouveau module composé du contrôleur I2C et de deux moteurs à courant continu branchés sur les borniers A (A1, A2) et B (B1, B2) par des fils rouge et noir. Il utilise les mêmes blocs que le contrôleur seul ; un seul contrôleur possible (adresse 0x14), seul ou avec moteurs. **Moteurs supposés** : moteurs « TT » jaunes à réducteur (70 × 22,5 × 18,8 mm, axe double) — référence à confirmer. Le bornier d'alimentation (VM / GND) reste à relier à des piles (non dessinées).
 - Tests : générateur 27/27 ; navigateur : tous les contrôles précédents conformes, plus Nano (8 connecteurs, 0 croisement avec 6 modules dont RFID et moteurs, en-tête du code, refus d'une DEL sur A6, enregistrement de la carte), micro:bit en préparation, retour à l'Uno avec ports conservés ; Maquette Designer conforme ; aucune erreur JavaScript. Non testé sur carte.
 - Version : `?v=20261212e`.
+
+## 12 décembre 2026 — Contrôleur de moteurs : LiPo 2S, bornier retourné, trois modèles de moteurs
+
+- **Retours de l'enseignant** : le bornier d'alimentation du contrôleur est dans l'autre sens ; alimentation par une **LiPo 2S** ; plusieurs modèles de moteurs utilisés (TT, FIT0564, WT751).
+- Bornier Power In : VM en haut, GND en bas (interprétation « dans l'autre sens » = ordre des bornes inversé, **à confirmer**).
+- Les ensembles composés montrent maintenant la **batterie LiPo 2S (7,4 V)** au-dessus du contrôleur, reliée à VM (fil rouge) et GND (fil noir), avec sa prise d'équilibrage ; taille dessinée indicative (52 × 27 mm) en attendant le modèle.
+- **Trois modules** dans « actionneurs › Mouvement » : « Contrôleur + 2 moteurs TT », « Contrôleur + 2 motoréducteurs FIT0564 » (49 × 12 × 15,5 mm, axe Ø 3 × 10 mm, Gotronic) et « Contrôleur + 2 motoréducteurs WT751 » (Ø 25 × 54 mm, axe Ø 4 × 10 mm, Gotronic). Moteurs reliés aux borniers A et B ; mêmes blocs que le contrôleur ; un seul contrôleur par montage.
+- Code : le connecteur Grove d'un dessin composé peut ne pas être au milieu (`plugY`), pour que le câble arrive bien sur la fiche du contrôleur dans toutes les positions.
+- **micro:bit V2** : shield **BitMaker V2** (6 connecteurs Grove : P0/P1, P1/P2, P2/P12, P8/P14, P15/P16, I2C ; 4 DEL RVB) et programmation **MakeCode** notés dans les ressources ; adaptation de l'environnement prévue plus tard.
+- Tests : 0 croisement pour chaque modèle (Uno et Nano), tous les contrôles précédents conformes, générateur 27/27, aucune erreur JavaScript. Version `?v=20261212f`.
