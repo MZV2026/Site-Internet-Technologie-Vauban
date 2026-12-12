@@ -1,3 +1,5 @@
 # 3e — séquences
 
-Aucune séquence pour l'instant. Pour en ajouter une, voir `activites/LISEZMOI.md`.
+- `programmer-un-robot/` : séquence 3 « Programmer un robot » (robot mBot).
+
+Pour ajouter une séquence, voir `activites/LISEZMOI.md`.

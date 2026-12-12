@@ -140,3 +140,12 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 
 - Titre choisi par l'enseignant (mélange de « Mes séquences » et de « en cours »), à la place de « Mes activités ».
 - Modifié : tuile de l'accueil (« MES SÉQUENCES EN COURS », sous-titre « Fiches d'activité et ressources de ton niveau »), titre et onglet de la page, fils d'Ariane des pages de séquence, LISEZMOI. L'adresse reste `activites/` (aucun lien cassé).
+
+## 12 décembre 2026 — 3e : séquence « Programmer un robot » (mBot)
+
+- **Demande de l'enseignant** : intégrer en 3e la séquence 3 « Programmer un robot », sur le même modèle que les séquences de 4e.
+- **`activites/sequences.js`** : nouvelle séquence `programmer-un-robot` (3e, « Séquence 3 », en binômes ; identité bleu nuit #163b5c, accent jaune #f6c200, motif circuit, nouvelle icône robot). Activité 1 « Découvrir le robot mBot » : fiche d'activité (PDF) et 5 ressources (application, notice mBot de l'académie de Bordeaux, Pearltrees de l'activité, vidéo de présentation, mBlock en ligne).
+- **`activites/activites.js`** : icône `robot` ajoutée ; scripts appelés en `?v=2` dans `activites/index.html` et `activites/sequence.html` pour forcer la mise à jour.
+- **Dossier `activites/3e/programmer-un-robot/activite-1-decouvrir-mbot/`** : `fiche-activite-1.pdf` (fiche élève, 2 pages) et `decouvrir-robot-mbot.html` (application en 4 étapes : vue éclatée et classement par fonction, animation du capteur à ultrasons avec mode continu, animation du module de suivi de ligne, construction de la chaîne fonctionnelle avec vérification et impression A4 paysage ; correction avec `?prof`), avec un `LISEZMOI.md`. Le diaporama de l'enseignant (corrections) n'est pas publié.
+- **Vérifié** (Chrome, fichiers locaux) : niveau 3e et carte de la séquence, page de séquence (1366 px et 390 px), liens internes de la fiche et de l'application, retour de l'application vers la séquence, aucune erreur JavaScript. Liens externes non ouverts.
+

@@ -9,7 +9,8 @@
     goutte: '<path d="M32 6C24 19 16 28 16 39a16 16 0 0 0 32 0C48 28 40 19 32 6z"/><path d="M24 40a8 8 0 0 0 8 8"/>',
     musee: '<path d="M8 24 32 10l24 14M10 24h44M14 28v20M24 28v20M40 28v20M50 28v20M8 52h48M6 57h52"/>',
     engrenage: '<circle cx="32" cy="32" r="9"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7"/>',
-    puce: '<rect x="16" y="16" width="32" height="32" rx="4"/><path d="M24 8v8M32 8v8M40 8v8M24 48v8M32 48v8M40 48v8M8 24h8M8 32h8M8 40h8M48 24h8M48 32h8M48 40h8"/>'
+    puce: '<rect x="16" y="16" width="32" height="32" rx="4"/><path d="M24 8v8M32 8v8M40 8v8M24 48v8M32 48v8M40 48v8M8 24h8M8 32h8M8 40h8M48 24h8M48 32h8M48 40h8"/>',
+    robot: '<rect x="12" y="18" width="40" height="30" rx="7"/><path d="M32 18V9M27 9h10"/><circle cx="24" cy="31" r="5"/><circle cx="40" cy="31" r="5"/><path d="M25 42h14M6 26v14M58 26v14"/><circle cx="20" cy="54" r="4"/><circle cx="44" cy="54" r="4"/>'
   };
   const icone = (k, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 64 64" aria-hidden="true">' + (ICONES[k] || ICONES.engrenage) + '</svg>';
 

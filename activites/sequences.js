@@ -14,7 +14,7 @@
               la ressource s'affiche alors « bientôt disponible ».
    Identité graphique : couleur (principale), couleur2 (accent),
    fond (teinte claire), motif (pixels | orbite | bulles | musee | circuit)
-   et icone (jeu | fusee | goutte | musee | engrenage | puce).
+   et icone (jeu | fusee | goutte | musee | engrenage | puce | robot).
    ===================================================================== */
 window.SEQUENCES = [
 
@@ -108,8 +108,28 @@ window.SEQUENCES = [
         { titre: "Musée des objets techniques", type: 'page', href: '../4e/musee-objets-techniques.html' }
       ] }
   ]
-}
+},
 
 /* ------------------------------- 3e ------------------------------- */
-/* Aucune séquence pour l'instant : copier un bloc ci-dessus avec niveau: '3e'. */
+{
+  id: 'programmer-un-robot', niveau: '3e', numero: 'Séquence 3', discipline: 'Technologie',
+  titre: "Programmer un robot",
+  problematique: "Comment programmer un robot pour qu'il se déplace de façon autonome ?",
+  duree: '', modalite: 'en binômes',
+  notions: ["Chaîne d'information et chaîne d'énergie d'un robot", "Capteurs : module à ultrasons, module de suivi de ligne", "Des grandeurs physiques aux données d'un programme", "Programmation par blocs (mBlock)"],
+  couleur: '#163b5c', couleur2: '#f6c200', fond: '#e8f3fc', motif: 'circuit', icone: 'robot',
+  dossier: '3e/programmer-un-robot/',
+  activites: [
+    { titre: "Découvrir le robot mBot", dossier: 'activite-1-decouvrir-mbot/',
+      resume: "Tester les modes du robot, comprendre comment il détecte les obstacles et suit une ligne, puis construire sa chaîne fonctionnelle.",
+      fiche: { titre: "Fiche d'activité 1", type: 'fiche', href: '3e/programmer-un-robot/activite-1-decouvrir-mbot/fiche-activite-1.pdf' },
+      ressources: [
+        { titre: "Application : les éléments, les capteurs et la chaîne fonctionnelle du mBot", type: 'page', href: '3e/programmer-un-robot/activite-1-decouvrir-mbot/decouvrir-robot-mbot.html' },
+        { titre: "Notice d'utilisation du mBot", type: 'pdf', href: 'https://ent2d.ac-bordeaux.fr/disciplines/sti-college/wp-content/uploads/sites/63/2022/11/Notice-dutilisation-mBot-V1.pdf' },
+        { titre: "Ressources de l'activité (Pearltrees)", type: 'page', href: 'https://www.pearltrees.com/mzampieri/activite-1/id23420299' },
+        { titre: "Vidéo de présentation", type: 'video', href: 'https://www.youtube.com/watch?v=M_JHzd2nApQ' },
+        { titre: "mBlock (programmer le robot)", type: 'logiciel', href: 'https://ide.mblock.cc/' }
+      ] }
+  ]
+}
 ];
