@@ -542,3 +542,17 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Bouton ⛶ dans la barre de la scène** : la scène occupe toute la fenêtre (fond sombre, proportions 4:3 conservées, la barre drapeau / stop / ouvrir / enregistrer reste en haut). Retour par le bouton 🗗 ou la touche Échap ; la taille suit la fenêtre.
 - **Lutin mBot** (robot éducatif à roues, dessin original sans logo de marque, en attendant l’icône de la fiche 3e qui n’est pas dans le dépôt) : 3 costumes — vue de dessus orientée vers la droite (pour les jeux de déplacement et de suivi de ligne), vue de face (capteur à ultrasons en « yeux »), vue de profil. Sons de départ : Pop et Moteur. 17 lutins.
 - Tests Scène conformes ; grand écran testé à 1366 × 768 (scène 929 × 697), sortie par Échap. Script `?v=20261212n`.
+
+## 12 décembre 2026 — Ouverture des projets Scratch (.sb3)
+
+- **Demande de l’enseignant** : pouvoir ouvrir des fichiers Scratch .sb3 (le format `.vaub` reste en réflexion).
+- **📂 Ouvrir** accepte maintenant `.vaub` et `.sb3`. Le zip est lu dans le navigateur, sans bibliothèque ajoutée (`DecompressionStream`), puis chaque élément est traduit :
+  - lutins (position, direction, taille, visibilité, sens de rotation, costumes avec leur **centre de rotation** Scratch, images PNG haute définition), arrière-plans, sons (y compris les WAV « IMA ADPCM » de Scratch, décodés par VAUBLOCKS car les navigateurs ne les lisent pas), variables et leurs valeurs, messages ;
+  - **≈ 80 blocs Scratch** traduits vers les blocs VAUBLOCKS (événements, mouvement, apparence, son, contrôle, capteurs, opérateurs, variables) ; « penser » devient « dire », « envoyer à tous et attendre » devient « envoyer à tous » ;
+  - les scripts de la **scène** Scratch vont dans un lutin invisible « Scène (scripts) » ;
+  - « couleur touchée » garde la couleur exacte du projet Scratch (ajoutée au menu des couleurs du projet).
+- **Blocs non pris en charge** (clones, listes, stylo, blocs personnalisés, demander/réponse, effets graphiques, extensions…) : ignorés, et la barre d’état indique lesquels, pour que l’élève ou l’enseignant sache quoi refaire.
+- Les centres de rotation et les couleurs du projet sont aussi gardés dans les fichiers `.vaub`.
+- Barre de la scène : boutons sur une seule ligne (passage à la ligne propre quand la colonne est étroite).
+- Tests : `tests/test-sb3.py` avec `tests/exemple-scratch.sb3` (fabriqué par `tests/fabrique-test-sb3.py`) : 16 blocs traduits, 3 scripts, clones signalés, le lutin avance, rebondit, compte le score en touchant le rouge, le message change l’arrière-plan ; aucune erreur. Tests Scène conformes. Script `?v=20261212p`.
+- **À vérifier** avec de vrais projets d’élèves (ex. les 4 exercices de révision 3e et Mission Labyrinthe).
