@@ -124,11 +124,8 @@ window.SEQUENCES = [
       resume: "Tester les modes du robot, comprendre comment il détecte les obstacles et suit une ligne, puis construire sa chaîne fonctionnelle.",
       fiche: { titre: "Fiche d'activité 1", type: 'fiche', href: '3e/programmer-un-robot/activite-1-decouvrir-mbot/fiche-activite-1.pdf' },
       ressources: [
-        { titre: "Application : les éléments, les capteurs et la chaîne fonctionnelle du mBot", type: 'page', href: '3e/programmer-un-robot/activite-1-decouvrir-mbot/decouvrir-robot-mbot.html' },
-        { titre: "Notice d'utilisation du mBot", type: 'pdf', href: 'https://ent2d.ac-bordeaux.fr/disciplines/sti-college/wp-content/uploads/sites/63/2022/11/Notice-dutilisation-mBot-V1.pdf' },
-        { titre: "Ressources de l'activité (Pearltrees)", type: 'page', href: 'https://www.pearltrees.com/mzampieri/activite-1/id23420299' },
         { titre: "Vidéo de présentation", type: 'video', href: 'https://www.youtube.com/watch?v=M_JHzd2nApQ' },
-        { titre: "mBlock (programmer le robot)", type: 'logiciel', href: 'https://ide.mblock.cc/' }
+        { titre: "Application : les éléments, les capteurs et la chaîne fonctionnelle du mBot", type: 'page', href: '3e/programmer-un-robot/activite-1-decouvrir-mbot/decouvrir-robot-mbot.html' }
       ] }
   ]
 }
