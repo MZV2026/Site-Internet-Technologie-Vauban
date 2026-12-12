@@ -64,7 +64,8 @@ const ON={1:'bc',2:'abged',3:'abgcd',4:'fgbc'};
 return g+'<circle cx="25.4" cy="10" r="0.55" fill="#ff3b30"/><circle cx="25.4" cy="13.8" r="0.55" fill="#ff3b30"/>';},
 mdrv:()=>{let g=pcb(60,40)+plugV(40);
 const term=(x,y,l1,l2)=>'<rect x="'+x+'" y="'+y+'" width="9" height="10" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[2.6,7.4].map(d=>'<circle cx="'+(x+4.5)+'" cy="'+(y+d)+'" r="1.9" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M'+(x+3.2)+' '+(y+d)+'h2.6" stroke="#5f666c" stroke-width="0.5"/>').join('')+'<text x="'+(x-0.8)+'" y="'+(y+3.4)+'" font-size="1.9" fill="#fff" text-anchor="end">'+l1+'</text><text x="'+(x-0.8)+'" y="'+(y+8.2)+'" font-size="1.9" fill="#fff" text-anchor="end">'+l2+'</text>';
-g+=term(17,2.5,'VM','GND')+'<text x="21.5" y="15.6" font-size="2" fill="#fff" text-anchor="middle">Power In</text>';
+// bornier Power In tourné de 90° : entrées des fils vers le bord de la carte (indication de l'enseignant)
+g+='<rect x="16.5" y="1.2" width="10" height="9" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[19.1,23.9].map(x=>'<rect x="'+(x-1.3)+'" y="0.6" width="2.6" height="1.6" rx="0.3" fill="#1b5e37"/><circle cx="'+x+'" cy="5.9" r="1.9" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M'+(x-1.3)+' 5.9h2.6" stroke="#5f666c" stroke-width="0.5"/>').join('')+'<text x="19.1" y="12.6" font-size="1.9" fill="#fff" text-anchor="middle">VM</text><text x="23.9" y="12.6" font-size="1.9" fill="#fff" text-anchor="middle">GND</text><text x="21.5" y="15.6" font-size="2" fill="#fff" text-anchor="middle">Power In</text>';
 g+=term(49,2.5,'B1','B2')+term(49,27.5,'A1','A2')+'<text x="53.5" y="16.4" font-size="1.8" fill="#fff" text-anchor="middle">Moteur B</text><text x="53.5" y="26.2" font-size="1.8" fill="#fff" text-anchor="middle">Moteur A</text>';
 [0,1,2,3].forEach(k=>{g+='<rect x="'+(56.2)+'" y="'+(17.6+k*1.3)+'" width="1" height="0.9" fill="#e0a11b"/>';});
 g+='<rect x="15" y="18" width="10" height="9" rx="0.5" fill="#26282b"/><text x="20" y="31" font-size="1.8" fill="#fff" text-anchor="middle">MCU</text><rect x="30" y="18" width="10" height="9" rx="0.5" fill="#26282b"/><text x="35" y="31" font-size="1.8" fill="#fff" text-anchor="middle">TB6612FNG</text>';
@@ -132,8 +133,9 @@ g+='<rect x="2" y="0" width="52" height="27" rx="2.5" fill="#2f5d9b" stroke="#1d
 g+='<text x="28" y="13.4" font-size="3.6" fill="#fff" text-anchor="middle" font-weight="700">LiPo 2S</text><text x="28" y="18.6" font-size="2.5" fill="#d7e6fb" text-anchor="middle">7,4 V · alimente les moteurs</text><text x="28" y="23.2" font-size="1.8" fill="#a9c4ea" text-anchor="middle">taille indicative</text>';
 g+='<rect x="44" y="27" width="6" height="3" rx="0.6" fill="#f3f3f3" stroke="#999" stroke-width="0.3"/><text x="47" y="33.2" font-size="1.5" fill="#77716c" text-anchor="middle">équilibrage</text>';
 const wire=(x1,y1,x2,y2,c,k)=>{const d=k===undefined?'M'+x1+' '+y1+'C'+(x1+7)+' '+y1+' '+(x2-7)+' '+y2+' '+x2+' '+y2:'M'+x1+' '+y1+'C'+(x1+k)+' '+(y1+8)+' '+(x2-7)+' '+y2+' '+x2+' '+y2;return '<path d="'+d+'" stroke="#2a2a2a" stroke-width="1.05" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="0.75" fill="none" stroke-linecap="round"/>';};
-// bornier Power In : VM (y = 36 + 5,1), GND (y = 36 + 9,9), vis à x = 21,5
-g+=wire(12,27,19.3,DY+5.1,'#d32f2f',-2)+wire(16,27,19.3,DY+9.9,'#1b1b1b',-2);
+// fils de la LiPo entrant par le bord de la carte dans le bornier (VM rouge, GND noir)
+const vw=(x1,x2,c)=>{const d='M'+x1+' 27C'+x1+' '+(DY-3)+' '+x2+' '+(DY-6)+' '+x2+' '+(DY+1.2);return '<path d="'+d+'" stroke="#2a2a2a" stroke-width="1.05" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="0.75" fill="none" stroke-linecap="round"/>';};
+g+=vw(14,19.1,'#d32f2f')+vw(18,23.9,'#1b1b1b');
 // moteurs : bornes côté contrôleur (x = 72)
 const motor=(y0,lab)=>{let m='<g transform="translate(72 '+y0+')">',t1,t2;
  if(kind==='tt'){m+='<rect x="0" y="1.85" width="25" height="18.8" rx="2.5" fill="#c3c8cd" stroke="#7d848b" stroke-width="0.4"/><path d="M4 1.85v18.8M21 1.85v18.8" stroke="#a3a9af" stroke-width="0.5"/>';

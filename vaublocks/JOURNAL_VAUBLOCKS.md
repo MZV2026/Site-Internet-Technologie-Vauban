@@ -627,3 +627,9 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - Code : le connecteur Grove d'un dessin composé peut ne pas être au milieu (`plugY`), pour que le câble arrive bien sur la fiche du contrôleur dans toutes les positions.
 - **micro:bit V2** : shield **BitMaker V2** (6 connecteurs Grove : P0/P1, P1/P2, P2/P12, P8/P14, P15/P16, I2C ; 4 DEL RVB) et programmation **MakeCode** notés dans les ressources ; adaptation de l'environnement prévue plus tard.
 - Tests : 0 croisement pour chaque modèle (Uno et Nano), tous les contrôles précédents conformes, générateur 27/27, aucune erreur JavaScript. Version `?v=20261212f`.
+
+## 12 décembre 2026 — Bornier Power In tourné vers le bord de la carte
+
+- **Précision de l'enseignant** : « dans l'autre sens » signifiait le bornier tourné de 90°, entrées des fils vers le bord de la carte.
+- Bornier Power In redessiné : vis côte à côte (VM à gauche, GND à droite sur la carte non tournée), ouvertures des fils vers le bord ; les fils de la LiPo arrivent par le bord. Ordre VM / GND **à confirmer** sur la carte réelle.
+- Caractéristiques de la LiPo 2S demandées (message incomplet). Version `?v=20261212g` ; 0 croisement pour les trois modèles.
