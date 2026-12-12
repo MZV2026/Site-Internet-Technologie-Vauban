@@ -17,6 +17,44 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 6. Dimensions des modules Grove : d'abord la fiche produit Gotronic, sinon le wiki Seeed Studio (système Grove). Liste des sources : `vaublocks/conception/RESSOURCES.md`.
 
 
+## Mode Scène — ce qui n’est pas encore pris en charge (liste à tenir à jour)
+
+*Mise à jour : 12 décembre 2026. Quand un élément est développé, le retirer de cette liste et le noter dans l’entrée datée correspondante.*
+
+### Ouverture des projets Scratch (.sb3) : blocs ignorés à l’ouverture
+Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donne la liste pour chaque projet. Les scripts qui commencent par un de ces blocs sont ignorés en entier.
+
+| Famille Scratch | Blocs concernés |
+|---|---|
+| Clones | créer un clone de…, quand je commence comme un clone, supprimer ce clone |
+| Listes | tous les blocs de listes (ajouter, supprimer, insérer, remplacer, élément, longueur, contient, montrer / cacher la liste) |
+| Mes blocs | blocs personnalisés (définir…, appel du bloc) |
+| Capteurs | demander … et attendre, réponse, … de (propriété d’un autre lutin), date et heure, jours depuis 2000, volume sonore du micro, nom d’utilisateur, mode glissable, couleur … touche couleur … ? |
+| Événements | quand l’arrière-plan bascule sur…, quand (volume sonore / chronomètre) > … |
+| Mouvement | glisser en … secondes à (lutin / position aléatoire / pointeur) |
+| Apparence | effets graphiques (couleur, fantôme, mosaïque…), effacer les effets, avancer / reculer de … couches |
+| Son | effets sonores (hauteur, panoramique), annuler les effets |
+| Opérateurs | lettre … de …, longueur de …, … contient … ?, fonctions mathématiques (valeur absolue, racine, sin, cos, arrondi inférieur…) |
+| Extensions | stylo, musique, détection vidéo, synthèse vocale, traduction, et toutes les autres |
+
+### Blocs traduits de façon approchée
+- « penser … » devient « dire … » (bulle de parole et non de pensée).
+- « envoyer à tous … et attendre » devient « envoyer à tous … » (le script n’attend pas la fin des scripts déclenchés).
+- « stop autres scripts dans le lutin » devient « stop ce script ».
+- « aller à l’arrière-plan » (couche) devient « aller au premier plan ».
+- « (numéro / nom) du costume » et « (numéro / nom) de l’arrière-plan » donnent toujours le numéro.
+- Les variables « pour ce lutin uniquement » deviennent des variables communes à tous les lutins.
+- Les scripts de la scène Scratch sont placés dans un lutin invisible « Scène (scripts) » (VAUBLOCKS n’a pas de scripts propres à l’arrière-plan).
+- Les moniteurs de variables : toutes les variables s’affichent en haut à gauche de la scène (pas de choix « afficher / cacher », pas de curseur ni de grand affichage).
+- Projets Scratch 2 (.sb2) et projets en ligne (lien scratch.mit.edu) : non pris en charge.
+
+### Fonctions du mode Scène encore absentes (même sans Scratch)
+- Clones, listes, blocs personnalisés, stylo.
+- Scripts propres à l’arrière-plan.
+- Éditeur de dessin (costumes et arrière-plans) et éditeur de sons : on importe des images et des sons.
+- Effets graphiques et effets sonores, « demander et attendre ».
+- Lien avec la carte (joystick ou capteurs Grove qui commandent un lutin) : prévu avec le mode LIVE.
+
 ## 28 novembre 2026 — Identité visuelle et première prise en main de VAUBLOCKS
 
 - L'enseignant a testé la page publiée VAUBLOCKS : les blocs sont déplaçables et paramétrables.
@@ -556,3 +594,11 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - Barre de la scène : boutons sur une seule ligne (passage à la ligne propre quand la colonne est étroite).
 - Tests : `tests/test-sb3.py` avec `tests/exemple-scratch.sb3` (fabriqué par `tests/fabrique-test-sb3.py`) : 16 blocs traduits, 3 scripts, clones signalés, le lutin avance, rebondit, compte le score en touchant le rouge, le message change l’arrière-plan ; aucune erreur. Tests Scène conformes. Script `?v=20261212p`.
 - **À vérifier** avec de vrais projets d’élèves (ex. les 4 exercices de révision 3e et Mission Labyrinthe).
+
+## 12 décembre 2026 — Bouton grand écran dans le titre ; liste des limites
+
+- **Demande de l’enseignant** : placer l’icône du grand écran au niveau du titre « Scène », à droite ; consigner dans le journal ce qui n’est pas encore pris en charge.
+- Le bouton ⛶ est maintenant dans la barre de titre « 3 Scène », à droite. En grand écran, la barre de titre reste visible (bouton 🗗 pour revenir, ou Échap) et la scène se calcule sous la barre des boutons.
+- Nouvelle section permanente en tête du journal : **« Mode Scène — ce qui n’est pas encore pris en charge »** (blocs Scratch ignorés à l’ouverture, traductions approchées, fonctions absentes). Les noms des blocs ignorés affichés à l’ouverture d’un .sb3 sont désormais en français.
+- L’enseignant va tester l’ouverture d’un vrai fichier .sb3. Script `?v=20261212q`.
+

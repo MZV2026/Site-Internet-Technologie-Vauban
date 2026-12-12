@@ -577,7 +577,7 @@ data_setvariableto:['variables_set',{VALUE:'VALUE'},'var'],data_changevariableby
 const SB_SKIP=new Set(['data_showvariable','data_hidevariable']);
 const SB_NAMES={control_start_as_clone:'clones',control_create_clone_of:'clones',control_delete_this_clone:'clones',event_whenbackdropswitchesto:'quand l’arrière-plan change',event_whengreaterthan:'quand … > …',
 sensing_askandwait:'demander et attendre',sensing_answer:'réponse',looks_changeeffectby:'effets graphiques',looks_seteffectto:'effets graphiques',looks_cleargraphiceffects:'effets graphiques',
-looks_goforwardbackwardlayers:'couches',procedures_definition:'blocs personnalisés',procedures_call:'blocs personnalisés',sensing_of:'… de (lutin)',sensing_coloristouchingcolor:'couleur touche couleur'};
+looks_goforwardbackwardlayers:'couches',motion_glideto:'glisser vers (lutin / position aléatoire)',sensing_current:'date et heure',sensing_dayssince2000:'jours depuis 2000',sensing_loudness:'volume du micro',sensing_username:'nom d’utilisateur',sensing_setdragmode:'mode glissable',sound_changeeffectby:'effets sonores',sound_seteffectto:'effets sonores',sound_cleareffects:'effets sonores',operator_letter_of:'lettre … de …',operator_length:'longueur de …',operator_contains:'… contient … ?',operator_mathop:'fonctions mathématiques (racine, abs, sin…)',control_stop_other:'stop autres scripts',procedures_definition:'blocs personnalisés',procedures_call:'blocs personnalisés',sensing_of:'… de (lutin)',sensing_coloristouchingcolor:'couleur touche couleur'};
 function sbLabel(op){if(SB_NAMES[op])return SB_NAMES[op];if(op.startsWith('data_')&&op.includes('list'))return 'listes';if(op.startsWith('pen_'))return 'stylo';if(op.startsWith('music_'))return 'musique (extension)';if(op.startsWith('sound_')&&/effect|pitch|pan/.test(op))return 'effets sonores';return op;}
 function hexNear(h){h=String(h||'#000000');return /^#[0-9a-f]{6}$/i.test(h)?h.toLowerCase():'#000000';}
 function convertTarget(t,ctx){const B=t.blocks||{},miss=ctx.miss;
@@ -647,7 +647,7 @@ cur=spr(d.current)?d.current:project.sprites[0].id;values=d.values||{};loadAll()
 
 // ---------- styles du mode Scène ----------
 const CSS=`
-#scenePanel.sc-full{position:fixed;inset:0;z-index:950;border-radius:0;margin:0;display:flex;flex-direction:column;background:#1f1a17}#scenePanel.sc-full>h2{display:none}
+#scenePanel.sc-full{position:fixed;inset:0;z-index:950;border-radius:0;margin:0;display:flex;flex-direction:column;background:#1f1a17}#scenePanel.sc-full>h2{border-radius:0}#scenePanel>h2 .sc-fullbtn{margin-left:auto;padding:5px 10px;font-size:16px;line-height:1;background:#fff;border:1px solid #e2d9cf}#scenePanel>h2 .sc-fullbtn:hover{border-color:#008e96;color:#006a70}
 #scenePanel.sc-full .stage-bar{background:#fff}#scenePanel.sc-full .stage{margin:12px auto;aspect-ratio:auto;box-shadow:0 8px 30px rgba(0,0,0,.45)}.stage-bar .sc-fullbtn{padding:6px 10px;font-size:16px;line-height:1}
 #stage canvas{display:block;width:100%;height:100%;cursor:default;outline:none;background:#fff}
 .stage-bar{flex-wrap:wrap;row-gap:6px}.stage-bar button{white-space:nowrap}.stage-bar .sc-io{margin-left:auto}
@@ -685,7 +685,7 @@ ui.flag=o.flag;ui.xy=o.xy;
 // grand écran : la scène occupe toute la fenêtre (bouton ⛶ ou touche Échap pour revenir)
 if(o.full){const panel=ui.stage.closest('.panel');o.full.onclick=()=>toggleFull();document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('sc-full'))toggleFull(false);});
 window.addEventListener('resize',()=>{if(panel.classList.contains('sc-full'))sizeFull();});
-function sizeFull(){const bar=panel.querySelector('.stage-bar'),h=window.innerHeight-(bar?bar.offsetHeight:50)-24,w=window.innerWidth-24,k=Math.min(w/W,h/H);ui.stage.style.width=Math.floor(W*k)+'px';ui.stage.style.height=Math.floor(H*k)+'px';}
+function sizeFull(){ui.stage.style.width='10px';ui.stage.style.height='10px';const h=window.innerHeight-ui.stage.getBoundingClientRect().top-12,w=window.innerWidth-24,k=Math.min(w/W,h/H);ui.stage.style.width=Math.floor(W*k)+'px';ui.stage.style.height=Math.floor(H*k)+'px';}
 function toggleFull(on){on=on===undefined?!panel.classList.contains('sc-full'):on;panel.classList.toggle('sc-full',on);document.body.classList.toggle('ws-lock',on);o.full.textContent=on?'🗗':'⛶';o.full.title=on?'Quitter le grand écran (Échap)':'Scène en grand écran';o.full.setAttribute('aria-pressed',on);
 if(on)sizeFull();else{ui.stage.style.width='';ui.stage.style.height='';}ui.cv.focus();}}ui.body=o.panel;ui.file=document.createElement('input');ui.file.type='file';ui.file.accept='image/png,image/jpeg,image/gif,image/svg+xml,image/webp';ui.file.hidden=true;document.body.appendChild(ui.file);
 ui.file.addEventListener('change',()=>importFile(ui.file.dataset.kind,ui.file.files[0]));
