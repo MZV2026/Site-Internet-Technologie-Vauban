@@ -115,7 +115,7 @@ window.SEQUENCES = [
   id: 'programmer-un-robot', niveau: '3e', numero: 'Séquence 3', discipline: 'Technologie',
   titre: "Programmer un robot",
   problematique: "Comment programmer un robot pour qu'il se déplace de façon autonome ?",
-  duree: '', modalite: 'en binômes',
+  duree: '6 h', modalite: 'en binômes',
   notions: ["Chaîne d'information et chaîne d'énergie d'un robot", "Capteurs : module à ultrasons, module de suivi de ligne", "Des grandeurs physiques aux données d'un programme", "Programmation par blocs (mBlock)"],
   couleur: '#163b5c', couleur2: '#f6c200', fond: '#e8f3fc', motif: 'circuit', icone: 'robot',
   dossier: '3e/programmer-un-robot/',
