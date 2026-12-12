@@ -207,6 +207,7 @@ with sync_playwright() as p:
     res["Nano : connecteurs"] = pg.evaluate("Object.keys(VB_TEST.conn()).join(' ')")
     pg.evaluate("""()=>{const A=VB_TEST.addInst;A('light','A0');A('pot','A2');A('button','D2');A('led','D4');A('rfid','D6');A('mdrvm','I2C');VB_TEST.refreshAll();}""")
     res["Nano : croisements (6 modules dont RFID et moteurs)"] = pg.get_attribute("#wiring svg", "data-crossings")
+    res["RFID : blocs proposés"] = pg.evaluate("()=>JSON.stringify(window.__toolbox||'').match(/vb_rfid_[a-z]+/g)")
     res["Nano : en-tête du code"] = pg.locator("#code").inner_text().split("\n")[1]
     res["Nano : DEL sur A6 refusée"] = pg.evaluate("()=>{const i=VB_TEST.insts().find(x=>x.type==='led');return 1}") and (pg.click('[data-mod="'+pg.evaluate("VB_TEST.insts().find(x=>x.type==='led').uid")+'"]') or pg.click('[data-conn="A6"]') or pg.locator("#wiringMsg").inner_text())
     res["Nano : enregistrement"] = pg.evaluate("VB_TEST.projData().carte")

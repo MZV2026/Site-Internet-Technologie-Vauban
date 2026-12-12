@@ -23,11 +23,11 @@ mdrv:{name:'Contrôleur de 2 moteurs (I²C)',ref:'108020103',kind:'I',w:60,h:40,
 relayp:{name:'Relais + pompe PM3V',ref:'103020005 + PM3V',kind:'D',w:116,h:72,dir:'out',cat:'Actionneurs Grove',blocksOf:'relay',noLib:true},
 // contrôleur I²C + LiPo 2S sur le bornier Power In + deux moteurs CC sur les borniers A et B ; trois modèles de moteurs (choix de l'enseignant)
 // plugY : position du connecteur Grove du contrôleur dans le dessin composé (le contrôleur n'est pas centré)
-mdrvm:{name:'Contrôleur + 2 moteurs TT',ref:'108020103 + 2 moteurs TT',kind:'I',w:142,h:88,plugY:56,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true},
-mdrvf:{name:'Contrôleur + 2 motoréducteurs FIT0564',ref:'108020103 + 2 × FIT0564',kind:'I',w:121,h:76,plugY:56,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true},
-mdrvw:{name:'Contrôleur + 2 motoréducteurs WT751',ref:'108020103 + 2 × WT751',kind:'I',w:136,h:83,plugY:56,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true},
+mdrvm:{name:'Contrôleur + 2 moteurs TT',ref:'108020103 + 2 moteurs TT',kind:'I',w:142,h:94,plugY:62,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true},
+mdrvf:{name:'Contrôleur + 2 motoréducteurs FIT0564',ref:'108020103 + 2 × FIT0564',kind:'I',w:121,h:82,plugY:62,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true},
+mdrvw:{name:'Contrôleur + 2 motoréducteurs WT751',ref:'108020103 + 2 × WT751',kind:'I',w:136,h:89,plugY:62,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true},
 // lecteur RFID 125 kHz : carte 40 × 20 × 15 mm et antenne 43 × 33 × 3 mm (Gotronic) ; liaison série (UART, 9600 bauds) : 2 broches
-rfid:{name:'Lecteur RFID 125 kHz',ref:'113020002',kind:'D',w:89,h:33,dir:'in',cat:'Capteurs Grove',pins:2,noBlocks:true}
+rfid:{name:'Lecteur RFID 125 kHz',ref:'113020002',kind:'D',w:89,h:33,dir:'in',cat:'Capteurs Grove',pins:2,noPinMode:true}
 };
 // servomoteurs (vue de dessus, cotes Gotronic) : prise JR + câble adaptateur Grove au bout du cordon ; corps DF9GMS 22 × 12,5 mm, FS90R 23 × 12 mm, pattes de fixation (32 mm)
 // charte : servomoteur 180° = corps bleu, palonnier à un bras et graduations ; rotation continue = corps noir, roue et flèche circulaire orange
@@ -126,16 +126,16 @@ return g;}
 
 // contrôleur I²C + batterie LiPo 2S + deux moteurs (vue de dessus, 1 unité = 1 mm)
 // moteurs : TT jaune à réducteur (cotes usuelles 70 × 22,5 × 18,8, axe double 37,5) ; FIT0564 (Gotronic : 49 × 12 × 15,5 mm, axe Ø 3 × 10 mm à méplat) ;
-// WT751 (Gotronic : Ø 25 × 54 mm, axe Ø 4 × 10 mm à méplat). LiPo 2S 7,4 V : taille indicative (modèle à préciser).
-function drvMotors(kind){const DY=36;let g='<g transform="translate(0 '+DY+')">'+DRAW.mdrv()+'</g>';
-// batterie LiPo 2S au-dessus du contrôleur, reliée au bornier Power In (VM rouge, GND noir)
-g+='<rect x="2" y="0" width="52" height="27" rx="2.5" fill="#2f5d9b" stroke="#1d3e6b" stroke-width="0.45"/><rect x="2" y="0" width="52" height="5" rx="2" fill="#3c71b8"/>';
-g+='<text x="28" y="13.4" font-size="3.6" fill="#fff" text-anchor="middle" font-weight="700">LiPo 2S</text><text x="28" y="18.6" font-size="2.5" fill="#d7e6fb" text-anchor="middle">7,4 V · alimente les moteurs</text><text x="28" y="23.2" font-size="1.8" fill="#a9c4ea" text-anchor="middle">taille indicative</text>';
-g+='<rect x="44" y="27" width="6" height="3" rx="0.6" fill="#f3f3f3" stroke="#999" stroke-width="0.3"/><text x="47" y="33.2" font-size="1.5" fill="#77716c" text-anchor="middle">équilibrage</text>';
+// WT751 (Gotronic : Ø 25 × 54 mm, axe Ø 4 × 10 mm à méplat). LiPo 2S 7,4 V 1000 mAh (réf. VPLP009F : 67,5 × 34,6 × 12,7 mm, prise JST-RCY, équilibrage XH).
+function drvMotors(kind){const DY=42;let g='<g transform="translate(0 '+DY+')">'+DRAW.mdrv()+'</g>';
+// batterie LiPo 2S au-dessus du contrôleur, à la cote (67,5 × 34,6 mm)
+g+='<rect x="0" y="0" width="67.5" height="34.6" rx="2.5" fill="#2f5d9b" stroke="#1d3e6b" stroke-width="0.45"/><rect x="0" y="0" width="67.5" height="6" rx="2" fill="#3c71b8"/>';
+g+='<text x="38" y="16.4" font-size="4" fill="#fff" text-anchor="middle" font-weight="700">LiPo 2S · 7,4 V</text><text x="38" y="22" font-size="2.6" fill="#d7e6fb" text-anchor="middle">1000 mAh · 25C</text><text x="38" y="26.8" font-size="2.1" fill="#a9c4ea" text-anchor="middle">alimente les moteurs</text>';
+g+='<rect x="50" y="34.6" width="7" height="3.2" rx="0.6" fill="#f3f3f3" stroke="#999" stroke-width="0.3"/><text x="53.5" y="40.2" font-size="1.6" fill="#77716c" text-anchor="middle">équilibrage XH</text>';
 const wire=(x1,y1,x2,y2,c,k)=>{const d=k===undefined?'M'+x1+' '+y1+'C'+(x1+7)+' '+y1+' '+(x2-7)+' '+y2+' '+x2+' '+y2:'M'+x1+' '+y1+'C'+(x1+k)+' '+(y1+8)+' '+(x2-7)+' '+y2+' '+x2+' '+y2;return '<path d="'+d+'" stroke="#2a2a2a" stroke-width="1.05" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="0.75" fill="none" stroke-linecap="round"/>';};
 // fils de la LiPo entrant par le bord de la carte dans le bornier (VM rouge, GND noir)
-const vw=(x1,x2,c)=>{const d='M'+x1+' 27C'+x1+' '+(DY-3)+' '+x2+' '+(DY-6)+' '+x2+' '+(DY+1.2);return '<path d="'+d+'" stroke="#2a2a2a" stroke-width="1.05" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="0.75" fill="none" stroke-linecap="round"/>';};
-g+=vw(14,19.1,'#d32f2f')+vw(18,23.9,'#1b1b1b');
+const vw=(x1,x2,c)=>{const d='M'+x1+' 34.6C'+x1+' '+(DY-3)+' '+x2+' '+(DY-4)+' '+x2+' '+(DY+1.2);return '<path d="'+d+'" stroke="#2a2a2a" stroke-width="1.05" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="0.75" fill="none" stroke-linecap="round"/>';};
+g+=vw(15,19.1,'#d32f2f')+vw(19,23.9,'#1b1b1b')+'<rect x="13" y="35.4" width="8" height="3" rx="0.6" fill="#c62828" stroke="#7f1d1d" stroke-width="0.3"/><text x="9" y="37.6" font-size="1.6" fill="#77716c" text-anchor="middle">JST</text>';
 // moteurs : bornes côté contrôleur (x = 72)
 const motor=(y0,lab)=>{let m='<g transform="translate(72 '+y0+')">',t1,t2;
  if(kind==='tt'){m+='<rect x="0" y="1.85" width="25" height="18.8" rx="2.5" fill="#c3c8cd" stroke="#7d848b" stroke-width="0.4"/><path d="M4 1.85v18.8M21 1.85v18.8" stroke="#a3a9af" stroke-width="0.5"/>';
@@ -149,9 +149,9 @@ const motor=(y0,lab)=>{let m='<g transform="translate(72 '+y0+')">',t1,t2;
   m+='<rect x="0" y="0" width="30" height="25" rx="3" fill="#c3c8cd" stroke="#7d848b" stroke-width="0.4"/><rect x="30" y="0" width="24" height="25" rx="1.5" fill="#9aa1a8" stroke="#666d74" stroke-width="0.4"/><path d="M36 0v25M42 0v25M48 0v25" stroke="#7f868d" stroke-width="0.45"/>';
   m+='<rect x="54" y="10.5" width="10" height="4" rx="0.6" fill="#e8eaec" stroke="#8a9096" stroke-width="0.3"/><text x="15" y="13.6" font-size="2.4" fill="#4b5157" text-anchor="middle">WT751</text><text x="42" y="13.6" font-size="2.4" fill="#fff" text-anchor="middle" font-weight="700">'+lab+'</text>';t1=8.5;t2=16.5;}
  m+='<rect x="-2.6" y="'+(t1-1.1)+'" width="3" height="2.2" rx="0.4" fill="#c9a227"/><rect x="-2.6" y="'+(t2-1.1)+'" width="3" height="2.2" rx="0.4" fill="#c9a227"/></g>';return {m,t1:y0+t1,t2:y0+t2};};
-const Y=kind==='tt'?[20,57.5]:kind==='fit'?[DY+1.5,DY+26.5]:[DY-6,DY+21];
+const Y=kind==='tt'?[26,63.5]:kind==='fit'?[DY+1.5,DY+26.5]:[DY-6,DY+21];
 const mb=motor(Y[0],'Moteur B'),ma=motor(Y[1],'Moteur A');g+=mb.m+ma.m;
-// borniers B1/B2 (y = 36 + 5,1 / 9,9) et A1/A2 (y = 36 + 30,1 / 34,9), vis à x = 53,5
+// borniers B1/B2 (y = DY + 5,1 / 9,9) et A1/A2 (y = DY + 30,1 / 34,9), vis à x = 53,5
 g+=wire(56,DY+5.1,69.4,mb.t1,'#d32f2f')+wire(56,DY+9.9,69.4,mb.t2,'#1b1b1b');
 g+=wire(56,DY+30.1,69.4,ma.t1,'#d32f2f')+wire(56,DY+34.9,69.4,ma.t2,'#1b1b1b');
 return g;}

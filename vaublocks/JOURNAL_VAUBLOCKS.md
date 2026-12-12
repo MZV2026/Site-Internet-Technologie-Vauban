@@ -633,3 +633,16 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Précision de l'enseignant** : « dans l'autre sens » signifiait le bornier tourné de 90°, entrées des fils vers le bord de la carte.
 - Bornier Power In redessiné : vis côte à côte (VM à gauche, GND à droite sur la carte non tournée), ouvertures des fils vers le bord ; les fils de la LiPo arrivent par le bord. Ordre VM / GND **à confirmer** sur la carte réelle.
 - Caractéristiques de la LiPo 2S demandées (message incomplet). Version `?v=20261212g` ; 0 croisement pour les trois modèles.
+
+## 12 décembre 2026 — Blocs du lecteur RFID ; LiPo 2S à la cote
+
+- **Blocs RFID** (les 5 proposés, validés par l'enseignant), bleus comme les autres modules Grove :
+  1. « [lecteur] lit un badge : » (vrai / faux) — vrai pendant 1 seconde après le passage d'un badge ;
+  2. « numéro du badge lu par [lecteur] » (valeur) — dans une variable, celle-ci devient `unsigned long` (le numéro ne tient pas dans un `int` de l'Uno) ;
+  3. « [lecteur] lit le badge n° [0012345678] » (vrai / faux) — numéro tapé par l'élève, au format imprimé sur le badge (10 chiffres, ou « 188,57934 ») ; zéros de tête retirés dans le code (sinon C++ lirait de l'octal) ; numéro incorrect signalé en tête du code ;
+  4. « [lecteur] lit un badge de la liste [n° ; n°] » (vrai / faux) — numéros séparés par des points-virgules, sans passer par les listes de la librairie Variables ;
+  5. « afficher sur le moniteur série le numéro du badge lu par [lecteur] » — écrit chaque nouveau badge (9600 bauds), pour découvrir le numéro de ses badges.
+- **Code** : `SoftwareSerial` (fournie avec l'IDE, rien à installer) sur Dn (données du lecteur) et Dn+1 ; structure `LecteurRFID` et fonctions `lireRFID`, `badgePresent`, `numeroBadge`, `afficherBadge` ajoutées seulement si les blocs sont utilisés ; `Serial.begin(9600)` ajouté si le bloc d'affichage est utilisé ; pas de `pinMode` sur les broches du lecteur. Avertissement si deux lecteurs (une seule liaison série logicielle écoute à la fois).
+- **Déduit, à vérifier avec un vrai badge** : correspondance entre la trame du lecteur (0x02 + 10 caractères hexadécimaux + 2 de contrôle + 0x03) et le numéro imprimé sur le badge (8 derniers caractères en décimal).
+- **LiPo 2S** : modèle donné par l'enseignant (7,4 V 1000 mAh 25C, réf. VPLP009F, 67,5 × 34,6 × 12,7 mm, prise JST-RCY, équilibrage XH) dessiné à la cote ; fils rouge et noir qui descendent dans le bornier Power In tourné vers le bord (rotation faite juste avant dans une autre session) ; contrôleur décalé vers le bas dans les trois ensembles « contrôleur + 2 moteurs ».
+- Tests : générateur 28/28 (cas 28 RFID), code RFID compilé sans erreur (g++ avec bibliothèques simulées) ; navigateur : 5 blocs RFID proposés quand le lecteur est dans le montage, 0 croisement pour les trois ensembles moteurs, tous les contrôles précédents conformes, aucune erreur JavaScript. Non testé sur carte. Version `?v=20261212g`.

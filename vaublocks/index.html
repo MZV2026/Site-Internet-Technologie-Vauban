@@ -211,12 +211,17 @@ disp4:[['vb_disp_num','🔢 afficher sur','stmt','Affiche un nombre entier de 0 
 mdrv:[['vb_motor_run','⚙ faire tourner','stmt','Fait tourner un moteur (ou les deux) branché sur le contrôleur, dans le sens choisi, à la vitesse choisie (0 à 100 %). Sur un robot, les deux moteurs sont montés face à face : pour avancer, il faut parfois inverser le sens de l\'un d\'eux.',{motor:true,dir:[['en avant','F'],['en arrière','R']],input:'SPEED',label:'à',suffix:'% de vitesse',shadow:75}],
 ['vb_motor_stop','⚙ arrêter','stmt','Coupe l\'alimentation du moteur : il s\'arrête en roue libre.',{motor:true}],
 ['vb_motor_brake','⚙ freiner','stmt','Freine le moteur : il s\'arrête net et reste bloqué.',{motor:true}]],
+rfid:[['vb_rfid_present','lit un badge :','Boolean','Vrai pendant 1 seconde après le passage d\'un badge devant l\'antenne (7 cm maximum).'],
+['vb_rfid_num','numéro du badge lu par','Number','Numéro du dernier badge lu (celui qui est imprimé sur le badge). 0 si aucun badge n\'a encore été lu.'],
+['vb_rfid_is','lit le badge n°','Boolean','Vrai quand le badge présenté porte ce numéro. Tape le numéro imprimé sur le badge (exemple : 0012345678 ou 188,57934). Pour le trouver, utilise le bloc « afficher sur le moniteur série ».',{field:'BADGE',def:'0012345678'}],
+['vb_rfid_in','lit un badge de la liste','Boolean','Vrai quand le badge présenté fait partie de la liste. Sépare les numéros par un point-virgule (exemple : 0012345678 ; 0087654321).',{field:'LISTE',def:'0012345678 ; 0087654321'}],
+['vb_rfid_print','🏷 afficher sur le moniteur série le numéro du badge lu par','stmt','Écrit le numéro de chaque nouveau badge dans le moniteur série de l\'IDE Arduino (9600 bauds) : pratique pour connaître le numéro de ses badges.']],
 joy:[['vb_joy_x','position X de','Number','Position horizontale du joystick, lue sur la 1re broche du connecteur (joystick sur A0 : X sur A0). Environ 200 à 700 ; 1023 quand on appuie.'],['vb_joy_y','position Y de','Number','Position verticale du joystick, lue sur la 2e broche du connecteur (joystick sur A0 : Y sur A1). Environ 200 à 700.'],['vb_joy_pressed','bouton appuyé :','Boolean','Vrai quand on appuie sur le joystick (la position X passe à 1023).']]
 };
 Object.keys(GROVE_BLOCKS).forEach(type=>GROVE_BLOCKS[type].forEach(([bt,text,out,tip,x])=>{
 Blockly.Blocks[bt]={init(){
 const before=out==='Boolean';
-if(x){const d=this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT');
+if(x&&out==='stmt'){const d=this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT');
 if(x.level)d.appendField(new Blockly.FieldDropdown(x.level),'LEVEL');
 if(x.pos)d.appendField(new Blockly.FieldDropdown(x.pos),'POS');
 if(x.motor)d.appendField(new Blockly.FieldDropdown([['le moteur A','A'],['le moteur B','B'],['les deux moteurs','AB']]),'MOTOR');
@@ -225,6 +230,7 @@ if(x.input){this.appendValueInput(x.input).setCheck('Number').appendField(x.labe
 this.setPreviousStatement(true);this.setNextStatement(true);this.setStyle(TYPES[type].cat==='Capteurs Grove'?'capteur_blocks':'actionneur_blocks');this.setTooltip(tip);return;}
 if(before)this.appendDummyInput().appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT').appendField(text);
 else this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT');
+if(x&&x.field)this.appendDummyInput().appendField(new Blockly.FieldTextInput(x.def||''),x.field);
 if(out==='stmt'){this.setPreviousStatement(true);this.setNextStatement(true);}else this.setOutput(true,out);
 this.setStyle(TYPES[type].cat==='Capteurs Grove'?'capteur_blocks':'actionneur_blocks');this.setTooltip(tip);}};
 }));
@@ -261,10 +267,12 @@ function varOf(b){const id=b.getFieldValue('VAR'),map=ws.getVariableMap?ws.getVa
 if(!varInfo[id]){let c=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'');if(!c)c='variable';if(/^[0-9]/.test(c))c='v_'+c;if(C_RESERVED.has(c))c+='_var';
 const taken=Object.values(varInfo).map(x=>x.c);let u=c,n=2;while(taken.includes(u))u=c+'_'+n++;varInfo[id]={name,c:u,kinds:new Set(),set:false,used:false};}
 varInfo[id].used=true;return varInfo[id];}
-const BOOL_BLOCKS=['logic_compare','logic_boolean','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_joy_pressed'];
-function kindOf(b){if(!b)return 'int';if(BOOL_BLOCKS.includes(b.type))return 'bool';if(b.type==='vb_temp_read')return 'float';
+const BOOL_BLOCKS=['logic_compare','logic_boolean','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in'];
+function kindOf(b){if(!b)return 'int';if(BOOL_BLOCKS.includes(b.type))return 'bool';if(b.type==='vb_temp_read')return 'float';if(b.type==='vb_rfid_num')return 'long';
 if(b.type==='math_number')return Number.isInteger(Number(b.getFieldValue('NUM')))?'int':'float';
-if(b.type==='variables_get'){const k=varOf(b).kinds;return k.has('float')?'float':k.size===1&&k.has('bool')?'bool':'int';}return 'int';}
+if(b.type==='variables_get'){const k=varOf(b).kinds;return k.has('float')?'float':k.has('long')?'long':k.size===1&&k.has('bool')?'bool':'int';}return 'int';}
+// numéro de badge tapé par l'élève : 0012345678 (10 chiffres) ou 188,57934 (format « 2 nombres ») ; zéros de tête retirés (sinon C++ lit de l'octal)
+function badgeNum(t){t=String(t||'').trim();let m=t.match(/^(\d{1,3})\s*[,.]\s*(\d{1,5})$/);if(m)return String(+m[1]*65536+(+m[2]))+'UL';if(/^\d{1,10}$/.test(t)&&+t<=4294967295)return String(+t)+'UL';return null;}
 function isNum(v){return /^-?\d+(\.\d+)?$/.test(v);}
 function pinOf(b){const i=instOf(b.getFieldValue('INST'));if(!i){warn('Un bloc utilise un module qui n\'est pas (ou plus) dans le montage.');return null;}if(!i.port){warn('Le module « '+i.label+' » est utilisé dans le programme mais n\'est branché sur aucun connecteur.');return null;}needs[i.uid]=i;return i;}
 function valCode(b){
@@ -280,14 +288,19 @@ if(b.type==='vb_joy_x'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
 if(b.type==='vb_joy_y'){const i=pinOf(b);return i?'analogRead('+nextPin(i.port)+')':'0';}
 if(b.type==='vb_joy_pressed'){const i=pinOf(b);return i?'(analogRead('+i.port+') >= 1000)':'false';}
 if(b.type==='vb_ultra_cm'){const i=pinOf(b);return i?'telemetre_'+digitalPin(i.port)+'.MeasureInCentimeters()':'0';}
+if(b.type==='vb_rfid_present'){const i=pinOf(b);if(!i)return 'false';needs.rfid=true;return 'badgePresent(rfid_'+digitalPin(i.port)+')';}
+if(b.type==='vb_rfid_num'){const i=pinOf(b);if(!i)return '0';needs.rfid=true;return 'numeroBadge(rfid_'+digitalPin(i.port)+')';}
+if(b.type==='vb_rfid_is'){const i=pinOf(b);if(!i)return 'false';needs.rfid=true;const n=badgeNum(b.getFieldValue('BADGE'));if(!n){warn('Numéro de badge incorrect : « '+b.getFieldValue('BADGE')+' » (exemple attendu : 0012345678 ou 188,57934).');return 'false';}return '(badgePresent(rfid_'+digitalPin(i.port)+') && numeroBadge(rfid_'+digitalPin(i.port)+') == '+n+')';}
+if(b.type==='vb_rfid_in'){const i=pinOf(b);if(!i)return 'false';needs.rfid=true;const raw=String(b.getFieldValue('LISTE')||'').split(/[;\n]+/).map(x=>x.trim()).filter(Boolean),L=raw.map(badgeNum);if(!L.length||L.some(x=>!x)){warn('Liste de badges incorrecte : « '+b.getFieldValue('LISTE')+' » (numéros séparés par des points-virgules).');return 'false';}const r='rfid_'+digitalPin(i.port);return '(badgePresent('+r+') && ('+L.map(n=>'numeroBadge('+r+') == '+n).join(' || ')+'))';}
 warn('Le bloc « '+b.type+' » n\'est pas encore traduit en code.');return '0';
 }
 function cond(b){
 if(!b){warn('Un bloc « si » n\'a pas de condition : sa partie « faire » ne s\'exécutera jamais.');return 'false';}
-const c=valCode(b);return (b.type==='logic_compare'||/^\((digitalRead|analogRead)/.test(c))&&c.startsWith('(')&&c.endsWith(')')?c.slice(1,-1):c;
+const c=valCode(b);return (b.type==='logic_compare'||/^\((digitalRead|analogRead|badgePresent)/.test(c))&&c.startsWith('(')&&c.endsWith(')')?c.slice(1,-1):c;
 }
 function chain(b,ind){let s='';while(b){s+=codeBlock(b,ind);b=b.getNextBlock();}return s;}
 function codeBlock(b,ind){
+if(b.type==='vb_rfid_print'){const i=pinOf(b);if(!i)return ind+'// lecteur RFID non branché\n';needs.rfid=true;needs.serial=true;return ind+'afficherBadge(rfid_'+digitalPin(i.port)+');\n';}
 if(['vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off'].includes(b.type)){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(/_on$/.test(b.type)?'HIGH':'LOW')+');\n':ind+'// module non branché\n';}
 if(['vb_disp_num','vb_disp_pos','vb_disp_two','vb_disp_clear','vb_disp_bright'].includes(b.type)){const i=pinOf(b);if(!i)return ind+'// afficheur non branché\n';const a='afficheur_'+digitalPin(i.port);
 if(b.type==='vb_disp_num'){needs.dispNum=true;return ind+'afficherNombre('+a+', '+valCode(stmt(b,'NUM'))+');\n';}
@@ -343,12 +356,21 @@ if(disps.length){head+='#include "TM1637.h"  // bibliothèque Seeed « Grove 4-D
 if(needs.dispNum)glob+='\n// affiche un nombre entier de 0 à 9999, sans zéros inutiles à gauche\nvoid afficherNombre(TM1637 &a, long n) {\n  n = constrain(n, 0, 9999);\n  a.point(false);\n  for (int i = 3; i >= 0; i--) {\n    if (n == 0 && i < 3) a.display(i, 0x7f);  // position éteinte\n    else a.display(i, n % 10);\n    n = n / 10;\n  }\n}\n';
 if(needs.dispPos)glob+='\n// affiche un nombre sur nb chiffres à partir de la position debut (0 = chiffre de gauche), sans toucher aux autres\nvoid afficherPosition(TM1637 &a, int debut, int nb, long n) {\n  n = constrain(n, 0, nb == 2 ? 99 : 9);\n  for (int i = debut + nb - 1; i >= debut; i--) {\n    if (n == 0 && i < debut + nb - 1) a.display(i, 0x7f);  // zéro inutile éteint\n    else a.display(i, n % 10);\n    n = n / 10;\n  }\n}\n';
 if(needs.dispTwo)glob+='\n// affiche deux nombres de 0 à 99 séparés par deux points (exemple : 12:34)\nvoid afficherDeux(TM1637 &a, long g, long d) {\n  g = constrain(g, 0, 99);\n  d = constrain(d, 0, 99);\n  a.point(true);\n  a.display(0, g / 10);\n  a.display(1, g % 10);\n  a.display(2, d / 10);\n  a.display(3, d % 10);\n}\n';}
+const rfids=plugged.filter(i=>i.type==='rfid'&&needs[i.uid]);
+if(rfids.length){head+='#include <SoftwareSerial.h>  // liaison série logicielle (fournie avec l\'IDE Arduino)\n';
+glob+='\n// lecteur RFID 125 kHz : trames 0x02 + 10 caractères hexadécimaux + 2 de contrôle + 0x03 ; numéro du badge = les 8 derniers caractères hexadécimaux\nstruct LecteurRFID {\n  SoftwareSerial port;\n  char trame[13];\n  byte n;\n  unsigned long badge, temps;\n  bool nouveau;\n  LecteurRFID(byte rx, byte tx) : port(rx, tx), n(0), badge(0), temps(0), nouveau(false) {}\n};\n';
+rfids.forEach(i=>{const n=digitalPin(i.port);glob+='LecteurRFID rfid_'+n+'('+n+', '+(+n+1)+');  // '+i.label+' : D'+n+' reçoit les données du lecteur\n';init+='  rfid_'+n+'.port.begin(9600);\n';});
+glob+='void lireRFID(LecteurRFID &r) {\n  while (r.port.available()) {\n    char c = r.port.read();\n    if (c == 0x02) r.n = 0;\n    else if (c == 0x03) {\n      if (r.n >= 10) {\n        r.trame[10] = 0;\n        r.badge = strtoul(r.trame + 2, NULL, 16);\n        r.temps = millis();\n        r.nouveau = true;\n      }\n      r.n = 0;\n    }\n    else if (r.n < 12) r.trame[r.n++] = c;\n  }\n}\n';
+glob+='// vrai pendant 1 seconde après le passage d\'un badge\nbool badgePresent(LecteurRFID &r) {\n  lireRFID(r);\n  return r.temps != 0 && millis() - r.temps < 1000;\n}\nunsigned long numeroBadge(LecteurRFID &r) {\n  lireRFID(r);\n  return r.badge;\n}\n';
+if(needs.serial)glob+='// écrit le numéro de chaque nouveau badge dans le moniteur série\nvoid afficherBadge(LecteurRFID &r) {\n  lireRFID(r);\n  if (r.nouveau) {\n    r.nouveau = false;\n    Serial.print("Badge n° ");\n    Serial.println(r.badge);\n  }\n}\n';
+if(rfids.length>1)warn('Plusieurs lecteurs RFID : un seul peut écouter à la fois (liaison série logicielle).');}
+if(needs.serial)init='  Serial.begin(9600);  // moniteur série\n'+init;
 const drivers=plugged.filter(i=>blocksTypeOf(i.type)==='mdrv'&&needs[i.uid]);
 if(drivers.length){head+='#include <Wire.h>\n#include "Grove_Motor_Driver_TB6612FNG.h"  // bibliothèque Seeed Grove Motor Driver TB6612FNG à installer\n';glob+='MotorDriver moteurs;  // '+drivers[0].label+' (adresse I2C 0x14) ; moteurs alimentés par le bornier Power In (2,5 à 12 V)\n';init+='  Wire.begin();\n  moteurs.init();\n';}
 const servos=plugged.filter(i=>TYPES[i.type].servo&&needs[i.uid]);
 if(servos.length){head+='#include <Servo.h>  // bibliothèque Servo (fournie avec l\'IDE Arduino)\n';servos.forEach(i=>{const n=(i.type==='servo'?'servo_':'rotation_')+digitalPin(i.port);glob+='Servo '+n+';  // '+i.label+'\n';init+='  '+n+'.attach('+digitalPin(i.port)+');  // '+i.label+'\n';});}
 const vars=Object.values(varInfo).filter(v=>v.used);
-if(vars.length){glob+='// variables\n';vars.forEach(v=>{const t=v.kinds.has('float')?'float':v.kinds.size===1&&v.kinds.has('bool')?'bool':v.kinds.size?'int':'int';glob+=t+' '+v.c+' = '+(t==='bool'?'false':'0')+';'+(v.c!==v.name?'  // « '+v.name+' »':'')+'\n';if(!v.set)warn('La variable « '+v.name+' » est utilisée mais ne reçoit jamais de valeur : elle vaut 0.');});}
+if(vars.length){glob+='// variables\n';vars.forEach(v=>{const t=v.kinds.has('float')?'float':v.kinds.has('long')?'unsigned long':v.kinds.size===1&&v.kinds.has('bool')?'bool':v.kinds.size?'int':'int';glob+=t+' '+v.c+' = '+(t==='bool'?'false':'0')+';'+(v.c!==v.name?'  // « '+v.name+' »':'')+'\n';if(!v.set)warn('La variable « '+v.name+' » est utilisée mais ne reçoit jamais de valeur : elle vaut 0.');});}
 if(needs.tempHelper)glob+='\n// température à partir de la thermistance (formule du fabricant, Grove Temperature Sensor V1.2)\nfloat lireTemperature(int broche) {\n  int a = analogRead(broche);\n  float r = 1023.0 / a - 1.0;\n  r = 100000.0 * r;\n  return 1.0 / (log(r / 100000.0) / 4275.0 + 1.0 / 298.15) - 273.15;\n}\n';
 plugged.forEach(i=>{if(TYPES[i.type].kind==='D'&&i.type!=='ultra'&&!TYPES[i.type].servo&&!TYPES[i.type].noPinMode)init+='  pinMode('+digitalPin(i.port)+', '+(TYPES[i.type].dir==='out'?'OUTPUT':'INPUT')+');  // '+i.label+'\n';});
 const warnTxt=warnings.length?warnings.map(w=>'// ATTENTION : '+w).join('\n')+'\n\n':'';
