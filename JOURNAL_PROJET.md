@@ -151,3 +151,4 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - **Complément** : durée de la séquence « Programmer un robot » fixée à 6 h (donnée par l'enseignant) ; `sequences.js` appelé en `?v=3`.
 - **Complément** : ressources de l'activité 1 réduites à la vidéo de présentation puis à l'application (notice, Pearltrees et mBlock retirés à la demande de l'enseignant) ; `sequences.js` appelé en `?v=4`.
 - **Complément** : fiche d'activité mise à jour (tableau des compétences en 6 pt et raccourci ; renvois des parties vers les étapes de l'application et vers mBlock).
+- **Complément** : fiche d'activité remise en page (colonne des compétences élargie, problématique à écrire par l'élève, tableau 1 plus haut, vue éclatée agrandie).
