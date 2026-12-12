@@ -73,12 +73,32 @@ const roux=b=>G(276,326,140,160,'<defs>'+RG('rx','#ffb46e','#d8682a')+'</defs><p
 '<polygon points="296,330 312,376 280,370" fill="url(#rx)" stroke="#b5561f" stroke-width="3" stroke-linejoin="round"/><polygon points="384,330 400,370 368,376" fill="url(#rx)" stroke="#b5561f" stroke-width="3" stroke-linejoin="round"/><path d="M286 372 C286 352 310 344 340 344 C370 344 394 352 394 372 C394 406 366 434 340 440 C314 434 286 406 286 372 Z" fill="url(#rx)" stroke="#b5561f" stroke-width="3"/><path d="M312 404 C322 420 332 432 340 436 C348 432 358 420 368 404 C358 410 348 412 340 412 C332 412 322 410 312 404 Z" fill="#fff"/><rect x="306" y="366" width="68" height="20" rx="10" fill="#3b2a24"/><circle cx="322" cy="376" r="7" fill="#7ff5ea"/><circle cx="358" cy="376" r="7" fill="#7ff5ea"/><circle cx="340" cy="412" r="5" fill="#3b2a24"/>');
 const pixel=b=>S(96,120,'<rect x="24" y="0" width="48" height="12" fill="#c4512b"/><rect x="12" y="12" width="72" height="12" fill="#c4512b"/><rect x="12" y="24" width="72" height="36" fill="#f7c9a0"/><rect x="24" y="36" width="12" height="12" fill="#3b2a24"/><rect x="60" y="36" width="12" height="12" fill="#3b2a24"/><rect x="12" y="60" width="72" height="36" fill="#2f7d6d"/><rect x="0" y="'+(b?48:60)+'" width="12" height="24" fill="#f7c9a0"/><rect x="84" y="60" width="12" height="24" fill="#f7c9a0"/><rect x="72" y="60" width="12" height="36" fill="#24615a"/><rect x="24" y="12" width="24" height="6" fill="#e07a4a"/><rect x="60" y="48" width="24" height="12" fill="#ecb68a"/><rect x="36" y="72" width="24" height="12" fill="#f6c90e"/>'+
 (b?'<rect x="6" y="96" width="24" height="24" fill="#3b2a24"/><rect x="60" y="96" width="24" height="18" fill="#3b2a24"/>':'<rect x="12" y="96" width="24" height="24" fill="#3b2a24"/><rect x="60" y="96" width="24" height="24" fill="#3b2a24"/>'));
+// robot éducatif à roues façon mBot (dessin original, sans logo) : vue de face, de profil (vers la droite), de dessus (vers la droite)
+const mbotDefs='<defs>'+LG('mbc','#5aa2ec','#1f63b8')+LG('mbs','#f4f6f8','#a9b3bf')+RG('mbw','#4a4a4a','#141414')+'</defs>';
+const mbot=v=>v==='face'?S(110,84,mbotDefs+'<ellipse cx="55" cy="80" rx="44" ry="3.5" fill="#000" opacity=".12"/>'+
+'<rect x="4" y="40" width="16" height="38" rx="7" fill="url(#mbw)"/><rect x="90" y="40" width="16" height="38" rx="7" fill="url(#mbw)"/><rect x="8" y="50" width="8" height="18" rx="3" fill="#7d8792"/><rect x="94" y="50" width="8" height="18" rx="3" fill="#7d8792"/>'+
+'<rect x="18" y="34" width="74" height="40" rx="7" fill="url(#mbc)" stroke="#174f94" stroke-width="2"/><rect x="26" y="40" width="58" height="22" rx="3" fill="#2a3f5c" stroke="#15253a" stroke-width="1.2"/>'+
+'<circle cx="34" cy="51" r="3" fill="#ff5a4e"/><circle cx="76" cy="51" r="3" fill="#ff5a4e"/><rect x="44" y="45" width="22" height="12" rx="2" fill="#1d2b40"/><circle cx="50" cy="51" r="1.4" fill="#5cd6ff"/><circle cx="55" cy="51" r="1.4" fill="#f6c90e"/><circle cx="60" cy="51" r="1.4" fill="#7ee081"/>'+
+[24,32,78,86].map(x=>'<circle cx="'+x+'" cy="68" r="1.6" fill="#174f94"/>').join('')+
+'<rect x="30" y="8" width="50" height="22" rx="4" fill="#2f7fd8" stroke="#174f94" stroke-width="1.6"/><rect x="52" y="29" width="6" height="7" fill="#9aa5b1"/>'+
+'<circle cx="41" cy="19" r="10" fill="url(#mbs)" stroke="#8892a0" stroke-width="1.2"/><circle cx="69" cy="19" r="10" fill="url(#mbs)" stroke="#8892a0" stroke-width="1.2"/><circle cx="41" cy="19" r="6.5" fill="#3a3f46"/><circle cx="69" cy="19" r="6.5" fill="#3a3f46"/><circle cx="39" cy="17" r="2" fill="#fff" opacity=".8"/><circle cx="67" cy="17" r="2" fill="#fff" opacity=".8"/>')
+:v==='profil'?S(124,76,mbotDefs+'<ellipse cx="62" cy="72" rx="52" ry="3.5" fill="#000" opacity=".12"/>'+
+'<rect x="14" y="30" width="86" height="22" rx="5" fill="url(#mbc)" stroke="#174f94" stroke-width="2"/><rect x="22" y="22" width="60" height="9" rx="2" fill="#2a3f5c"/><circle cx="34" cy="26" r="2" fill="#ff5a4e"/><circle cx="70" cy="26" r="2" fill="#ff5a4e"/>'+
+'<rect x="98" y="24" width="8" height="26" rx="2" fill="#2f7fd8" stroke="#174f94" stroke-width="1.4"/><rect x="104" y="27" width="16" height="9" rx="3" fill="url(#mbs)" stroke="#8892a0"/><rect x="104" y="38" width="16" height="9" rx="3" fill="url(#mbs)" stroke="#8892a0"/>'+
+'<circle cx="34" cy="52" r="18" fill="url(#mbw)"/><circle cx="34" cy="52" r="9" fill="#7d8792"/><circle cx="34" cy="52" r="3" fill="#2b2b2b"/>'+[0,60,120,180,240,300].map(a=>'<circle cx="'+(34+13.5*Math.cos(a*Math.PI/180)).toFixed(1)+'" cy="'+(52+13.5*Math.sin(a*Math.PI/180)).toFixed(1)+'" r="1.6" fill="#2b2b2b"/>').join('')+
+'<rect x="84" y="52" width="6" height="8" fill="#9aa5b1"/><circle cx="87" cy="63" r="6" fill="url(#mbs)" stroke="#8892a0"/>')
+:S(110,100,mbotDefs+'<rect x="8" y="2" width="38" height="16" rx="6" fill="url(#mbw)"/><rect x="8" y="82" width="38" height="16" rx="6" fill="url(#mbw)"/>'+
+'<rect x="6" y="16" width="86" height="68" rx="9" fill="url(#mbc)" stroke="#174f94" stroke-width="2"/><rect x="16" y="26" width="58" height="48" rx="4" fill="#2a3f5c" stroke="#15253a" stroke-width="1.2"/>'+
+'<circle cx="24" cy="34" r="3" fill="#ff5a4e"/><circle cx="24" cy="66" r="3" fill="#ff5a4e"/><rect x="34" y="38" width="26" height="24" rx="2" fill="#1d2b40"/><circle cx="42" cy="50" r="1.6" fill="#5cd6ff"/><circle cx="48" cy="50" r="1.6" fill="#f6c90e"/><circle cx="54" cy="50" r="1.6" fill="#7ee081"/>'+
+'<rect x="88" y="26" width="8" height="48" rx="2" fill="#2f7fd8" stroke="#174f94" stroke-width="1.4"/><circle cx="101" cy="38" r="8" fill="url(#mbs)" stroke="#8892a0"/><circle cx="101" cy="62" r="8" fill="url(#mbs)" stroke="#8892a0"/><circle cx="101" cy="38" r="4.5" fill="#3a3f46"/><circle cx="101" cy="62" r="4.5" fill="#3a3f46"/>'+
+[14,84].map(y=>[12,40].map(x=>'<circle cx="'+x+'" cy="'+y+'" r="0" />').join('')).join(''));
 const LIB_SPRITES=[
 {name:'Vauby',sounds:['pop','fanfare'],costumes:[['Vauby-plan',vauby('a')],['Vauby-marche',vauby('b')],['Vauby-compas',vauby('c')]]},
 {name:'Margot',sounds:['pop','harpe'],costumes:[['Margot-plan',margot('a')],['Margot-marche',margot('b')],['Margot-compas',margot('c')]]},
 {name:'Léa',costumes:[['Léa',lea('a')],['Léa-marche',lea('b')],['Léa-coucou',lea('c')]]},
 {name:'Tom',costumes:[['Tom',tom('a')],['Tom-marche',tom('b')],['Tom-coucou',tom('c')]]},
 {name:'Stella',costumes:[['Stella',stella('a')],['Stella-marche',stella('b')],['Stella-coucou',stella('c')]]},
+{name:'mBot',sounds:['pop','moteur'],costumes:[['mBot-dessus',mbot('dessus')],['mBot-face',mbot('face')],['mBot-profil',mbot('profil')]]},
 {name:'Robo',costumes:[['Robo-a',robot(false)],['Robo-b',robot(true)]]},
 {name:'Drony',costumes:[['Drony-a',drony(false)],['Drony-b',drony(true)]]},
 {name:'Rovi',costumes:[['Rovi-a',rovi(false)],['Rovi-b',rovi(true)]]},
@@ -520,6 +540,8 @@ cur=spr(d.current)?d.current:project.sprites[0].id;values={};loadAll();loadCurre
 
 // ---------- styles du mode Scène ----------
 const CSS=`
+#scenePanel.sc-full{position:fixed;inset:0;z-index:950;border-radius:0;margin:0;display:flex;flex-direction:column;background:#1f1a17}#scenePanel.sc-full>h2{display:none}
+#scenePanel.sc-full .stage-bar{background:#fff}#scenePanel.sc-full .stage{margin:12px auto;aspect-ratio:auto;box-shadow:0 8px 30px rgba(0,0,0,.45)}.stage-bar .sc-fullbtn{padding:6px 10px;font-size:16px;line-height:1}
 #stage canvas{display:block;width:100%;height:100%;cursor:default;outline:none;background:#fff}
 .stage-bar .sc-running{box-shadow:0 0 0 3px #b8ebe9}.stage-bar .sc-xy{font:12px 'Fira Sans',sans-serif;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stage-bar .sc-io{display:flex;gap:6px}.stage-bar .sc-io button{padding:7px 10px;font-size:12.5px}
@@ -551,7 +573,13 @@ window.VBScene={
 init(o){ws=o.ws;statusFn=o.status||statusFn;try{defineBlocks();}catch(e){console.error(e);}project=defaultProject();cur=project.sprites[0].id;
 const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 ui.stage=o.stage;ui.stage.innerHTML='';ui.cv=document.createElement('canvas');ui.scale=2;ui.cv.width=W*ui.scale;ui.cv.height=H*ui.scale;ui.cv.tabIndex=0;ui.cv.setAttribute('aria-label','Scène');ui.stage.appendChild(ui.cv);ui.ctx=ui.cv.getContext('2d');
-ui.flag=o.flag;ui.xy=o.xy;ui.body=o.panel;ui.file=document.createElement('input');ui.file.type='file';ui.file.accept='image/png,image/jpeg,image/gif,image/svg+xml,image/webp';ui.file.hidden=true;document.body.appendChild(ui.file);
+ui.flag=o.flag;ui.xy=o.xy;
+// grand écran : la scène occupe toute la fenêtre (bouton ⛶ ou touche Échap pour revenir)
+if(o.full){const panel=ui.stage.closest('.panel');o.full.onclick=()=>toggleFull();document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('sc-full'))toggleFull(false);});
+window.addEventListener('resize',()=>{if(panel.classList.contains('sc-full'))sizeFull();});
+function sizeFull(){const bar=panel.querySelector('.stage-bar'),h=window.innerHeight-(bar?bar.offsetHeight:50)-24,w=window.innerWidth-24,k=Math.min(w/W,h/H);ui.stage.style.width=Math.floor(W*k)+'px';ui.stage.style.height=Math.floor(H*k)+'px';}
+function toggleFull(on){on=on===undefined?!panel.classList.contains('sc-full'):on;panel.classList.toggle('sc-full',on);document.body.classList.toggle('ws-lock',on);o.full.textContent=on?'🗗':'⛶';o.full.title=on?'Quitter le grand écran (Échap)':'Scène en grand écran';o.full.setAttribute('aria-pressed',on);
+if(on)sizeFull();else{ui.stage.style.width='';ui.stage.style.height='';}ui.cv.focus();}}ui.body=o.panel;ui.file=document.createElement('input');ui.file.type='file';ui.file.accept='image/png,image/jpeg,image/gif,image/svg+xml,image/webp';ui.file.hidden=true;document.body.appendChild(ui.file);
 ui.file.addEventListener('change',()=>importFile(ui.file.dataset.kind,ui.file.files[0]));
 const pf=document.createElement('input');pf.type='file';pf.accept='.vaub,application/json';pf.hidden=true;document.body.appendChild(pf);pf.addEventListener('change',()=>{if(pf.files[0])importProject(pf.files[0]);pf.value='';});
 o.flag.disabled=false;o.stop.disabled=false;o.flag.onclick=greenFlag;o.stop.onclick=stopAll;if(o.save)o.save.onclick=exportProject;if(o.open)o.open.onclick=()=>pf.click();

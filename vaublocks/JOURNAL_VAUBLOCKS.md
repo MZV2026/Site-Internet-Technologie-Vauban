@@ -536,3 +536,9 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - **Ouvrir** : demande de confirmation si un montage ou un programme est en cours, puis fenêtre Windows d'ouverture (`.vaublocks` ou `.json`). Le mode, les modules, les ports et les blocs sont restaurés ; les étiquettes de port des blocs se remettent à jour. Un module inconnu est ignoré et signalé ; un fichier qui n'est pas un programme VAUBLOCKS est refusé sans toucher au montage.
 - Tests (navigateur, Blockly simulé) : enregistrement → fichier `mon-programme.vaublocks` avec luminosité A0, DEL D4, buzzer D7 ; montage vidé puis fichier rouvert → mêmes modules, mêmes ports, listes synchronisées ; fichier invalide refusé ; boutons cachés en mode Scène ; aucune erreur JavaScript. **Aller-retour des blocs à vérifier avec le vrai Blockly** (en ligne).
 - Version : `index.html?v=20261212d`.
+
+## 12 décembre 2026 — Scène en grand écran ; lutin mBot
+
+- **Bouton ⛶ dans la barre de la scène** : la scène occupe toute la fenêtre (fond sombre, proportions 4:3 conservées, la barre drapeau / stop / ouvrir / enregistrer reste en haut). Retour par le bouton 🗗 ou la touche Échap ; la taille suit la fenêtre.
+- **Lutin mBot** (robot éducatif à roues, dessin original sans logo de marque, en attendant l’icône de la fiche 3e qui n’est pas dans le dépôt) : 3 costumes — vue de dessus orientée vers la droite (pour les jeux de déplacement et de suivi de ligne), vue de face (capteur à ultrasons en « yeux »), vue de profil. Sons de départ : Pop et Moteur. 17 lutins.
+- Tests Scène conformes ; grand écran testé à 1366 × 768 (scène 929 × 697), sortie par Échap. Script `?v=20261212n`.
