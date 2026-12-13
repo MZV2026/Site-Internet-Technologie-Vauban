@@ -152,3 +152,10 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - **Complément** : ressources de l'activité 1 réduites à la vidéo de présentation puis à l'application (notice, Pearltrees et mBlock retirés à la demande de l'enseignant) ; `sequences.js` appelé en `?v=4`.
 - **Complément** : fiche d'activité mise à jour (tableau des compétences en 6 pt et raccourci ; renvois des parties vers les étapes de l'application et vers mBlock).
 - **Complément** : fiche d'activité remise en page (colonne des compétences élargie, problématique à écrire par l'élève, tableau 1 plus haut, vue éclatée agrandie).
+
+## 13 décembre 2026 — 3e « Programmer un robot » : activités 2 et 3, fiches en nouvel onglet
+
+- **Activités 2 et 3 préparées** dans `activites/sequences.js` : « Suivre une ligne » (TP suivi de ligne) et « Mesurer une distance » (TP mesure de distance), fiches « bientôt disponibles » ; dossiers `activite-2-suivi-de-ligne/` et `activite-3-mesure-de-distance/` créés avec un `LISEZMOI.md`.
+- **Fiches d'activité et PDF ouverts dans un nouvel onglet** (`activites/activites.js`, toutes les séquences) ; scripts appelés en `sequences.js?v=5` et `activites.js?v=3`.
+- **Fiche de l'activité 1 mise à jour** : partie 4 sans relevé des valeurs du module (vu en activité 2), cadre de réponse agrandi pour le schéma et l'explication ; cadre de la partie 3 agrandi.
+- Vérifié (Chrome, fichiers locaux) : 3 activités affichées, fiche de l'activité 1 en nouvel onglet, aucune erreur JavaScript.

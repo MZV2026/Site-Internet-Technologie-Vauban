@@ -126,7 +126,15 @@ window.SEQUENCES = [
       ressources: [
         { titre: "Vidéo de présentation", type: 'video', href: 'https://www.youtube.com/watch?v=M_JHzd2nApQ' },
         { titre: "Application : les éléments, les capteurs et la chaîne fonctionnelle du mBot", type: 'page', href: '3e/programmer-un-robot/activite-1-decouvrir-mbot/decouvrir-robot-mbot.html' }
-      ] }
+      ] },
+    { titre: "Suivre une ligne", dossier: 'activite-2-suivi-de-ligne/',
+      resume: "TP : exploiter les valeurs du module de suivi de ligne et programmer le robot pour qu'il suive une ligne noire.",
+      fiche: { titre: "Fiche d'activité 2", type: 'fiche', href: '' },
+      ressources: [] },
+    { titre: "Mesurer une distance", dossier: 'activite-3-mesure-de-distance/',
+      resume: "TP : exploiter la distance mesurée par le module à ultrasons et programmer le robot pour qu'il évite les obstacles.",
+      fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '' },
+      ressources: [] }
   ]
 }
 ];
