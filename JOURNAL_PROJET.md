@@ -159,3 +159,4 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - **Fiches d'activité et PDF ouverts dans un nouvel onglet** (`activites/activites.js`, toutes les séquences) ; scripts appelés en `sequences.js?v=5` et `activites.js?v=3`.
 - **Fiche de l'activité 1 mise à jour** : partie 4 sans relevé des valeurs du module (vu en activité 2), cadre de réponse agrandi pour le schéma et l'explication ; cadre de la partie 3 agrandi.
 - Vérifié (Chrome, fichiers locaux) : 3 activités affichées, fiche de l'activité 1 en nouvel onglet, aucune erreur JavaScript.
+- **Complément** : fiche de l'activité 1, tableau des compétences réduit à environ 1 cm de haut (5,5 pt) au profit de la vue éclatée.
