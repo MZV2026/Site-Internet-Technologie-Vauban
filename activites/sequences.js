@@ -115,6 +115,13 @@ window.SEQUENCES = [
       fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '' },
       ressources: [
         { titre: "VAUBLOCKS (câblage virtuel de la manette)", type: 'logiciel', href: 'https://mzv2026.github.io/Site-internet/vaublocks/' }
+      ] },
+    { titre: "La galerie : présenter son jeu et voter", dossier: 'activite-4-galerie/',
+      resume: "Déposer son jeu dans la galerie, essayer les jeux des autres binômes et voter pour son préféré.",
+      fiche: { titre: "Fiche d'activité 4", type: 'fiche', href: '' },
+      ressources: [
+        { titre: "Galerie Mission Labyrinthe (jouer et voter)", type: 'page', href: '../galerie/' },
+        { titre: "Site Mission Labyrinthe (déposer son jeu)", type: 'page', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/' }
       ] }
   ]
 },

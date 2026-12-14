@@ -182,3 +182,9 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - **Cahier des charges en une image** : affiche de l'enseignant (`cahier-des-charges-en-une-image.jpg`, JPEG 1199 × 1312, 0,5 Mo) ajoutée en 2e ressource de l'activité 1 ; le PDF devient « Cahier des charges détaillé ».
 - `sequences.js?v=8`. Vérifié (Chrome, fichiers locaux) : 3 séquences en 4e, pages des deux séquences, liens de l'activité 1, aucune erreur JavaScript.
 - **Complément (14 décembre, soir)** : durées renseignées (partie 1 : environ 6 h ; partie 2 : environ 9 h) ; VAUBLOCKS ajouté en ressource des activités 2 et 3 de la partie 2 ; nouvelle maquette « Manette joystick » dans VAUBLOCKS (voir `vaublocks/JOURNAL_VAUBLOCKS.md`) ; `sequences.js?v=9`.
+
+## 15 décembre 2026 — Galerie Mission Labyrinthe (Claude)
+- Nouvelle page `galerie/index.html` (lien direct : https://mzv2026.github.io/Site-internet/galerie/) : jeux publiés regroupés par classe avec filtres, lecteur Scratch intégré (même moteur que le jeu exemple, croix tactile sur téléphone), vote « une voix par navigateur » via la fonction Supabase `galerie-vote` (30 voix par heure au plus depuis une même connexion), résultats avec rangs quand l'enseignant les rend visibles, aperçu enseignant avec `?essai=<id>`.
+- Séquence « Mission Labyrinthe 2 » : activité 4 « La galerie : présenter son jeu et voter » (`activites/sequences.js`, version 10).
+- Vérifié avec un Supabase simulé (12 vérifications) ; dépend de la PR #31 du dépôt Projet-jeu-video-4e et de sa mise en service (script SQL + fonction).
+

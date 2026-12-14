@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b1d5e">
+<title>Galerie Mission Labyrinthe · VAUBAN Espace Technologie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Asap:wght@500;600;700&family=Fira+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--c:#3b1d5e;--c2:#ffd400;--fond:#efe9f7;--ink:#2b2024;--muted:#6b5f72;--ok:#1d6e3a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--fond);color:var(--ink);font:16px/1.5 'Fira Sans',Arial,sans-serif;
+  background-image:linear-gradient(rgba(59,29,94,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(59,29,94,.06) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:1120px;margin:0 auto;padding:20px clamp(14px,3vw,28px) 48px}
+.crumb{font-size:13px;color:var(--muted);margin:4px 0 14px}.crumb a{color:var(--c);font-weight:600;text-decoration:none}
+.hero{background:var(--c);color:#fff;border-radius:26px;padding:26px clamp(18px,3vw,34px);display:flex;gap:24px;align-items:center;flex-wrap:wrap;box-shadow:0 14px 30px rgba(59,29,94,.25);
+  background-image:radial-gradient(rgba(255,212,0,.16) 2px,transparent 2px);background-size:22px 22px}
+.hero svg{width:88px;height:88px;flex:none}
+.hero h1{font:700 clamp(28px,4vw,44px)/1.05 Asap,sans-serif;margin:0 0 6px}
+.hero p{margin:0;color:#e3d8f2;max-width:640px}
+.etat{margin-top:12px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font:600 14px Asap,sans-serif}
+.etat i{width:10px;height:10px;border-radius:50%;background:#bbb}.etat.ouvert i{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.25)}
+.regles{margin:18px 0 6px;color:var(--muted);font-size:14px}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.filtre{font:600 14px Asap,sans-serif;border:2px solid var(--c);background:#fff;color:var(--c);border-radius:999px;padding:7px 16px;cursor:pointer}
+.filtre[aria-pressed="true"]{background:var(--c);color:#fff}
+h2.classe{font:700 22px Asap,sans-serif;color:var(--c);margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+h2.classe small{font:500 14px 'Fira Sans',sans-serif;color:var(--muted)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.jeu{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 16px rgba(59,29,94,.1);display:flex;flex-direction:column;border:2px solid transparent}
+.jeu.vote{border-color:var(--c2)}
+.ecranmini{aspect-ratio:4/3;background:radial-gradient(circle at 50% 40%,#4b2a78 0,#140a22 75%);display:grid;place-items:center;color:#fff;position:relative;cursor:pointer;border:0;width:100%;padding:0}
+.ecranmini svg{width:34%;opacity:.9}
+.ecranmini .play{position:absolute;bottom:10px;right:10px;background:var(--c2);color:var(--ink);font:700 14px Asap,sans-serif;border-radius:999px;padding:6px 12px}
+.jeu .corps{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.jeu h3{font:700 18px Asap,sans-serif;margin:0;color:var(--ink);word-break:break-word}
+.jeu .meta{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.voix{font:700 14px Asap,sans-serif;color:var(--c)}
+.rang{position:absolute;top:10px;left:10px;background:var(--c2);color:var(--ink);font:700 14px Asap,sans-serif;border-radius:999px;padding:4px 10px}
+.voter{margin-top:auto;font:700 15px Asap,sans-serif;border:0;border-radius:12px;padding:10px;background:var(--c);color:#fff;cursor:pointer}
+.voter:disabled{background:#d9d0e6;color:#6b5f72;cursor:default}
+.voter.fait{background:var(--c2);color:var(--ink)}
+.vide{background:#fff;border-radius:18px;padding:28px;text-align:center;color:var(--muted)}
+.bandeau{margin:16px 0;background:#fff;border-left:6px solid var(--c2);border-radius:14px;padding:12px 16px;font-size:15px}
+/* lecteur */
+.modal{position:fixed;inset:0;z-index:40;background:rgba(20,10,34,.86);display:none;align-items:center;justify-content:center;padding:14px}
+.modal.ouvert{display:flex}
+.borne{background:var(--c);border-radius:24px;padding:14px;width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.borne-tete{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;margin-bottom:10px}
+.borne-tete strong{font:700 18px Asap,sans-serif}
+.zone{display:flex;flex-direction:column;gap:12px;align-items:center;min-height:0;flex:1}
+.ecran{position:relative;aspect-ratio:4/3;width:100%;max-height:calc(100vh - 170px);border-radius:12px;overflow:hidden;background:#140a22;border:4px solid #1d0f30}
+.tactile .ecran{max-height:calc(100vh - 360px)}
+.ecran .scene{position:absolute;inset:0}
+.charge{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#e8dcf7;font:600 16px Asap,sans-serif;background:#140a22}
+.barre{width:min(260px,60%);height:10px;border-radius:10px;background:#2c1a47;overflow:hidden}.barre i{display:block;height:100%;width:0;background:var(--c2);transition:width .2s}
+.pad{display:none;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;user-select:none;-webkit-user-select:none;touch-action:none}
+.tactile .pad{display:flex}
+.croix{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,60px);gap:6px}
+.croix button,.espace{border:0;border-radius:16px;background:#5a3a86;color:#fff;font:700 24px Asap,sans-serif;box-shadow:0 5px 0 #24113d;touch-action:none;-webkit-tap-highlight-color:transparent}
+.croix button.on,.espace.on{background:var(--c2);color:var(--ink);box-shadow:0 2px 0 #b89800;transform:translateY(3px)}
+.croix .h{grid-column:2;grid-row:1}.croix .g{grid-column:1;grid-row:2}.croix .d{grid-column:3;grid-row:2}.croix .b{grid-column:2;grid-row:3}
+.croix .centre{grid-column:2;grid-row:2;border-radius:50%;background:#2c1a47;margin:12px}
+.espace{width:140px;height:60px;font-size:19px}
+.btn{font:600 14px Asap,sans-serif;border:2px solid #8a6db3;background:transparent;color:#fff;border-radius:999px;padding:7px 14px;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.12)}
+@media (orientation:landscape) and (max-height:600px){.tactile .zone{flex-direction:row}.tactile .ecran{max-height:calc(100vh - 90px);width:auto;height:calc(100vh - 90px)}.tactile .pad{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../">VAUBAN · Espace Technologie</a> · <a href="../activites/sequence.html?s=mission-labyrinthe-joystick">Mission Labyrinthe</a> · Galerie</p>
+
+<header class="hero">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#ffd400" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12H88V44"/><path d="M88 64V88H12V36"/><path d="M34 12V64H64"/><path d="M52 34H64V48"/></g><circle cx="23" cy="23" r="7" fill="#fff"/></svg>
+  <div>
+    <h1>Galerie Mission Labyrinthe</h1>
+    <p>Les jeux vidéo conçus et programmés dans Scratch par les élèves de 4e. Essayez-les, puis votez pour votre préféré !</p>
+    <span class="etat" id="etat"><i></i><span id="etatTxt">Chargement…</span></span>
+  </div>
+</header>
+<p class="regles">Une seule voix par navigateur. Le vote est ouvert à tous : élèves, professeurs, familles. Les résultats seront affichés à la clôture du vote.</p>
+<div id="bandeau"></div>
+<div class="filtres" id="filtres" role="group" aria-label="Filtrer par classe"></div>
+<main id="liste"><div class="vide">Chargement des jeux…</div></main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="titreJeu">
+  <div class="borne" id="borne">
+    <div class="borne-tete"><strong id="titreJeu">Jeu</strong><span><button class="btn" id="relancer" type="button">↻ Recommencer</button> <button class="btn" id="fermer" type="button">✕ Fermer</button></span></div>
+    <div class="zone">
+      <div class="ecran"><div class="scene" id="scene"></div><div class="charge" id="charge"><span id="chargeTxt">Chargement du jeu…</span><div class="barre"><i id="chargeBar"></i></div></div></div>
+      <div class="pad" id="pad" aria-label="Commandes tactiles">
+        <div class="croix">
+          <button class="h" data-key="ArrowUp" aria-label="Haut">▲</button><button class="g" data-key="ArrowLeft" aria-label="Gauche">◀</button>
+          <span class="centre" aria-hidden="true"></span>
+          <button class="d" data-key="ArrowRight" aria-label="Droite">▶</button><button class="b" data-key="ArrowDown" aria-label="Bas">▼</button>
+        </div>
+        <button class="espace" data-key=" " aria-label="Barre d'espace">ESPACE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const SB='https://qeokvyybzodkluwaikre.supabase.co', CLE='sb_publishable_B0w1YPP51Dw5vJDIAviN1A_tZxbOBLi';
+const MOTEUR='https://cdn.jsdelivr.net/npm/@turbowarp/scaffolding@0.4.0/dist/scaffolding-min.js';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stock={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function jeton(){let t=stock.get('ml_galerie_jeton');if(!t){t=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)}));stock.set('ml_galerie_jeton',t)}return t}
+async function api(chemin,init={}){const r=await fetch(SB+chemin,{...init,headers:{apikey:CLE,'Content-Type':'application/json',...(init.headers||{})}});if(!r.ok)throw new Error('erreur '+r.status);return r.status===204?null:r.json()}
+const LOGO='<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#ffd400" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12H88V44"/><path d="M88 64V88H12V36"/><path d="M34 12V64H64"/><path d="M52 34H64V48"/></g><circle cx="23" cy="23" r="7" fill="#fff"/></svg>';
+
+let jeux=[],reglages={},resultats=null,filtre='',monVote=stock.get('ml_galerie_vote');
+const params=new URLSearchParams(location.search),essai=params.get('essai');
+
+async function charger(){
+  try{
+    [jeux,reglages]=await Promise.all([api('/rest/v1/galerie_jeux?statut=eq.publie&select=project_id,nom,classe,fichier,depose_le&order=classe,nom'),api('/rest/v1/galerie_reglages?id=eq.1&select=vote_ouvert,resultats_visibles').then(r=>r[0]||{})]);
+    resultats=null;
+    if(reglages.resultats_visibles){const r=await api('/rest/v1/rpc/galerie_resultats',{method:'POST',body:'{}'});resultats={};r.forEach((x,k)=>{resultats[x.jeu]={voix:x.voix,rang:k+1}})}
+  }catch(e){$('liste').innerHTML='<div class="vide">La galerie n’est pas encore ouverte. Revenez bientôt !</div>';$('etatTxt').textContent='Galerie en préparation';return}
+  const et=$('etat');et.classList.toggle('ouvert',!!reglages.vote_ouvert);
+  $('etatTxt').textContent=reglages.vote_ouvert?'Vote ouvert':reglages.resultats_visibles?'Vote terminé : résultats ci-dessous':'Le vote n’est pas encore ouvert';
+  afficher();
+}
+function afficher(){
+  const classes=[...new Set(jeux.map(j=>j.classe))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+  $('filtres').innerHTML=classes.length>1?['',...classes].map(c=>'<button class="filtre" data-classe="'+esc(c)+'" aria-pressed="'+(c===filtre)+'">'+(c?esc(c):'Toutes les classes')+'</button>').join(''):'';
+  const vu=jeux.find(j=>j.project_id===monVote);
+  $('bandeau').innerHTML=vu?'<div class="bandeau">✔ Vous avez voté pour <strong>'+esc(vu.nom)+'</strong> ('+esc(vu.classe)+'). Merci !</div>':'';
+  if(!jeux.length){$('liste').innerHTML='<div class="vide">Aucun jeu publié pour le moment. Les jeux apparaîtront ici dès que les professeurs les auront validés.</div>';return}
+  let html='';
+  classes.filter(c=>!filtre||c===filtre).forEach(c=>{
+    let liste=jeux.filter(j=>j.classe===c);
+    if(resultats)liste=liste.slice().sort((a,b)=>(resultats[b.project_id]?.voix||0)-(resultats[a.project_id]?.voix||0));
+    html+='<h2 class="classe">'+esc(c)+' <small>'+liste.length+' jeu'+(liste.length>1?'x':'')+'</small></h2><div class="grille">'+liste.map(carte).join('')+'</div>';
+  });
+  $('liste').innerHTML=html;
+}
+function carte(j){
+  const r=resultats&&resultats[j.project_id],mien=monVote===j.project_id;
+  const bouton=mien?'<button class="voter fait" disabled>✔ Votre vote</button>'
+    :!reglages.vote_ouvert?'<button class="voter" disabled>'+(resultats?'Vote terminé':'Vote bientôt ouvert')+'</button>'
+    :monVote?'<button class="voter" disabled>Vous avez déjà voté</button>'
+    :'<button class="voter" data-voter="'+esc(j.project_id)+'">♥ Voter pour ce jeu</button>';
+  return '<article class="jeu'+(mien?' vote':'')+'"><button class="ecranmini" data-jouer="'+esc(j.project_id)+'" aria-label="Jouer à '+esc(j.nom)+'">'+LOGO+(r&&r.rang<=3?'<span class="rang">'+['🥇','🥈','🥉'][r.rang-1]+' '+r.rang+(r.rang===1?'er':'e')+'</span>':'')+'<span class="play">▶ Jouer</span></button>'+
+    '<div class="corps"><h3>'+esc(j.nom)+'</h3><div class="meta"><span>'+esc(j.classe)+'</span>'+(r?'<span class="voix">'+r.voix+' voix</span>':'')+'</div>'+bouton+'</div></article>';
+}
+document.addEventListener('click',async e=>{
+  const f=e.target.closest('[data-classe]');if(f){filtre=f.dataset.classe;afficher();return}
+  const p=e.target.closest('[data-jouer]');if(p){const j=jeux.find(x=>x.project_id===p.dataset.jouer);if(j)jouer(j.nom,j.fichier,j.depose_le);return}
+  const v=e.target.closest('[data-voter]');if(v){voter(v.dataset.voter,v);return}
+});
+async function voter(id,bouton){
+  const j=jeux.find(x=>x.project_id===id);if(!j)return;
+  if(!confirm('Voter pour « '+j.nom+' » ? Vous ne pourrez voter qu’une seule fois.'))return;
+  bouton.disabled=true;bouton.textContent='Envoi…';
+  try{const r=await fetch(SB+'/functions/v1/galerie-vote',{method:'POST',headers:{'Content-Type':'application/json',apikey:CLE},body:JSON.stringify({jeu:id,jeton:jeton()})});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok||d.erreur==='deja'){monVote=r.ok?id:(monVote||'deja');stock.set('ml_galerie_vote',monVote);if(!r.ok)alert(d.message);afficher();return}
+    alert(d.message||'Le vote n’a pas pu être enregistré.');afficher();
+  }catch(e){alert('Connexion impossible : réessayez dans un instant.');afficher()}
+}
+
+/* ---------- lecteur Scratch (même moteur que le jeu exemple) ---------- */
+let sc=null;const borne=$('borne');
+if(matchMedia('(pointer:coarse)').matches||('ontouchstart' in window))borne.classList.add('tactile');
+function chargerScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('moteur'));document.head.appendChild(s)})}
+async function telecharger(url){const r=await fetch(url);if(!r.ok)throw new Error('projet '+r.status);const total=+r.headers.get('content-length')||0;
+  if(!r.body||!total)return new Uint8Array(await r.arrayBuffer());const lec=r.body.getReader(),m=[];let recu=0;
+  for(;;){const {done,value}=await lec.read();if(done)break;m.push(value);recu+=value.length;const pct=Math.min(100,Math.round(recu/total*100));$('chargeBar').style.width=pct+'%';$('chargeTxt').textContent='Chargement du jeu… '+pct+' %'}
+  const t=new Uint8Array(recu);let i=0;for(const x of m){t.set(x,i);i+=x.length}return t}
+async function jouer(nom,fichier,version){
+  $('titreJeu').textContent=nom;$('modal').classList.add('ouvert');document.body.style.overflow='hidden';
+  $('charge').style.display='flex';$('chargeBar').style.width='0';$('chargeTxt').textContent='Chargement du lecteur…';
+  try{
+    if(!window.Scaffolding)await chargerScript(MOTEUR);
+    const donnees=await telecharger(SB+'/storage/v1/object/public/galerie/'+fichier.split('/').map(encodeURIComponent).join('/')+'?v='+encodeURIComponent(version||''));
+    if(sc){try{sc.vm.stopAll()}catch(e){}$('scene').innerHTML='';}
+    sc=new Scaffolding.Scaffolding();sc.width=480;sc.height=360;sc.resizeMode='preserve-ratio';sc.setup();sc.appendTo($('scene'));
+    await sc.loadProject(donnees.slice().buffer);if(typeof sc.start==='function')sc.start();sc.greenFlag();
+    $('charge').style.display='none';
+  }catch(e){console.warn(e);$('chargeTxt').textContent='Ce jeu n’a pas pu être chargé.';$('chargeBar').style.width='0'}
+}
+function fermer(){$('modal').classList.remove('ouvert');document.body.style.overflow='';if(sc){try{sc.vm.stopAll();sc.vm.runtime&&sc.vm.runtime.audioEngine&&sc.vm.runtime.audioEngine.audioContext&&sc.vm.runtime.audioEngine.audioContext.suspend()}catch(e){}$('scene').innerHTML='';sc=null}}
+$('fermer').addEventListener('click',fermer);
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))fermer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').classList.contains('ouvert'))fermer()});
+$('relancer').addEventListener('click',()=>{if(sc){sc.vm.stopAll();sc.greenFlag()}});
+function touche(key,bas){if(sc&&sc.vm)sc.vm.postIOData('keyboard',{key,isDown:bas})}
+document.querySelectorAll('#pad [data-key]').forEach(b=>{const k=b.dataset.key;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.classList.contains('on'))return;b.classList.add('on');touche(k,true);try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');touche(k,false)}));
+  b.addEventListener('contextmenu',e=>e.preventDefault())});
+addEventListener('resize',()=>{if(sc&&sc.relayout)sc.relayout()});
+
+// aperçu pour l'enseignant (lien « Essayer » du portail) : jeu lu directement, même s'il n'est pas encore publié
+if(essai&&/^[0-9a-f-]{36}$/i.test(essai))jouer('Aperçu enseignant',essai+'/jeu.sb3',Date.now());
+charger();
+})();
+</script>
+</body>
+</html>
