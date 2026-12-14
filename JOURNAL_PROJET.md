@@ -181,3 +181,4 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - **Jeu exemple allégé** : les quatre musiques (un WAV et trois MP3) réencodées en MP3 64 kbit/s, 44,1 kHz, sans métadonnées : le fichier passe de 27 Mo à 6,4 Mo ; texte de la page mis à jour.
 - **Cahier des charges en une image** : affiche de l'enseignant (`cahier-des-charges-en-une-image.jpg`, JPEG 1199 × 1312, 0,5 Mo) ajoutée en 2e ressource de l'activité 1 ; le PDF devient « Cahier des charges détaillé ».
 - `sequences.js?v=8`. Vérifié (Chrome, fichiers locaux) : 3 séquences en 4e, pages des deux séquences, liens de l'activité 1, aucune erreur JavaScript.
+- **Complément (14 décembre, soir)** : durées renseignées (partie 1 : environ 6 h ; partie 2 : environ 9 h) ; VAUBLOCKS ajouté en ressource des activités 2 et 3 de la partie 2 ; nouvelle maquette « Manette joystick » dans VAUBLOCKS (voir `vaublocks/JOURNAL_VAUBLOCKS.md`) ; `sequences.js?v=9`.

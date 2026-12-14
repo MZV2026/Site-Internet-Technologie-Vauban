@@ -57,7 +57,7 @@ window.SEQUENCES = [
   id: 'mission-labyrinthe', niveau: '4e', numero: 'Projet · partie 1', discipline: 'Technologie',
   titre: "Mission Labyrinthe 1 : du cahier des charges à l'univers graphique du jeu",
   problematique: "Comment passer d'un cahier des charges à un jeu organisé, planifié et dessiné, prêt à être programmé ?",
-  duree: '', modalite: 'en binômes',
+  duree: 'environ 6 h', modalite: 'en binômes',
   notions: ["Cahier des charges, fonctions obligatoires et facultatives", "Synoptique des écrans", "Recensement des tâches et planification", "Réalisation graphique : écrans, labyrinthe, personnages", "Droits d'utilisation des images et des sons"],
   couleur: '#3b1d5e', couleur2: '#ffd400', fond: '#efe9f7', motif: 'pixels', icone: 'jeu',
   dossier: '4e/mission-labyrinthe/',
@@ -91,7 +91,7 @@ window.SEQUENCES = [
   id: 'mission-labyrinthe-joystick', niveau: '4e', numero: 'Projet · partie 2', discipline: 'Technologie',
   titre: "Mission Labyrinthe 2 : programmer le jeu et le piloter avec un joystick",
   problematique: "Comment programmer notre jeu, puis le piloter avec un vrai joystick relié à une carte Arduino ?",
-  duree: '', modalite: 'en binômes',
+  duree: 'environ 9 h', modalite: 'en binômes',
   notions: ["Programmation événementielle (Scratch) : événements, conditions, variables", "Simulation, tests et validation", "Carte Arduino et joystick (capteur)", "Chaîne d'information : acquérir, traiter, communiquer"],
   couleur: '#123a5c', couleur2: '#ff9f1c', fond: '#e8f0f8', motif: 'circuit', icone: 'jeu',
   dossier: '4e/mission-labyrinthe-joystick/',
@@ -105,13 +105,17 @@ window.SEQUENCES = [
         { titre: "Site Mission Labyrinthe (suivi et validation)", type: 'page', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/' }
       ] },
     { titre: "Diriger le personnage avec un joystick", dossier: 'activite-2-joystick-arduino/',
-      resume: "Brancher un joystick sur la carte Arduino et l'utiliser pour diriger le personnage du jeu.",
+      resume: "Câbler virtuellement la manette (joystick, bouton poussoir, Arduino et shield Grove) dans VAUBLOCKS, puis l'utiliser pour diriger le personnage du jeu.",
       fiche: { titre: "Fiche d'activité 2", type: 'fiche', href: '' },
-      ressources: [] },
+      ressources: [
+        { titre: "VAUBLOCKS (maquette « Manette joystick »)", type: 'logiciel', href: 'https://mzv2026.github.io/Site-internet/vaublocks/' }
+      ] },
     { titre: "La chaîne d'information du système", dossier: 'activite-3-chaine-information/',
       resume: "Identifier comment l'information circule du joystick jusqu'à l'écran : acquérir, traiter, communiquer.",
       fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '' },
-      ressources: [] }
+      ressources: [
+        { titre: "VAUBLOCKS (câblage virtuel de la manette)", type: 'logiciel', href: 'https://mzv2026.github.io/Site-internet/vaublocks/' }
+      ] }
   ]
 },
 {

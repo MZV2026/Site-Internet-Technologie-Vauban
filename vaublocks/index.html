@@ -170,7 +170,8 @@ const FONCTIONS=[
 ['Identification (RFID)',['Lecteur RFID 125 kHz']],['Sans fil (radio)',['Module Bluetooth']],['Infrarouge',['Émetteur infrarouge','Récepteur infrarouge']]];
 function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?FONCTIONS.indexOf(f):-1;}
 // mode maquettes : liste définitive à fournir par l'enseignant
-const MAQUETTES=[{id:'abribus',name:'Abribus (exemple, liste à confirmer)',items:[['led'],['led'],['pir'],['light'],[null,'Écran LCD']]}];
+const MAQUETTES=[{id:'abribus',name:'Abribus (exemple, liste à confirmer)',items:[['led'],['led'],['pir'],['light'],[null,'Écran LCD']]},
+{id:'manette',name:'Manette joystick (4e · Mission Labyrinthe)',items:[['joy'],['button']]}];
 const ADVISED_MODULES=6;  // repère d'usage en classe (5 ou 6), pas une limite : la vraie limite est le nombre de connecteurs du shield
 // connecteurs encore disponibles pour un type de branchement (un joystick occupe la place de deux)
 function freeSlots(kind){const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind).reduce((n,i)=>n+(TYPES[i.type].pins===2?2:1),0);}
