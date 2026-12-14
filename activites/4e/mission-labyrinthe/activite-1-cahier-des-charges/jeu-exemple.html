@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3b1d5e">
 <title>Jeu exemple · Mission Labyrinthe · VAUBAN Espace Technologie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,27 +18,57 @@ body{margin:0;min-height:100vh;background:var(--fond);color:var(--ink);font:16px
 .crumb a:hover{text-decoration:underline}
 h1{font:700 clamp(26px,3.4vw,38px)/1.1 Asap,sans-serif;color:var(--c);margin:0 0 8px}
 .lead{margin:0 0 18px;color:var(--muted);max-width:760px}
-/* la borne d'arcade */
+
+/* ---------- la borne ---------- */
 .borne{background:var(--c);border-radius:26px;padding:18px 18px 16px;box-shadow:0 14px 30px rgba(59,29,94,.28)}
+.zone{display:flex;flex-direction:column;gap:14px;align-items:center}
 .ecran{position:relative;aspect-ratio:4/3;width:100%;border-radius:14px;overflow:hidden;background:#140a22;border:4px solid #1d0f30}
-.ecran iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#140a22}
-.accueil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;text-align:center;padding:20px;cursor:pointer;
+.ecran .scene,.ecran iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.accueil{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;text-align:center;padding:20px;cursor:pointer;
   background:radial-gradient(circle at 50% 40%,#4b2a78 0,#140a22 70%)}
-.accueil svg{width:min(150px,28%);height:auto}
-.accueil h2{font:700 clamp(24px,4vw,40px)/1.1 Asap,sans-serif;margin:0;letter-spacing:.02em}
+.accueil svg{width:min(150px,26%);height:auto}
+.accueil h2{font:700 clamp(22px,4vw,40px)/1.1 Asap,sans-serif;margin:0;letter-spacing:.02em}
 .jouer{font:700 clamp(18px,2.4vw,24px) Asap,sans-serif;background:var(--c2);color:var(--ink);border:0;border-radius:999px;padding:14px 34px;cursor:pointer;box-shadow:0 6px 0 #b89800;animation:pulse 1.6s ease-in-out infinite}
 .jouer:focus-visible{outline:4px solid #fff;outline-offset:4px}
 @keyframes pulse{50%{transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.jouer{animation:none}}
 .accueil small{color:#cdbfe0;font-size:13px}
-.charge{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#cdbfe0;font:600 16px Asap,sans-serif;pointer-events:none}
+.charge{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#e8dcf7;font:600 16px Asap,sans-serif;background:#140a22}
+.barre{width:min(260px,60%);height:10px;border-radius:10px;background:#2c1a47;overflow:hidden}.barre i{display:block;height:100%;width:0;background:var(--c2);transition:width .2s}
+
+/* ---------- croix directionnelle (écrans tactiles) ---------- */
+.pad{display:none;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;user-select:none;-webkit-user-select:none;touch-action:none}
+.tactile .pad{display:flex}
+.croix{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:6px}
+.croix button,.espace{border:0;border-radius:16px;background:#5a3a86;color:#fff;font:700 26px Asap,sans-serif;box-shadow:0 5px 0 #24113d;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.croix button.on,.espace.on{background:var(--c2);color:var(--ink);box-shadow:0 2px 0 #b89800;transform:translateY(3px)}
+.croix .h{grid-column:2;grid-row:1}.croix .g{grid-column:1;grid-row:2}.croix .d{grid-column:3;grid-row:2}.croix .b{grid-column:2;grid-row:3}
+.croix .centre{grid-column:2;grid-row:2;border-radius:50%;background:#2c1a47;margin:12px}
+.espace{width:150px;height:64px;font-size:20px}
+
 .commandes{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:14px;color:#e8dcf7;font-size:14px}
 .commandes .touches{display:flex;gap:6px;align-items:center}
+.tactile .commandes .touches{display:none}
 kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:7px;background:#fff;color:var(--c);font:700 15px Asap,sans-serif;box-shadow:0 3px 0 #b9a7cf}
-.btns{display:flex;gap:8px}
+.btns{display:flex;gap:8px;margin-left:auto}
 .btn{font:600 14px Asap,sans-serif;border:2px solid #8a6db3;background:transparent;color:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;text-decoration:none}
 .btn:hover{background:rgba(255,255,255,.12)}
 .btn[hidden]{display:none}
+
+/* ---------- plein écran (aussi sur iPhone, sans API plein écran) ---------- */
+.borne.plein{position:fixed;inset:0;z-index:50;border-radius:0;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;flex-direction:column;box-shadow:none}
+.borne.plein .zone{flex:1;min-height:0;justify-content:center}
+.borne.plein .ecran{width:100%;height:auto;max-width:100%;flex:0 1 auto;max-height:calc(100% - 230px);aspect-ratio:4/3}
+.borne.plein:not(.tactile) .ecran{max-height:calc(100% - 10px)}
+.borne.plein .commandes{margin-top:8px}
+@media (orientation:landscape){
+  .borne.plein .zone{flex-direction:row}
+  .borne.plein .ecran{width:auto;max-height:100%;height:100%;max-width:calc(100% - 250px)}
+  .borne.plein:not(.tactile) .ecran{max-width:100%}
+  .borne.plein .pad{flex-direction:column;width:230px}
+}
+body.verrou{overflow:hidden}
+
 .consigne{margin-top:22px;background:#fff;border-radius:18px;padding:18px 22px;border-left:6px solid var(--c2);box-shadow:0 6px 14px rgba(59,29,94,.08)}
 .consigne h3{font:700 19px Asap,sans-serif;color:var(--c);margin:0 0 8px}
 .consigne ul{margin:0;padding-left:20px}
@@ -51,18 +81,31 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 <h1>Le jeu exemple</h1>
 <p class="lead">Avant de lire le cahier des charges, jouez une partie du labyrinthe réalisé par votre professeur. Observez bien comment il fonctionne.</p>
 
-<div class="borne">
-  <div class="ecran" id="ecran">
-    <div class="accueil" id="accueil" role="button" tabindex="-1" aria-label="Lancer le jeu">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#ffd400" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12H88V44"/><path d="M88 64V88H12V36"/><path d="M34 12V64H64"/><path d="M52 34H64V48"/></g><circle cx="23" cy="23" r="7" fill="#fff"/></svg>
-      <h2>MISSION LABYRINTHE</h2>
-      <button class="jouer" id="jouer" type="button">▶ Lancer le jeu</button>
-      <small>Le jeu se charge au premier clic (environ 27 Mo, quelques secondes).</small>
+<div class="borne" id="borne">
+  <div class="zone">
+    <div class="ecran" id="ecran">
+      <div class="scene" id="scene"></div>
+      <div class="accueil" id="accueil">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#ffd400" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12H88V44"/><path d="M88 64V88H12V36"/><path d="M34 12V64H64"/><path d="M52 34H64V48"/></g><circle cx="23" cy="23" r="7" fill="#fff"/></svg>
+        <h2>MISSION LABYRINTHE</h2>
+        <button class="jouer" id="jouer" type="button">▶ Lancer le jeu</button>
+        <small>Le jeu se charge au premier clic (environ 27 Mo, quelques secondes).</small>
+      </div>
+      <div class="charge" id="charge"><span id="chargeTxt">Chargement du jeu…</span><div class="barre"><i id="chargeBar"></i></div></div>
     </div>
-    <div class="charge" id="charge">Chargement du jeu…</div>
+    <div class="pad" id="pad" aria-label="Commandes tactiles">
+      <div class="croix">
+        <button class="h" data-key="ArrowUp" aria-label="Haut">▲</button>
+        <button class="g" data-key="ArrowLeft" aria-label="Gauche">◀</button>
+        <span class="centre" aria-hidden="true"></span>
+        <button class="d" data-key="ArrowRight" aria-label="Droite">▶</button>
+        <button class="b" data-key="ArrowDown" aria-label="Bas">▼</button>
+      </div>
+      <button class="espace" data-key=" " aria-label="Barre d'espace">ESPACE</button>
+    </div>
   </div>
   <div class="commandes">
-    <span class="touches">Se déplacer : <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+    <span class="touches">Se déplacer : <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> · <kbd>Espace</kbd></span>
     <span class="btns">
       <button class="btn" id="relancer" type="button" hidden>↻ Recommencer</button>
       <button class="btn" id="plein" type="button" hidden>⛶ Plein écran</button>
@@ -80,30 +123,85 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
   </ul>
 </section>
 
-<p class="aide">Les flèches ne répondent pas ? Cliquez une fois dans le jeu. Le jeu ne se lance pas ? <a href="jeu-exemple-labyrinthe.sb3" download>Téléchargez le fichier Scratch</a> et ouvrez-le dans Scratch (Fichier › Charger depuis votre ordinateur).</p>
+<p class="aide">Le jeu ne se lance pas ? <a href="jeu-exemple-labyrinthe.sb3" download>Téléchargez le fichier Scratch</a> et ouvrez-le dans Scratch (Fichier › Charger depuis votre ordinateur).</p>
 </div>
 
 <script>
 (function(){
-  const ecran=document.getElementById('ecran'), accueil=document.getElementById('accueil'),
-        charge=document.getElementById('charge'), relancer=document.getElementById('relancer'), plein=document.getElementById('plein');
-  const projet=new URL('jeu-exemple-labyrinthe.sb3', location.href).href;
-  let frame=null;
-  function lancer(){
-    if(frame) frame.remove();
-    accueil.style.display='none'; charge.style.display='flex';
-    frame=document.createElement('iframe');
-    frame.title='Jeu exemple Mission Labyrinthe';
-    frame.allow='autoplay; fullscreen';
-    frame.setAttribute('allowfullscreen','');
-    frame.src='https://turbowarp.org/embed?autoplay&project_url='+encodeURIComponent(projet);
-    frame.addEventListener('load',()=>{charge.style.display='none';try{frame.focus()}catch(e){}});
-    ecran.appendChild(frame);
-    relancer.hidden=false; plein.hidden=false;
+  const $=id=>document.getElementById(id);
+  const borne=$('borne'), scene=$('scene'), accueil=$('accueil'), charge=$('charge'), chargeTxt=$('chargeTxt'), chargeBar=$('chargeBar'),
+        relancer=$('relancer'), plein=$('plein');
+  const PROJET=new URL('jeu-exemple-labyrinthe.sb3', location.href).href;
+  const MOTEUR='https://cdn.jsdelivr.net/npm/@turbowarp/scaffolding@0.4.0/dist/scaffolding-min.js';
+  let sc=null, donnees=null, iframe=null;
+
+  // Écran tactile : on affiche la croix directionnelle
+  const tactile=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+  if(tactile) borne.classList.add('tactile');
+
+  function chargerScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('moteur'));document.head.appendChild(s)})}
+  async function telecharger(url){
+    const r=await fetch(url); if(!r.ok) throw new Error('projet '+r.status);
+    const total=+r.headers.get('content-length')||0;
+    if(!r.body||!total) return new Uint8Array(await r.arrayBuffer());
+    const lecteur=r.body.getReader(), morceaux=[]; let recu=0;
+    for(;;){const {done,value}=await lecteur.read(); if(done) break; morceaux.push(value); recu+=value.length;
+      const pct=Math.min(100,Math.round(recu/total*100)); chargeBar.style.width=pct+'%'; chargeTxt.textContent='Chargement du jeu… '+pct+' %';}
+    const tout=new Uint8Array(recu); let i=0; for(const m of morceaux){tout.set(m,i);i+=m.length} return tout;
   }
+  function attendre(){charge.style.display='flex'}
+  function pret(){charge.style.display='none';relancer.hidden=false;plein.hidden=false}
+
+  async function lancer(){
+    accueil.style.display='none'; attendre();
+    try{
+      if(!window.Scaffolding){chargeTxt.textContent='Chargement du lecteur…';await chargerScript(MOTEUR)}
+      if(!donnees) donnees=await telecharger(PROJET);
+      chargeTxt.textContent='Démarrage…';
+      sc=new Scaffolding.Scaffolding();
+      sc.width=480; sc.height=360; sc.resizeMode='preserve-ratio';
+      sc.setup(); sc.appendTo(scene);
+      await sc.loadProject(donnees.slice().buffer);
+      if(typeof sc.start==='function') sc.start();
+      sc.greenFlag(); pret();
+    }catch(e){ console.warn('Lecteur intégré indisponible, passage au lecteur TurboWarp en ligne',e); secours(); }
+  }
+  // Secours : lecteur TurboWarp en ligne (sans croix tactile)
+  function secours(){
+    borne.classList.remove('tactile');
+    if(iframe) iframe.remove();
+    iframe=document.createElement('iframe'); iframe.title='Jeu exemple Mission Labyrinthe';
+    iframe.allow='autoplay; fullscreen'; iframe.setAttribute('allowfullscreen','');
+    iframe.src='https://turbowarp.org/embed?autoplay&project_url='+encodeURIComponent(PROJET);
+    iframe.addEventListener('load',()=>{pret();try{iframe.focus()}catch(e){}});
+    scene.appendChild(iframe);
+  }
+
   accueil.addEventListener('click',lancer);
-  relancer.addEventListener('click',lancer);
-  plein.addEventListener('click',()=>{const el=frame||ecran;(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)});
+  relancer.addEventListener('click',()=>{ if(sc){ sc.vm.stopAll(); sc.greenFlag(); } else if(iframe){ iframe.src=iframe.src; } });
+
+  // Croix directionnelle et touche Espace : envoient les touches au jeu
+  function touche(key,bas){ if(sc&&sc.vm) sc.vm.postIOData('keyboard',{key,isDown:bas}); }
+  document.querySelectorAll('#pad [data-key]').forEach(b=>{
+    const k=b.dataset.key;
+    const appuyer=e=>{e.preventDefault(); if(b.classList.contains('on')) return; b.classList.add('on'); touche(k,true); try{b.setPointerCapture(e.pointerId)}catch(_){} if(navigator.vibrate) navigator.vibrate(8);};
+    const relacher=e=>{ if(!b.classList.contains('on')) return; b.classList.remove('on'); touche(k,false); };
+    b.addEventListener('pointerdown',appuyer);
+    ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,relacher));
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+
+  // Plein écran : la borne occupe tout l'écran (marche aussi sur iPhone)
+  function relayout(){ if(sc&&sc.relayout) requestAnimationFrame(()=>sc.relayout()); }
+  function quitterPlein(){ borne.classList.remove('plein'); document.body.classList.remove('verrou'); plein.textContent='⛶ Plein écran'; relayout(); }
+  plein.addEventListener('click',async()=>{
+    if(borne.classList.contains('plein')){ if(document.fullscreenElement) await document.exitFullscreen().catch(()=>{}); quitterPlein(); return; }
+    borne.classList.add('plein'); document.body.classList.add('verrou'); plein.textContent='✕ Quitter le plein écran';
+    if(borne.requestFullscreen){ try{ await borne.requestFullscreen({navigationUI:'hide'}); if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); }catch(_){} }
+    relayout();
+  });
+  document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&borne.classList.contains('plein')) quitterPlein(); });
+  addEventListener('resize',relayout); addEventListener('orientationchange',relayout);
 })();
 </script>
 </body>
