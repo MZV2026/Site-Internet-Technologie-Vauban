@@ -65,11 +65,11 @@ window.SEQUENCES = [
   activites: [
     { titre: "Du cahier des charges au synoptique", dossier: 'activite-1-cahier-des-charges/',
       resume: "Lire le cahier des charges du jeu, classer les exigences et construire le synoptique des écrans.",
-      fiche: { titre: "Fiche d'activité 1", type: 'fiche', href: '' },
+      fiche: { titre: "Fiche d'activité 1", type: 'fiche', href: '4e/mission-labyrinthe/activite-1-cahier-des-charges/fiche-activite-1.pdf' },
       ressources: [
-        { titre: "Cahier des charges du jeu", type: 'pdf', href: '' },
-        { titre: "Quiz du cahier des charges", type: 'quiz', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/Quiz_CDCF_labyrinthe_4e.html' },
-        { titre: "Jeu exemple Scratch", type: 'logiciel', href: '' }
+        { titre: "Jeu exemple Scratch (jouer en ligne)", type: 'logiciel', href: '4e/mission-labyrinthe/activite-1-cahier-des-charges/jeu-exemple.html' },
+        { titre: "Cahier des charges du jeu", type: 'pdf', href: '4e/mission-labyrinthe/activite-1-cahier-des-charges/cahier-des-charges-jeu-labyrinthe.pdf' },
+        { titre: "Quiz du cahier des charges", type: 'quiz', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/Quiz_CDCF_labyrinthe_4e.html' }
       ] },
     { titre: "Recenser les tâches et planifier", dossier: 'activite-2-taches-planning/',
       resume: "Lister les tâches du projet, les répartir dans le binôme et construire le planning.",

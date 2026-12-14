@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3b1d5e">
+<title>Jeu exemple · Mission Labyrinthe · VAUBAN Espace Technologie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Asap:wght@500;600;700&family=Fira+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--c:#3b1d5e;--c2:#ffd400;--fond:#efe9f7;--ink:#2b2024;--muted:#6b5f72}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--fond);color:var(--ink);font:16px/1.5 'Fira Sans',Arial,sans-serif;
+  background-image:linear-gradient(rgba(59,29,94,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(59,29,94,.06) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:980px;margin:0 auto;padding:20px clamp(14px,3vw,28px) 40px}
+.crumb{font-size:13px;color:var(--muted);margin:4px 0 14px}.crumb a{color:var(--c);font-weight:600;text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+h1{font:700 clamp(26px,3.4vw,38px)/1.1 Asap,sans-serif;color:var(--c);margin:0 0 8px}
+.lead{margin:0 0 18px;color:var(--muted);max-width:760px}
+/* la borne d'arcade */
+.borne{background:var(--c);border-radius:26px;padding:18px 18px 16px;box-shadow:0 14px 30px rgba(59,29,94,.28)}
+.ecran{position:relative;aspect-ratio:4/3;width:100%;border-radius:14px;overflow:hidden;background:#140a22;border:4px solid #1d0f30}
+.ecran iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#140a22}
+.accueil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;text-align:center;padding:20px;cursor:pointer;
+  background:radial-gradient(circle at 50% 40%,#4b2a78 0,#140a22 70%)}
+.accueil svg{width:min(150px,28%);height:auto}
+.accueil h2{font:700 clamp(24px,4vw,40px)/1.1 Asap,sans-serif;margin:0;letter-spacing:.02em}
+.jouer{font:700 clamp(18px,2.4vw,24px) Asap,sans-serif;background:var(--c2);color:var(--ink);border:0;border-radius:999px;padding:14px 34px;cursor:pointer;box-shadow:0 6px 0 #b89800;animation:pulse 1.6s ease-in-out infinite}
+.jouer:focus-visible{outline:4px solid #fff;outline-offset:4px}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.jouer{animation:none}}
+.accueil small{color:#cdbfe0;font-size:13px}
+.charge{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#cdbfe0;font:600 16px Asap,sans-serif;pointer-events:none}
+.commandes{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:14px;color:#e8dcf7;font-size:14px}
+.commandes .touches{display:flex;gap:6px;align-items:center}
+kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:7px;background:#fff;color:var(--c);font:700 15px Asap,sans-serif;box-shadow:0 3px 0 #b9a7cf}
+.btns{display:flex;gap:8px}
+.btn{font:600 14px Asap,sans-serif;border:2px solid #8a6db3;background:transparent;color:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;text-decoration:none}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn[hidden]{display:none}
+.consigne{margin-top:22px;background:#fff;border-radius:18px;padding:18px 22px;border-left:6px solid var(--c2);box-shadow:0 6px 14px rgba(59,29,94,.08)}
+.consigne h3{font:700 19px Asap,sans-serif;color:var(--c);margin:0 0 8px}
+.consigne ul{margin:0;padding-left:20px}
+.aide{margin-top:16px;font-size:14px;color:var(--muted)}.aide a{color:var(--c);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../../../sequence.html?s=mission-labyrinthe">← Mission Labyrinthe</a> · Activité 1 · Du cahier des charges au synoptique</p>
+<h1>Le jeu exemple</h1>
+<p class="lead">Avant de lire le cahier des charges, jouez une partie du labyrinthe réalisé par votre professeur. Observez bien comment il fonctionne.</p>
+
+<div class="borne">
+  <div class="ecran" id="ecran">
+    <div class="accueil" id="accueil" role="button" tabindex="-1" aria-label="Lancer le jeu">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#ffd400" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12H88V44"/><path d="M88 64V88H12V36"/><path d="M34 12V64H64"/><path d="M52 34H64V48"/></g><circle cx="23" cy="23" r="7" fill="#fff"/></svg>
+      <h2>MISSION LABYRINTHE</h2>
+      <button class="jouer" id="jouer" type="button">▶ Lancer le jeu</button>
+      <small>Le jeu se charge au premier clic (environ 27 Mo, quelques secondes).</small>
+    </div>
+    <div class="charge" id="charge">Chargement du jeu…</div>
+  </div>
+  <div class="commandes">
+    <span class="touches">Se déplacer : <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+    <span class="btns">
+      <button class="btn" id="relancer" type="button" hidden>↻ Recommencer</button>
+      <button class="btn" id="plein" type="button" hidden>⛶ Plein écran</button>
+    </span>
+  </div>
+</div>
+
+<section class="consigne">
+  <h3>Pendant votre partie, observez</h3>
+  <ul>
+    <li>ce qui se passe quand le personnage touche un mur ;</li>
+    <li>ce qui se passe quand il atteint la sortie ;</li>
+    <li>ce qui se passe quand le temps est écoulé ;</li>
+    <li>les écrans que vous traversez et les boutons qui permettent de passer de l'un à l'autre.</li>
+  </ul>
+</section>
+
+<p class="aide">Les flèches ne répondent pas ? Cliquez une fois dans le jeu. Le jeu ne se lance pas ? <a href="jeu-exemple-labyrinthe.sb3" download>Téléchargez le fichier Scratch</a> et ouvrez-le dans Scratch (Fichier › Charger depuis votre ordinateur).</p>
+</div>
+
+<script>
+(function(){
+  const ecran=document.getElementById('ecran'), accueil=document.getElementById('accueil'),
+        charge=document.getElementById('charge'), relancer=document.getElementById('relancer'), plein=document.getElementById('plein');
+  const projet=new URL('jeu-exemple-labyrinthe.sb3', location.href).href;
+  let frame=null;
+  function lancer(){
+    if(frame) frame.remove();
+    accueil.style.display='none'; charge.style.display='flex';
+    frame=document.createElement('iframe');
+    frame.title='Jeu exemple Mission Labyrinthe';
+    frame.allow='autoplay; fullscreen';
+    frame.setAttribute('allowfullscreen','');
+    frame.src='https://turbowarp.org/embed?autoplay&project_url='+encodeURIComponent(projet);
+    frame.addEventListener('load',()=>{charge.style.display='none';try{frame.focus()}catch(e){}});
+    ecran.appendChild(frame);
+    relancer.hidden=false; plein.hidden=false;
+  }
+  accueil.addEventListener('click',lancer);
+  relancer.addEventListener('click',lancer);
+  plein.addEventListener('click',()=>{const el=frame||ecran;(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el)});
+})();
+</script>
+</body>
+</html>

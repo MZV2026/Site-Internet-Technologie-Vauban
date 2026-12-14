@@ -163,3 +163,10 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - **Complément (14 décembre)** : tableau des compétences remis en 6 pt avec les repères de 3e (environ 1 cm de moins qu'à l'origine) ; plus de place au-dessus des lignes pointillées de réponse.
 - **Complément (14 décembre)** : application de l'activité 1, vignette « Moteurs » de l'étape 4 remplacée par le motoréducteur jaune du mBot (vue éclatée de la notice).
 - **Complément (14 décembre)** : « Extrait de la notice du mBot » (PDF sur Pearltrees) ajouté en 2e ressource de l'activité 1 ; `sequences.js?v=6`.
+
+## 14 décembre 2026 — 4e « Mission Labyrinthe » : activité 1 complétée, jeu exemple jouable en ligne
+
+- **Dossier `activites/4e/mission-labyrinthe/activite-1-cahier-des-charges/`** : fiche d'activité 1 (`fiche-activite-1.pdf`, 2 pages A4), cahier des charges du jeu v2 (`cahier-des-charges-jeu-labyrinthe.pdf`), jeu Scratch de l'enseignant (`jeu-exemple-labyrinthe.sb3`, 27 Mo) et page `jeu-exemple.html` : écran façon borne d'arcade aux couleurs de la séquence ; un clic charge le jeu et le lance directement (lecteur TurboWarp intégré, `turbowarp.org/embed?autoplay&project_url=…`), boutons Recommencer et Plein écran, rappel des flèches, consigne d'observation et lien de téléchargement du .sb3 en secours.
+- **`activites/sequences.js`** : liens de la fiche, du jeu exemple (en premier) et du cahier des charges renseignés ; `sequences.js?v=7`.
+- **Limites** : le lecteur dépend du site turbowarp.org (à vérifier depuis le réseau du collège) ; le jeu pèse 27 Mo, surtout à cause de trois musiques (dont un WAV de 9,7 Mo), chargés seulement au clic.
+

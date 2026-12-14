@@ -1,13 +1,11 @@
 # 4e · Mission Labyrinthe : concevoir et programmer un jeu vidéo
 ## Activité 1 : Du cahier des charges au synoptique
 
-Déposer dans ce dossier :
+Contenu du dossier :
 
-- la **fiche d'activité** (PDF de préférence, par exemple `fiche-activite-1.pdf`) ;
-- les **ressources** à utiliser ou à consulter (PDF, images, fichiers Scratch .sb3, etc.).
+- `fiche-activite-1.pdf` : fiche d'activité (2 pages A4) ;
+- `cahier-des-charges-jeu-labyrinthe.pdf` : cahier des charges du jeu (v2) ;
+- `jeu-exemple.html` : page « borne d'arcade » qui lance le jeu exemple au clic (lecteur TurboWarp) ;
+- `jeu-exemple-labyrinthe.sb3` : le jeu exemple du professeur (fichier Scratch, aussi téléchargeable depuis la page).
 
-Puis renseigner leur lien dans `activites/sequences.js` (champ `href`, relatif à la page `activites/`), par exemple :
-
-    href: '4e/mission-labyrinthe/activite-1-cahier-des-charges/fiche-activite-1.pdf'
-
-Ressources prévues : Fiche d'activité 1 (à déposer) ; Cahier des charges du jeu (à déposer) ; Quiz du cahier des charges (en ligne) ; Jeu exemple Scratch (à déposer).
+Les liens sont renseignés dans `activites/sequences.js`.
