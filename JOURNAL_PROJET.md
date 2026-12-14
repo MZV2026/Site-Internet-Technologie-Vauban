@@ -188,3 +188,23 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - Séquence « Mission Labyrinthe 2 » : activité 4 « La galerie : présenter son jeu et voter » (`activites/sequences.js`, version 10).
 - Vérifié avec un Supabase simulé (12 vérifications) ; dépend de la PR #31 du dépôt Projet-jeu-video-4e et de sa mise en service (script SQL + fonction).
 
+## 15 décembre 2026 — Bilan et tâches restantes, tous projets (Claude)
+
+Les trois projets sont liés : le site VAUBAN héberge les séquences et la galerie de Mission Labyrinthe ; VAUBLOCKS sert à câbler la manette de la partie 2 ; le site Mission Labyrinthe (dépôt Projet-jeu-video-4e) gère les comptes, les validations, le dépôt des jeux et le vote. Journaux : [Mission Labyrinthe](https://github.com/MZV2026/Projet-jeu-video-4e/blob/main/JOURNAL_PROJET_MISSION_LABYRINTHE.md) · [VAUBLOCKS](vaublocks/JOURNAL_VAUBLOCKS.md).
+
+### Où on en est
+| Chantier | État |
+|---|---|
+| Mes séquences en cours | 3e « Programmer un robot » (activités 1 à 3) ; 4e Mission Labyrinthe partie 1 (activité 1 complète : fiche, cahier des charges, jeu exemple jouable, quiz) et partie 2 (structure, VAUBLOCKS en ressource, activité 4 galerie) ; pages 5e EIST et musée 4e raccordées. |
+| Galerie Mission Labyrinthe | Page publique en ligne (`galerie/`) ; **affiche « Galerie en préparation » tant que la mise en service n'est pas faite**. |
+| VAUBLOCKS | Maquette « Manette joystick » dessinée et orientée comme la vraie ; tests câblage et générateur 28/28. Toujours pas d'essai sur carte. |
+| Maquette Designer | En pause. |
+
+### Tâches restantes (dans l'ordre)
+1. **Mise en service de la galerie** (reportée faute de temps) : exécuter `supabase/2026-12-15_galerie.sql`, déployer la fonction `galerie-vote` (Verify JWT désactivé), fusionner la PR #31 du dépôt Projet-jeu-video-4e, tester dépôt → publication → vote ; prévenir le référent RGPD avant d'ouvrir le vote aux familles. Procédure détaillée dans le journal Mission Labyrinthe.
+2. **Interfaçage manette ↔ jeu Scratch** (Mission Labyrinthe partie 2) : choisir la solution avec l'enseignant.
+3. **Essai sur carte Arduino** des programmes VAUBLOCKS (protocole matériel puis manette réelle).
+4. **Fiches d'activités** manquantes : Mission Labyrinthe partie 1 (activités 2 et 3) et partie 2 (activités 1 à 4), au format de la fiche 1 ; leurs liens sont à renseigner dans `activites/sequences.js`.
+5. **Barème** de Mission Labyrinthe (probablement sur 40).
+6. Rubriques à cadrer : Robotique et projets, Tutoriels ; illustrations des capteurs à l'échelle.
+
