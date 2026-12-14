@@ -1,13 +1,7 @@
-# 4e · Mission Labyrinthe : concevoir et programmer un jeu vidéo
+# 4e · Mission Labyrinthe 1 · Du cahier des charges à l'univers graphique du jeu
 ## Activité 2 : Recenser les tâches et planifier
 
-Déposer dans ce dossier :
+Déposer dans ce dossier la **fiche d'activité** (PDF de préférence, par exemple `fiche-activite-N.pdf`) et les **ressources** (PDF, images, fichiers Scratch .sb3, programmes Arduino, etc.),
+puis renseigner leur lien dans `activites/sequences.js` (champ `href`, relatif à la page `activites/`).
 
-- la **fiche d'activité** (PDF de préférence, par exemple `fiche-activite-2.pdf`) ;
-- les **ressources** à utiliser ou à consulter (PDF, images, fichiers Scratch .sb3, etc.).
-
-Puis renseigner leur lien dans `activites/sequences.js` (champ `href`, relatif à la page `activites/`), par exemple :
-
-    href: '4e/mission-labyrinthe/activite-2-taches-planning/fiche-activite-2.pdf'
-
-Ressources prévues : Fiche d'activité 2 (à déposer) ; Site Mission Labyrinthe (tâches et planning) (en ligne).
+Ressources prévues : Fiche d'activité 2 (à déposer) ; site Mission Labyrinthe (tâches et planning, en ligne).

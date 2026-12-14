@@ -171,3 +171,13 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - **Limites** : le lecteur dépend du site turbowarp.org (à vérifier depuis le réseau du collège) ; le jeu pèse 27 Mo, surtout à cause de trois musiques (dont un WAV de 9,7 Mo), chargés seulement au clic.
 
 - **Complément (14 décembre)** : le jeu exemple tourne désormais directement dans la page (moteur TurboWarp « scaffolding » 0.4.0 chargé depuis jsDelivr), ce qui permet une **croix directionnelle et une touche Espace à l'écran** sur téléphone et tablette (affichées seulement sur écran tactile) ; mode plein écran revu (fonctionne aussi sur iPhone, croix à droite en paysage, sous le jeu en portrait), barre de progression du chargement ; si le moteur ne se charge pas, retour automatique au lecteur TurboWarp en ligne (sans croix). Vérifié avec un moteur simulé (portrait, paysage, ordinateur) ; essai réel sur téléphone à faire.
+
+## 14 décembre 2026 — 4e « Mission Labyrinthe » découpé en deux séquences, jeu allégé, cahier des charges en une image
+
+- **Deux séquences** (demande de l'enseignant), chacune avec son identité graphique :
+  - `mission-labyrinthe` — **Mission Labyrinthe 1 : du cahier des charges à l'univers graphique du jeu** (violet / jaune, motif pixels) : activité 1 « Du cahier des charges au synoptique », activité 2 « Recenser les tâches et planifier », activité 3 « Réaliser l'univers graphique du jeu » (écrans, labyrinthe, personnages ; nouveau dossier `activite-3-realisation-graphique/`).
+  - `mission-labyrinthe-joystick` — **Mission Labyrinthe 2 : programmer le jeu et le piloter avec un joystick** (bleu nuit / orange, motif circuit) : activité 1 « Programmer et tester le jeu dans Scratch » (ancien dossier `activite-3-programmation/` déplacé), activité 2 « Diriger le personnage avec un joystick » (Arduino), activité 3 « La chaîne d'information du système ». Dossier `activites/4e/mission-labyrinthe-joystick/`.
+  - Ancien dossier `activite-4-tests-validation/` supprimé (il ne contenait qu'un LISEZMOI) : les tests et la validation sont dans l'activité 1 de la partie 2. Durées des deux séquences à renseigner.
+- **Jeu exemple allégé** : les quatre musiques (un WAV et trois MP3) réencodées en MP3 64 kbit/s, 44,1 kHz, sans métadonnées : le fichier passe de 27 Mo à 6,4 Mo ; texte de la page mis à jour.
+- **Cahier des charges en une image** : affiche de l'enseignant (`cahier-des-charges-en-une-image.jpg`, JPEG 1199 × 1312, 0,5 Mo) ajoutée en 2e ressource de l'activité 1 ; le PDF devient « Cahier des charges détaillé ».
+- `sequences.js?v=8`. Vérifié (Chrome, fichiers locaux) : 3 séquences en 4e, pages des deux séquences, liens de l'activité 1, aucune erreur JavaScript.

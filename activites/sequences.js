@@ -54,21 +54,22 @@ window.SEQUENCES = [
 
 /* ------------------------------- 4e ------------------------------- */
 {
-  id: 'mission-labyrinthe', niveau: '4e', numero: 'Projet', discipline: 'Technologie',
-  titre: "Mission Labyrinthe : concevoir et programmer un jeu vidéo",
-  problematique: "Comment concevoir, organiser et programmer en équipe un jeu vidéo qui respecte un cahier des charges ?",
-  duree: 'environ 12 h', modalite: 'en binômes',
-  notions: ["Cahier des charges, fonctions obligatoires et facultatives", "Synoptique et recensement des tâches", "Planification d'un projet", "Programmation événementielle (Scratch)", "Tests et validation"],
+  id: 'mission-labyrinthe', niveau: '4e', numero: 'Projet · partie 1', discipline: 'Technologie',
+  titre: "Mission Labyrinthe 1 : du cahier des charges à l'univers graphique du jeu",
+  problematique: "Comment passer d'un cahier des charges à un jeu organisé, planifié et dessiné, prêt à être programmé ?",
+  duree: '', modalite: 'en binômes',
+  notions: ["Cahier des charges, fonctions obligatoires et facultatives", "Synoptique des écrans", "Recensement des tâches et planification", "Réalisation graphique : écrans, labyrinthe, personnages", "Droits d'utilisation des images et des sons"],
   couleur: '#3b1d5e', couleur2: '#ffd400', fond: '#efe9f7', motif: 'pixels', icone: 'jeu',
   dossier: '4e/mission-labyrinthe/',
   lienProjet: { titre: "Site du projet Mission Labyrinthe", href: 'https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/' },
   activites: [
     { titre: "Du cahier des charges au synoptique", dossier: 'activite-1-cahier-des-charges/',
-      resume: "Lire le cahier des charges du jeu, classer les exigences et construire le synoptique des écrans.",
+      resume: "Jouer au jeu exemple, lire le cahier des charges, classer les exigences et construire le synoptique des écrans.",
       fiche: { titre: "Fiche d'activité 1", type: 'fiche', href: '4e/mission-labyrinthe/activite-1-cahier-des-charges/fiche-activite-1.pdf' },
       ressources: [
         { titre: "Jeu exemple Scratch (jouer en ligne)", type: 'logiciel', href: '4e/mission-labyrinthe/activite-1-cahier-des-charges/jeu-exemple.html' },
-        { titre: "Cahier des charges du jeu", type: 'pdf', href: '4e/mission-labyrinthe/activite-1-cahier-des-charges/cahier-des-charges-jeu-labyrinthe.pdf' },
+        { titre: "Le cahier des charges en une image", type: 'image', href: '4e/mission-labyrinthe/activite-1-cahier-des-charges/cahier-des-charges-en-une-image.jpg' },
+        { titre: "Cahier des charges détaillé", type: 'pdf', href: '4e/mission-labyrinthe/activite-1-cahier-des-charges/cahier-des-charges-jeu-labyrinthe.pdf' },
         { titre: "Quiz du cahier des charges", type: 'quiz', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/Quiz_CDCF_labyrinthe_4e.html' }
       ] },
     { titre: "Recenser les tâches et planifier", dossier: 'activite-2-taches-planning/',
@@ -77,19 +78,40 @@ window.SEQUENCES = [
       ressources: [
         { titre: "Site Mission Labyrinthe (tâches et planning)", type: 'page', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/' }
       ] },
-    { titre: "Programmer le jeu dans Scratch", dossier: 'activite-3-programmation/',
-      resume: "Créer les écrans, le labyrinthe, le personnage et le chronomètre.",
+    { titre: "Réaliser l'univers graphique du jeu", dossier: 'activite-3-realisation-graphique/',
+      resume: "Créer les écrans du jeu et le labyrinthe, puis insérer les personnages et les éléments graphiques dans Scratch.",
       fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '' },
       ressources: [
         { titre: "Générateur de labyrinthes", type: 'logiciel', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/generateur-labyrinthe/' },
         { titre: "Scratch (éditeur en ligne)", type: 'logiciel', href: 'https://scratch.mit.edu/projects/editor/' }
-      ] },
-    { titre: "Tester, corriger et présenter le jeu", dossier: 'activite-4-tests-validation/',
-      resume: "Vérifier chaque fonction du cahier des charges, corriger et préparer la validation finale.",
-      fiche: { titre: "Fiche d'activité 4", type: 'fiche', href: '' },
-      ressources: [
-        { titre: "Site Mission Labyrinthe (validation finale)", type: 'page', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/' }
       ] }
+  ]
+},
+{
+  id: 'mission-labyrinthe-joystick', niveau: '4e', numero: 'Projet · partie 2', discipline: 'Technologie',
+  titre: "Mission Labyrinthe 2 : programmer le jeu et le piloter avec un joystick",
+  problematique: "Comment programmer notre jeu, puis le piloter avec un vrai joystick relié à une carte Arduino ?",
+  duree: '', modalite: 'en binômes',
+  notions: ["Programmation événementielle (Scratch) : événements, conditions, variables", "Simulation, tests et validation", "Carte Arduino et joystick (capteur)", "Chaîne d'information : acquérir, traiter, communiquer"],
+  couleur: '#123a5c', couleur2: '#ff9f1c', fond: '#e8f0f8', motif: 'circuit', icone: 'jeu',
+  dossier: '4e/mission-labyrinthe-joystick/',
+  lienProjet: { titre: "Site du projet Mission Labyrinthe", href: 'https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/' },
+  activites: [
+    { titre: "Programmer et tester le jeu dans Scratch", dossier: 'activite-1-programmation-scratch/',
+      resume: "Programmer la navigation, les déplacements, les collisions et le chronomètre, puis tester le jeu en simulation.",
+      fiche: { titre: "Fiche d'activité 1", type: 'fiche', href: '' },
+      ressources: [
+        { titre: "Scratch (éditeur en ligne)", type: 'logiciel', href: 'https://scratch.mit.edu/projects/editor/' },
+        { titre: "Site Mission Labyrinthe (suivi et validation)", type: 'page', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/' }
+      ] },
+    { titre: "Diriger le personnage avec un joystick", dossier: 'activite-2-joystick-arduino/',
+      resume: "Brancher un joystick sur la carte Arduino et l'utiliser pour diriger le personnage du jeu.",
+      fiche: { titre: "Fiche d'activité 2", type: 'fiche', href: '' },
+      ressources: [] },
+    { titre: "La chaîne d'information du système", dossier: 'activite-3-chaine-information/',
+      resume: "Identifier comment l'information circule du joystick jusqu'à l'écran : acquérir, traiter, communiquer.",
+      fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '' },
+      ressources: [] }
   ]
 },
 {
