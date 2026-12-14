@@ -660,6 +660,8 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 
 - **Complément (15 décembre, nuit) — manette affichée à l'horizontale** : à la demande de l'enseignant, tout l'ensemble (support, carte, modules, câbles) est affiché pivoté de 90° : **joystick à gauche, bouton à droite**, comme une manette tenue en main. Nouvelle option `tourner` des maquettes (ici −90°) ; les textes restent horizontaux et les légendes (modules, shield, support) sont replacées sous les objets. Les autres modes et maquettes ne changent pas. Vérifié : A0 + D2 sans croisement, aucune erreur, tests câblage et générateur 28/28.
 
+- **Complément (15 décembre, nuit) — vue conforme au modèle SolidWorks** : d'après une nouvelle capture du modèle complet, l'ensemble est pivoté dans l'autre sens (`tourner:90`) : **connecteurs A0 à A3 et prise USB en haut, bouton à gauche, joystick à droite**. Support en **gris** (comme le modèle). Contour **redessiné à partir de la capture** (échelle prise sur la carte, 5,665 px/mm ; 166 × 70 mm) : rendu symétrique par rapport à l'axe du support, lissé (rééchantillonnage + filtre de 1,6 mm) et tracé en courbes de Bézier pour des formes régulières ; le bord haut caché par la carte est prolongé par la parabole relevée de part et d'autre. Les trous et fentes de l'ancien dessin sont retirés (non visibles sur ce modèle). Vérifié : A0 + D2 sans croisement, aucune erreur, tests câblage et générateur 28/28.
+
 ## 15 décembre 2026 — Tâches restantes liées à Mission Labyrinthe
 
 - La maquette « Manette joystick » est la ressource des activités 2 et 3 de la séquence « Mission Labyrinthe 2 » (câblage virtuel d'après la vraie manette, chaîne d'information).
