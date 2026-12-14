@@ -160,3 +160,4 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 - **Fiche de l'activité 1 mise à jour** : partie 4 sans relevé des valeurs du module (vu en activité 2), cadre de réponse agrandi pour le schéma et l'explication ; cadre de la partie 3 agrandi.
 - Vérifié (Chrome, fichiers locaux) : 3 activités affichées, fiche de l'activité 1 en nouvel onglet, aucune erreur JavaScript.
 - **Complément** : fiche de l'activité 1, tableau des compétences réduit à environ 1 cm de haut (5,5 pt) au profit de la vue éclatée.
+- **Complément (14 décembre)** : tableau des compétences remis en 6 pt avec les repères de 3e (environ 1 cm de moins qu'à l'origine) ; plus de place au-dessus des lignes pointillées de réponse.
