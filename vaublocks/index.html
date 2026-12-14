@@ -173,11 +173,11 @@ function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?F
 const MAQUETTES=[{id:'abribus',name:'Abribus (exemple, liste à confirmer)',items:[['led'],['led'],['pir'],['light'],[null,'Écran LCD']]},
 {id:'manette',name:'Manette joystick (4e · Mission Labyrinthe)',items:[['joy'],['button']],
  // support découpé de la manette (vue de dessus, mm, repère du shield) : contour, trous de fixation et fentes des supports
- // relevés sur le modèle SolidWorks « Manette » de l'enseignant (165 × 69 mm), inversé gauche-droite pour que le joystick soit
- // du côté des connecteurs analogiques et le bouton du côté des connecteurs numériques (câbles courts, sans croisement)
- support:{path:'M17.8 37.0C17.8 24.8 25.7 13.4 37.9 9.0C57.1 2.1 79.8 -1.8 99.9 -1.8C119.9 -1.8 142.6 2.1 162.7 9.0C174.9 13.4 182.8 24.8 182.8 37.9C182.8 53.6 170.6 67.2 151.4 67.2C139.1 64.9 125.2 58.3 100.2 58.3C75.4 58.3 61.5 64.9 48.4 67.2C29.2 67.2 17.8 53.6 17.8 37.0Z',
-  holes:[[124.8,2.6],[76.6,3.8],[119.6,54.6],[91.7,54.6]],slots:[[165.0,36.6],[161.7,45.5],[144.4,29.1],[141.1,38.0],[66.2,25.8],[69.5,34.7],[39.3,28.8],[30.5,32.1],[47.0,49.5],[38.1,52.7]],box:[12,-8,190,76]},
- places:{joy:[{x:22,y:28,side:'L'}],button:[{x:136,y:34,side:'R'}]}}];
+ // relevés sur le modèle SolidWorks « Manette » de l'enseignant (165 × 69 mm), tourné de 90° pour que la carte soit orientée
+ // comme sur la vraie manette (connecteurs A0 à A3 vers le bord du support) : joystick en haut, bouton en bas
+ support:{path:'M108.7 124.4C96.4 124.4 85.0 116.5 80.7 104.2C73.7 84.9 69.8 62.2 69.8 42.0C69.8 21.8 73.7 -1.0 80.7 -21.1C85.0 -33.4 96.4 -41.3 109.6 -41.3C125.4 -41.3 139.0 -29.0 139.0 -9.7C136.8 2.5 130.1 16.6 130.1 41.6C130.1 66.5 136.8 80.6 139.0 93.7C139.0 113.0 125.4 124.4 108.7 124.4Z',
+  holes:[[74.2,66.2],[75.4,17.8],[126.4,60.9],[126.4,32.9]],slots:[[108.4,106.5],[117.3,103.2],[100.8,85.8],[109.8,82.5],[97.5,7.3],[106.4,10.6],[100.5,-19.7],[103.8,-28.5],[121.3,-12.0],[124.5,-20.9]],box:[50,-56,152,132]},
+ places:{joy:[{x:102,y:-37,side:'T'}],button:[{x:107,y:75,side:'B'}]}}];
 const ADVISED_MODULES=6;  // repère d'usage en classe (5 ou 6), pas une limite : la vraie limite est le nombre de connecteurs du shield
 // connecteurs encore disponibles pour un type de branchement (un joystick occupe la place de deux)
 function freeSlots(kind){const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind).reduce((n,i)=>n+(TYPES[i.type].pins===2?2:1),0);}
