@@ -171,7 +171,12 @@ const FONCTIONS=[
 function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?FONCTIONS.indexOf(f):-1;}
 // mode maquettes : liste définitive à fournir par l'enseignant
 const MAQUETTES=[{id:'abribus',name:'Abribus (exemple, liste à confirmer)',items:[['led'],['led'],['pir'],['light'],[null,'Écran LCD']]},
-{id:'manette',name:'Manette joystick (4e · Mission Labyrinthe)',items:[['joy'],['button']]}];
+{id:'manette',name:'Manette joystick (4e · Mission Labyrinthe)',items:[['joy'],['button']],
+ // support découpé de la manette (vue de dessus, mm, repère du shield) : forme de haricot dessinée d'après le modèle SolidWorks « Manette » ;
+ // le joystick est du côté des connecteurs analogiques et le bouton du côté des connecteurs numériques : câbles courts, sans croisement
+ support:{path:'M34 -4C70 -8 100 2 130 0C160 -2 198 4 198 34C198 64 168 74 142 68C116 62 90 70 60 72C20 74 0 56 0 34C0 10 14 -2 34 -4Z',
+  holes:[[24,8],[10,48],[58,64],[100,-1],[142,62],[186,14],[188,54]],box:[-6,-10,204,82]},
+ places:{joy:[{x:12,y:18,side:'L'}],button:[{x:156,y:24,side:'R'}]}}];
 const ADVISED_MODULES=6;  // repère d'usage en classe (5 ou 6), pas une limite : la vraie limite est le nombre de connecteurs du shield
 // connecteurs encore disponibles pour un type de branchement (un joystick occupe la place de deux)
 function freeSlots(kind){const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind).reduce((n,i)=>n+(TYPES[i.type].pins===2?2:1),0);}
@@ -500,7 +505,22 @@ const actOff=[].concat(cfg.L,cfg.R,cfg.B).filter(i=>TYPES[i.type].dir==='out').l
 const sensOff=[].concat(cfg.T,cfg.B).filter(i=>TYPES[i.type].dir!=='out'&&i.type!=='ultra').length;
 return {geo,cross,cost:cross*1e5+len+15*(cfg.T.length+cfg.B.length)+400*ultraOff+300*actOff+150*sensOff+120*split};
 }
+function maquetteCourante(){return montageMode==='maquette'?MAQUETTES.find(m=>m.id===maquetteId&&m.places):null;}
+// maquette avec support : chaque module est fixé à sa place sur le support, branché ou non ; seuls les câbles changent
+function layoutSupport(m){const geo={},used={};
+INSTS.forEach(i=>{const k=used[i.type]=(used[i.type]||0),pl=(m.places[i.type]||[])[k];used[i.type]++;if(pl)geo[i.uid]=placeGeom(i,pl.side,pl.x,pl.y);});
+let [x0,y0,x1,y1]=m.support.box;const free=INSTS.filter(i=>!geo[i.uid]);let px=x0+1,py=y1+8,rowH=0;const paletteY=free.length?py:null;
+free.forEach(i=>{const t=TYPES[i.type];geo[i.uid]={x:px,y:py+4,side:'R',free:true,flip:false,rot:0,bw:t.w,bh:t.h,labelAbove:!!t.bottom};px+=t.w+10;rowH=Math.max(rowH,t.h);});
+if(free.length)y1=py+rowH+14;
+const pts=INSTS.filter(i=>i.port&&geo[i.uid]).map(i=>cablePoints(cableCtrl(i,geo[i.uid])));let cross=0;
+for(let a=0;a<pts.length;a++)for(let b=a+1;b<pts.length;b++)if(curvesCross(pts[a],pts[b]))cross++;
+lastCrossings=cross;return {geo,x0,y0,x1,y1,paletteY};}
+function supportSVG(m){const S=m.support;return '<g aria-hidden="true"><path d="'+S.path+'" fill="#f6c915" stroke="#c99a00" stroke-width="0.8"/>'+
+'<path d="'+S.path+'" fill="none" stroke="#fff3b0" stroke-width="0.5" transform="translate(0.8 0.8)" opacity="0.6"/>'+
+S.holes.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="#7a6200" opacity="0.75"/>').join('')+
+'<text x="'+(S.box[0]+8)+'" y="'+(S.box[3]-2)+'" font-size="3" fill="#7a6200">Support de la manette</text></g>';}
 function layout(){
+const mq=maquetteCourante();if(mq)return layoutSupport(mq);
 const placed=INSTS.filter(i=>i.port);
 let cfg={L:[],R:[],T:[],B:[]};
 placed.forEach(i=>{(i.type==='ultra'||TYPES[i.type].dir==='out'?cfg.T:CONN[i.port].kind==='A'?cfg.L:cfg.R).push(i);});
@@ -557,6 +577,7 @@ return g;}
 function drawWiring(){
 const L=layout(),geo=L.geo,vw=Math.ceil(L.x1-L.x0),vh=Math.ceil(L.y1-L.y0);
 let s='<svg viewBox="'+L.x0+' '+L.y0+' '+vw+' '+vh+'" width="'+Math.round(vw*3.4)+'" height="'+Math.round(vh*3.4)+'" data-crossings="'+lastCrossings+'" role="group" aria-label="Schéma de câblage : '+BOARDS[board].shield+' et modules" style="max-width:100%;height:auto;display:block">';
+const mq=maquetteCourante();if(mq)s+=supportSVG(mq);
 s+=shieldSVG();
 if(L.paletteY)s+='<text x="'+(L.x0+1)+'" y="'+(L.paletteY+1)+'" font-size="2.8" fill="#77716c">Modules à brancher</text>';
 const target=picked&&instOf(picked);
