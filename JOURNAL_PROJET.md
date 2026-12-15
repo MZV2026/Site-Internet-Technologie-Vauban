@@ -19,6 +19,8 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 7. **Systèmes intelligents** : fiches des autres modules Grove (potentiomètre, joystick, PIR miniature, RFID…), page Actionneurs à compléter avec le matériel de la classe, illustrations à l'échelle.
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
 9. Rubrique **Tutoriels** à cadrer ; **Maquette Designer** en pause.
+10. **Maquette Designer — roues folles** : références à donner par l'enseignant (modèles de la classe) ; puis les ajouter à la bibliothèque avec leur hauteur et contrôler que le robot est à plat (repères avec roues Ø 42 et moteurs sous la plaque : ≈ 27 mm pour le dragster, ≈ 29 mm pour le suiveur de ligne).
+11. **Modèles 3D à imprimer** : imprimer et essayer les deux supports moteur, puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
 
 ## Règles de mise à jour
 
@@ -35,6 +37,14 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 15 décembre 2026 — Maquette Designer : galerie des modèles 3D à imprimer (Claude)
+
+- **Demande de l'enseignant** : réunir dans une galerie les éléments modélisés pouvant être imprimés, en commençant par les supports moteur.
+- **Nouvelle page `maquette-designer/modeles/`** (lien depuis Maquette Designer) : aperçu, vue 3D à faire tourner, état (à tester / validé), cotes, visserie, conseils d'impression, STL et gabarit de perçage PDF. Filtre par famille dès la deuxième famille.
+- **Ajouter un modèle** : déposer le STL dans `maquette-designer/stl/`, une image dans `modeles/apercus/` et un bloc dans `modeles/modeles.js`.
+- **Fichiers** : `index.html`, `modeles.js`, `visionneuse.js` (WebGL, sans bibliothèque externe), `apercus/`, `gabarits-percage-supports.pdf`, `tests/test-modeles.py`.
+- **En attente** : références des roues folles de la classe ; premier essai d'impression des supports.
 
 ## 15 décembre 2026 — Maquette Designer : supports moteur imprimés (Claude)
 
