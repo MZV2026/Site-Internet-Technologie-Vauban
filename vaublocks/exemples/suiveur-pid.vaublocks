@@ -1,0 +1,544 @@
+{
+ "app": "VAUBLOCKS",
+ "format": 1,
+ "date": "2026-12-15T21:30:00.000Z",
+ "carte": "uno",
+ "mode": "libre",
+ "maquette": "",
+ "modules": [
+  {
+   "uid": "m1",
+   "type": "line5",
+   "port": "D2"
+  },
+  {
+   "uid": "m2",
+   "type": "mdrvm",
+   "port": "I2C1"
+  },
+  {
+   "uid": "m3",
+   "type": "button",
+   "port": "D8"
+  }
+ ],
+ "blocs": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "vb_setup",
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_Vbase"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 50
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "variables_set",
+          "fields": {
+           "VAR": {
+            "id": "v_Kp"
+           }
+          },
+          "inputs": {
+           "VALUE": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 0.2
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "variables_set",
+            "fields": {
+             "VAR": {
+              "id": "v_Kd"
+             }
+            },
+            "inputs": {
+             "VALUE": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 0.4
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "variables_set",
+              "fields": {
+               "VAR": {
+                "id": "v_erreur_avant"
+               }
+              },
+              "inputs": {
+               "VALUE": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 0
+                 }
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "variables_set",
+                "fields": {
+                 "VAR": {
+                  "id": "v_duree_min"
+                 }
+                },
+                "inputs": {
+                 "VALUE": {
+                  "block": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 10
+                   }
+                  }
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "vb_wait_until",
+                  "inputs": {
+                   "COND": {
+                    "block": {
+                     "type": "vb_button_pressed",
+                     "fields": {
+                      "INST": "m3"
+                     }
+                    }
+                   }
+                  },
+                  "next": {
+                   "block": {
+                    "type": "vb_timer_reset"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "x": 40,
+     "y": 40
+    },
+    {
+     "type": "vb_loop",
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "variables_set",
+        "fields": {
+         "VAR": {
+          "id": "v_erreur"
+         }
+        },
+        "inputs": {
+         "VALUE": {
+          "block": {
+           "type": "vb_line5_pos",
+           "fields": {
+            "INST": "m1"
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "variables_set",
+          "fields": {
+           "VAR": {
+            "id": "v_correction"
+           }
+          },
+          "inputs": {
+           "VALUE": {
+            "block": {
+             "type": "math_arithmetic",
+             "fields": {
+              "OP": "ADD"
+             },
+             "inputs": {
+              "A": {
+               "block": {
+                "type": "math_arithmetic",
+                "fields": {
+                 "OP": "MULTIPLY"
+                },
+                "inputs": {
+                 "A": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "v_Kp"
+                    }
+                   }
+                  }
+                 },
+                 "B": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "v_erreur"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "B": {
+               "block": {
+                "type": "math_arithmetic",
+                "fields": {
+                 "OP": "MULTIPLY"
+                },
+                "inputs": {
+                 "A": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "v_Kd"
+                    }
+                   }
+                  }
+                 },
+                 "B": {
+                  "block": {
+                   "type": "math_arithmetic",
+                   "fields": {
+                    "OP": "MINUS"
+                   },
+                   "inputs": {
+                    "A": {
+                     "block": {
+                      "type": "variables_get",
+                      "fields": {
+                       "VAR": {
+                        "id": "v_erreur"
+                       }
+                      }
+                     }
+                    },
+                    "B": {
+                     "block": {
+                      "type": "variables_get",
+                      "fields": {
+                       "VAR": {
+                        "id": "v_erreur_avant"
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "vb_motor_run",
+            "fields": {
+             "INST": "m2",
+             "MOTOR": "A",
+             "DIR": "F"
+            },
+            "inputs": {
+             "SPEED": {
+              "block": {
+               "type": "math_arithmetic",
+               "fields": {
+                "OP": "MINUS"
+               },
+               "inputs": {
+                "A": {
+                 "block": {
+                  "type": "variables_get",
+                  "fields": {
+                   "VAR": {
+                    "id": "v_Vbase"
+                   }
+                  }
+                 }
+                },
+                "B": {
+                 "block": {
+                  "type": "variables_get",
+                  "fields": {
+                   "VAR": {
+                    "id": "v_correction"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "vb_motor_run",
+              "fields": {
+               "INST": "m2",
+               "MOTOR": "B",
+               "DIR": "F"
+              },
+              "inputs": {
+               "SPEED": {
+                "block": {
+                 "type": "math_arithmetic",
+                 "fields": {
+                  "OP": "ADD"
+                 },
+                 "inputs": {
+                  "A": {
+                   "block": {
+                    "type": "variables_get",
+                    "fields": {
+                     "VAR": {
+                      "id": "v_Vbase"
+                     }
+                    }
+                   }
+                  },
+                  "B": {
+                   "block": {
+                    "type": "variables_get",
+                    "fields": {
+                     "VAR": {
+                      "id": "v_correction"
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "variables_set",
+                "fields": {
+                 "VAR": {
+                  "id": "v_erreur_avant"
+                 }
+                },
+                "inputs": {
+                 "VALUE": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "id": "v_erreur"
+                    }
+                   }
+                  }
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "controls_if",
+                  "inputs": {
+                   "IF0": {
+                    "block": {
+                     "type": "logic_operation",
+                     "fields": {
+                      "OP": "AND"
+                     },
+                     "inputs": {
+                      "A": {
+                       "block": {
+                        "type": "logic_compare",
+                        "fields": {
+                         "OP": "EQ"
+                        },
+                        "inputs": {
+                         "A": {
+                          "block": {
+                           "type": "vb_line5_count",
+                           "fields": {
+                            "INST": "m1"
+                           }
+                          }
+                         },
+                         "B": {
+                          "block": {
+                           "type": "math_number",
+                           "fields": {
+                            "NUM": 5
+                           }
+                          }
+                         }
+                        }
+                       }
+                      },
+                      "B": {
+                       "block": {
+                        "type": "logic_compare",
+                        "fields": {
+                         "OP": "GT"
+                        },
+                        "inputs": {
+                         "A": {
+                          "block": {
+                           "type": "vb_timer"
+                          }
+                         },
+                         "B": {
+                          "block": {
+                           "type": "variables_get",
+                           "fields": {
+                            "VAR": {
+                             "id": "v_duree_min"
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   },
+                   "DO0": {
+                    "block": {
+                     "type": "vb_motor_run",
+                     "fields": {
+                      "INST": "m2",
+                      "MOTOR": "AB",
+                      "DIR": "F"
+                     },
+                     "inputs": {
+                      "SPEED": {
+                       "block": {
+                        "type": "variables_get",
+                        "fields": {
+                         "VAR": {
+                          "id": "v_Vbase"
+                         }
+                        }
+                       }
+                      }
+                     },
+                     "next": {
+                      "block": {
+                       "type": "vb_delay",
+                       "fields": {
+                        "MS": 800
+                       },
+                       "next": {
+                        "block": {
+                         "type": "vb_motor_brake",
+                         "fields": {
+                          "INST": "m2",
+                          "MOTOR": "AB"
+                         },
+                         "next": {
+                          "block": {
+                           "type": "vb_stop"
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  },
+                  "next": {
+                   "block": {
+                    "type": "vb_delay",
+                    "fields": {
+                     "MS": 10
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "x": 40,
+     "y": 480
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "Vbase",
+    "id": "v_Vbase"
+   },
+   {
+    "name": "Kp",
+    "id": "v_Kp"
+   },
+   {
+    "name": "Kd",
+    "id": "v_Kd"
+   },
+   {
+    "name": "erreur_avant",
+    "id": "v_erreur_avant"
+   },
+   {
+    "name": "durée_min",
+    "id": "v_duree_min"
+   },
+   {
+    "name": "erreur",
+    "id": "v_erreur"
+   },
+   {
+    "name": "correction",
+    "id": "v_correction"
+   }
+  ]
+ }
+}

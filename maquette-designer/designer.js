@@ -61,7 +61,7 @@ Object.keys(TYPES).forEach(k => {
 });
 const CATS = ['Cartes', 'Modules Grove', 'Motorisation', 'Alimentation'];
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
-const FN = [['Lumière', ['g_light']], ['Température', ['g_temp']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']],
+const FN = [['Lumière', ['g_light']], ['Température', ['g_temp']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']], ['Suivi de ligne', ['g_line']],
   ['Appui et contact', ['g_button']], ['Réglage et direction', ['g_pot', 'g_joy']], ['Signal lumineux', ['g_led']], ['Affichage', ['g_disp4']], ['Signal sonore', ['g_buzzer']], ['Commutation', ['g_relay']], ['Commande de moteurs', ['g_mdrv']],
   ['Moteurs', ['tt', 'g_servo', 'g_cservo']], ['Roues', ['wheel', 'caster']]];
 const fnOf = k => FN.findIndex(([, l]) => l.includes(k));

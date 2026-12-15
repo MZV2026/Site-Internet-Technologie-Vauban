@@ -14,7 +14,8 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 3. **Essai sur carte Arduino** : protocole matériel (luminosité + DEL), puis un module par famille, le lecteur RFID avec un vrai badge (numéro lu = numéro imprimé ?) et le contrôleur de moteurs avec la LiPo.
 4. **En attente de l'enseignant** : liste des maquettes (mode Maquettes) et photos.
 5. **micro:bit V2 + BitMaker V2** : environnement MakeCode à construire (reporté par l'enseignant).
-6. **Modules suivants** : écran LCD, interrupteur, touche tactile ; blocs de calcul et « répéter … fois ».
+6. **Modules suivants** : écran LCD, interrupteur, touche tactile ; bloc « répéter … fois ».
+   **Suiveur de ligne PID** : à essayer sur le robot (sens des sorties de la barrette, ordre des capteurs, réglage de Kp et Kd, distance d'arrêt).
 7. **Mode Scène** : voir la liste « ce qui n'est pas encore pris en charge » ci-dessous.
 8. **Modes UPLOAD puis LIVE**, après la validation matérielle.
 
@@ -64,9 +65,22 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - Scripts propres à l’arrière-plan.
 - Éditeur de dessin (costumes et arrière-plans) et éditeur de sons : on importe des images et des sons.
 - Effets graphiques et effets sonores, « demander et attendre ».
-- Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules autres que joystick, bouton, potentiomètre, luminosité, température, détecteurs PIR, DEL, buzzer et relais (télémètre, servomoteurs, moteurs, afficheur, RFID…). **Non testé sur une vraie carte.**
+- Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules autres que joystick, bouton, potentiomètre, luminosité, température, détecteurs PIR, DEL, buzzer et relais (télémètre, servomoteurs, moteurs, afficheur, RFID, suiveurs de ligne…). **Non testé sur une vraie carte.**
 
 # Journal — du plus récent au plus ancien
+
+## 15 décembre 2026 — Blocs de calcul et suiveurs de ligne : un correcteur PID est programmable
+
+- **Demande de l'enseignant** : pouvoir programmer un correcteur PID pour le robot suiveur de ligne (défi 1 du concours de Francfort, 14 avril 2027) ; publication directe sur `main`.
+- **Catégorie « Calculs »** : + − × ÷ (et puissance), « contraindre … entre … et … ». **Logique** : « et / ou », « pas ». **Contrôle** : « attendre jusqu'à ce que », chronomètre (secondes) et remise à zéro, « arrêter le programme ».
+- **Générateur** : le type des variables est déduit des calculs (une division donne un `float`), avec plusieurs lectures du programme quand une variable est remplie plus loin ; produit de deux entiers calculé en `long` s'il risque de dépasser 32767 ; avertissement pour une case vide ou une division par 0.
+- **Module « Capteur suiveur de ligne »** (Grove 101020172, numérique, noir = 1) : bloc « voit du noir ».
+- **Module « Barrette suiveuse 5 capteurs »** (HW-871, 97 × 26 mm, hors catalogue Grove) : 3 câbles Grove → Dupont sur Dn, Dn+2, Dn+4 (D2, D3 ou D4 sur Uno ; D2 sur Nano), 5 broches réservées, conflits détectés. Blocs : position de la ligne (-100 à 100, avec mémoire du côté où la ligne est perdue), nombre de capteurs sur le noir, capteur n° … (1 = noir).
+- **Exemple** `exemples/suiveur-pid.vaublocks`, ouvert par le bouton « Ouvrir l'exemple » (encadré « À savoir ») : barrette sur D2, contrôleur + 2 moteurs TT sur I2C1, bouton sur D8.
+- **Documenté** : Grove noir = niveau haut (wiki Seeed) ; HW-871 noir = niveau bas, dimensions (fiches Funduino). **Supposé** : OUT1 à gauche, brochage de la barrette et emplacement des 5 capteurs sur le dessin. La constante `NOIR` en haut du code permet d'inverser si besoin.
+- Tests : générateur 35/35 (7 nouveaux cas), câblage sans croisement, scène, sons et sb3 conformes. Programme de l'exemple compilé (g++, fonctions Arduino simulées) et essayé sur une piste simulée : ligne de 5 cm suivie dans des virages de 10 à 40 cm de rayon, arrêt après la bande d'arrivée.
+- Vérifié dans Chrome avec le vrai Blockly 12.3.1 : ouverture de l'exemple, schéma à 3 câbles, catégories Calculs et Capteurs Grove, code généré.
+- **Non testé sur une vraie carte ni sur un robot.** Les réglages de départ (Vbase 50, Kp 0,2, Kd 0,4, 800 ms à l'arrivée, durée minimale 10 s) sont à ajuster. Ces nouveaux modules ne sont pas encore utilisables dans le mode Scène.
 
 ## 15 décembre 2026 — Mode Scène « avec la carte » : piloter un lutin avec le joystick (Arduino Uno)
 
