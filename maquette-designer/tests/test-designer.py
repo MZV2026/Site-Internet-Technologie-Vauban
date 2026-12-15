@@ -79,6 +79,20 @@ with sync_playwright() as p:
     for k in ["folle950", "folle952", "follen20", "follew420"]:
         res["hauteur " + k] = pg.evaluate("k=>{const c=MD_TEST.state().comps.find(c=>/^folle/.test(c.type));c.type=k;c.cale=0;return MD_TEST.problems().map(p=>p.msg);}", k)
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    # servomoteurs couchés : axe au ras du bord, roue FS90R montée, robot à plat avec sa cale
+    pg.evaluate("MD_TEST.setTemplate('vide')")
+    pg.evaluate("()=>{const S=MD_TEST.state(),a=(t,x,y,r,f)=>{const c=MD_TEST.addComp(t);Object.assign(c,{x,y,rot:r,face:f||c.face});return c;};a('g_cservo',10,0,0);a('g_cservo',10,72.3,180);a('wheel60',-9,-9.5,0);a('wheel60',-9,101.5,0);a('follew420',115,25,90);MD_TEST.select(MD_TEST.state().comps[1].id);}")
+    pg.click("#selPanel [data-flanc]"); pg.evaluate("MD_TEST.select(null)")
+    ax = pg.evaluate("()=>{const g=[...document.querySelectorAll('#plan .comp')].filter(e=>MD_TEST.state().comps.find(c=>c.id===e.dataset.id).type==='g_cservo'),m=document.getElementById('plan').getScreenCTM().inverse();return g.map(e=>{const r=e.querySelector('rect[fill=\"#f4f4f4\"]').getBoundingClientRect();return Math.round(((r.x+r.width/2)*m.a+m.e)*10)/10;});}")
+    res["axes des deux servomoteurs alignés"] = [ax, ax[0] == ax[1]]
+    res["servomoteurs : roue folle sans cale"] = pg.evaluate("MD_TEST.problems().map(p=>p.msg)")
+    pg.evaluate("()=>{const c=MD_TEST.state().comps.find(c=>c.type==='follew420');c.cale=16.05;MD_TEST.select(null);}")
+    res["servomoteurs couchés, cale posée"] = pg.evaluate("MD_TEST.problems().map(p=>p.msg)") or "aucun problème"
+    pg.reload(); res["flanc conservé après rechargement"] = pg.evaluate("MD_TEST.state().comps.filter(c=>c.mir).length") == 1
+    pg.locator("#plan").screenshot(path=str(out / "md-servos.png"))
+    pg.evaluate("()=>{MD_TEST.state().comps.find(c=>c.type==='wheel60').type='wheel42';MD_TEST.select(null);}")
+    res["roue 3 mm sur servomoteur"] = [m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "monte pas" in m]
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # rotation
     pg.evaluate("id=>MD_TEST.select(id)", cid); pg.click("#rot")
     res["rotation"] = pg.evaluate("id=>MD_TEST.state().comps.find(c=>c.id===id).rot", cid)

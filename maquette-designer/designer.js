@@ -87,6 +87,7 @@ const EXTRA = {
   wheel42: { name: 'Roue FIT0085 Ø 42 mm (axe 3 mm)', cat: 'Motorisation', w: 42, h: 19, face: 'dessous', wheel: true, arbre: 3, src: 'Gotronic 31780 : 42 × 19 mm, axe 3 mm à méplat', draw: () => smallWheelSVG(42, 19) },
   wheel43: { name: 'Roue FIT0494 Ø 43 mm (axe 3 mm)', cat: 'Motorisation', w: 43, h: 9, face: 'dessous', wheel: true, arbre: 3, src: 'Gotronic 31781 : 43 × 9 mm, axe 3 mm à méplat', draw: () => smallWheelSVG(43, 9) },
   wheel64: { name: 'Roue bleue TAM6427B Ø 64 mm (moyeu 3 mm à ajouter)', cat: 'Motorisation', w: 64, h: 27, face: 'dessous', wheel: true, arbre: 3, src: 'Gotronic 31730 : 64 × 27 mm, livrée sans moyeu ; moyeu hexagonal alu Ø 3 mm à prévoir (réf. 2682)', draw: () => smallWheelSVG(64, 27, 27, '#2f6fd0') },
+  wheel60: { name: 'Roue pour servomoteur FS90R Ø 60 mm', cat: 'Motorisation', w: 60, h: 8, face: 'dessous', wheel: true, arbre: 4.86, src: 'Gotronic 35105 : 60 × 8 mm, se visse sur l\'axe cannelé du servomoteur', draw: () => smallWheelSVG(60, 8) },
   wheel80: { name: 'Roue silicone WH80 Ø 80 mm (moteur TT)', cat: 'Motorisation', w: 80, h: 20, face: 'dessous', wheel: true, arbre: 5, src: 'Gotronic 35680 : largeur 17 mm, 20 mm avec le support ; axe 5 mm à double méplat', draw: () => smallWheelSVG(80, 20, 17) },
   wheel: { name: 'Roue jaune DGR002 Ø 65 mm (moteur TT)', cat: 'Motorisation', w: 65, h: 26, face: 'dessous', wheel: true, arbre: 5, src: 'Gotronic 31074 : 65 × 26 mm, axe 5 mm à double méplat', draw: wheelSVG },
   caster: { name: 'Roue folle à bille Ø 25 mm (autre modèle)', cat: 'Motorisation', w: 25, h: 25, face: 'dessous', src: 'bille métal Ø 25 mm (RobotShop CW-25) : à mesurer', draw: casterSVG },
@@ -104,11 +105,24 @@ Object.keys(TYPES).forEach(k => {
   const t = TYPES[k]; if (t.noLib) return;
   LIB['g_' + k] = { name: t.name, cat: t.servo ? 'Motorisation' : 'Modules Grove', w: t.w, h: t.h, face: 'dessus', src: 'réf. ' + t.ref, draw: DRAW[k] };
 });
+// servomoteurs couchés sur le flanc : axe de sortie horizontal, vers la roue (vue de dessus, axe vers le haut du dessin)
+// cotes du plan Feetech FS90R : pattes 32,3 mm, corps 22,5 × 23,4 mm, axe à 11 mm du bout des pattes, dépassant de 3 mm ; épaisseur 12,1 mm, axe à mi-épaisseur
+function servoCoucheSVG(body, edge, cont, mir) {
+  const st = ' fill="' + body + '" stroke="' + edge + '" stroke-width="0.4"', c = cont ? '#f57c00' : '#fff';
+  let g = ['#6b4a2f', '#8a5a34', '#e8a23a'].map((f, i) => '<path d="M27 ' + (24.6 + i * 1.2) + 'h7.5" stroke="' + f + '" stroke-width="1"/>').join('');
+  g += '<rect x="8.6" y="-3" width="4.8" height="3.4" fill="#f4f4f4" stroke="#8d979e" stroke-width="0.3"/>' + [9.8, 11, 12.2].map(x => '<path d="M' + x + ' -2.8V0" stroke="#8d979e" stroke-width="0.25"/>').join('');
+  g += '<rect x="4.9" y="0" width="14.4" height="5" rx="0.6"' + st + '/><rect x="0" y="8.5" width="32.3" height="2.5" rx="0.4"' + st + '/><rect x="4.9" y="4.3" width="22.5" height="23.4" rx="0.8"' + st + '/><path d="M4.9 22h22.5" stroke="' + edge + '" stroke-width="0.4"/>';
+  return g + '<text x="16.1" y="17.6"' + (mir ? ' transform="translate(32.2 0) scale(-1 1)"' : '') + ' font-size="5" font-weight="bold" fill="' + c + '" text-anchor="middle">' + (cont ? '↻ 360°' : '∠ 180°') + '</text>';
+}
+Object.assign(LIB.g_servo, { w: 32.3, h: 27.7, axe: 6.05, arbre: 4.86, bouts: [[11, -2.5]], flanc: true, draw: mir => servoCoucheSVG('#1e88e5', '#0d5aa7', false, mir),
+  src: 'DF9GMS (DFRobot SER0006), couché sur le flanc : épaisseur 12,5 mm ; pattes et axe repris du plan FS90R, à mesurer' });
+Object.assign(LIB.g_cservo, { w: 32.3, h: 27.7, face: 'dessous', axe: 6.05, arbre: 4.86, bouts: [[11, -2.5]], flanc: true, draw: mir => servoCoucheSVG('#26292d', '#0e1012', true, mir),
+  src: 'FS90R (Feetech), couché sur le flanc : épaisseur 12,1 mm, axe à 6 mm de la plaque ; plan du fabricant' });
 const CATS = ['Cartes', 'Modules Grove', 'Motorisation', 'Alimentation'];
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
 const FN = [['Lumière', ['g_light']], ['Température', ['g_temp']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']], ['Suivi de ligne', ['g_line']],
   ['Appui et contact', ['g_button']], ['Réglage et direction', ['g_pot', 'g_joy']], ['Signal lumineux', ['g_led']], ['Affichage', ['g_disp4']], ['Signal sonore', ['g_buzzer']], ['Commutation', ['g_relay']], ['Commande de moteurs', ['g_mdrv']],
-  ['Moteurs', ['tt', 'g_servo', 'g_cservo']], ['Moteurs avec support imprimé (STL)', ['supfit', 'supg16']], ['Roues', ['wheel28', 'wheel32', 'wheel42', 'wheel43', 'wheel64', 'wheel', 'wheel80']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
+  ['Moteurs', ['tt', 'g_servo', 'g_cservo']], ['Moteurs avec support imprimé (STL)', ['supfit', 'supg16']], ['Roues', ['wheel28', 'wheel32', 'wheel42', 'wheel43', 'wheel60', 'wheel64', 'wheel', 'wheel80']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
 const fnOf = k => FN.findIndex(([, l]) => l.includes(k));
 
 // ---------- état ----------
@@ -141,7 +155,7 @@ const TEMPLATES = {
 // ---------- géométrie des éléments ----------
 function dims(c) { const L = LIB[c.type], r = c.rot % 180 !== 0; return { w: r ? L.h : L.w, h: r ? L.w : L.h }; }
 function toWorld(c, px, py) { // point du dessin du composant -> plan
-  const L = LIB[c.type];
+  const L = LIB[c.type]; if (c.mir) px = L.w - px; // servomoteur couché sur l'autre flanc
   switch (c.rot) {
     case 90: return [c.x + L.h - py, c.y + px];
     case 180: return [c.x + L.w - px, c.y + L.h - py];
@@ -149,7 +163,8 @@ function toWorld(c, px, py) { // point du dessin du composant -> plan
     default: return [c.x + px, c.y + py];
   }
 }
-function compTransform(c) {
+function compTransform(c) { return placeTransform(c) + (c.mir ? ' translate(' + LIB[c.type].w + ' 0) scale(-1 1)' : ''); }
+function placeTransform(c) {
   const L = LIB[c.type];
   switch (c.rot) {
     case 90: return 'translate(' + (c.x + L.h) + ' ' + c.y + ') rotate(90)';
@@ -167,6 +182,7 @@ function fixHoles() {
 const plate = () => ({ chassis: S.chassis, holes: S.holes, slots: S.slots, fixHoles: fixHoles() });
 const chH = () => (S.chassis.shape === 'circle' ? S.chassis.L : S.chassis.W);
 
+const axeNom = a => (a === 4.86 ? 'cannelé de servomoteur' : 'de ' + a + ' mm');
 // ---------- hauteur de la roue folle ----------
 // hauteur du dessous de la plaque au niveau des roues motrices (supports moteur dont la hauteur d'axe est connue)
 const fmt2 = v => String(Math.round(v * 100) / 100).replace('.', ',');
@@ -188,7 +204,7 @@ function casterState(c) { // manque > 0 : il faut une cale plus épaisse
 function casterInfo(e) {
   const L = LIB[e.type]; if (!L.haut) return '';
   const t = casterState(e), c = e.cale || 0; let h = '<br>Hauteur : ' + fmt2(L.haut + c) + ' mm' + (c ? ' (cale de ' + fmt2(c) + ' mm comprise)' : '');
-  if (!t) return h + '<br>Pour vérifier si le robot est à plat, place la roue folle dessous et un support moteur avec sa roue.';
+  if (!t) return h + '<br>Pour vérifier si le robot est à plat, place la roue folle dessous et un moteur (support imprimé ou servomoteur) avec sa roue.';
   return h + '<br>Hauteur utile avec les roues Ø ' + t.D + ' : ' + fmt2(t.H) + ' mm' + (Math.abs(t.manque) <= 0.5 ? ' : le robot est à plat.' : '');
 }
 function casterTools(e) {
@@ -211,7 +227,7 @@ function problems() {
     if (L.wheel) {
       // roue placée au bout d'un moteur dont l'axe n'a pas le bon diamètre
       const mot = S.comps.find(m => LIB[m.type].bouts && LIB[m.type].arbre !== L.arbre && LIB[m.type].bouts.some(b => { const p = toWorld(m, b[0], b[1]); return p[0] > r.x && p[0] < r.x + r.w && p[1] > r.y && p[1] < r.y + r.h; }));
-      if (mot) list.push({ id: r.c.id, msg: '« ' + L.name + ' » ne se monte pas sur « ' + LIB[mot.type].name + ' » : roue pour axe de ' + L.arbre + ' mm, moteur à axe de ' + LIB[mot.type].arbre + ' mm.' });
+      if (mot) list.push({ id: r.c.id, msg: '« ' + L.name + ' » ne se monte pas sur « ' + LIB[mot.type].name + ' » : roue pour axe ' + axeNom(L.arbre) + ', moteur à axe ' + axeNom(LIB[mot.type].arbre) + '.' });
       // une roue ne doit pas frotter sur la plaque : à l'extérieur, ou dans une découpe
       let rub = false;
       for (let x = r.x + 1; x < r.x + r.w && !rub; x += 2) for (let y = r.y + 1; y < r.y + r.h && !rub; y += 2) {
@@ -274,7 +290,7 @@ function render(keepView) {
   s += '<rect x="' + (Math.floor(vb.x0 / 10) * 10) + '" y="' + (Math.floor(vb.y0 / 10) * 10) + '" width="' + (vb.x1 - vb.x0 + 20) + '" height="' + (vb.y1 - vb.y0 + 20) + '" fill="url(#g10)"/>';
   // composants dessous (sous la plaque, en transparence)
   const drawComp = cc => { const L = LIB[cc.type], d = dims(cc), dn = cc.face === 'dessous';
-    return '<g class="comp" data-kind="comp" data-id="' + cc.id + '"' + (dn ? ' opacity="0.6"' : '') + '><g transform="' + compTransform(cc) + '">' + L.draw() + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#hatch)"/>' : '') + '</g>' +
+    return '<g class="comp" data-kind="comp" data-id="' + cc.id + '"' + (dn ? ' opacity="0.6"' : '') + '><g transform="' + compTransform(cc) + '">' + L.draw(cc.mir) + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#hatch)"/>' : '') + '</g>' +
       '<rect x="' + cc.x + '" y="' + cc.y + '" width="' + d.w + '" height="' + d.h + '" fill="transparent" stroke="' + (sel === cc.id ? '#07999b' : 'none') + '" stroke-width="0.8" stroke-dasharray="' + (dn ? '2 1.2' : 'none') + '"/></g>'; };
   S.comps.filter(cc => cc.face === 'dessous').forEach(cc => { s += drawComp(cc); });
   // plaque
@@ -313,7 +329,7 @@ function panel(pbs) {
   if (!e) p.innerHTML = '<span class="sel-empty">Clique sur un élément du plan pour le modifier.</span>';
   else if (e.type) { const L = LIB[e.type], d = dims(e);
     p.innerHTML = '<div class="info"><strong>' + L.name + '</strong><br><small>' + L.src + '</small><br>Encombrement : ' + fmt(d.w) + ' × ' + fmt(d.h) + ' mm · ' + (e.face === 'dessous' ? 'sous le châssis' : 'sur le châssis') + supportInfo(e) + casterInfo(e) + '</div>' +
-      '<div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="1" data-edit="x" value="' + fmt(e.x).replace(',', '.') + '"></label><label class="f">Y (mm)<input type="number" step="1" data-edit="y" value="' + fmt(e.y).replace(',', '.') + '"></label></div>' + casterTools(e); }
+      '<div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="1" data-edit="x" value="' + fmt(e.x).replace(',', '.') + '"></label><label class="f">Y (mm)<input type="number" step="1" data-edit="y" value="' + fmt(e.y).replace(',', '.') + '"></label></div>' + casterTools(e) + (L.flanc ? '<div class="btns"><button type="button" data-flanc="1">Coucher sur l\'autre flanc</button></div><p class="hint">Utile pour aligner les axes de deux servomoteurs placés face à face.</p>' : ''); }
   else if (e.d !== undefined) p.innerHTML = '<div class="info"><strong>Perçage</strong></div><div class="row" style="margin-top:8px"><label class="f">Centre X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Centre Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row one"><label class="f">Diamètre (mm)<input type="number" min="1" max="60" step="0.1" data-edit="d" value="' + e.d + '"></label></div>';
   else p.innerHTML = '<div class="info"><strong>Découpe</strong></div><div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row"><label class="f">Longueur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="w" value="' + e.w + '"></label><label class="f">Largeur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="h" value="' + e.h + '"></label></div>';
   // vérifications et informations
@@ -333,7 +349,7 @@ function buildLib() {
       '<button type="button" data-lib="' + k + '">' + LIB[k].name + ' <small>' + fmt(LIB[k].w) + ' × ' + fmt(LIB[k].h) + '</small></button>').join(''); }).join('');
 }
 function libPreview(k) {
-  const L = LIB[k], sc = Math.min(3, 200 / (L.w + 8)), up = L.stl ? 8 : 0; // axe du moteur au-dessus du cadre
+  const L = LIB[k], sc = Math.min(3, 200 / (L.w + 8)), up = L.axe ? (L.stl ? 8 : 3) : 0; // axe du moteur au-dessus du cadre
   $('libprev').innerHTML = '<svg viewBox="-8 ' + (-2 - up) + ' ' + (L.w + 12) + ' ' + (L.h + 4 + up) + '" width="' + (L.w + 12) * sc + '" height="' + (L.h + 4 + up) * sc + '">' + L.draw() + '</svg><strong>' + L.name + '</strong><span>' + fmt(L.w) + ' × ' + fmt(L.h) + ' mm · ' + (L.face === 'dessous' ? 'se monte sous le châssis' : 'se monte sur le châssis') + '</span>';
 }
 
@@ -408,7 +424,8 @@ $('addSlot').addEventListener('click', () => { snapshot(); const [w, h] = $('slo
 $('selPanel').addEventListener('change', ev => { const f = ev.target.dataset.edit, e = findSel(); if (!f || !e) return; snapshot(); let v = num(ev.target.value, e[f]); if (f === 'cale') v = Math.max(0, Math.min(40, v)); if (f === 'd') v = Math.max(1, Math.min(60, v)); if (f === 'w' || f === 'h') v = Math.max(2, Math.min(300, v)); e[f] = v; changed(); });
 $('selPanel').addEventListener('click', ev => {
   const b = ev.target.closest('button'), e = findSel(); if (!b || !e) return;
-  if (b.dataset.cale) { snapshot(); e.cale = +b.dataset.cale; changed(); }
+  if (b.dataset.flanc) { snapshot(); if (e.mir) delete e.mir; else e.mir = true; changed(); }
+  else if (b.dataset.cale) { snapshot(); e.cale = +b.dataset.cale; changed(); }
   else if (b.dataset.calestl) download('cale-' + e.type.replace('folle', '') + '-' + String(e.cale).replace('.', '-') + 'mm.stl', caleSTL(e.type, e.cale), 'model/stl');
 });
 $('lib').addEventListener('click', ev => { const b = ev.target.closest('[data-lib]'); if (b) addComp(b.dataset.lib); });
@@ -450,7 +467,7 @@ function load(o) {
   snapshot();
   const st = { name: o.name || 'mon-robot', chassis: { shape: ['rect', 'rrect', 'circle'].includes(o.chassis.shape) ? o.chassis.shape : 'rect', L: +o.chassis.L || 150, W: +o.chassis.W || 100, r: +o.chassis.r || 0, t: +o.chassis.t || 3 },
     holes: (o.holes || []).map(h => ({ id: nid('h'), x: +h.x, y: +h.y, d: +h.d || 3.2 })), slots: (o.slots || []).map(t => ({ id: nid('s'), x: +t.x, y: +t.y, w: +t.w, h: +t.h })),
-    comps: o.comps.filter(c => LIB[c.type]).map(c => ({ id: nid('c'), type: c.type, x: +c.x, y: +c.y, rot: [0, 90, 180, 270].includes(c.rot) ? c.rot : 0, face: c.face === 'dessous' ? 'dessous' : 'dessus', ...(+c.cale > 0 ? { cale: Math.min(40, +c.cale) } : {}) })), fix: o.fix !== false };
+    comps: o.comps.filter(c => LIB[c.type]).map(c => ({ id: nid('c'), type: c.type, x: +c.x, y: +c.y, rot: [0, 90, 180, 270].includes(c.rot) ? c.rot : 0, face: c.face === 'dessous' ? 'dessous' : 'dessus', ...(c.mir && LIB[c.type].flanc ? { mir: true } : {}), ...(+c.cale > 0 ? { cale: Math.min(40, +c.cale) } : {}) })), fix: o.fix !== false };
   setState(st, true);
 }
 // sauvegarde automatique dans ce navigateur

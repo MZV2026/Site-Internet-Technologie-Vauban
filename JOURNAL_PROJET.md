@@ -24,6 +24,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 12. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support réglable en hauteur pour les barrettes de capteurs de ligne (barrette bleue 5 capteurs, barrette rouge Funduino 3 capteurs, Maker Line) : modèle 3D, fiche dans la galerie, composant dans l'outil ;
     - barrette 5 capteurs dans la bibliothèque de composants, puis capteurs placés dans le gabarit « Suiveur de ligne » ;
+    - support imprimé pour servomoteur couché (les trous des pattes sont horizontaux : pas de vissage direct sur la plaque) ;
     - moteur TT : vérifier l'orientation du dessin vu de dessus et relever la hauteur de son axe, pour étendre le contrôle « robot à plat » à ces robots.
 
 ## Règles de mise à jour
@@ -41,6 +42,12 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 15 décembre 2026 — Maquette Designer : servomoteurs couchés (Claude)
+
+- **Remarque de l'enseignant** : sur un châssis, les servomoteurs sont couchés ; ils étaient dessinés debout (axe vers le haut).
+- **Correction** : servomoteurs 180° et à rotation continue vus couchés sur le flanc, axe horizontal tourné vers la roue, encombrement 32,3 × 27,7 mm (au lieu de 46 × 14). Cotes du plan Feetech FS90R ; pour le DF9GMS, pattes et axe repris du FS90R, **à mesurer**. Bouton « Coucher sur l'autre flanc » pour aligner les axes de deux servomoteurs face à face. Dessins de VAUBLOCKS inchangés.
+- **Ajout** : roue Ø 60 × 8 pour FS90R (Gotronic 35105) ; contrôle de l'axe et de la hauteur de la roue folle étendu aux servomoteurs.
 
 ## 15 décembre 2026 — Maquette Designer : roues folles, cales et accès à la galerie (Claude)
 
