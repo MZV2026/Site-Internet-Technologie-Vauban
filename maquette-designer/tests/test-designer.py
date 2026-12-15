@@ -3,13 +3,13 @@ import sys, pathlib, struct, json
 from playwright.sync_api import sync_playwright
 page_path = pathlib.Path(sys.argv[1]).resolve()
 out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "/tmp")
-def stl_ok(path):
+def stl_ok(path, dec=3):
     d = open(path, "rb").read(); n = struct.unpack("<I", d[80:84])[0]
     if len(d) != 84 + 50 * n: return "taille incohérente"
     edges = {}
     for i in range(n):
         v = struct.unpack("<12f", d[84 + 50 * i:84 + 50 * i + 48])[3:]
-        P = [tuple(round(x, 3) for x in v[k:k + 3]) for k in (0, 3, 6)]
+        P = [tuple(round(x, dec) for x in v[k:k + 3]) for k in (0, 3, 6)]
         for k in range(3):
             e = (P[k], P[(k + 1) % 3]); edges[e] = edges.get(e, 0) + 1
     bad = sum(1 for (a, b), c in edges.items() if c != 1 or edges.get((b, a)) != 1)
@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_())
     pg.goto(page_path.as_uri())
-    for k in ["deuxroues", "quatreroues", "rond", "vide"]:
+    for k in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "vide"]:
         pg.evaluate("k=>MD_TEST.setTemplate(k)", k)
         pbs = pg.evaluate("MD_TEST.problems().map(p=>p.msg)")
         res["gabarit " + k + " : problèmes"] = pbs or "aucun"
@@ -52,6 +52,13 @@ with sync_playwright() as p:
     res["message"] = pg.locator("#checks li.block").first.inner_text()
     pg.evaluate("id=>MD_TEST.select(id)", h); pg.click("#del")
     res["perçage supprimé : STL débloqué"] = not pg.locator("#expSTL").is_disabled()
+    # supports moteur imprimés : fixation percée, STL fourni fermé, garde au sol
+    for k in ["supfit", "supg16"]:
+        pg.evaluate("MD_TEST.setTemplate('vide')"); pg.click('[data-lib="%s"]' % k)
+        res["support " + k + " : trous percés"] = pg.evaluate("MD_TEST.plate().fixHoles.length") == 4
+        res["support " + k + " : fiche"] = pg.locator("#selPanel").inner_text().replace("\n", " ")
+        res["support " + k + " : STL"] = stl_ok(page_path.parent / pg.locator("#selPanel a[download]").get_attribute("href"), 6)
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # rotation
     pg.evaluate("id=>MD_TEST.select(id)", cid); pg.click("#rot")
     res["rotation"] = pg.evaluate("id=>MD_TEST.state().comps.find(c=>c.id===id).rot", cid)

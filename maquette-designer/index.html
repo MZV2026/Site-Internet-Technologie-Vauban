@@ -110,6 +110,8 @@
           <option value="deuxroues">Robot 2 roues + roue folle</option>
           <option value="quatreroues">Robot 4 roues</option>
           <option value="rond">Robot rond (roues dans des découpes)</option>
+          <option value="suiveur">Suiveur de ligne (moteurs G16, roues Ø 42)</option>
+          <option value="dragster">Dragster (moteurs FIT0564, roues Ø 42)</option>
           <option value="vide">Plaque vide 150 × 100 mm</option>
         </select></label></div>
         <div class="row"><label class="f">Forme<select id="shape"><option value="rect">Rectangle</option><option value="rrect">Rectangle arrondi</option><option value="circle">Disque</option></select></label>
@@ -128,7 +130,7 @@
         <h2><span class="num">2</span>Composants</h2>
         <div class="lib" id="lib"></div>
         <div class="libprev" id="libprev">Passe la souris sur un composant pour voir son dessin à l'échelle.</div>
-        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="fix" checked> Percer les trous de fixation (Arduino)</label>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="fix" checked> Percer les trous de fixation (Arduino, supports moteur)</label>
       </section>
 
       <section class="box">
@@ -170,7 +172,7 @@
 <footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
 <script src="../vaublocks/grove-modules.js?v=20261211d"></script>
 <script src="geometrie.js?v=20261211d"></script>
-<script src="designer.js?v=20261211d"></script>
+<script src="designer.js?v=20261215a"></script>
 <script>
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});

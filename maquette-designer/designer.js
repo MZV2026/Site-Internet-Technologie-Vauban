@@ -45,9 +45,33 @@ function aa4SVG() {
   for (let i = 0; i < 4; i++) g += '<rect x="3" y="' + (3 + i * 13.2) + '" width="56" height="12.4" rx="6" fill="#3d7bd9" stroke="#1e4f9a" stroke-width="0.3"/>';
   return g + '<text x="31" y="30.8" font-size="3.4" fill="#fff" text-anchor="middle">4 × AA</text>';
 }
+// supports imprimés en 3D pour motoréducteurs à axe Ø 3 mm (vue de dessus, axe de la roue vers le haut, face avant au bord du châssis)
+// pattes à 13,5 mm de part et d'autre de l'axe moteur ; moteur vu en transparence
+function supportSVG(L, ys, g, can, label) { // L : longueur du support ; ys : vis ; g, can : [largeur, longueur] du réducteur et du corps
+  const C = 18.25, rect = (w, y, h, f, st) => '<rect x="' + (C - w / 2) + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="0.6" fill="' + f + '" stroke="' + st + '" stroke-width="0.3"/>';
+  let s = '<path d="M' + (C - 1.5) + ' 2V-8h3V2z" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/>';
+  s += rect(8, 2 + g[1] + can[1], 1.8, '#3a3f44', '#222') + rect(can[0], 2 + g[1], can[1], '#c9ced3', '#7d848b') + rect(g[0], 2, g[1], '#d9b45a', '#9c7a26');
+  let sup = '';
+  ys.forEach(y => { [-1, 1].forEach(k => { const x = C + k * 13.5; sup += '<path d="M' + (C + k * 9) + ' ' + (y - 4.75) + 'H' + x + 'A4.75 4.75 0 0 ' + (k > 0 ? 1 : 0) + ' ' + x + ' ' + (y + 4.75) + 'H' + (C + k * 9) + 'Z"/>'; }); });
+  s += '<g fill="#2f7fc1" stroke="#1b5688" stroke-width="0.3">' + sup + '<rect x="' + (C - 9.9) + '" y="0" width="19.8" height="' + L + '" fill-opacity="0.72"/></g>';
+  ys.forEach(y => { [-1, 1].forEach(k => { s += '<circle cx="' + (C + k * 13.5) + '" cy="' + y + '" r="1.6" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>'; }); });
+  return s + '<text x="' + C + '" y="' + (L / 2 + 4) + '" font-size="3" fill="#fff" text-anchor="middle">' + label + '</text>';
+}
+const supHoles = ys => ys.flatMap(y => [[4.75, y, 3.2], [31.75, y, 3.2]]);
+function smallWheelSVG(D, w) {
+  let g = '<rect x="0" y="0" width="' + D + '" height="' + w + '" rx="1.5" fill="#2a2d31" stroke="#16181a" stroke-width="0.3"/>';
+  for (let x = 3; x < D - 1.5; x += 3) g += '<path d="M' + x + ' 0.8V' + (w - 0.8) + '" stroke="#44494f" stroke-width="0.7"/>';
+  return g + '<rect x="' + (D / 2 - 3) + '" y="1" width="6" height="' + (w - 2) + '" rx="0.8" fill="#f1f1f1" stroke="#9e9e9e" stroke-width="0.3"/>';
+}
 const EXTRA = {
   uno: { name: 'Arduino Uno + Grove Base Shield', cat: 'Cartes', w: 68.6, h: 53.3, face: 'dessus', src: 'carte Arduino Uno R3 : 68,6 × 53,3 mm, 4 trous Ø 3,2 mm', holes: [[13.97, 50.8, 3.2], [15.24, 2.54, 3.2], [66.04, 45.72, 3.2], [66.04, 17.78, 3.2]], draw: unoSVG },
   tt: { name: 'Motoréducteur TT 1:48', cat: 'Motorisation', w: 70, h: 22, face: 'dessous', src: 'corps 70 × 22 × 18 mm (fiches Adafruit / SunFounder) ; axe de roue repéré', draw: ttSVG },
+  supfit: { name: 'Support imprimé + FIT0564 ou 570 tr/min', cat: 'Motorisation', w: 36.5, h: 44, face: 'dessous', axe: 6, dessus: 14, stl: 'stl/support-fit0564-cytron-570rpm.stl', holes: supHoles([8, 34]),
+    src: 'support 36,5 × 42,2 × 14 mm, 4 vis M3 ; moteur FIT0564 (Gotronic 38116) ou Cytron 570 tr/min, plan DFRobot ; support à valider par un essai', draw: () => supportSVG(42.2, [8, 34], [13, 11], [15.5, 26.7], 'FIT0564') },
+  supg16: { name: 'Support imprimé + Cytron G16 680 tr/min', cat: 'Motorisation', w: 36.5, h: 35, face: 'dessous', axe: 7.75, dessus: 17.5, stl: 'stl/support-cytron-g16-680rpm.stl', holes: supHoles([5.5, 20.5]),
+    src: 'support 36,5 × 26 × 17,5 mm, 4 vis M3 ; cotes du moteur tirées d\'un modèle équivalent (NFP-GM16-030) : à mesurer', draw: () => supportSVG(26, [5.5, 20.5], [15.5, 11], [12, 18.6], 'G16') },
+  wheel42: { name: 'Roue Ø 42 × 19 mm (axe 3 mm)', cat: 'Motorisation', w: 42, h: 19, face: 'dessous', wheel: true, src: 'Pololu 1090 : Ø 42 mm, largeur 19 mm, axe 3 mm en D', draw: () => smallWheelSVG(42, 19) },
+  wheel32: { name: 'Roue Ø 32 × 7 mm (axe 3 mm)', cat: 'Motorisation', w: 32, h: 7, face: 'dessous', wheel: true, src: 'Pololu 1087 : Ø 32 mm, largeur 7 mm, axe 3 mm en D', draw: () => smallWheelSVG(32, 7) },
   wheel: { name: 'Roue Ø 65 mm (moteur TT)', cat: 'Motorisation', w: 65, h: 26, face: 'dessous', wheel: true, src: 'Ø 65 mm, largeur ≈ 26 mm : à mesurer sur ta roue', draw: wheelSVG },
   caster: { name: 'Roue folle à bille Ø 25 mm', cat: 'Motorisation', w: 25, h: 25, face: 'dessous', src: 'bille métal Ø 25 mm (RobotShop CW-25) : à mesurer', draw: casterSVG },
   aa22: { name: 'Coupleur 4 piles AA (2 × 2)', cat: 'Alimentation', w: 57, h: 32, face: 'dessus', src: 'Pololu 1154 : 57 × 32 × 30 mm', draw: aa22SVG },
@@ -63,7 +87,7 @@ const CATS = ['Cartes', 'Modules Grove', 'Motorisation', 'Alimentation'];
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
 const FN = [['Lumière', ['g_light']], ['Température', ['g_temp']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']],
   ['Appui et contact', ['g_button']], ['Réglage et direction', ['g_pot', 'g_joy']], ['Signal lumineux', ['g_led']], ['Affichage', ['g_disp4']], ['Signal sonore', ['g_buzzer']], ['Commutation', ['g_relay']], ['Commande de moteurs', ['g_mdrv']],
-  ['Moteurs', ['tt', 'g_servo', 'g_cservo']], ['Roues', ['wheel', 'caster']]];
+  ['Moteurs', ['tt', 'g_servo', 'g_cservo']], ['Moteurs avec support imprimé (STL)', ['supfit', 'supg16']], ['Roues', ['wheel', 'wheel42', 'wheel32', 'caster']]];
 const fnOf = k => FN.findIndex(([, l]) => l.includes(k));
 
 // ---------- état ----------
@@ -82,6 +106,14 @@ const TEMPLATES = {
     slots: [{ id: nid('s'), x: 40.5, y: 14, w: 69, h: 28 }, { id: nid('s'), x: 40.5, y: 108, w: 69, h: 28 }],
     holes: [{ id: nid('h'), x: 75, y: 75, d: 10 }],
     comps: [comp('tt', 63.7, 43), comp('tt', 16.3, 85, 180), comp('wheel', 42.5, 15), comp('wheel', 42.5, 109), comp('caster', 118, 67), comp('uno', 26, 48.3), comp('aa22', 101, 49, 90)] }),
+  // moteurs dos à dos sous la plaque, face avant du support au ras du bord ; roues Ø 42 centrées sur l'axe
+  // (le dessus des supports reste libre pour les têtes de vis ; passage des fils entre les deux moteurs)
+  suiveur: () => ({ name: 'suiveur-de-ligne', chassis: { shape: 'rrect', L: 160, W: 100, r: 6, t: 3 }, fix: true, slots: [],
+    holes: [{ id: nid('h'), x: 26.5, y: 50, d: 10 }],
+    comps: [comp('supg16', 8, 0), comp('supg16', 8, 65, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), comp('caster', 117.5, 37.5), comp('uno', 87, 23.3), comp('aa22', 47, 21.5, 90)] }),
+  dragster: () => ({ name: 'dragster', chassis: { shape: 'rrect', L: 180, W: 100, r: 6, t: 3 }, fix: true, slots: [],
+    holes: [{ id: nid('h'), x: 26.5, y: 50, d: 10 }],
+    comps: [comp('supfit', 8, 0), comp('supfit', 8, 56, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), comp('caster', 153, 37.5), comp('uno', 87, 23.3), comp('aa22', 47, 21.5, 90)] }),
   vide: () => blank()
 };
 
@@ -131,7 +163,9 @@ function problems() {
       return;
     }
     const pts = [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h], [r.x + r.w / 2, r.y], [r.x + r.w / 2, r.y + r.h], [r.x, r.y + r.h / 2], [r.x + r.w, r.y + r.h / 2]];
-    if (!pts.every(p => G.pointInPoly(p, outline))) list.push({ id: r.c.id, msg: '« ' + L.name + ' » dépasse du châssis.' });
+    // tolérance de 0,05 mm : un composant posé exactement au ras du bord ne dépasse pas
+    const mx = r.x + r.w / 2, my = r.y + r.h / 2, ras = p => [p[0] + Math.sign(mx - p[0]) * 0.05, p[1] + Math.sign(my - p[1]) * 0.05];
+    if (!pts.every(p => G.pointInPoly(ras(p), outline))) list.push({ id: r.c.id, msg: '« ' + L.name + ' » dépasse du châssis.' });
   });
   for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
     const a = rects[i], b = rects[j];
@@ -140,6 +174,16 @@ function problems() {
     if (ox > 0.5 && oy > 0.5) list.push({ id: b.c.id, msg: '« ' + LIB[a.c.type].name + ' » et « ' + LIB[b.c.type].name + ' » se chevauchent (' + a.c.face + ').' });
   }
   return list;
+}
+
+// ---------- garde au sol d'un support moteur ----------
+// axe : hauteur de l'axe de la roue par rapport à la face d'appui du support ; dessus : hauteur totale du support
+function groundClearance(c, D) { const L = LIB[c.type], R = D / 2; return c.face === 'dessous' ? R + L.axe - L.dessus : R - L.axe - S.chassis.t; }
+function supportInfo(e) {
+  const L = LIB[e.type]; if (!L.stl) return '';
+  const g = D => { const v = groundClearance(e, D); return 'Ø ' + D + ' : ' + (v > 0 ? fmt(v) + ' mm' : 'impossible'); };
+  return '<br>Garde au sol ' + (e.face === 'dessous' ? 'sous le support' : 'sous le châssis, sans les têtes de vis') + ' : roue ' + g(42) + ' · ' + g(32) +
+    '<br><a href="' + L.stl + '" download style="color:#005a82;font-weight:600">Télécharger le support (STL)</a>';
 }
 
 // ---------- dessin du plan ----------
@@ -206,7 +250,7 @@ function panel(pbs) {
   $('rot').disabled = !e || !e.type && !e.w; $('flip').disabled = !e || !e.type;
   if (!e) p.innerHTML = '<span class="sel-empty">Clique sur un élément du plan pour le modifier.</span>';
   else if (e.type) { const L = LIB[e.type], d = dims(e);
-    p.innerHTML = '<div class="info"><strong>' + L.name + '</strong><br><small>' + L.src + '</small><br>Encombrement : ' + fmt(d.w) + ' × ' + fmt(d.h) + ' mm · ' + (e.face === 'dessous' ? 'sous le châssis' : 'sur le châssis') + '</div>' +
+    p.innerHTML = '<div class="info"><strong>' + L.name + '</strong><br><small>' + L.src + '</small><br>Encombrement : ' + fmt(d.w) + ' × ' + fmt(d.h) + ' mm · ' + (e.face === 'dessous' ? 'sous le châssis' : 'sur le châssis') + supportInfo(e) + '</div>' +
       '<div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="1" data-edit="x" value="' + fmt(e.x).replace(',', '.') + '"></label><label class="f">Y (mm)<input type="number" step="1" data-edit="y" value="' + fmt(e.y).replace(',', '.') + '"></label></div>'; }
   else if (e.d !== undefined) p.innerHTML = '<div class="info"><strong>Perçage</strong></div><div class="row" style="margin-top:8px"><label class="f">Centre X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Centre Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row one"><label class="f">Diamètre (mm)<input type="number" min="1" max="60" step="0.1" data-edit="d" value="' + e.d + '"></label></div>';
   else p.innerHTML = '<div class="info"><strong>Découpe</strong></div><div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row"><label class="f">Longueur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="w" value="' + e.w + '"></label><label class="f">Largeur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="h" value="' + e.h + '"></label></div>';
@@ -227,8 +271,8 @@ function buildLib() {
       '<button type="button" data-lib="' + k + '">' + LIB[k].name + ' <small>' + fmt(LIB[k].w) + ' × ' + fmt(LIB[k].h) + '</small></button>').join(''); }).join('');
 }
 function libPreview(k) {
-  const L = LIB[k], sc = Math.min(3, 200 / (L.w + 8));
-  $('libprev').innerHTML = '<svg viewBox="-8 -2 ' + (L.w + 12) + ' ' + (L.h + 4) + '" width="' + (L.w + 12) * sc + '" height="' + (L.h + 4) * sc + '">' + L.draw() + '</svg><strong>' + L.name + '</strong><span>' + fmt(L.w) + ' × ' + fmt(L.h) + ' mm · ' + (L.face === 'dessous' ? 'se monte sous le châssis' : 'se monte sur le châssis') + '</span>';
+  const L = LIB[k], sc = Math.min(3, 200 / (L.w + 8)), up = L.stl ? 8 : 0; // axe du moteur au-dessus du cadre
+  $('libprev').innerHTML = '<svg viewBox="-8 ' + (-2 - up) + ' ' + (L.w + 12) + ' ' + (L.h + 4 + up) + '" width="' + (L.w + 12) * sc + '" height="' + (L.h + 4 + up) * sc + '">' + L.draw() + '</svg><strong>' + L.name + '</strong><span>' + fmt(L.w) + ' × ' + fmt(L.h) + ' mm · ' + (L.face === 'dessous' ? 'se monte sous le châssis' : 'se monte sur le châssis') + '</span>';
 }
 
 // ---------- modifications ----------
