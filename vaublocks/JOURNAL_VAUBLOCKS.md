@@ -53,7 +53,7 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - Scripts propres à l’arrière-plan.
 - Éditeur de dessin (costumes et arrière-plans) et éditeur de sons : on importe des images et des sons.
 - Effets graphiques et effets sonores, « demander et attendre ».
-- Lien avec la carte (joystick ou capteurs Grove qui commandent un lutin) : prévu avec le mode LIVE.
+- Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules autres que joystick, bouton, potentiomètre, luminosité, température, détecteurs PIR, DEL, buzzer et relais (télémètre, servomoteurs, moteurs, afficheur, RFID…). **Non testé sur une vraie carte.**
 
 ## 28 novembre 2026 — Identité visuelle et première prise en main de VAUBLOCKS
 
@@ -669,4 +669,16 @@ Autres défauts : blocs posés hors du programme et second bloc « Répéter » 
 - La maquette « Manette joystick » est la ressource des activités 2 et 3 de la séquence « Mission Labyrinthe 2 » (câblage virtuel d'après la vraie manette, chaîne d'information).
 - **À faire :** essayer la maquette dans l'interface réelle (vrai Blockly) avec la manette en main ; puis concevoir avec l'enseignant l'**interfaçage manette ↔ jeu Scratch** (lecture de l'Arduino par le navigateur, mode Scène de VAUBLOCKS ou extension Scratch : solution à choisir) ; enfin valider sur carte Arduino.
 - La galerie des jeux (site VAUBAN, `galerie/`) n'utilise pas VAUBLOCKS ; sa mise en service est suivie dans le journal du site et celui de Mission Labyrinthe.
+
+## 15 décembre 2026 — Mode Scène « avec la carte » : piloter un lutin avec le joystick (Arduino Uno)
+
+- **Décisions de l’enseignant** : tout se passe dans le mode Scène ; on y retrouve le montage complet, avec le choix **Maquette** (ex. manette joystick de Mission Labyrinthe) ou **Libre** ; un mode sans carte (pupitre virtuel) ; on commence par l’**Arduino Uno**.
+- **Barre « 🔌 Avec la carte Arduino : Non · Maquette · Libre »** sous le sélecteur de mode (mode Scène seulement). Avec la carte, le panneau « 1 Affectation des entrées / sorties » réapparaît en haut (montage, schéma, ports) ; il suit le choix Maquette / Libre (fonction `montageKind()`), le reste de la page Scène ne change pas.
+- **Blocs Grove dans la scène** : catégories bleues « Capteurs Grove » et « Actionneurs Grove » ajoutées à la scène pour les modules du montage. Pris en charge dans la scène : joystick (X, Y, bouton appuyé), bouton, potentiomètre, luminosité, température (°C), détecteurs PIR, DEL, buzzer, relais. Les autres modules sont signalés « pas encore dans la scène ». Le Stop éteint les sorties.
+- **Pupitre sous la scène** : état de la liaison, bouton « 🔌 Connecter la carte » ; **sans carte, pupitre virtuel** (joystick à faire glisser avec bouton « appuyer », bouton poussoir, curseurs potentiomètre / luminosité / température, case « mouvement » pour le PIR, voyants DEL / relais, buzzer qui bipe) ; avec la carte, valeurs réelles affichées en direct.
+- **Programme pont** `vaublocks/pont/vaublocks_pont.ino` (à téléverser une fois par carte avec l’IDE Arduino, sans bibliothèque) : envoie `A,a0..a5;D,d2..d8` toutes les 40 ms à 115200 bauds ; reçoit `H4` / `L4` (sortie haute / basse), `I4` (entrée), `R` (tout éteindre), `?` (version). Lien de téléchargement dans l’aide du mode Scène.
+- **Liaison USB** `vaublocks/vaublocks-pont.js` : Web Serial (Chrome ou Edge sur ordinateur), lecture ligne à ligne, déconnexion propre.
+- **Valeurs du joystick virtuel** : 200 à 800 (centre 512), 1023 quand on appuie, comme indiqué pour le joystick Grove. **À vérifier avec la vraie manette** : sens des axes (X vers la droite, Y vers le haut ?) et plage réelle.
+- Tests : nouveau `tests/test-scene-carte.py` (Blockly simulé + **faux port série**) : panneau de montage masqué / affiché, maquette manette, blocs joystick et bouton proposés, joystick virtuel qui déplace le lutin, bouton virtuel qui fait parler le lutin, connexion de la carte simulée, joystick et bouton « réels » qui pilotent le lutin, Stop → ordre `R`, retour au mode Libre ; aucune erreur. Programme pont compilé sans erreur (g++, fonctions Arduino simulées). Tests Scène, Sons, sb3, câblage (0 croisement) et générateur 28/28 conformes. Scripts `?v=20261215a`.
+- **Non testé sur une vraie carte** : à essayer avec la manette (téléverser le pont, cocher « Avec la carte » › Maquette › Manette joystick, brancher A0 et D2, « Connecter la carte »).
 

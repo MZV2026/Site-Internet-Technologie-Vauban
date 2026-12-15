@@ -9,7 +9,8 @@
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
 <script src="grove-modules.js?v=20261212g"></script>
-<script src="vaublocks-scene.js?v=20261212q"></script>
+<script src="vaublocks-scene.js?v=20261215a"></script>
+<script src="vaublocks-pont.js?v=20261215a"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
 /* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
@@ -63,6 +64,20 @@ body.mode-scene .layout{grid-template-columns:minmax(0,1fr) minmax(320px,500px)}
 .stage-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.stage-bar button{padding:7px 12px}.stage-bar .hint{font-size:12px;color:var(--muted);margin-left:auto}
 .stage{position:relative;width:100%;aspect-ratio:4/3;background:repeating-linear-gradient(45deg,#fffdfa 0 14px,#f6f1eb 14px 28px);display:grid;place-items:center}
 .stage-empty{max-width:80%;text-align:center;font-size:13px;color:var(--muted);background:#fff;border:1px dashed #d4c8bc;border-radius:12px;padding:12px 14px}
+
+/* mode Scène avec la carte : le panneau de montage réapparaît, pupitre sous la scène */
+.scboard{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.scboard .lbl{font:600 14px Asap,'Fira Sans',sans-serif;padding:0 8px 0 6px}.scboard label{position:relative;display:inline-flex;align-items:center;gap:6px;margin:0;padding:7px 13px;border-radius:10px;font:600 13.5px 'Fira Sans',sans-serif;color:var(--ink);cursor:pointer}
+.scboard label small{font-weight:400;color:var(--muted);font-size:12px}.scboard input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.scboard label:has(input:checked){background:#1565c0;color:#fff}.scboard label:has(input:checked) small{color:#d6e6fb}
+body.mode-scene.scene-carte .config-wide.only-carte{display:block!important}body:not(.scene-carte) .pupitre{display:none}
+.pupitre{border-top:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:13px}.pup-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pup-head button{margin-left:auto;padding:7px 12px}
+.pup-dot{width:12px;height:12px;border-radius:50%;background:#c9bdb2;box-shadow:0 0 0 3px #f1ebe4}.pup-dot.on{background:#2e9e4f;box-shadow:0 0 0 3px #cdeed6}.pup-note{color:var(--muted);font-size:12px}.pup-empty{margin:0;color:var(--muted);font-size:12.5px}
+.pup-ctrls{display:flex;flex-wrap:wrap;gap:8px}.pup-c{display:flex;flex-direction:column;gap:5px;align-items:center;background:#edf3fb;border-left:4px solid #1565c0;border-radius:10px;padding:8px 10px;min-width:120px}
+.pup-lab{font-weight:600;font-size:12.5px}.pup-lab small{color:var(--muted);font-weight:400}.pup-val{font:12px 'Fira Sans',sans-serif;color:#0d47a1;font-variant-numeric:tabular-nums}
+.joy-pad{position:relative;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#dfe8f5 31%);border:2px solid #9db6d8;touch-action:none;cursor:grab}.joy-knob{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#3a3f46;box-shadow:inset 0 -3px 0 #1d2024;pointer-events:none}
+.pup-press{padding:6px 12px;font-size:12px;background:#fff;border:1px solid #9db6d8}.pup-press.on{background:#1565c0;color:#fff}.pup-chk{display:inline-flex;gap:5px;align-items:center;margin:0;font-size:12.5px;color:var(--ink)}
+.pup-led{width:26px;height:26px;border-radius:50%;background:#d9d2ca;display:grid;place-items:center;font-size:13px;transition:background .1s}.pup-led.on{background:#ff5a4e;box-shadow:0 0 12px #ff8a80}.pup-buzzer.on,.pup-relay.on{background:#f6c90e;box-shadow:0 0 12px #f6d65e}
+.pup-later small{color:var(--muted)}
 @media(max-width:900px){.layout,body.mode-scene .layout{grid-template-columns:1fr}#blocklyDiv{height:540px}.status{margin-left:0}}
 </style>
 </head>
@@ -75,6 +90,7 @@ body.mode-scene .layout{grid-template-columns:minmax(0,1fr) minmax(320px,500px)}
 <label><input type="radio" name="montageMode" value="scene"> 🎭 Scène <small>animations et jeux</small></label><span class="sep" aria-hidden="true"></span>
 <label><input type="radio" name="montageMode" value="maquette"> 🧩 Maquettes <small>montage imposé</small></label>
 <label><input type="radio" name="montageMode" value="libre" checked> 🔧 Libre <small>je choisis mes modules</small></label></div>
+<div class="scboard only-scene" role="radiogroup" aria-label="Scène avec une carte"><span class="lbl">🔌 Avec la carte Arduino :</span><label><input type="radio" name="sceneBoard" value="" checked> Non <small>scène seule</small></label><label><input type="radio" name="sceneBoard" value="maquette"> 🧩 Maquette <small>ex. manette joystick</small></label><label><input type="radio" name="sceneBoard" value="libre"> 🔧 Libre <small>mes modules</small></label></div>
 <div class="boardsel only-carte" role="radiogroup" aria-label="Choix de la carte"><span class="lbl">Ma carte :</span>
 <button type="button" class="board-card" data-board="uno" role="radio" aria-checked="true"><svg viewBox="0 0 76 60" aria-hidden="true"><rect x="2" y="12" width="12" height="11" rx="1" fill="#c9ced3" stroke="#7d848b"/><rect x="6" y="3" width="68" height="54" rx="3" fill="#00878f"/><rect x="8" y="5" width="64" height="50" rx="2.5" fill="#23272d"/><g fill="#f6f3ec"><rect x="24" y="9" width="5" height="9" rx="1"/><rect x="35" y="9" width="5" height="9" rx="1"/><rect x="46" y="9" width="5" height="9" rx="1"/><rect x="57" y="9" width="5" height="9" rx="1"/><rect x="24" y="23" width="5" height="9" rx="1"/><rect x="35" y="23" width="5" height="9" rx="1"/><rect x="46" y="23" width="5" height="9" rx="1"/><rect x="57" y="23" width="5" height="9" rx="1"/><rect x="24" y="37" width="5" height="9" rx="1"/><rect x="35" y="37" width="5" height="9" rx="1"/><rect x="46" y="37" width="5" height="9" rx="1"/><rect x="57" y="37" width="5" height="9" rx="1"/><rect x="11" y="8" width="8" height="9" rx="1"/><rect x="11" y="19" width="8" height="9" rx="1"/><rect x="11" y="30" width="8" height="9" rx="1"/><rect x="11" y="41" width="8" height="9" rx="1"/></g></svg><span><b>Arduino Uno</b><small>+ Grove Base Shield</small></span></button>
 <button type="button" class="board-card" data-board="nano" role="radio" aria-checked="false"><svg viewBox="0 0 76 60" aria-hidden="true"><rect x="10" y="4" width="56" height="52" rx="2" fill="#1d1f23"/><g fill="#f6f3ec"><rect x="11" y="5" width="12.5" height="7" rx="1"/><rect x="11" y="48" width="12.5" height="7" rx="1"/><rect x="24.5" y="5" width="12.5" height="7" rx="1"/><rect x="24.5" y="48" width="12.5" height="7" rx="1"/><rect x="38" y="5" width="12.5" height="7" rx="1"/><rect x="38" y="48" width="12.5" height="7" rx="1"/><rect x="51.5" y="5" width="12.5" height="7" rx="1"/><rect x="51.5" y="48" width="12.5" height="7" rx="1"/></g><rect x="12" y="19" width="53" height="22" rx="1.5" fill="#00878f"/><rect x="8" y="25" width="9" height="9" rx="1" fill="#c9ced3" stroke="#7d848b"/><rect x="34" y="25" width="9" height="9" fill="#26282b" transform="rotate(45 38.5 29.5)"/></svg><span><b>Arduino Nano</b><small>+ Grove Shield Nano</small></span></button>
@@ -105,10 +121,11 @@ body.mode-scene .layout{grid-template-columns:minmax(0,1fr) minmax(320px,500px)}
 <button type="button" data-ws="center" title="Recentrer le programme" aria-label="Recentrer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 </div></div><p class="ws-hint">Pour supprimer un bloc : glisse-le sur la liste des catégories, ou sélectionne-le et appuie sur Suppr.</p></section>
 <div class="side">
-<section class="panel only-scene" id="scenePanel"><h2><b class="num" aria-hidden="true">3</b>Scène<button type="button" id="scFull" class="sc-fullbtn" title="Scène en grand écran" aria-label="Scène en grand écran" aria-pressed="false">⛶</button></h2><div class="stage-bar"><button class="primary" id="scFlag" disabled title="Démarrer les scripts « quand 🚩 est cliqué »">🚩 Drapeau vert</button><button id="scStop" disabled title="Tout arrêter">⏹ Stop</button><span class="sc-xy" id="scXY">480 × 360</span><span class="sc-io"><button id="scOpen" title="Ouvrir un projet de scène (.vaub) ou un projet Scratch (.sb3)">📂 Ouvrir</button><button id="scSave" title="Enregistrer le projet de scène (.vaub)">💾 Enregistrer</button></span></div><div class="stage" id="stage"><p class="stage-empty">Chargement de la scène…</p></div></section>
+<section class="panel only-scene" id="scenePanel"><h2><b class="num" aria-hidden="true">3</b>Scène<button type="button" id="scFull" class="sc-fullbtn" title="Scène en grand écran" aria-label="Scène en grand écran" aria-pressed="false">⛶</button></h2><div class="stage-bar"><button class="primary" id="scFlag" disabled title="Démarrer les scripts « quand 🚩 est cliqué »">🚩 Drapeau vert</button><button id="scStop" disabled title="Tout arrêter">⏹ Stop</button><span class="sc-xy" id="scXY">480 × 360</span><span class="sc-io"><button id="scOpen" title="Ouvrir un projet de scène (.vaub) ou un projet Scratch (.sb3)">📂 Ouvrir</button><button id="scSave" title="Enregistrer le projet de scène (.vaub)">💾 Enregistrer</button></span></div><div class="stage" id="stage"><p class="stage-empty">Chargement de la scène…</p></div><div id="scPupitre" class="pupitre"></div></section>
 <section class="panel only-scene" id="spritesPanel"><h2><b class="num" aria-hidden="true">1</b>Lutins, arrière-plans et sons</h2><div id="spritesBody"></div></section>
 <section class="panel only-carte" id="codePanel"><h2><b class="num" aria-hidden="true">3</b>Code à téléverser sur la carte</h2><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button class="primary" id="generate">Générer le code</button><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div><div class="modebar"><strong>Mode d'exécution :</strong><button disabled title="Fonctionnalité en cours de développement">LIVE — direct USB (à développer)</button><button disabled title="Fonctionnalité en cours de développement">UPLOAD — téléverser (à développer)</button><span class="hint">Les deux modes sont prévus ; aucun n'est encore opérationnel.</span></div></section>
 <section class="panel" id="aide"><h2>💡 À savoir</h2><div class="tips">
+<div class="tip only-scene t-capt"><span class="tip-ico" aria-hidden="true">🕹️</span><div><b>Piloter un lutin avec la carte</b><ol class="tip-steps"><li>Coche <kbd>🔌 Avec la carte</kbd> (Maquette, par exemple la manette joystick, ou Libre), puis branche les modules sur le schéma.</li><li>Les blocs <strong>Capteurs Grove</strong> (bleus) apparaissent : « position X de Joystick », « Bouton est appuyé »…</li><li>Sans carte, essaie avec le <strong>pupitre virtuel</strong> sous la scène. Avec la carte : <kbd>🔌 Connecter la carte</kbd> (Chrome ou Edge).</li></ol><p class="tip-small">Avant la première connexion, téléverser une fois sur la carte le <a href="pont/vaublocks_pont.ino" download>programme pont VAUBLOCKS</a> avec l’IDE Arduino (aucune bibliothèque à installer).</p></div></div>
 <div class="tip only-scene t-steps"><span class="tip-ico" aria-hidden="true">🎭</span><div><b>Mode Scène</b><p>Comme dans Scratch : chaque lutin a ses propres scripts. Clique sur un lutin (sous la scène) pour voir et modifier les siens.</p><ol class="tip-steps"><li>Commence un script par un bloc <strong>Événements</strong> (par exemple « quand 🚩 est cliqué »).</li><li>Clique sur <kbd>🚩 Drapeau vert</kbd> pour tout lancer, sur <kbd>⏹ Stop</kbd> pour tout arrêter.</li><li>Un clic sur un groupe de blocs le lance tout seul.</li></ol><p class="tip-small">Sur la scène, x va de -240 à 240 et y de -180 à 180 (centre : 0, 0). Pense à <kbd>💾 Enregistrer</kbd> ton projet.</p></div></div>
 <div class="tip only-carte t-steps"><span class="tip-ico" aria-hidden="true">🚀</span><div><b>Tester mon programme</b><ol class="tip-steps"><li>Clique sur <kbd>Générer le code</kbd>.</li><li><kbd>Copier</kbd> ou <kbd>Télécharger .ino</kbd>.</li><li>Ouvre le logiciel <strong>Arduino IDE</strong>, colle le code et téléverse-le sur la carte.</li></ol></div></div>
 <div class="tip only-carte t-capt"><span class="tip-ico" aria-hidden="true">📏</span><div><b>Des nombres de 0 à 1023</b><p>Le capteur de luminosité et le potentiomètre donnent un nombre entre <strong>0</strong> et <strong>1023</strong>. Ce ne sont ni des lux, ni des degrés : à toi de mesurer pour savoir ce que « sombre » veut dire !</p></div></div>
@@ -186,6 +203,8 @@ function freeSlots(kind){const total=Object.keys(CONN).filter(id=>CONN[id].kind=
 function addBlock(t){if(blocksTypeOf(t)==='mdrv'&&INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'))return 'un seul contrôleur (adresse I²C 0x14)';return freeSlots(TYPES[t].kind)>=(TYPES[t].pins===2?2:1)?'':'plus de connecteur libre';}
 function canAdd(t){return !addBlock(t);}
 let INSTS=[],uidSeq=0,montageMode='libre',maquetteId='';
+let sceneBoard='';  // mode Scène : '' (sans carte), 'maquette' ou 'libre'
+function montageKind(){return montageMode==='scene'?(sceneBoard||'libre'):montageMode;}
 function relabel(){const c={};INSTS.forEach(i=>{c[i.type]=(c[i.type]||0)+1;});const n={};INSTS.forEach(i=>{n[i.type]=(n[i.type]||0)+1;i.label=TYPES[i.type].name+(c[i.type]>1?' '+n[i.type]:'');});}
 function addInst(type,port){INSTS.push({uid:'m'+(++uidSeq),type,port:port||null});relabel();}
 function instOf(uid){return INSTS.find(i=>i.uid===uid);}
@@ -507,7 +526,7 @@ const actOff=[].concat(cfg.L,cfg.R,cfg.B).filter(i=>TYPES[i.type].dir==='out').l
 const sensOff=[].concat(cfg.T,cfg.B).filter(i=>TYPES[i.type].dir!=='out'&&i.type!=='ultra').length;
 return {geo,cross,cost:cross*1e5+len+15*(cfg.T.length+cfg.B.length)+400*ultraOff+300*actOff+150*sensOff+120*split};
 }
-function maquetteCourante(){return montageMode==='maquette'?MAQUETTES.find(m=>m.id===maquetteId&&m.places):null;}
+function maquetteCourante(){return montageKind()==='maquette'?MAQUETTES.find(m=>m.id===maquetteId&&m.places):null;}
 // maquette avec support : chaque module est fixé à sa place sur le support, branché ou non ; seuls les câbles changent
 // module incliné sur son support (maquettes) : rotation autour du centre du module, fiche et sortie du câble comprises
 function inclineGeom(g,a){const r=a*Math.PI/180,c=Math.cos(r),n=Math.sin(r),ox=g.x+g.bw/2,oy=g.y+g.bh/2,tr=(x,y)=>[ox+(x-ox)*c-(y-oy)*n,oy+(x-ox)*n+(y-oy)*c];
@@ -640,7 +659,7 @@ plug(i,id);picked=null;wiringMsg('« '+i.label+' » branché sur '+id+'.');refre
 }
 // tableau des ports (accessible au clavier) et liste du montage
 function buildPortTable(){
-$('portTable').innerHTML=INSTS.length?INSTS.map(i=>{const t=TYPES[i.type];return '<div class="port-row'+(i.port?'':' off')+'"><label for="port_'+i.uid+'"><b>'+i.label+'</b><small>'+(t.kind==='A'?'entrée analogique':t.kind==='I'?'bus I²C':t.dir==='out'?'sortie numérique':'entrée numérique')+' · '+t.ref+'</small></label><select id="port_'+i.uid+'" data-port="'+i.uid+'"><option value="">non branché</option>'+portsFor(t.kind).map(p=>'<option'+(i.port===p?' selected':'')+'>'+p+'</option>').join('')+'</select>'+(montageMode==='libre'?'<button type="button" class="port-del" data-remove="'+i.uid+'" title="Retirer « '+i.label+' » du montage" aria-label="Retirer « '+i.label+' » du montage">✕</button>':'')+'</div>';}).join(''):'<p class="ports-empty">Aucun module pour l\'instant : ajoute-les avec les menus au-dessus du schéma.</p>';
+$('portTable').innerHTML=INSTS.length?INSTS.map(i=>{const t=TYPES[i.type];return '<div class="port-row'+(i.port?'':' off')+'"><label for="port_'+i.uid+'"><b>'+i.label+'</b><small>'+(t.kind==='A'?'entrée analogique':t.kind==='I'?'bus I²C':t.dir==='out'?'sortie numérique':'entrée numérique')+' · '+t.ref+'</small></label><select id="port_'+i.uid+'" data-port="'+i.uid+'"><option value="">non branché</option>'+portsFor(t.kind).map(p=>'<option'+(i.port===p?' selected':'')+'>'+p+'</option>').join('')+'</select>'+(montageKind()==='libre'?'<button type="button" class="port-del" data-remove="'+i.uid+'" title="Retirer « '+i.label+' » du montage" aria-label="Retirer « '+i.label+' » du montage">✕</button>':'')+'</div>';}).join(''):'<p class="ports-empty">Aucun module pour l\'instant : ajoute-les avec les menus au-dessus du schéma.</p>';
 }
 let openFam=null;
 // aperçu d'un élément du catalogue : dessin vue de dessus, même échelle pour tous (3 px par mm)
@@ -651,10 +670,10 @@ return '<svg viewBox="-1 -1 '+(T.w+2)+' '+(T.h+2)+'" width="'+(T.w+2)*k+'" heigh
 function showPreview(btn){const pop=btn.closest('.cat-pop');if(!pop)return;pop.querySelector('.cat-prev').innerHTML=previewHTML([btn.dataset.name,btn.dataset.prev]);pop.querySelectorAll('.cat-item').forEach(b=>b.classList.toggle('on',b===btn));}
 function buildMontage(){
 let h='';
-if(montageMode==='maquette')h+='<div class="montage-bar"><strong>Maquette :</strong><select id="maquetteSel" aria-label="Choix de la maquette"><option value="">— choisir une maquette —</option>'+MAQUETTES.map(m=>'<option value="'+m.id+'"'+(m.id===maquetteId?' selected':'')+'>'+m.name+'</option>').join('')+'</select></div>';
+if(montageKind()==='maquette')h+='<div class="montage-bar"><strong>Maquette :</strong><select id="maquetteSel" aria-label="Choix de la maquette"><option value="">— choisir une maquette —</option>'+MAQUETTES.map(m=>'<option value="'+m.id+'"'+(m.id===maquetteId?' selected':'')+'>'+m.name+'</option>').join('')+'</select></div>';
 // mode libre : un menu déroulant par famille, éléments par ordre alphabétique ;
 // survoler (ou parcourir au clavier) un élément affiche son dessin à l'échelle ; cliquer l'ajoute au montage
-if(montageMode==='libre'){
+if(montageKind()==='libre'){
 h+='<div class="catalogue">'+CATALOGUE.map(([fam,items],k)=>{const dispo=items.filter(([n,t])=>t).length,open=openFam===k;
 const byFn=items.every(([n])=>fonctionOf(n)>=0),sorted=items.slice().sort((a,b)=>(byFn?fonctionOf(a[0])-fonctionOf(b[0]):0)||a[0].localeCompare(b[0],'fr',{sensitivity:'base'}));
 return '<div class="cat-fam"><span>'+fam+'</span><button type="button" class="cat-btn" data-fam="'+k+'" aria-haspopup="true" aria-expanded="'+open+'">'+(dispo?'+ ajouter… ('+dispo+')':'à venir')+'</button>'+
@@ -663,12 +682,12 @@ return '<div class="cat-fam"><span>'+fam+'</span><button type="button" class="ca
 $('montage').innerHTML=h;
 }
 function refreshToolbox(){
-if(montageMode==='scene'){if(window.VBScene)ws.updateToolbox(VBScene.toolbox());return;}
+if(montageMode==='scene'){if(window.VBScene){const tb=VBScene.toolbox();if(sceneBoard)tb.contents.splice(tb.contents.length-1,0,...sceneGroveCats());ws.updateToolbox(tb);}return;}
 const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
 ['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];[...new Set(present.filter(t=>TYPES[t].cat===cat).map(blocksTypeOf))].forEach(t=>(GROVE_BLOCKS[t]||[]).forEach(b=>bl.push(b[4]&&b[4].input?{kind:'block',type:b[0],inputs:Object.assign({[b[4].input]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow}}}},b[4].input2?{[b[4].input2]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow2}}}}:{})}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:cat==='Capteurs Grove'?'capteur_category':'actionneur_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
 ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','logic_boolean','math_number'].map(type=>({kind:'block',type}))},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:[{kind:'block',type:'vb_delay'}]},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
 }
-function refreshAll(){relabel();if(montageMode==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();if(montageMode!=='scene')generate(false);}
+function refreshAll(){relabel();if(montageKind()==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();if(montageMode!=='scene')generate(false);else if(sceneBoard)drawPupitre();}
 $('wiring').addEventListener('click',wiringClick);
 $('wiring').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wiringClick(e);}});
 $('portTable').addEventListener('click',e=>{const u=e.target.closest('[data-unplug]'),r=e.target.closest('[data-remove]');
@@ -747,6 +766,73 @@ window.VB_TEST={insts:()=>INSTS,refreshAll,addInst,projData,projLoad,setBoard,bo
 ws.addChangeListener(e=>{if(montageMode==='scene'){if(window.VBScene)VBScene.onWsEvent(e);}else if(!e.isUiEvent)generate(false);});
 // moteur du mode Scène (scène, lutins, interpréteur) : vaublocks-scene.js
 try{if(window.VBScene)VBScene.init({ws,stage:$('stage'),flag:$('scFlag'),stop:$('scStop'),open:$('scOpen'),save:$('scSave'),full:$('scFull'),xy:$('scXY'),panel:$('spritesBody'),status:t=>{$('status').textContent=t;}});}catch(e){console.error(e);}
+// --- mode Scène « avec la carte » : montage (Maquettes ou Libre), blocs Grove dans la scène, pupitre virtuel, liaison USB ---
+// sceneBoard : '' (sans carte), 'maquette' ou 'libre'. Les blocs Grove sont exécutés par la scène (vaublocks-scene.js) grâce à SCENE_GROVE.
+const SCENE_GROVE_BLOCKS=new Set(['vb_joy_x','vb_joy_y','vb_joy_pressed','vb_button_pressed','vb_pot_read','vb_light_read','vb_temp_read','vb_pir_detect','vb_pirmini_detect','vb_led_on','vb_led_off','vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off']);
+function sceneGroveCats(){const present=[...new Set(INSTS.map(i=>blocksTypeOf(i.type)))],cats=[],later=[];
+['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];present.filter(t=>TYPES[t]&&TYPES[t].cat===cat).forEach(t=>{const l=(GROVE_BLOCKS[t]||[]).filter(b=>SCENE_GROVE_BLOCKS.has(b[0]));if(!l.length&&GROVE_BLOCKS[t])later.push(TYPES[t].name);l.forEach(b=>bl.push({kind:'block',type:b[0]}));});
+cats.push({kind:'category',name:cat,categorystyle:cat==='Capteurs Grove'?'capteur_category':'actionneur_category',contents:bl.length?bl:[{kind:'label',text:INSTS.length?'Pas encore de module de ce type utilisable dans la scène':'Ajoute d’abord un module au montage'}]});});
+if(later.length)cats[1].contents.push({kind:'label',text:'Pas encore dans la scène : '+[...new Set(later)].join(', ')});return cats;}
+// valeurs du pupitre virtuel (utilisées quand la carte n'est pas connectée) : mêmes nombres que la carte (0 à 1023, 0 ou 1)
+const VIRT={a:[512,512,512,512,512,512,512,512],d:new Array(14).fill(0),out:{}};
+const pinNo=p=>+String(p).slice(1);
+const useCard=()=>window.VBPont&&VBPont.connected();
+const aRead=p=>{const n=pinNo(p);return useCard()?VBPont.a[n]:VIRT.a[n];};
+const dRead=p=>{const n=pinNo(p);return useCard()?VBPont.d[n]:VIRT.d[n];};
+function tempFromRaw(a){a=Math.max(1,Math.min(1022,a));const r=100000*(1023/a-1);return Math.round((1/(Math.log(r/100000)/4275+1/298.15)-273.15)*10)/10;}
+function rawFromTemp(t){const r=100000*Math.exp(4275*(1/(t+273.15)-1/298.15));return Math.round(1023/(r/100000+1));}
+let buzzOsc=null;
+function virtBuzzer(on){try{const C=window.AudioContext||window.webkitAudioContext;if(on&&!buzzOsc&&C){const c=virtBuzzer.ctx||(virtBuzzer.ctx=new C()),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=2300;g.gain.value=0.04;o.connect(g);g.connect(c.destination);o.start();buzzOsc=o;}if(!on&&buzzOsc){buzzOsc.stop();buzzOsc=null;}}catch(e){}}
+function groveWrite(i,on){VIRT.out[i.port]=on;if(useCard())VBPont.write(pinNo(i.port),on);else if(i.type==='buzzer')virtBuzzer(on);drawPupitre(true);}
+const sceneGrove={
+read(b){const i=instOf(b.fields&&b.fields.INST);if(!i||!i.port)return b.type.endsWith('_pressed')||b.type.endsWith('_detect')?false:0;
+ switch(b.type){case 'vb_joy_x':return aRead(i.port);case 'vb_joy_y':return aRead(nextPin(i.port));case 'vb_joy_pressed':return aRead(i.port)>=1000;
+ case 'vb_button_pressed':case 'vb_pir_detect':case 'vb_pirmini_detect':return dRead(i.port)===1;
+ case 'vb_pot_read':case 'vb_light_read':return aRead(i.port);case 'vb_temp_read':return tempFromRaw(aRead(i.port));}return 0;},
+exec(b){const i=instOf(b.fields&&b.fields.INST);if(!i||!i.port||!SCENE_GROVE_BLOCKS.has(b.type))return;groveWrite(i,/_on$/.test(b.type));},
+reset(){Object.keys(VIRT.out).forEach(k=>{VIRT.out[k]=false;});virtBuzzer(false);if(useCard())VBPont.reset();drawPupitre(true);}};
+if(window.VBScene&&VBScene.setGrove)VBScene.setGrove(sceneGrove);
+function setSceneBoard(k){const prev=sceneBoard;sceneBoard=k;document.body.classList.toggle('scene-carte',!!k);
+ if(k&&k!==(prev||carteMode)){if(k==='maquette'){INSTS=[];maquetteId='';wiringMsg('Choisis la maquette (par exemple la manette joystick), puis branche ses modules.');}else wiringMsg('Ajoute les modules de ton choix et branche-les.');}
+ picked=null;openFam=null;buildMontage();refreshAll();drawPupitre();
+ $('status').textContent=k?'Scène avec la carte : les blocs Grove sont dans les catégories bleues':'Mode Scène · clique sur 🚩 pour lancer tes scripts';}
+document.querySelector('.scboard').addEventListener('change',e=>{if(e.target.name==='sceneBoard')setSceneBoard(e.target.value);});
+// pupitre : état de la liaison, commandes virtuelles des capteurs, voyants des actionneurs
+function drawPupitre(onlyLeds){const box=$('scPupitre');if(!box)return;const card=useCard();
+ if(onlyLeds){box.querySelectorAll('[data-out]').forEach(el=>el.classList.toggle('on',!!VIRT.out[el.dataset.out]));return;}
+ const plugged=INSTS.filter(i=>i.port);let h='<div class="pup-head"><span class="pup-dot'+(card?' on':'')+'" aria-hidden="true"></span><strong>'+(card?'Carte connectée':'Carte non connectée')+'</strong>'+
+ (card?'<span class="pup-note">les capteurs réels pilotent la scène</span><button type="button" id="pupDisc">Déconnecter</button>':'<span class="pup-note">pupitre virtuel ci-dessous</span><button type="button" class="primary" id="pupConn"'+(window.VBPont&&VBPont.supported()?'':' disabled title="Web Serial : Chrome ou Edge sur ordinateur"')+'>🔌 Connecter la carte</button>')+'</div>';
+ if(!plugged.length)h+='<p class="pup-empty">Branche au moins un module dans le montage (en haut de la page) pour le piloter ici.</p>';
+ h+='<div class="pup-ctrls">'+plugged.map(i=>{const t=i.type,lab='<span class="pup-lab">'+i.label+' <small>'+i.port+'</small></span>';
+  if(t==='joy')return '<div class="pup-c pup-joy">'+lab+'<div class="joy-pad" data-joy="'+i.uid+'"><div class="joy-knob"></div></div><button type="button" class="pup-press" data-press-joy="'+i.uid+'">appuyer</button><span class="pup-val" data-val="'+i.uid+'"></span></div>';
+  if(t==='button')return '<div class="pup-c">'+lab+'<button type="button" class="pup-press" data-press="'+i.uid+'">appuyer</button><span class="pup-val" data-val="'+i.uid+'"></span></div>';
+  if(t==='pir'||t==='pirmini')return '<div class="pup-c">'+lab+'<label class="pup-chk"><input type="checkbox" data-pir="'+i.uid+'"> mouvement</label><span class="pup-val" data-val="'+i.uid+'"></span></div>';
+  if(t==='pot'||t==='light')return '<div class="pup-c">'+lab+'<input type="range" min="0" max="1023" value="'+VIRT.a[pinNo(i.port)]+'" data-ana="'+i.uid+'"><span class="pup-val" data-val="'+i.uid+'"></span></div>';
+  if(t==='temp')return '<div class="pup-c">'+lab+'<input type="range" min="-10" max="50" step="0.5" value="'+tempFromRaw(VIRT.a[pinNo(i.port)])+'" data-temp="'+i.uid+'"><span class="pup-val" data-val="'+i.uid+'"></span></div>';
+  if(t==='led'||t==='buzzer'||t==='relay')return '<div class="pup-c">'+lab+'<span class="pup-led pup-'+t+(VIRT.out[i.port]?' on':'')+'" data-out="'+i.port+'">'+(t==='buzzer'?'🔊':t==='relay'?'⏻':'')+'</span></div>';
+  return '<div class="pup-c pup-later">'+lab+'<small>pas encore dans la scène</small></div>';}).join('')+'</div>';
+ box.innerHTML=h;box.querySelectorAll('input,button.pup-press').forEach(el=>{el.disabled=card&&!el.id;});updatePupVals();}
+function updatePupVals(){const box=$('scPupitre');if(!box||!document.body.classList.contains('scene-carte'))return;
+ INSTS.forEach(i=>{if(!i.port)return;const el=box.querySelector('[data-val="'+i.uid+'"]');if(!el)return;const t=i.type;let txt='';
+  if(t==='joy'){const x=aRead(i.port),y=aRead(nextPin(i.port));txt='X '+x+' · Y '+y+(x>=1000?' · appuyé':'');const pad=box.querySelector('[data-joy="'+i.uid+'"] .joy-knob');if(pad&&!joyDrag){pad.style.left=Math.max(0,Math.min(100,(Math.min(x,800)-200)/6))+'%';pad.style.top=Math.max(0,Math.min(100,100-(y-200)/6))+'%';}}
+  else if(t==='button'||t==='pir'||t==='pirmini')txt=dRead(i.port)?'1 (vrai)':'0 (faux)';else if(t==='temp')txt=tempFromRaw(aRead(i.port))+' °C';else txt=String(aRead(i.port));
+  el.textContent=txt;});}
+setInterval(()=>{if(document.body.classList.contains('scene-carte')&&montageMode==='scene')updatePupVals();},120);
+let joyDrag=null;
+function joySet(e){const pad=joyDrag.pad,r=pad.getBoundingClientRect(),fx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),fy=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)),i=instOf(joyDrag.uid);if(!i)return;
+ VIRT.a[pinNo(i.port)]=Math.round(200+fx*600);VIRT.a[pinNo(nextPin(i.port))]=Math.round(200+(1-fy)*600);const k=pad.querySelector('.joy-knob');k.style.left=fx*100+'%';k.style.top=fy*100+'%';}
+document.addEventListener('pointerdown',e=>{const box=$('scPupitre');if(!box||!box.contains(e.target)||useCard())return;
+ const pad=e.target.closest('.joy-pad');if(pad){joyDrag={pad,uid:pad.dataset.joy};pad.setPointerCapture&&pad.setPointerCapture(e.pointerId);joySet(e);e.preventDefault();return;}
+ const pj=e.target.closest('[data-press-joy]');if(pj){const i=instOf(pj.dataset.pressJoy);if(i){VIRT.a[pinNo(i.port)]=1023;pj.classList.add('on');}return;}
+ const pb=e.target.closest('[data-press]');if(pb){const i=instOf(pb.dataset.press);if(i){VIRT.d[pinNo(i.port)]=1;pb.classList.add('on');}}});
+document.addEventListener('pointermove',e=>{if(joyDrag)joySet(e);});
+document.addEventListener('pointerup',()=>{const box=$('scPupitre');if(joyDrag){const i=instOf(joyDrag.uid);if(i){VIRT.a[pinNo(i.port)]=512;VIRT.a[pinNo(nextPin(i.port))]=512;}joyDrag=null;}
+ if(box)box.querySelectorAll('.pup-press.on').forEach(b=>{b.classList.remove('on');const i=instOf(b.dataset.press||b.dataset.pressJoy);if(!i)return;if(b.dataset.press)VIRT.d[pinNo(i.port)]=0;else VIRT.a[pinNo(i.port)]=512;});});
+document.addEventListener('input',e=>{const el=e.target;if(!el.closest||!el.closest('#scPupitre'))return;const i=instOf(el.dataset.ana||el.dataset.temp||el.dataset.pir);if(!i)return;
+ if(el.dataset.ana)VIRT.a[pinNo(i.port)]=+el.value;else if(el.dataset.temp)VIRT.a[pinNo(i.port)]=rawFromTemp(+el.value);else if(el.dataset.pir)VIRT.d[pinNo(i.port)]=el.checked?1:0;});
+document.addEventListener('click',async e=>{if(e.target.id==='pupConn'){try{await VBPont.connect();$('status').textContent='Carte connectée : bouge le joystick !';}catch(err){if(err&&err.name!=='NotFoundError')$('status').textContent='Connexion impossible : '+(err.message||err);}drawPupitre();}
+ if(e.target.id==='pupDisc'){await VBPont.disconnect();drawPupitre();}});
+if(window.VBPont)VBPont.onChange(()=>{drawPupitre();if(VBPont.version())$('status').textContent='Carte connectée ('+VBPont.version()+')';});
 $('generate').onclick=()=>generate(true);
 $('reset').onclick=()=>{if(montageMode==='scene'){if(confirm('Recommencer un nouveau projet de scène ? Les lutins, arrière-plans et scripts actuels seront effacés (pense à enregistrer avant).')&&window.VBScene)VBScene.reset();return;}if(confirm('Effacer le programme ?')){ws.clear();generate(false);}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('status').textContent='Code copié.';}catch(e){$('status').textContent='Copie non disponible dans ce contexte.';}};

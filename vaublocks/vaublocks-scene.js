@@ -209,6 +209,7 @@ const LIB_SOUNDS=[
 ['roulement','Roulement de tambour','Musiques',()=>{const x=mk(2.6);for(let k=0;k<44;k++)mix(x,DRUMS.claire(),k*0.04,0.25+0.75*k/44);mix(x,DRUMS.cymbale(),1.8,0.8);mix(x,DRUMS.grosse(),1.8,0.8);return reverb(x,0.2,0.8);}],
 ['melodie','Mélodie joyeuse','Musiques',()=>{const x=notesOn('piano',[72,76,79,76,77,81,79,76,74,77,76,72,74,71,72,0],0.25,0.23,0.7);[48,53,55,48].forEach((m,i)=>mix(x,INSTR.guitare(m,0.9),i,0.8));for(let k=0;k<16;k++)mix(x,DRUMS.charley(),k*0.25,0.12);return reverb(x,0.2,0.8);}],
 ['berceuse','Berceuse (harpe)','Musiques',()=>{const x=notesOn('harpe',[60,64,67,72,67,64,62,65,69,74,69,65,60,64,67,72],0.3,0.6,0.7);return reverb(x,0.35,1.2);}]];
+let grove=null;  // lecture / commande des modules Grove, fournie par index.html
 let actx=null;const bufCache={},playing=new Set();
 function ac(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;actx=new C();}if(actx.state==='suspended')actx.resume();return actx;}
 function toBuffer(x){const c=ac();if(!c)return null;let pk=0;for(let i=0;i<x.length;i++)pk=Math.max(pk,Math.abs(x[i]));const k=pk>0?0.7/pk:1,b=c.createBuffer(1,x.length,SR),d=b.getChannelData(0);for(let i=0;i<x.length;i++)d[i]=x[i]*k;return b;}
@@ -301,6 +302,8 @@ case 'sc_and':return toBool(v('A'))&&toBool(v('B'));case 'sc_or':return toBool(v
 case 'sc_join':return String(v('A'))+String(v('B'));
 case 'sc_volume':return sp.volume;
 }
+// blocs Grove (mode Scène « avec la carte ») : valeurs lues sur la carte ou sur le pupitre virtuel
+if(grove&&b.type.startsWith('vb_'))return grove.read(b);
 return 0;}
 function* runStack(sp,b){while(b){yield* exec(sp,b);b=b.next&&b.next.block;}}
 function* waitSecs(s){const end=now()+s*1000;do{yield;}while(now()<end);}
@@ -345,6 +348,7 @@ case 'sc_note':{const d=Math.max(0,n('SECS'));playNote(sp,toNum(F.NOTE),d,F.INST
 case 'sc_set_volume':sp.volume=Math.max(0,Math.min(100,n('VOL')));break;case 'sc_change_volume':sp.volume=Math.max(0,Math.min(100,sp.volume+n('VOL')));break;
 case 'variables_set':values[varId(F.VAR)]=v('VALUE');break;
 case 'math_change':values[varId(F.VAR)]=toNum(getVar(F.VAR))+n('DELTA');break;
+default:if(grove&&b.type.startsWith('vb_'))grove.exec(b);
 }}
 const HATS=['sc_flag','sc_key','sc_click','sc_receive'];
 function scriptsOf(sp){const st=sp===curSprite()&&ws&&active?liveBlocks():sp.blocks;return (st&&st.blocks&&st.blocks.blocks)||[];}
@@ -353,7 +357,7 @@ function liveBlocks(){if(dirty||!liveCache){try{liveCache=Blockly.serialization.
 function startThread(sp,key,first,restart){const old=threads.find(t=>t.key===key&&!t.done);if(old){if(!restart)return;old.done=true;}threads.push({key,sp,gen:runStack(sp,first)});}
 function startHats(match,restart){project.sprites.forEach(sp=>scriptsOf(sp).forEach(b=>{if(HATS.includes(b.type)&&match(b,sp))startThread(sp,sp.id+':'+b.id,b.next&&b.next.block,restart);}));ensureLoop();}
 function broadcast(m){startHats(b=>b.type==='sc_receive'&&b.fields&&b.fields.MSG===m,true);}
-function stopAll(){stopSounds();threads.forEach(t=>{t.done=true;});threads=[];project.sprites.forEach(s=>{s.say='';});render();updateRunning();}
+function stopAll(){stopSounds();if(grove)grove.reset();threads.forEach(t=>{t.done=true;});threads=[];project.sprites.forEach(s=>{s.say='';});render();updateRunning();}
 function greenFlag(){ac();stopAll();if(ui.cv)ui.cv.focus();timer0=now();startHats(b=>b.type==='sc_flag',true);updateRunning();}
 function step(){const list=threads.slice();for(const th of list){if(th.done)continue;try{if(th.gen.next().done)th.done=true;}catch(e){th.done=true;if(e!==STOP){console.error(e);statusFn('⚠ Erreur dans un script : '+e.message);}}}
 threads=threads.filter(t=>!t.done);}
@@ -694,6 +698,7 @@ o.flag.disabled=false;o.stop.disabled=false;o.flag.onclick=greenFlag;o.stop.oncl
 ui.body.addEventListener('click',panelClick);ui.body.addEventListener('input',propChange);ui.body.addEventListener('change',propChange);
 bindStage();loadAll();renderPanel();render();return this;},
 toolbox,
+setGrove(g){grove=g;},
 enter(){active=true;loadCurrent();renderPanel();render();ensureLoop();setTimeout(()=>{if(ac())project.sprites.forEach(sp=>(sp.sounds||[]).forEach(bufferOf));},300);},
 leave(){saveCurrent();stopAll();active=false;keys.clear();},
 reset(){stopAll();project=defaultProject();cur=project.sprites[0].id;values={};loadAll();loadCurrent();renderPanel();render();},
