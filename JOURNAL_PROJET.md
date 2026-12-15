@@ -18,7 +18,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 6. **Organisation du site** (à décider) : tuile « Robotique et projets » (rubrique à créer ou à fusionner avec « Mes séquences en cours ») ; menu du haut (« Ressources », « À propos ») ; pages Ariane, ébullition et musée à ranger dans un dossier par activité, avec redirection.
 7. **Systèmes intelligents** : fiches des autres modules Grove (potentiomètre, joystick, PIR miniature, RFID…), page Actionneurs à compléter avec le matériel de la classe, illustrations à l'échelle.
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
-9. Rubrique **Tutoriels** à cadrer ; **Maquette Designer** en pause.
+9. Rubrique **Tutoriels** : premier PDF en ligne (suiveur de ligne PID), autres tutoriels à ajouter ; **Maquette Designer** en pause.
 
 ## Règles de mise à jour
 
@@ -35,6 +35,13 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 15 décembre 2026 — Tutoriels : premier document en ligne (Claude)
+
+- Demande de l'enseignant : mettre le tutoriel du robot suiveur de ligne (correcteur PID) en PDF dans la rubrique Tutoriels.
+- Fichier `tutoriels/electronique-robotique/suiveur-de-ligne-pid.pdf` (12 pages, 4e et 3e), lien dans la carte « Électronique et robotique » de `tutoriels/index.html`.
+- Contenu : principe P / I / D, choix du capteur, câblage Uno + shield Grove, programme VAUBLOCKS, réglage, dépannage, arrivée du défi 1. Réglages de départ **non testés sur un vrai robot**.
+- Convention proposée : un sous-dossier par thème (`tutoriels/<theme>/`).
 
 ## 15 décembre 2026 — Maquette Designer : supports moteur imprimés (Claude)
 
