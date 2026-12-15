@@ -19,13 +19,12 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 7. **Systèmes intelligents** : fiches des autres modules Grove (potentiomètre, joystick, PIR miniature, RFID…), page Actionneurs à compléter avec le matériel de la classe, illustrations à l'échelle.
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
 9. Rubrique **Tutoriels** : premier PDF en ligne (suiveur de ligne PID), autres tutoriels à ajouter.
-10. **Maquette Designer — roues folles** : références à donner par l'enseignant (modèles de la classe) ; puis les ajouter à la bibliothèque avec leur hauteur et contrôler que le robot est à plat (repères avec roues Ø 42 et moteurs sous la plaque : ≈ 27 mm pour le dragster, ≈ 29 mm pour le suiveur de ligne).
-11. **Modèles 3D à imprimer** : imprimer et essayer les deux supports moteur, puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
+10. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; mesurer sur les pièces l'entraxe de la mBot N20 (15 mm ± 1) et le socle de la W420 (≈ 50 × 24 mm) avant de percer.
+11. **Modèles 3D à imprimer** : imprimer et essayer les deux supports moteur et les deux cales, puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
 12. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support réglable en hauteur pour les barrettes de capteurs de ligne (barrette bleue 5 capteurs, barrette rouge Funduino 3 capteurs, Maker Line) : modèle 3D, fiche dans la galerie, composant dans l'outil ;
-    - cales pour mettre la roue folle à la bonne hauteur (après réception des références des roues folles) ;
     - barrette 5 capteurs dans la bibliothèque de composants, puis capteurs placés dans le gabarit « Suiveur de ligne » ;
-    - contrôle de la hauteur de la roue folle dans l'outil (robot à plat ou penché).
+    - moteur TT : vérifier l'orientation du dessin vu de dessus et relever la hauteur de son axe, pour étendre le contrôle « robot à plat » à ces robots.
 
 ## Règles de mise à jour
 
@@ -42,6 +41,15 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 15 décembre 2026 — Maquette Designer : roues folles, cales et accès à la galerie (Claude)
+
+- **Demande de l'enseignant** : rendre le lien vers les modèles 3D plus visible ; références des roues folles.
+- **Accès à la galerie** : bandeau avec vignettes en haut de Maquette Designer et tuile « Modèles 3D à imprimer » sur l'accueil du site.
+- **Quatre roues folles** : Pololu 950 (hauteur 10,1 mm), Pololu 952 (13,5 mm), mBot N20 (16 mm), W420 (20 mm), avec perçages automatiques.
+- **Contrôle de la hauteur** (robots avec support moteur imprimé) : l'outil indique si le robot penche et de combien de degrés, propose l'épaisseur de cale et crée la cale en STL. La cale est enregistrée avec le projet.
+- **Gabarits** : W420 avec cale de 7 mm (dragster) et de 8,75 mm (suiveur de ligne). Ces deux cales sont dans la galerie, qui a maintenant un filtre par famille.
+- **Documenté** : plans Pololu, fiches Cytron. **À mesurer** : entraxe de la N20, socle de la W420. **Pas encore testé sur le matériel** : impression et montage.
 
 ## 15 décembre 2026 — Maquette Designer : galerie des modèles 3D à imprimer (Claude)
 

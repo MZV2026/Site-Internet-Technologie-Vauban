@@ -16,6 +16,13 @@
     .breadcrumb a{color:#005a82;text-decoration:none}
     .page-intro h1{font-size:clamp(32px,3.6vw,50px);margin-bottom:10px}
     .page-intro p{font-size:17px;color:#756e69;max-width:900px;line-height:1.5;margin:0}
+    .modeles3d{display:flex;align-items:center;gap:20px;background:#fff;border:2px solid #006896;border-radius:16px;box-shadow:0 6px 14px rgba(70,48,39,.1);padding:12px 18px;margin:0 0 18px;text-decoration:none;color:#4c4143}
+    .modeles3d:hover{box-shadow:0 10px 20px rgba(70,48,39,.18)}.modeles3d:focus-visible{outline:3px solid #fecc00;outline-offset:2px}
+    .modeles3d .vignettes{display:flex;flex:none}.modeles3d img{width:112px;height:auto;display:block}
+    .modeles3d .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+    .modeles3d strong{font:600 21px/1.2 Asap,sans-serif}.modeles3d .txt span{font-size:15px;line-height:1.4;color:#5f5853}
+    .modeles3d .bt{flex:none;background:#006896;color:#fff;font-weight:600;font-size:15px;border-radius:9px;padding:11px 16px}
+    @media (max-width:760px){.modeles3d{flex-wrap:wrap;gap:10px 14px;padding:12px 14px}.modeles3d img{width:84px}.modeles3d img+img{display:none}.modeles3d .bt{width:100%;text-align:center;box-sizing:border-box}}
     .md{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;padding-bottom:40px;align-items:start}
     .side{display:flex;flex-direction:column;gap:12px}
     .box{background:#fff;border:1px solid #eee9e5;border-radius:16px;box-shadow:0 6px 14px rgba(70,48,39,.07);padding:14px}
@@ -99,8 +106,12 @@
     <span class="hero-mark"></span>
     <h1>Maquette Designer</h1>
     <p>Dessine le châssis de ton robot à l'échelle, place les composants pour vérifier qu'ils tiennent, puis exporte la plaque pour l'imprimante 3D, la découpeuse laser ou une impression papier à l'échelle 1.</p>
-    <p style="margin-top:10px"><a class="open" href="modeles/">Modèles 3D à imprimer : supports moteur →</a></p>
   </section>
+  <a class="modeles3d" href="modeles/">
+    <span class="vignettes" aria-hidden="true"><img src="modeles/apercus/support-fit0564.png" alt="" width="720" height="520"><img src="modeles/apercus/support-g16.png" alt="" width="720" height="520"></span>
+    <span class="txt"><strong>Modèles 3D à imprimer</strong><span>Supports moteur et cales de roue folle : vue 3D, cotes et fichiers STL.</span></span>
+    <span class="bt">Voir les modèles</span>
+  </a>
 
   <div class="md">
     <div class="side">
@@ -131,7 +142,7 @@
         <h2><span class="num">2</span>Composants</h2>
         <div class="lib" id="lib"></div>
         <div class="libprev" id="libprev">Passe la souris sur un composant pour voir son dessin à l'échelle.</div>
-        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="fix" checked> Percer les trous de fixation (Arduino, supports moteur)</label>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="fix" checked> Percer les trous de fixation (Arduino, supports moteur, roues folles)</label>
       </section>
 
       <section class="box">
@@ -173,7 +184,7 @@
 <footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
 <script src="../vaublocks/grove-modules.js?v=20261215b"></script>
 <script src="geometrie.js?v=20261211d"></script>
-<script src="designer.js?v=20261215e"></script>
+<script src="designer.js?v=20261215f"></script>
 <script>
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});

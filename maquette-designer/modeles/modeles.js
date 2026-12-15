@@ -38,5 +38,41 @@ window.MODELES = [
     ],
     note: 'Avant d\'imprimer, mesurer le moteur : réducteur Ø 15,5 mm, corps 12 mm entre méplats.',
     docs: [['Gabarit de perçage (PDF)', 'gabarits-percage-supports.pdf']]
+  },
+  {
+    id: 'cale-dragster',
+    nom: 'Cale de 7 mm pour roue folle W420 (dragster)',
+    categorie: 'Cales de roue folle',
+    etat: 'a-tester',
+    usage: 'Se place entre le châssis et la roue folle pour que le robot soit à plat.',
+    stl: '../stl/cale-w420-7mm.stl',
+    apercu: 'apercus/cale-dragster.png',
+    fiche: [
+      ['Dimensions', '50 × 24 × 7 mm'],
+      ['Roue folle', 'Cytron W420, hauteur 20 mm'],
+      ['Montage prévu', 'moteurs FIT0564 sous la plaque, roues Ø 42'],
+      ['Perçages', '2 trous Ø 3,2 · entraxe 40 mm'],
+      ['Visserie', '2 vis M3 : longueur à choisir selon le socle de la roue folle (M3 × 16 pour commencer)'],
+      ['Impression', 'à plat, sans supports']
+    ],
+    note: 'Pour une autre roue ou une autre roue folle, Maquette Designer calcule l\'épaisseur et crée la cale.'
+  },
+  {
+    id: 'cale-suiveur',
+    nom: 'Cale de 8,75 mm pour roue folle W420 (suiveur de ligne)',
+    categorie: 'Cales de roue folle',
+    etat: 'a-tester',
+    usage: 'Se place entre le châssis et la roue folle pour que le robot soit à plat.',
+    stl: '../stl/cale-w420-8-75mm.stl',
+    apercu: 'apercus/cale-suiveur.png',
+    fiche: [
+      ['Dimensions', '50 × 24 × 8,75 mm'],
+      ['Roue folle', 'Cytron W420, hauteur 20 mm'],
+      ['Montage prévu', 'moteurs G16 sous la plaque, roues Ø 42'],
+      ['Perçages', '2 trous Ø 3,2 · entraxe 40 mm'],
+      ['Visserie', '2 vis M3 : longueur à choisir selon le socle de la roue folle (M3 × 16 pour commencer)'],
+      ['Impression', 'à plat, sans supports']
+    ],
+    note: 'Pour une autre roue ou une autre roue folle, Maquette Designer calcule l\'épaisseur et crée la cale.'
   }
 ];

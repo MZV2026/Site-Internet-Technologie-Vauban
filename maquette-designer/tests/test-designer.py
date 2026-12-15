@@ -65,6 +65,20 @@ with sync_playwright() as p:
         pg.evaluate("([o,n])=>{const w=MD_TEST.state().comps.find(c=>c.type===o),L=MD_TEST.LIB;w.x+=(L[o].w-L[n].w)/2;if(w.y<0)w.y+=L[o].h-L[n].h;w.type=n;MD_TEST.select(w.id);}", [old, new])
         res["roue " + new + " sur " + tpl] = pg.evaluate("MD_TEST.problems().map(p=>p.msg)") or "compatible"
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    # roues folles : robot à plat, penché, cale proposée, cale STL fermée, cale conservée à l'enregistrement
+    import base64
+    P = "MD_TEST.problems().map(p=>p.msg)"
+    pg.evaluate("MD_TEST.setTemplate('dragster')")
+    fid = pg.evaluate("MD_TEST.state().comps.find(c=>c.type==='follew420').id")
+    pg.evaluate("id=>{MD_TEST.state().comps.find(c=>c.id===id).cale=0;MD_TEST.select(id);}", fid)
+    res["roue folle sans cale"] = pg.evaluate(P)
+    pg.click("#selPanel [data-cale]"); res["roue folle, cale réglée"] = [pg.evaluate("id=>MD_TEST.state().comps.find(c=>c.id===id).cale", fid), pg.evaluate(P) or "à plat"]
+    with pg.expect_download() as dl: pg.click("#selPanel [data-calestl]")
+    dl.value.save_as(out / "cale.stl"); res["cale : STL"] = [dl.value.suggested_filename, stl_ok(out / "cale.stl")]
+    pg.reload(); res["cale retrouvée après rechargement"] = pg.evaluate("MD_TEST.state().comps.find(c=>c.type==='follew420').cale")
+    for k in ["folle950", "folle952", "follen20", "follew420"]:
+        res["hauteur " + k] = pg.evaluate("k=>{const c=MD_TEST.state().comps.find(c=>/^folle/.test(c.type));c.type=k;c.cale=0;return MD_TEST.problems().map(p=>p.msg);}", k)
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # rotation
     pg.evaluate("id=>MD_TEST.select(id)", cid); pg.click("#rot")
     res["rotation"] = pg.evaluate("id=>MD_TEST.state().comps.find(c=>c.id===id).rot", cid)
