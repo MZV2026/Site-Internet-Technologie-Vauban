@@ -59,6 +59,12 @@ with sync_playwright() as p:
         res["support " + k + " : fiche"] = pg.locator("#selPanel").inner_text().replace("\n", " ")
         res["support " + k + " : STL"] = stl_ok(page_path.parent / pg.locator("#selPanel a[download]").get_attribute("href"), 6)
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    # roues de la classe : montage possible ou non selon l'axe du moteur
+    for tpl, old, new in [("dragster", "wheel42", "wheel64"), ("dragster", "wheel42", "wheel80"), ("deuxroues", "wheel", "wheel80"), ("deuxroues", "wheel", "wheel28")]:
+        pg.evaluate("k=>MD_TEST.setTemplate(k)", tpl)
+        pg.evaluate("([o,n])=>{const w=MD_TEST.state().comps.find(c=>c.type===o),L=MD_TEST.LIB;w.x+=(L[o].w-L[n].w)/2;if(w.y<0)w.y+=L[o].h-L[n].h;w.type=n;MD_TEST.select(w.id);}", [old, new])
+        res["roue " + new + " sur " + tpl] = pg.evaluate("MD_TEST.problems().map(p=>p.msg)") or "compatible"
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # rotation
     pg.evaluate("id=>MD_TEST.select(id)", cid); pg.click("#rot")
     res["rotation"] = pg.evaluate("id=>MD_TEST.state().comps.find(c=>c.id===id).rot", cid)

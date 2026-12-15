@@ -39,12 +39,12 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 ## 15 décembre 2026 — Maquette Designer : supports moteur imprimés (Claude)
 
 - **Demande de l'enseignant** : intégrer les supports moteur dessinés pour les dragsters et les suiveurs de ligne du concours de robotique de Francfort (14 avril 2027).
-- **Deux composants « moteur + support »** (famille Motorisation) : FIT0564 (Gotronic) ou Cytron 570 tr/min ; Cytron G16 680 tr/min. Les 4 trous M3 du support sont percés automatiquement dans la plaque ; la fiche de l'élément donne la garde au sol (roues Ø 42 et Ø 32) et le lien de téléchargement du support en STL (`maquette-designer/stl/`).
-- **Deux roues** pour axe de 3 mm : Pololu 42 × 19 (réf. 1090) et 32 × 7 (réf. 1087).
+- **Deux composants « moteur + support »** (famille Motorisation) : FIT0564 (Gotronic) ou Cytron 570 tr/min ; Cytron G16 680 tr/min. Les 4 trous M3 du support sont percés automatiquement dans la plaque ; la fiche de l'élément donne la garde au sol (pour chaque roue compatible) et le lien de téléchargement du support en STL (`maquette-designer/stl/`).
+- **Sept roues de la classe** (références Gotronic données par l'enseignant) : axe 3 mm : RW2 Ø 28 × 17, 1088 Ø 32 × 7, FIT0085 Ø 42 × 19, FIT0494 Ø 43 × 9, TAM6427B Ø 64 × 27 (moyeu hexagonal Ø 3 mm à ajouter) ; axe 5 mm (moteur TT) : DGR002 Ø 65 × 26 (largeur confirmée), WH80 Ø 80 × 20. L'outil signale une roue dont l'axe ne correspond pas au moteur.
 - **Deux gabarits** : « Suiveur de ligne » (160 × 100 mm, G16) et « Dragster » (180 × 100 mm, FIT0564), moteurs et roues Ø 42 sous la plaque.
 - **Réglage** : un composant posé exactement au ras du bord n'est plus signalé comme dépassant.
 - **Fichiers** : `designer.js`, `index.html`, `tests/test-designer.py`, `stl/` (2 fichiers).
-- **Documenté** : cotes du FIT0564 (plan DFRobot), roues (fiches Pololu). **Déduit** : cotes du G16, tirées du plan d'un moteur équivalent (NFP-GM16-030), le site Cytron n'étant pas accessible. **Testé dans Chrome** : 6 gabarits, perçages, STL fermés, téléphone. **Pas encore testé sur le matériel** : impression des supports, montage des moteurs, hauteur de la roue folle.
+- **Documenté** : cotes du FIT0564 (plan DFRobot), roues (fiches Gotronic). **Déduit** : cotes du G16, tirées du plan d'un moteur équivalent (NFP-GM16-030), le site Cytron n'étant pas accessible. **Testé dans Chrome** : 6 gabarits, perçages, STL fermés, téléphone. **Pas encore testé sur le matériel** : impression des supports, montage des moteurs, hauteur de la roue folle.
 
 ## 15 décembre 2026 — Bilan et tâches restantes, tous projets (Claude)
 
