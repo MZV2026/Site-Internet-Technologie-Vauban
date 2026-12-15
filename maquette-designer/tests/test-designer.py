@@ -93,6 +93,24 @@ with sync_playwright() as p:
     pg.evaluate("()=>{MD_TEST.state().comps.find(c=>c.type==='wheel60').type='wheel42';MD_TEST.select(null);}")
     res["roue 3 mm sur servomoteur"] = [m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "monte pas" in m]
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    # sélection à la souris : éléments sous la plaque, éléments recouverts, glisser
+    nom = "MD_TEST.LIB[MD_TEST.state().comps.find(c=>c.id===MD_TEST.selected()).type].name"
+    ok = True
+    for tpl in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster"]:
+        pg.evaluate("k=>MD_TEST.setTemplate(k)", tpl)
+        for c in pg.evaluate("MD_TEST.state().comps.map(c=>c.id)"):
+            b0 = pg.locator('#plan [data-id="%s"] > rect' % c).last.bounding_box(); pg.evaluate("MD_TEST.select(null)")
+            vus = []
+            for _ in range(5):
+                pg.mouse.click(b0["x"] + b0["width"] * .4, b0["y"] + b0["height"] * .35); vus.append(pg.evaluate("MD_TEST.selected()"))
+            if c not in vus: ok = False; res["non sélectionnable " + tpl + " " + c] = vus
+    res["sélection : tous les éléments des gabarits"] = ok
+    pg.evaluate("MD_TEST.setTemplate('dragster')"); c = pg.evaluate("MD_TEST.state().comps[0]"); b0 = pg.locator('#plan [data-id="%s"] > rect' % c["id"]).last.bounding_box()
+    x, y = b0["x"] + b0["width"] / 2, b0["y"] + b0["height"] / 2
+    pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 60, y + 30, steps=5); pg.mouse.up(); c2 = pg.evaluate("MD_TEST.state().comps[0]")
+    res["glisser un moteur sous la plaque"] = [c2["x"] > c["x"], c2["y"] > c["y"], pg.evaluate(nom)]
+    pg.evaluate("MD_TEST.select(MD_TEST.state().comps[0].id)"); pg.locator("#plan").screenshot(path=str(out / "md-dessous.png"))
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # rotation
     pg.evaluate("id=>MD_TEST.select(id)", cid); pg.click("#rot")
     res["rotation"] = pg.evaluate("id=>MD_TEST.state().comps.find(c=>c.id===id).rot", cid)

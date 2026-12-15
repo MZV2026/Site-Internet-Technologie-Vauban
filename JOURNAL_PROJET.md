@@ -25,7 +25,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
     - support réglable en hauteur pour les barrettes de capteurs de ligne (barrette bleue 5 capteurs, barrette rouge Funduino 3 capteurs, Maker Line) : modèle 3D, fiche dans la galerie, composant dans l'outil ;
     - barrette 5 capteurs dans la bibliothèque de composants, puis capteurs placés dans le gabarit « Suiveur de ligne » ;
     - support imprimé pour servomoteur couché (les trous des pattes sont horizontaux : pas de vissage direct sur la plaque) ;
-    - moteur TT : vérifier l'orientation du dessin vu de dessus et relever la hauteur de son axe, pour étendre le contrôle « robot à plat » à ces robots.
+    - moteur TT : mesurer un moteur de la classe (cotes usuelles utilisées : 70 × 18,8 × 22,5 mm, axe à 11,25 mm de la plaque) et choisir la roue folle des gabarits 2 roues et robot rond ;
 
 ## Règles de mise à jour
 
@@ -42,6 +42,13 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 15 décembre 2026 — Maquette Designer : sélection sous la plaque et moteur TT couché (Claude)
+
+- **Signalé par l'enseignant** : impossible de sélectionner un élément placé sous le châssis. Confirmé : la plaque, dessinée par-dessus, interceptait le clic.
+- **Correction** : les éléments du dessous se sélectionnent et se déplacent à la souris ; si plusieurs éléments se recouvrent, un nouveau clic au même endroit passe au suivant. L'élément sélectionné sous la plaque est entouré en couleur.
+- **Moteur TT** : dessiné couché, axe horizontal vers la roue (70 × 18,8 mm au lieu de 70 × 22), gabarits « 2 roues », « 4 roues » et « robot rond » replacés ; contrôle de la hauteur de la roue folle étendu à ce moteur. Cotes usuelles, **à mesurer**.
+- **Tests** : sélection à la souris de tous les éléments des 5 gabarits, glisser d'un moteur sous la plaque.
 
 ## 15 décembre 2026 — Maquette Designer : servomoteurs couchés (Claude)
 

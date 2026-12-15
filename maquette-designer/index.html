@@ -175,7 +175,7 @@
           <span class="legend"><span><i style="background:#efe3cf;border:1px solid #8d6e57"></i>châssis</span><span><i style="background:#1565c0"></i>dessus</span><span><i style="background:repeating-linear-gradient(45deg,#c7bdb4 0 2px,#fff 2px 4px)"></i>dessous</span></span>
         </div>
         <svg id="plan" tabindex="0" role="application" aria-label="Plan du châssis à l'échelle, quadrillage de 10 mm"></svg>
-        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. Clavier : flèches pour déplacer (Maj = 5 mm), R pour tourner, Suppr pour supprimer, Ctrl+Z pour annuler.</p>
+        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. Si un élément en recouvre un autre, clique une deuxième fois au même endroit pour sélectionner celui du dessous. Clavier : flèches pour déplacer (Maj = 5 mm), R pour tourner, Suppr pour supprimer, Ctrl+Z pour annuler.</p>
       </div>
     </div>
   </div>
@@ -184,7 +184,7 @@
 <footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
 <script src="../vaublocks/grove-modules.js?v=20261215b"></script>
 <script src="geometrie.js?v=20261211d"></script>
-<script src="designer.js?v=20261215g"></script>
+<script src="designer.js?v=20261215h"></script>
 <script>
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
