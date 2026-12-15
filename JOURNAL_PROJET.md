@@ -6,24 +6,19 @@
 
 Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connectés, Mes activités, Robotique et projets, Maquette Designer et Tutoriels. **VAUBLOCKS a son propre journal : [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md).**
 
-## 28 novembre 2026 — Mise en place du suivi global
+## Tâches restantes (mise à jour : 15 décembre 2026)
 
-- Lecture de la page d'accueil actuelle du dépôt.
-- Constat : l'accueil présente déjà les rubriques, mais VAUBLOCKS, Mes activités, Robotique et projets et Maquette Designer sont encore indiqués comme à venir ou non raccordés.
-- Création d'une branche de développement séparée : `feature/vaublocks-catalogue-integration`.
-- Décision de tenir un suivi global du site, et non un suivi limité à VAUBLOCKS.
-- Création de `suivi-projet.html` comme tableau de bord de l'avancement.
-- Les pages et contenus internes des autres rubriques restent à auditer : leur état détaillé n'est pas encore établi.
+Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches restantes » et dans le journal [Mission Labyrinthe](https://github.com/MZV2026/Projet-jeu-video-4e/blob/main/JOURNAL_PROJET_MISSION_LABYRINTHE.md).
 
-## État initial des chantiers
-
-- **Portail d'accueil :** prototype existant ; raccordements, contrôles et finitions à réaliser.
-- **Systèmes intelligents et connectés :** contenu à inventorier et auditer.
-- **VAUBLOCKS :** prototype et cahier des charges existants ; conception des composants et blocs avancée ; catalogue exact, fiches JSON, configurateur, génération de code et tests à poursuivre.
-- **Mes activités :** organisation et contenu à définir.
-- **Robotique et projets :** projets et ressources à inventorier puis organiser.
-- **Maquette Designer :** projet prévu, conception et développement à réaliser.
-- **Tutoriels :** ressources à inventorier, classer et publier.
+1. **Mise en service de la galerie Mission Labyrinthe** : script SQL, fonction `galerie-vote`, PR #31 du dépôt Projet-jeu-video-4e, test dépôt → publication → vote, référent RGPD.
+2. **Interfaçage manette ↔ jeu Scratch** (Mission Labyrinthe partie 2) : solution à choisir avec l'enseignant.
+3. **Essai sur carte Arduino** des programmes VAUBLOCKS (protocole matériel, manette réelle, lecteur RFID avec un vrai badge).
+4. **Fiches d'activités à déposer** : Mission Labyrinthe parties 1 et 2, Ariane (5e EIST), musée des objets techniques (4e), robot mBot activités 2 et 3 (3e) ; liens à renseigner dans `activites/sequences.js`.
+5. **Barème** de Mission Labyrinthe (probablement sur 40).
+6. **Organisation du site** (à décider) : tuile « Robotique et projets » (rubrique à créer ou à fusionner avec « Mes séquences en cours ») ; menu du haut (« Ressources », « À propos ») ; pages Ariane, ébullition et musée à ranger dans un dossier par activité, avec redirection.
+7. **Systèmes intelligents** : fiches des autres modules Grove (potentiomètre, joystick, PIR miniature, RFID…), page Actionneurs à compléter avec le matériel de la classe, illustrations à l'échelle.
+8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
+9. Rubrique **Tutoriels** à cadrer ; **Maquette Designer** en pause.
 
 ## Règles de mise à jour
 
@@ -33,26 +28,133 @@ Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connect�
 4. Distinguer les éléments documentés, déduits et testés sur le matériel.
 5. Actualiser en même temps le tableau de bord HTML et ce journal.
 6. Dimensions des modules Grove : d'abord la fiche produit Gotronic, sinon le wiki Seeed Studio (système Grove). Liste des sources : `vaublocks/conception/RESSOURCES.md`.
-
+7. Ordre du journal : la liste « Tâches restantes » en tête (tenue à jour), puis les entrées datées **du plus récent au plus ancien** — ajouter chaque nouvelle entrée juste sous le titre « Journal ».
 
 ## Journal VAUBLOCKS (fichier séparé depuis le 11 décembre 2026)
 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
-## 10 décembre 2026 — Maquette Designer : premier prototype (châssis de robot)
+# Journal — du plus récent au plus ancien
 
-- **Demande de l'enseignant** : un concepteur graphique pour dessiner un châssis 2D de robot, y implanter les composants pour juger des dimensions, et l'exporter en STL. Choix faits : formes de base + gabarits ; exports STL, SVG (découpe laser) et impression papier à l'échelle 1 ; composants Grove, Arduino + shield, motorisation, alimentation ; outil indépendant de VAUBLOCKS pour commencer.
-- **Nouvelle page `maquette-designer/index.html`** (tuile « Maquette Designer » de l'accueil raccordée, mention « Prototype : châssis de robot ») :
-  - châssis : rectangle, rectangle arrondi ou disque, cotes réglables, épaisseur ; perçages (Ø M2, M3, M4, 6, 10 mm) et découpes (fente de roue 69 × 28, passage de fils, collier) à glisser sur le plan ;
-  - 4 gabarits : robot 2 roues + roue folle, robot 4 roues, robot rond (roues dans des découpes), plaque vide ; roues centrées sur l'axe des motoréducteurs ;
-  - bibliothèque classée par famille et par ordre alphabétique, avec aperçu à l'échelle au survol : Arduino Uno + Grove Base Shield (4 trous de fixation Ø 3,2 percés automatiquement, option), 13 modules Grove, motoréducteur TT 1:48, roue Ø 65, roue folle, servomoteurs, 2 coupleurs 4 piles AA ;
-  - composants « dessus » ou « dessous » (moteurs, roues et roue folle sous la plaque, en transparence) ; déplacement à la souris ou au clavier, rotation par quart de tour, annulation, cotes, quadrillage de 10 mm ;
-  - vérifications : composant qui dépasse, chevauchement sur la même face, roue qui frotte contre la plaque, perçage ou découpe qui dépasse, touche un bord ou une autre ouverture (marge 1 mm) ; ces derniers points bloquent les exports ;
-  - informations : surface, masse estimée (PLA plein, contreplaqué) ; enregistrement / ouverture du projet (.json) et sauvegarde automatique dans le navigateur.
-- **Exports** : STL binaire (plaque extrudée, y retourné pour garder la vue de dessus) ; SVG à l'échelle 1 en mm (rouge = découpe, bleu = gravure des emplacements, option) ; feuille d'impression 1:1 avec cotes, contours des composants et règle de contrôle de 50 mm.
-- **Fichiers** : `maquette-designer/geometrie.js` (contours, vérifications, triangulation par bandes verticales, STL, SVG) ; `maquette-designer/designer.js` (éditeur). Les caractéristiques et dessins des modules Grove sont désormais partagés avec VAUBLOCKS dans `vaublocks/grove-modules.js` (déplacés sans modification ; tests VAUBLOCKS toujours conformes).
-- **Tests** : `maquette-designer/tests/test-geometrie.js` 45/45 (dont 40 plaques aléatoires très percées : surface exacte, maillage fermé, volume = surface × épaisseur ; plaque invalide refusée) ; `maquette-designer/tests/test-designer.py` (Chrome) : 4 gabarits sans problème, STL fermés, SVG en mm, ajout, glisser, annulation, blocage puis déblocage de l'export, rotation, impression, sauvegarde après rechargement, téléphone sans défilement horizontal, aucune erreur JavaScript.
-- **Dimensions à vérifier sur le matériel** : roue Ø 65 (largeur ≈ 26 mm), roue folle Ø 25, coupleur 4 AA à plat (≈ 62 × 58). Non testé : impression réelle d'un STL et découpe laser.
+## 15 décembre 2026 — Bilan et tâches restantes, tous projets (Claude)
+
+Les trois projets sont liés : le site VAUBAN héberge les séquences et la galerie de Mission Labyrinthe ; VAUBLOCKS sert à câbler la manette de la partie 2 ; le site Mission Labyrinthe (dépôt Projet-jeu-video-4e) gère les comptes, les validations, le dépôt des jeux et le vote. Journaux : [Mission Labyrinthe](https://github.com/MZV2026/Projet-jeu-video-4e/blob/main/JOURNAL_PROJET_MISSION_LABYRINTHE.md) · [VAUBLOCKS](vaublocks/JOURNAL_VAUBLOCKS.md).
+
+### Où on en est
+| Chantier | État |
+|---|---|
+| Mes séquences en cours | 3e « Programmer un robot » (activités 1 à 3) ; 4e Mission Labyrinthe partie 1 (activité 1 complète : fiche, cahier des charges, jeu exemple jouable, quiz) et partie 2 (structure, VAUBLOCKS en ressource, activité 4 galerie) ; pages 5e EIST et musée 4e raccordées. |
+| Galerie Mission Labyrinthe | Page publique en ligne (`galerie/`) ; **affiche « Galerie en préparation » tant que la mise en service n'est pas faite**. |
+| VAUBLOCKS | Maquette « Manette joystick » dessinée et orientée comme la vraie ; tests câblage et générateur 28/28. Toujours pas d'essai sur carte. |
+| Maquette Designer | En pause. |
+
+### Tâches restantes (dans l'ordre)
+1. **Mise en service de la galerie** (reportée faute de temps) : exécuter `supabase/2026-12-15_galerie.sql`, déployer la fonction `galerie-vote` (Verify JWT désactivé), fusionner la PR #31 du dépôt Projet-jeu-video-4e, tester dépôt → publication → vote ; prévenir le référent RGPD avant d'ouvrir le vote aux familles. Procédure détaillée dans le journal Mission Labyrinthe.
+2. **Interfaçage manette ↔ jeu Scratch** (Mission Labyrinthe partie 2) : choisir la solution avec l'enseignant.
+3. **Essai sur carte Arduino** des programmes VAUBLOCKS (protocole matériel puis manette réelle).
+4. **Fiches d'activités** manquantes : Mission Labyrinthe partie 1 (activités 2 et 3) et partie 2 (activités 1 à 4), au format de la fiche 1 ; leurs liens sont à renseigner dans `activites/sequences.js`.
+5. **Barème** de Mission Labyrinthe (probablement sur 40).
+6. Rubriques à cadrer : Robotique et projets, Tutoriels ; illustrations des capteurs à l'échelle.
+
+## 15 décembre 2026 — Galerie Mission Labyrinthe (Claude)
+- Nouvelle page `galerie/index.html` (lien direct : https://mzv2026.github.io/Site-internet/galerie/) : jeux publiés regroupés par classe avec filtres, lecteur Scratch intégré (même moteur que le jeu exemple, croix tactile sur téléphone), vote « une voix par navigateur » via la fonction Supabase `galerie-vote` (30 voix par heure au plus depuis une même connexion), résultats avec rangs quand l'enseignant les rend visibles, aperçu enseignant avec `?essai=<id>`.
+- Séquence « Mission Labyrinthe 2 » : activité 4 « La galerie : présenter son jeu et voter » (`activites/sequences.js`, version 10).
+- Vérifié avec un Supabase simulé (12 vérifications) ; dépend de la PR #31 du dépôt Projet-jeu-video-4e et de sa mise en service (script SQL + fonction).
+
+## 14 décembre 2026 — 4e « Mission Labyrinthe » découpé en deux séquences, jeu allégé, cahier des charges en une image
+
+- **Deux séquences** (demande de l'enseignant), chacune avec son identité graphique :
+  - `mission-labyrinthe` — **Mission Labyrinthe 1 : du cahier des charges à l'univers graphique du jeu** (violet / jaune, motif pixels) : activité 1 « Du cahier des charges au synoptique », activité 2 « Recenser les tâches et planifier », activité 3 « Réaliser l'univers graphique du jeu » (écrans, labyrinthe, personnages ; nouveau dossier `activite-3-realisation-graphique/`).
+  - `mission-labyrinthe-joystick` — **Mission Labyrinthe 2 : programmer le jeu et le piloter avec un joystick** (bleu nuit / orange, motif circuit) : activité 1 « Programmer et tester le jeu dans Scratch » (ancien dossier `activite-3-programmation/` déplacé), activité 2 « Diriger le personnage avec un joystick » (Arduino), activité 3 « La chaîne d'information du système ». Dossier `activites/4e/mission-labyrinthe-joystick/`.
+  - Ancien dossier `activite-4-tests-validation/` supprimé (il ne contenait qu'un LISEZMOI) : les tests et la validation sont dans l'activité 1 de la partie 2. Durées des deux séquences à renseigner.
+- **Jeu exemple allégé** : les quatre musiques (un WAV et trois MP3) réencodées en MP3 64 kbit/s, 44,1 kHz, sans métadonnées : le fichier passe de 27 Mo à 6,4 Mo ; texte de la page mis à jour.
+- **Cahier des charges en une image** : affiche de l'enseignant (`cahier-des-charges-en-une-image.jpg`, JPEG 1199 × 1312, 0,5 Mo) ajoutée en 2e ressource de l'activité 1 ; le PDF devient « Cahier des charges détaillé ».
+- `sequences.js?v=8`. Vérifié (Chrome, fichiers locaux) : 3 séquences en 4e, pages des deux séquences, liens de l'activité 1, aucune erreur JavaScript.
+- **Complément (14 décembre, soir)** : durées renseignées (partie 1 : environ 6 h ; partie 2 : environ 9 h) ; VAUBLOCKS ajouté en ressource des activités 2 et 3 de la partie 2 ; nouvelle maquette « Manette joystick » dans VAUBLOCKS (voir `vaublocks/JOURNAL_VAUBLOCKS.md`) ; `sequences.js?v=9`.
+
+## 14 décembre 2026 — 4e « Mission Labyrinthe » : activité 1 complétée, jeu exemple jouable en ligne
+
+- **Dossier `activites/4e/mission-labyrinthe/activite-1-cahier-des-charges/`** : fiche d'activité 1 (`fiche-activite-1.pdf`, 2 pages A4), cahier des charges du jeu v2 (`cahier-des-charges-jeu-labyrinthe.pdf`), jeu Scratch de l'enseignant (`jeu-exemple-labyrinthe.sb3`, 27 Mo) et page `jeu-exemple.html` : écran façon borne d'arcade aux couleurs de la séquence ; un clic charge le jeu et le lance directement (lecteur TurboWarp intégré, `turbowarp.org/embed?autoplay&project_url=…`), boutons Recommencer et Plein écran, rappel des flèches, consigne d'observation et lien de téléchargement du .sb3 en secours.
+- **`activites/sequences.js`** : liens de la fiche, du jeu exemple (en premier) et du cahier des charges renseignés ; `sequences.js?v=7`.
+- **Limites** : le lecteur dépend du site turbowarp.org (à vérifier depuis le réseau du collège) ; le jeu pèse 27 Mo, surtout à cause de trois musiques (dont un WAV de 9,7 Mo), chargés seulement au clic.
+
+- **Complément (14 décembre)** : le jeu exemple tourne désormais directement dans la page (moteur TurboWarp « scaffolding » 0.4.0 chargé depuis jsDelivr), ce qui permet une **croix directionnelle et une touche Espace à l'écran** sur téléphone et tablette (affichées seulement sur écran tactile) ; mode plein écran revu (fonctionne aussi sur iPhone, croix à droite en paysage, sous le jeu en portrait), barre de progression du chargement ; si le moteur ne se charge pas, retour automatique au lecteur TurboWarp en ligne (sans croix). Vérifié avec un moteur simulé (portrait, paysage, ordinateur) ; essai réel sur téléphone à faire.
+
+## 13 décembre 2026 — 3e « Programmer un robot » : activités 2 et 3, fiches en nouvel onglet
+
+- **Activités 2 et 3 préparées** dans `activites/sequences.js` : « Suivre une ligne » (TP suivi de ligne) et « Mesurer une distance » (TP mesure de distance), fiches « bientôt disponibles » ; dossiers `activite-2-suivi-de-ligne/` et `activite-3-mesure-de-distance/` créés avec un `LISEZMOI.md`.
+- **Fiches d'activité et PDF ouverts dans un nouvel onglet** (`activites/activites.js`, toutes les séquences) ; scripts appelés en `sequences.js?v=5` et `activites.js?v=3`.
+- **Fiche de l'activité 1 mise à jour** : partie 4 sans relevé des valeurs du module (vu en activité 2), cadre de réponse agrandi pour le schéma et l'explication ; cadre de la partie 3 agrandi.
+- Vérifié (Chrome, fichiers locaux) : 3 activités affichées, fiche de l'activité 1 en nouvel onglet, aucune erreur JavaScript.
+- **Complément** : fiche de l'activité 1, tableau des compétences réduit à environ 1 cm de haut (5,5 pt) au profit de la vue éclatée.
+- **Complément (14 décembre)** : tableau des compétences remis en 6 pt avec les repères de 3e (environ 1 cm de moins qu'à l'origine) ; plus de place au-dessus des lignes pointillées de réponse.
+- **Complément (14 décembre)** : application de l'activité 1, vignette « Moteurs » de l'étape 4 remplacée par le motoréducteur jaune du mBot (vue éclatée de la notice).
+- **Complément (14 décembre)** : « Extrait de la notice du mBot » (PDF sur Pearltrees) ajouté en 2e ressource de l'activité 1 ; `sequences.js?v=6`.
+
+## 12 décembre 2026 — 3e : séquence « Programmer un robot » (mBot)
+
+- **Demande de l'enseignant** : intégrer en 3e la séquence 3 « Programmer un robot », sur le même modèle que les séquences de 4e.
+- **`activites/sequences.js`** : nouvelle séquence `programmer-un-robot` (3e, « Séquence 3 », en binômes ; identité bleu nuit #163b5c, accent jaune #f6c200, motif circuit, nouvelle icône robot). Activité 1 « Découvrir le robot mBot » : fiche d'activité (PDF) et 5 ressources (application, notice mBot de l'académie de Bordeaux, Pearltrees de l'activité, vidéo de présentation, mBlock en ligne).
+- **`activites/activites.js`** : icône `robot` ajoutée ; scripts appelés en `?v=2` dans `activites/index.html` et `activites/sequence.html` pour forcer la mise à jour.
+- **Dossier `activites/3e/programmer-un-robot/activite-1-decouvrir-mbot/`** : `fiche-activite-1.pdf` (fiche élève, 2 pages) et `decouvrir-robot-mbot.html` (application en 4 étapes : vue éclatée et classement par fonction, animation du capteur à ultrasons avec mode continu, animation du module de suivi de ligne, construction de la chaîne fonctionnelle avec vérification et impression A4 paysage ; correction avec `?prof`), avec un `LISEZMOI.md`. Le diaporama de l'enseignant (corrections) n'est pas publié.
+- **Vérifié** (Chrome, fichiers locaux) : niveau 3e et carte de la séquence, page de séquence (1366 px et 390 px), liens internes de la fiche et de l'application, retour de l'application vers la séquence, aucune erreur JavaScript. Liens externes non ouverts.
+- **Complément** : durée de la séquence « Programmer un robot » fixée à 6 h (donnée par l'enseignant) ; `sequences.js` appelé en `?v=3`.
+- **Complément** : ressources de l'activité 1 réduites à la vidéo de présentation puis à l'application (notice, Pearltrees et mBlock retirés à la demande de l'enseignant) ; `sequences.js` appelé en `?v=4`.
+- **Complément** : fiche d'activité mise à jour (tableau des compétences en 6 pt et raccourci ; renvois des parties vers les étapes de l'application et vers mBlock).
+- **Complément** : fiche d'activité remise en page (colonne des compétences élargie, problématique à écrire par l'élève, tableau 1 plus haut, vue éclatée agrandie).
+
+## 12 décembre 2026 — Rubrique renommée « Mes séquences en cours »
+
+- Titre choisi par l'enseignant (mélange de « Mes séquences » et de « en cours »), à la place de « Mes activités ».
+- Modifié : tuile de l'accueil (« MES SÉQUENCES EN COURS », sous-titre « Fiches d'activité et ressources de ton niveau »), titre et onglet de la page, fils d'Ariane des pages de séquence, LISEZMOI. L'adresse reste `activites/` (aucun lien cassé).
+
+## 12 décembre 2026 — Rubrique « Mes activités »
+
+- **Demande de l'enseignant** : préparer la rubrique Mes activités pour déposer toutes ses séquences par niveau (5e, 4e, 3e) ; intégrer en 4e une séquence sur l'ensemble du projet jeu vidéo ; un dossier par activité contenant la fiche d'activité et les ressources ; une identité graphique par séquence.
+- **Pages** :
+  - `activites/index.html` : choix du niveau (5e / 4e / 3e, mémorisé dans l'adresse `#4e`), cartes de séquences (bandeau coloré avec motif et icône propres, problématique, nombre d'activités, durée, modalité) ; 3e : « arrivent bientôt ».
+  - `activites/sequence.html?s=<id>` : page de séquence aux couleurs de la séquence (bandeau, problématique, notions, lien de projet), activités numérotées avec la **fiche d'activité** en évidence et la liste des **ressources** (icône par type : fiche, PDF, page, quiz, logiciel, vidéo, image) ; une ressource sans fichier s'affiche « bientôt disponible ».
+  - Tuile « Mes activités » de l'accueil raccordée (`activites/`).
+- **Données** : `activites/sequences.js` (le seul fichier à modifier pour l'affichage) ; mode d'emploi `activites/LISEZMOI.md`.
+- **Dossiers** : `activites/<niveau>/<séquence>/<activité>/` créés pour chaque activité, avec un `LISEZMOI.md` qui dit quoi y déposer.
+- **Séquences déjà raccordées** (déduites des pages existantes et du journal Mission Labyrinthe, titres et problématiques à valider par l'enseignant) :
+  - 5e EIST « Ariane : comment évolue un objet technique ? » (identité bleu nuit, orbites, fusée) → page `5eEIST/evolution-fusee-ariane-5e.html` ;
+  - 5e EIST « L'eau et ses changements d'état » (bleu, bulles, goutte) → page `5eEIST/activite-ebullition-eau-5e.html` ;
+  - 4e « Mission Labyrinthe : concevoir et programmer un jeu vidéo » (violet arcade, pixels jaunes, manette), 4 activités : 1. Du cahier des charges au synoptique (quiz en ligne ; fiche, cahier des charges et jeu exemple à déposer), 2. Recenser les tâches et planifier, 3. Programmer le jeu dans Scratch (générateur de labyrinthes, Scratch), 4. Tester, corriger et présenter (validation finale sur le site du projet) ; le portail enseignant n'est pas affiché ;
+  - 4e « L'évolution des objets techniques » (brun musée, vitrines, temple) → `4e/musee-objets-techniques.html`.
+- Les pages existantes restent à leur adresse actuelle (aucun lien cassé).
+- Vérifié en capture (Chrome, 1366 px et 390 px) : niveaux, cartes, pages de séquence, aucune erreur JavaScript. Liens externes non ouverts.
+
+## 12 décembre 2026 — Charte graphique alignée sur vauban.lu
+
+- **Demande de l'enseignant** : faire correspondre la charte graphique à celle de https://www.vauban.lu/.
+- **Relevé** (styles calculés de la page d'accueil, dans le Chrome de l'enseignant via l'extension Claude) :
+  - polices : **Asap** (titres, graisse 500) et **Fira Sans** (texte) ;
+  - texte **#4c4143**, taupe **#9f8d83**, fond beige **#f2ebe5**, bleu des boutons et du bandeau **#006896**, jaune du bouton Menu **#fecc00** ;
+  - couleurs des cycles : maternelle #e53157, élémentaire #982a58, collège #7fc6ca, lycée #008e96 ;
+  - boutons arrondis, texte 14 px graisse 500.
+- **Appliqué** au portail (`index.html`, `styles.css`), aux pages Systèmes intelligents (et sous-pages, fiches capteurs comprises), Tutoriels, Maquette Designer et VAUBLOCKS : Google Fonts remplacé (DM Sans / Manrope / Poppins → Fira Sans / Asap), turquoises → bleu Vauban (#006896, #005a82 au survol), bruns → #4c4143, fonds → #f2ebe5, jaunes → #fecc00 ; titres en graisse 600 au lieu de 800, sans lettres resserrées. Les barres de couleur des tuiles de l'accueil reprennent les couleurs lycée, collège et jaune.
+- **Logo** : symbole et texte inchangés (d'après l'original de l'enseignant) ; seules les couleurs passent aux valeurs exactes de Vauban (#4c4143, #9f8d83, pistes #006896).
+- **Non modifiés** : pages d'activités 4e et 5e EIST (identité propre), page de suivi, dessins des modules Grove (couleurs réelles du matériel).
+- `styles.css?v=4`, scripts VAUBLOCKS `?v=20261212c`.
+
+## 11 décembre 2026 — Logo du portail redessiné d'après l'original
+
+- **Signalé par l'enseignant** (logo original fourni) : demi-cercles déformés et pistes électroniques visibles entre les deux demi-cercles.
+- Symbole redessiné dans le logo SVG du bandeau, sur les 8 pages qui l'utilisent (accueil, Systèmes intelligents et ses 4 sous-pages, Tutoriels, Maquette Designer) :
+  - deux vrais demi-anneaux de même rayon (64), chacun centré sur sa propre moitié, séparés par un espace de 5 unités, autour d'un trou circulaire (rayon 22, proportions de l'original) ; suppression du disque clair qui était posé par-dessus et déformait le trou ;
+  - les six pistes turquoise s'arrêtent au bord extérieur de chaque demi-cercle : plus rien dans l'espace central ni dans le trou ;
+  - couleurs, texte et séparateur inchangés.
+
+## 11 décembre 2026 — Journal VAUBLOCKS séparé
+
+- **Demande de l'enseignant** : un journal propre à VAUBLOCKS. Ses 31 entrées (28 novembre → 11 décembre) sont déplacées sans réécriture dans `vaublocks/JOURNAL_VAUBLOCKS.md` ; ce journal garde le suivi global, Maquette Designer, les bilans et l'accueil, avec un renvoi en tête. Le tableau de suivi reste commun et donne les deux liens.
+
+## 11 décembre 2026 — Bandeau de VAUBLOCKS, tuile VAUBLOCKS activée, fiche des liens
+
+- **Bandeau de VAUBLOCKS** (signalé : vide à droite) : remplacé par une petite barre de navigation, sans surcharge : pastille « Prototype en développement », lien « Aide » (vers le panneau « À savoir ») et lien « Espace Technologie » (retour à l'accueil du site). Sur téléphone, les liens passent sous le logo.
+- **Accueil du site : tuile VAUBLOCKS activée** (demande de l'enseignant) : elle ouvre `vaublocks/`, avec la mention « Prototype ».
+- **Fiche PDF « Liens directs des projets en cours »** (hors dépôt, remise à l'enseignant ; liste aussi enregistrée dans les documents du Project Claude) : site VAUBAN (accueil, suivi, journal, dépôt), VAUBLOCKS et ses ressources, Maquette Designer, Mission Labyrinthe (site élèves, portail enseignant, générateur, quiz, journal, dépôt), pages d'activités 4e et 5e EIST.
 
 ## 11 décembre 2026 — Bilan de la séance du 10 décembre et état des chantiers
 
@@ -88,123 +190,37 @@ Séance longue et productive : une vingtaine de publications sur `main`, chacune
 4. Maquette Designer : composants supplémentaires, puis lien avec le montage VAUBLOCKS.
 5. Modes UPLOAD puis LIVE, après la validation matérielle.
 
-## 11 décembre 2026 — Bandeau de VAUBLOCKS, tuile VAUBLOCKS activée, fiche des liens
+## 10 décembre 2026 — Maquette Designer : premier prototype (châssis de robot)
 
-- **Bandeau de VAUBLOCKS** (signalé : vide à droite) : remplacé par une petite barre de navigation, sans surcharge : pastille « Prototype en développement », lien « Aide » (vers le panneau « À savoir ») et lien « Espace Technologie » (retour à l'accueil du site). Sur téléphone, les liens passent sous le logo.
-- **Accueil du site : tuile VAUBLOCKS activée** (demande de l'enseignant) : elle ouvre `vaublocks/`, avec la mention « Prototype ».
-- **Fiche PDF « Liens directs des projets en cours »** (hors dépôt, remise à l'enseignant ; liste aussi enregistrée dans les documents du Project Claude) : site VAUBAN (accueil, suivi, journal, dépôt), VAUBLOCKS et ses ressources, Maquette Designer, Mission Labyrinthe (site élèves, portail enseignant, générateur, quiz, journal, dépôt), pages d'activités 4e et 5e EIST.
+- **Demande de l'enseignant** : un concepteur graphique pour dessiner un châssis 2D de robot, y implanter les composants pour juger des dimensions, et l'exporter en STL. Choix faits : formes de base + gabarits ; exports STL, SVG (découpe laser) et impression papier à l'échelle 1 ; composants Grove, Arduino + shield, motorisation, alimentation ; outil indépendant de VAUBLOCKS pour commencer.
+- **Nouvelle page `maquette-designer/index.html`** (tuile « Maquette Designer » de l'accueil raccordée, mention « Prototype : châssis de robot ») :
+  - châssis : rectangle, rectangle arrondi ou disque, cotes réglables, épaisseur ; perçages (Ø M2, M3, M4, 6, 10 mm) et découpes (fente de roue 69 × 28, passage de fils, collier) à glisser sur le plan ;
+  - 4 gabarits : robot 2 roues + roue folle, robot 4 roues, robot rond (roues dans des découpes), plaque vide ; roues centrées sur l'axe des motoréducteurs ;
+  - bibliothèque classée par famille et par ordre alphabétique, avec aperçu à l'échelle au survol : Arduino Uno + Grove Base Shield (4 trous de fixation Ø 3,2 percés automatiquement, option), 13 modules Grove, motoréducteur TT 1:48, roue Ø 65, roue folle, servomoteurs, 2 coupleurs 4 piles AA ;
+  - composants « dessus » ou « dessous » (moteurs, roues et roue folle sous la plaque, en transparence) ; déplacement à la souris ou au clavier, rotation par quart de tour, annulation, cotes, quadrillage de 10 mm ;
+  - vérifications : composant qui dépasse, chevauchement sur la même face, roue qui frotte contre la plaque, perçage ou découpe qui dépasse, touche un bord ou une autre ouverture (marge 1 mm) ; ces derniers points bloquent les exports ;
+  - informations : surface, masse estimée (PLA plein, contreplaqué) ; enregistrement / ouverture du projet (.json) et sauvegarde automatique dans le navigateur.
+- **Exports** : STL binaire (plaque extrudée, y retourné pour garder la vue de dessus) ; SVG à l'échelle 1 en mm (rouge = découpe, bleu = gravure des emplacements, option) ; feuille d'impression 1:1 avec cotes, contours des composants et règle de contrôle de 50 mm.
+- **Fichiers** : `maquette-designer/geometrie.js` (contours, vérifications, triangulation par bandes verticales, STL, SVG) ; `maquette-designer/designer.js` (éditeur). Les caractéristiques et dessins des modules Grove sont désormais partagés avec VAUBLOCKS dans `vaublocks/grove-modules.js` (déplacés sans modification ; tests VAUBLOCKS toujours conformes).
+- **Tests** : `maquette-designer/tests/test-geometrie.js` 45/45 (dont 40 plaques aléatoires très percées : surface exacte, maillage fermé, volume = surface × épaisseur ; plaque invalide refusée) ; `maquette-designer/tests/test-designer.py` (Chrome) : 4 gabarits sans problème, STL fermés, SVG en mm, ajout, glisser, annulation, blocage puis déblocage de l'export, rotation, impression, sauvegarde après rechargement, téléphone sans défilement horizontal, aucune erreur JavaScript.
+- **Dimensions à vérifier sur le matériel** : roue Ø 65 (largeur ≈ 26 mm), roue folle Ø 25, coupleur 4 AA à plat (≈ 62 × 58). Non testé : impression réelle d'un STL et découpe laser.
 
-## 11 décembre 2026 — Journal VAUBLOCKS séparé
+## 28 novembre 2026 — Mise en place du suivi global
 
-- **Demande de l'enseignant** : un journal propre à VAUBLOCKS. Ses 31 entrées (28 novembre → 11 décembre) sont déplacées sans réécriture dans `vaublocks/JOURNAL_VAUBLOCKS.md` ; ce journal garde le suivi global, Maquette Designer, les bilans et l'accueil, avec un renvoi en tête. Le tableau de suivi reste commun et donne les deux liens.
+- Lecture de la page d'accueil actuelle du dépôt.
+- Constat : l'accueil présente déjà les rubriques, mais VAUBLOCKS, Mes activités, Robotique et projets et Maquette Designer sont encore indiqués comme à venir ou non raccordés.
+- Création d'une branche de développement séparée : `feature/vaublocks-catalogue-integration`.
+- Décision de tenir un suivi global du site, et non un suivi limité à VAUBLOCKS.
+- Création de `suivi-projet.html` comme tableau de bord de l'avancement.
+- Les pages et contenus internes des autres rubriques restent à auditer : leur état détaillé n'est pas encore établi.
 
-## 11 décembre 2026 — Logo du portail redessiné d'après l'original
 
-- **Signalé par l'enseignant** (logo original fourni) : demi-cercles déformés et pistes électroniques visibles entre les deux demi-cercles.
-- Symbole redessiné dans le logo SVG du bandeau, sur les 8 pages qui l'utilisent (accueil, Systèmes intelligents et ses 4 sous-pages, Tutoriels, Maquette Designer) :
-  - deux vrais demi-anneaux de même rayon (64), chacun centré sur sa propre moitié, séparés par un espace de 5 unités, autour d'un trou circulaire (rayon 22, proportions de l'original) ; suppression du disque clair qui était posé par-dessus et déformait le trou ;
-  - les six pistes turquoise s'arrêtent au bord extérieur de chaque demi-cercle : plus rien dans l'espace central ni dans le trou ;
-  - couleurs, texte et séparateur inchangés.
+## État initial des chantiers
 
-## 12 décembre 2026 — Charte graphique alignée sur vauban.lu
-
-- **Demande de l'enseignant** : faire correspondre la charte graphique à celle de https://www.vauban.lu/.
-- **Relevé** (styles calculés de la page d'accueil, dans le Chrome de l'enseignant via l'extension Claude) :
-  - polices : **Asap** (titres, graisse 500) et **Fira Sans** (texte) ;
-  - texte **#4c4143**, taupe **#9f8d83**, fond beige **#f2ebe5**, bleu des boutons et du bandeau **#006896**, jaune du bouton Menu **#fecc00** ;
-  - couleurs des cycles : maternelle #e53157, élémentaire #982a58, collège #7fc6ca, lycée #008e96 ;
-  - boutons arrondis, texte 14 px graisse 500.
-- **Appliqué** au portail (`index.html`, `styles.css`), aux pages Systèmes intelligents (et sous-pages, fiches capteurs comprises), Tutoriels, Maquette Designer et VAUBLOCKS : Google Fonts remplacé (DM Sans / Manrope / Poppins → Fira Sans / Asap), turquoises → bleu Vauban (#006896, #005a82 au survol), bruns → #4c4143, fonds → #f2ebe5, jaunes → #fecc00 ; titres en graisse 600 au lieu de 800, sans lettres resserrées. Les barres de couleur des tuiles de l'accueil reprennent les couleurs lycée, collège et jaune.
-- **Logo** : symbole et texte inchangés (d'après l'original de l'enseignant) ; seules les couleurs passent aux valeurs exactes de Vauban (#4c4143, #9f8d83, pistes #006896).
-- **Non modifiés** : pages d'activités 4e et 5e EIST (identité propre), page de suivi, dessins des modules Grove (couleurs réelles du matériel).
-- `styles.css?v=4`, scripts VAUBLOCKS `?v=20261212c`.
-
-## 12 décembre 2026 — Rubrique « Mes activités »
-
-- **Demande de l'enseignant** : préparer la rubrique Mes activités pour déposer toutes ses séquences par niveau (5e, 4e, 3e) ; intégrer en 4e une séquence sur l'ensemble du projet jeu vidéo ; un dossier par activité contenant la fiche d'activité et les ressources ; une identité graphique par séquence.
-- **Pages** :
-  - `activites/index.html` : choix du niveau (5e / 4e / 3e, mémorisé dans l'adresse `#4e`), cartes de séquences (bandeau coloré avec motif et icône propres, problématique, nombre d'activités, durée, modalité) ; 3e : « arrivent bientôt ».
-  - `activites/sequence.html?s=<id>` : page de séquence aux couleurs de la séquence (bandeau, problématique, notions, lien de projet), activités numérotées avec la **fiche d'activité** en évidence et la liste des **ressources** (icône par type : fiche, PDF, page, quiz, logiciel, vidéo, image) ; une ressource sans fichier s'affiche « bientôt disponible ».
-  - Tuile « Mes activités » de l'accueil raccordée (`activites/`).
-- **Données** : `activites/sequences.js` (le seul fichier à modifier pour l'affichage) ; mode d'emploi `activites/LISEZMOI.md`.
-- **Dossiers** : `activites/<niveau>/<séquence>/<activité>/` créés pour chaque activité, avec un `LISEZMOI.md` qui dit quoi y déposer.
-- **Séquences déjà raccordées** (déduites des pages existantes et du journal Mission Labyrinthe, titres et problématiques à valider par l'enseignant) :
-  - 5e EIST « Ariane : comment évolue un objet technique ? » (identité bleu nuit, orbites, fusée) → page `5eEIST/evolution-fusee-ariane-5e.html` ;
-  - 5e EIST « L'eau et ses changements d'état » (bleu, bulles, goutte) → page `5eEIST/activite-ebullition-eau-5e.html` ;
-  - 4e « Mission Labyrinthe : concevoir et programmer un jeu vidéo » (violet arcade, pixels jaunes, manette), 4 activités : 1. Du cahier des charges au synoptique (quiz en ligne ; fiche, cahier des charges et jeu exemple à déposer), 2. Recenser les tâches et planifier, 3. Programmer le jeu dans Scratch (générateur de labyrinthes, Scratch), 4. Tester, corriger et présenter (validation finale sur le site du projet) ; le portail enseignant n'est pas affiché ;
-  - 4e « L'évolution des objets techniques » (brun musée, vitrines, temple) → `4e/musee-objets-techniques.html`.
-- Les pages existantes restent à leur adresse actuelle (aucun lien cassé).
-- Vérifié en capture (Chrome, 1366 px et 390 px) : niveaux, cartes, pages de séquence, aucune erreur JavaScript. Liens externes non ouverts.
-
-## 12 décembre 2026 — Rubrique renommée « Mes séquences en cours »
-
-- Titre choisi par l'enseignant (mélange de « Mes séquences » et de « en cours »), à la place de « Mes activités ».
-- Modifié : tuile de l'accueil (« MES SÉQUENCES EN COURS », sous-titre « Fiches d'activité et ressources de ton niveau »), titre et onglet de la page, fils d'Ariane des pages de séquence, LISEZMOI. L'adresse reste `activites/` (aucun lien cassé).
-
-## 12 décembre 2026 — 3e : séquence « Programmer un robot » (mBot)
-
-- **Demande de l'enseignant** : intégrer en 3e la séquence 3 « Programmer un robot », sur le même modèle que les séquences de 4e.
-- **`activites/sequences.js`** : nouvelle séquence `programmer-un-robot` (3e, « Séquence 3 », en binômes ; identité bleu nuit #163b5c, accent jaune #f6c200, motif circuit, nouvelle icône robot). Activité 1 « Découvrir le robot mBot » : fiche d'activité (PDF) et 5 ressources (application, notice mBot de l'académie de Bordeaux, Pearltrees de l'activité, vidéo de présentation, mBlock en ligne).
-- **`activites/activites.js`** : icône `robot` ajoutée ; scripts appelés en `?v=2` dans `activites/index.html` et `activites/sequence.html` pour forcer la mise à jour.
-- **Dossier `activites/3e/programmer-un-robot/activite-1-decouvrir-mbot/`** : `fiche-activite-1.pdf` (fiche élève, 2 pages) et `decouvrir-robot-mbot.html` (application en 4 étapes : vue éclatée et classement par fonction, animation du capteur à ultrasons avec mode continu, animation du module de suivi de ligne, construction de la chaîne fonctionnelle avec vérification et impression A4 paysage ; correction avec `?prof`), avec un `LISEZMOI.md`. Le diaporama de l'enseignant (corrections) n'est pas publié.
-- **Vérifié** (Chrome, fichiers locaux) : niveau 3e et carte de la séquence, page de séquence (1366 px et 390 px), liens internes de la fiche et de l'application, retour de l'application vers la séquence, aucune erreur JavaScript. Liens externes non ouverts.
-- **Complément** : durée de la séquence « Programmer un robot » fixée à 6 h (donnée par l'enseignant) ; `sequences.js` appelé en `?v=3`.
-- **Complément** : ressources de l'activité 1 réduites à la vidéo de présentation puis à l'application (notice, Pearltrees et mBlock retirés à la demande de l'enseignant) ; `sequences.js` appelé en `?v=4`.
-- **Complément** : fiche d'activité mise à jour (tableau des compétences en 6 pt et raccourci ; renvois des parties vers les étapes de l'application et vers mBlock).
-- **Complément** : fiche d'activité remise en page (colonne des compétences élargie, problématique à écrire par l'élève, tableau 1 plus haut, vue éclatée agrandie).
-
-## 13 décembre 2026 — 3e « Programmer un robot » : activités 2 et 3, fiches en nouvel onglet
-
-- **Activités 2 et 3 préparées** dans `activites/sequences.js` : « Suivre une ligne » (TP suivi de ligne) et « Mesurer une distance » (TP mesure de distance), fiches « bientôt disponibles » ; dossiers `activite-2-suivi-de-ligne/` et `activite-3-mesure-de-distance/` créés avec un `LISEZMOI.md`.
-- **Fiches d'activité et PDF ouverts dans un nouvel onglet** (`activites/activites.js`, toutes les séquences) ; scripts appelés en `sequences.js?v=5` et `activites.js?v=3`.
-- **Fiche de l'activité 1 mise à jour** : partie 4 sans relevé des valeurs du module (vu en activité 2), cadre de réponse agrandi pour le schéma et l'explication ; cadre de la partie 3 agrandi.
-- Vérifié (Chrome, fichiers locaux) : 3 activités affichées, fiche de l'activité 1 en nouvel onglet, aucune erreur JavaScript.
-- **Complément** : fiche de l'activité 1, tableau des compétences réduit à environ 1 cm de haut (5,5 pt) au profit de la vue éclatée.
-- **Complément (14 décembre)** : tableau des compétences remis en 6 pt avec les repères de 3e (environ 1 cm de moins qu'à l'origine) ; plus de place au-dessus des lignes pointillées de réponse.
-- **Complément (14 décembre)** : application de l'activité 1, vignette « Moteurs » de l'étape 4 remplacée par le motoréducteur jaune du mBot (vue éclatée de la notice).
-- **Complément (14 décembre)** : « Extrait de la notice du mBot » (PDF sur Pearltrees) ajouté en 2e ressource de l'activité 1 ; `sequences.js?v=6`.
-
-## 14 décembre 2026 — 4e « Mission Labyrinthe » : activité 1 complétée, jeu exemple jouable en ligne
-
-- **Dossier `activites/4e/mission-labyrinthe/activite-1-cahier-des-charges/`** : fiche d'activité 1 (`fiche-activite-1.pdf`, 2 pages A4), cahier des charges du jeu v2 (`cahier-des-charges-jeu-labyrinthe.pdf`), jeu Scratch de l'enseignant (`jeu-exemple-labyrinthe.sb3`, 27 Mo) et page `jeu-exemple.html` : écran façon borne d'arcade aux couleurs de la séquence ; un clic charge le jeu et le lance directement (lecteur TurboWarp intégré, `turbowarp.org/embed?autoplay&project_url=…`), boutons Recommencer et Plein écran, rappel des flèches, consigne d'observation et lien de téléchargement du .sb3 en secours.
-- **`activites/sequences.js`** : liens de la fiche, du jeu exemple (en premier) et du cahier des charges renseignés ; `sequences.js?v=7`.
-- **Limites** : le lecteur dépend du site turbowarp.org (à vérifier depuis le réseau du collège) ; le jeu pèse 27 Mo, surtout à cause de trois musiques (dont un WAV de 9,7 Mo), chargés seulement au clic.
-
-- **Complément (14 décembre)** : le jeu exemple tourne désormais directement dans la page (moteur TurboWarp « scaffolding » 0.4.0 chargé depuis jsDelivr), ce qui permet une **croix directionnelle et une touche Espace à l'écran** sur téléphone et tablette (affichées seulement sur écran tactile) ; mode plein écran revu (fonctionne aussi sur iPhone, croix à droite en paysage, sous le jeu en portrait), barre de progression du chargement ; si le moteur ne se charge pas, retour automatique au lecteur TurboWarp en ligne (sans croix). Vérifié avec un moteur simulé (portrait, paysage, ordinateur) ; essai réel sur téléphone à faire.
-
-## 14 décembre 2026 — 4e « Mission Labyrinthe » découpé en deux séquences, jeu allégé, cahier des charges en une image
-
-- **Deux séquences** (demande de l'enseignant), chacune avec son identité graphique :
-  - `mission-labyrinthe` — **Mission Labyrinthe 1 : du cahier des charges à l'univers graphique du jeu** (violet / jaune, motif pixels) : activité 1 « Du cahier des charges au synoptique », activité 2 « Recenser les tâches et planifier », activité 3 « Réaliser l'univers graphique du jeu » (écrans, labyrinthe, personnages ; nouveau dossier `activite-3-realisation-graphique/`).
-  - `mission-labyrinthe-joystick` — **Mission Labyrinthe 2 : programmer le jeu et le piloter avec un joystick** (bleu nuit / orange, motif circuit) : activité 1 « Programmer et tester le jeu dans Scratch » (ancien dossier `activite-3-programmation/` déplacé), activité 2 « Diriger le personnage avec un joystick » (Arduino), activité 3 « La chaîne d'information du système ». Dossier `activites/4e/mission-labyrinthe-joystick/`.
-  - Ancien dossier `activite-4-tests-validation/` supprimé (il ne contenait qu'un LISEZMOI) : les tests et la validation sont dans l'activité 1 de la partie 2. Durées des deux séquences à renseigner.
-- **Jeu exemple allégé** : les quatre musiques (un WAV et trois MP3) réencodées en MP3 64 kbit/s, 44,1 kHz, sans métadonnées : le fichier passe de 27 Mo à 6,4 Mo ; texte de la page mis à jour.
-- **Cahier des charges en une image** : affiche de l'enseignant (`cahier-des-charges-en-une-image.jpg`, JPEG 1199 × 1312, 0,5 Mo) ajoutée en 2e ressource de l'activité 1 ; le PDF devient « Cahier des charges détaillé ».
-- `sequences.js?v=8`. Vérifié (Chrome, fichiers locaux) : 3 séquences en 4e, pages des deux séquences, liens de l'activité 1, aucune erreur JavaScript.
-- **Complément (14 décembre, soir)** : durées renseignées (partie 1 : environ 6 h ; partie 2 : environ 9 h) ; VAUBLOCKS ajouté en ressource des activités 2 et 3 de la partie 2 ; nouvelle maquette « Manette joystick » dans VAUBLOCKS (voir `vaublocks/JOURNAL_VAUBLOCKS.md`) ; `sequences.js?v=9`.
-
-## 15 décembre 2026 — Galerie Mission Labyrinthe (Claude)
-- Nouvelle page `galerie/index.html` (lien direct : https://mzv2026.github.io/Site-internet/galerie/) : jeux publiés regroupés par classe avec filtres, lecteur Scratch intégré (même moteur que le jeu exemple, croix tactile sur téléphone), vote « une voix par navigateur » via la fonction Supabase `galerie-vote` (30 voix par heure au plus depuis une même connexion), résultats avec rangs quand l'enseignant les rend visibles, aperçu enseignant avec `?essai=<id>`.
-- Séquence « Mission Labyrinthe 2 » : activité 4 « La galerie : présenter son jeu et voter » (`activites/sequences.js`, version 10).
-- Vérifié avec un Supabase simulé (12 vérifications) ; dépend de la PR #31 du dépôt Projet-jeu-video-4e et de sa mise en service (script SQL + fonction).
-
-## 15 décembre 2026 — Bilan et tâches restantes, tous projets (Claude)
-
-Les trois projets sont liés : le site VAUBAN héberge les séquences et la galerie de Mission Labyrinthe ; VAUBLOCKS sert à câbler la manette de la partie 2 ; le site Mission Labyrinthe (dépôt Projet-jeu-video-4e) gère les comptes, les validations, le dépôt des jeux et le vote. Journaux : [Mission Labyrinthe](https://github.com/MZV2026/Projet-jeu-video-4e/blob/main/JOURNAL_PROJET_MISSION_LABYRINTHE.md) · [VAUBLOCKS](vaublocks/JOURNAL_VAUBLOCKS.md).
-
-### Où on en est
-| Chantier | État |
-|---|---|
-| Mes séquences en cours | 3e « Programmer un robot » (activités 1 à 3) ; 4e Mission Labyrinthe partie 1 (activité 1 complète : fiche, cahier des charges, jeu exemple jouable, quiz) et partie 2 (structure, VAUBLOCKS en ressource, activité 4 galerie) ; pages 5e EIST et musée 4e raccordées. |
-| Galerie Mission Labyrinthe | Page publique en ligne (`galerie/`) ; **affiche « Galerie en préparation » tant que la mise en service n'est pas faite**. |
-| VAUBLOCKS | Maquette « Manette joystick » dessinée et orientée comme la vraie ; tests câblage et générateur 28/28. Toujours pas d'essai sur carte. |
-| Maquette Designer | En pause. |
-
-### Tâches restantes (dans l'ordre)
-1. **Mise en service de la galerie** (reportée faute de temps) : exécuter `supabase/2026-12-15_galerie.sql`, déployer la fonction `galerie-vote` (Verify JWT désactivé), fusionner la PR #31 du dépôt Projet-jeu-video-4e, tester dépôt → publication → vote ; prévenir le référent RGPD avant d'ouvrir le vote aux familles. Procédure détaillée dans le journal Mission Labyrinthe.
-2. **Interfaçage manette ↔ jeu Scratch** (Mission Labyrinthe partie 2) : choisir la solution avec l'enseignant.
-3. **Essai sur carte Arduino** des programmes VAUBLOCKS (protocole matériel puis manette réelle).
-4. **Fiches d'activités** manquantes : Mission Labyrinthe partie 1 (activités 2 et 3) et partie 2 (activités 1 à 4), au format de la fiche 1 ; leurs liens sont à renseigner dans `activites/sequences.js`.
-5. **Barème** de Mission Labyrinthe (probablement sur 40).
-6. Rubriques à cadrer : Robotique et projets, Tutoriels ; illustrations des capteurs à l'échelle.
-
+- **Portail d'accueil :** prototype existant ; raccordements, contrôles et finitions à réaliser.
+- **Systèmes intelligents et connectés :** contenu à inventorier et auditer.
+- **VAUBLOCKS :** prototype et cahier des charges existants ; conception des composants et blocs avancée ; catalogue exact, fiches JSON, configurateur, génération de code et tests à poursuivre.
+- **Mes activités :** organisation et contenu à définir.
+- **Robotique et projets :** projets et ressources à inventorier puis organiser.
+- **Maquette Designer :** projet prévu, conception et développement à réaliser.
+- **Tutoriels :** ressources à inventorier, classer et publier.
