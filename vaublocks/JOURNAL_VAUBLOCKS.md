@@ -10,7 +10,7 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 ## Tâches restantes VAUBLOCKS (mise à jour : 15 décembre 2026)
 
 1. **Maquette « Manette joystick »** : essai dans l'interface réelle (vrai Blockly) avec la manette en main.
-2. **Interfaçage manette ↔ jeu Scratch** (Mission Labyrinthe partie 2) : lecture de l'Arduino par le navigateur, mode Scène ou extension Scratch — solution à choisir avec l'enseignant.
+2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **à essayer avec la vraie manette** (sens et plage des axes du joystick).
 3. **Essai sur carte Arduino** : protocole matériel (luminosité + DEL), puis un module par famille, le lecteur RFID avec un vrai badge (numéro lu = numéro imprimé ?) et le contrôleur de moteurs avec la LiPo.
 4. **En attente de l'enseignant** : liste des maquettes (mode Maquettes) et photos.
 5. **micro:bit V2 + BitMaker V2** : environnement MakeCode à construire (reporté par l'enseignant).
