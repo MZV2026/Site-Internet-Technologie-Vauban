@@ -18,7 +18,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 6. **Organisation du site** (à décider) : tuile « Robotique et projets » (rubrique à créer ou à fusionner avec « Mes séquences en cours ») ; menu du haut (« Ressources », « À propos ») ; pages Ariane, ébullition et musée à ranger dans un dossier par activité, avec redirection.
 7. **Systèmes intelligents** : fiches des autres modules Grove (potentiomètre, joystick, PIR miniature, RFID…), page Actionneurs à compléter avec le matériel de la classe, illustrations à l'échelle.
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
-9. Rubrique **Tutoriels** à cadrer ; **Maquette Designer** en pause.
+9. Rubrique **Tutoriels** : premier PDF en ligne (suiveur de ligne PID), autres tutoriels à ajouter ; **Maquette Designer** en pause.
 10. **Maquette Designer — roues folles** : références à donner par l'enseignant (modèles de la classe) ; puis les ajouter à la bibliothèque avec leur hauteur et contrôler que le robot est à plat (repères avec roues Ø 42 et moteurs sous la plaque : ≈ 27 mm pour le dragster, ≈ 29 mm pour le suiveur de ligne).
 11. **Modèles 3D à imprimer** : imprimer et essayer les deux supports moteur, puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
 
@@ -45,6 +45,13 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 - **Ajouter un modèle** : déposer le STL dans `maquette-designer/stl/`, une image dans `modeles/apercus/` et un bloc dans `modeles/modeles.js`.
 - **Fichiers** : `index.html`, `modeles.js`, `visionneuse.js` (WebGL, sans bibliothèque externe), `apercus/`, `gabarits-percage-supports.pdf`, `tests/test-modeles.py`.
 - **En attente** : références des roues folles de la classe ; premier essai d'impression des supports.
+
+## 15 décembre 2026 — Tutoriels : premier document en ligne (Claude)
+
+- Demande de l'enseignant : mettre le tutoriel du robot suiveur de ligne (correcteur PID) en PDF dans la rubrique Tutoriels.
+- Fichier `tutoriels/electronique-robotique/suiveur-de-ligne-pid.pdf` (12 pages, 4e et 3e), lien dans la carte « Électronique et robotique » de `tutoriels/index.html`.
+- Contenu : principe P / I / D, choix du capteur, câblage Uno + shield Grove, programme VAUBLOCKS, réglage, dépannage, arrivée du défi 1. Réglages de départ **non testés sur un vrai robot**.
+- Convention proposée : un sous-dossier par thème (`tutoriels/<theme>/`).
 
 ## 15 décembre 2026 — Maquette Designer : supports moteur imprimés (Claude)
 
