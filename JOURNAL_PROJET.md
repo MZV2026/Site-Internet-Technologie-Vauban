@@ -18,9 +18,14 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 6. **Organisation du site** (à décider) : tuile « Robotique et projets » (rubrique à créer ou à fusionner avec « Mes séquences en cours ») ; menu du haut (« Ressources », « À propos ») ; pages Ariane, ébullition et musée à ranger dans un dossier par activité, avec redirection.
 7. **Systèmes intelligents** : fiches des autres modules Grove (potentiomètre, joystick, PIR miniature, RFID…), page Actionneurs à compléter avec le matériel de la classe, illustrations à l'échelle.
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
-9. Rubrique **Tutoriels** : premier PDF en ligne (suiveur de ligne PID), autres tutoriels à ajouter ; **Maquette Designer** en pause.
+9. Rubrique **Tutoriels** : premier PDF en ligne (suiveur de ligne PID), autres tutoriels à ajouter.
 10. **Maquette Designer — roues folles** : références à donner par l'enseignant (modèles de la classe) ; puis les ajouter à la bibliothèque avec leur hauteur et contrôler que le robot est à plat (repères avec roues Ø 42 et moteurs sous la plaque : ≈ 27 mm pour le dragster, ≈ 29 mm pour le suiveur de ligne).
 11. **Modèles 3D à imprimer** : imprimer et essayer les deux supports moteur, puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
+12. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
+    - support réglable en hauteur pour les barrettes de capteurs de ligne (barrette bleue 5 capteurs, barrette rouge Funduino 3 capteurs, Maker Line) : modèle 3D, fiche dans la galerie, composant dans l'outil ;
+    - cales pour mettre la roue folle à la bonne hauteur (après réception des références des roues folles) ;
+    - barrette 5 capteurs dans la bibliothèque de composants, puis capteurs placés dans le gabarit « Suiveur de ligne » ;
+    - contrôle de la hauteur de la roue folle dans l'outil (robot à plat ou penché).
 
 ## Règles de mise à jour
 
@@ -45,6 +50,7 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 - **Ajouter un modèle** : déposer le STL dans `maquette-designer/stl/`, une image dans `modeles/apercus/` et un bloc dans `modeles/modeles.js`.
 - **Fichiers** : `index.html`, `modeles.js`, `visionneuse.js` (WebGL, sans bibliothèque externe), `apercus/`, `gabarits-percage-supports.pdf`, `tests/test-modeles.py`.
 - **En attente** : références des roues folles de la classe ; premier essai d'impression des supports.
+- **Prochaines réalisations** notées dans les tâches restantes (n° 12) : support réglable de capteurs de ligne, cales de roue folle, barrette 5 capteurs dans l'outil, contrôle de la hauteur.
 
 ## 15 décembre 2026 — Tutoriels : premier document en ligne (Claude)
 
@@ -73,7 +79,7 @@ Les trois projets sont liés : le site VAUBAN héberge les séquences et la gale
 | Mes séquences en cours | 3e « Programmer un robot » (activités 1 à 3) ; 4e Mission Labyrinthe partie 1 (activité 1 complète : fiche, cahier des charges, jeu exemple jouable, quiz) et partie 2 (structure, VAUBLOCKS en ressource, activité 4 galerie) ; pages 5e EIST et musée 4e raccordées. |
 | Galerie Mission Labyrinthe | Page publique en ligne (`galerie/`) ; **affiche « Galerie en préparation » tant que la mise en service n'est pas faite**. |
 | VAUBLOCKS | Maquette « Manette joystick » dessinée et orientée comme la vraie ; tests câblage et générateur 28/28. Toujours pas d'essai sur carte. |
-| Maquette Designer | En pause. |
+| Maquette Designer | En cours : supports moteur, roues de la classe et galerie des modèles 3D en ligne ; roues folles et essais d'impression en attente. |
 
 ### Tâches restantes (dans l'ordre)
 1. **Mise en service de la galerie** (reportée faute de temps) : exécuter `supabase/2026-12-15_galerie.sql`, déployer la fonction `galerie-vote` (Verify JWT désactivé), fusionner la PR #31 du dépôt Projet-jeu-video-4e, tester dépôt → publication → vote ; prévenir le référent RGPD avant d'ouvrir le vote aux familles. Procédure détaillée dans le journal Mission Labyrinthe.
