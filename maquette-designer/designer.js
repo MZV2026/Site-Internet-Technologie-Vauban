@@ -250,10 +250,10 @@ const TEMPLATES = {
   dragster: () => ({ name: 'dragster', chassis: { shape: 'rrect', L: 180, W: 100, r: 6, t: 3 }, fix: true, slots: [],
     holes: [{ id: nid('h'), x: 26.5, y: 50, d: 10 }],
     comps: [comp('supfit', 8, 0), comp('supfit', 8, 56, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 153, 25, 90), cale: 7 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90)] }),
-  // direction : train avant directeur à l'avant (à droite du plan), propulsion par deux servomoteurs FS5106R ; longueur 198 mm, largeur 176 mm
-  voiture: () => ({ name: 'voiture-a-direction', chassis: { shape: 'rrect', L: 108, W: 96, r: 4, t: 3 }, fix: true, slots: [],
+  // direction : train avant directeur à l'avant (à droite du plan), propulsion par deux servomoteurs FS5106R ; longueur 198 mm, largeur 176 mm ; direction : DF9GMS
+  voiture: () => ({ name: 'voiture-a-direction', chassis: { shape: 'rrect', L: 125, W: 96, r: 4, t: 3 }, fix: true, slots: [],
     holes: [{ id: nid('h'), x: 70, y: 48, d: 10 }],
-    comps: [{ ...comp('cservostd', 4, 0), face: 'dessous' }, { ...comp('cservostd', 4, 58, 180), mir: true, face: 'dessous' }, comp('wheel70', -14, -13), comp('wheel70', -14, 98), comp('trainmg', 84, -40, 90), comp('uno', 14, 1), comp('lipo45', 17, 60)] }),
+    comps: [{ ...comp('cservostd', 4, 0), face: 'dessous' }, { ...comp('cservostd', 4, 58, 180), mir: true, face: 'dessous' }, comp('wheel70', -14, -13), comp('wheel70', -14, 98), comp('train9', 101, -40, 90), comp('uno', 22, 1), comp('lipo45', 25, 60)] }),
   vide: () => blank()
 };
 
