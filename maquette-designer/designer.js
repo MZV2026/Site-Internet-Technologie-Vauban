@@ -617,6 +617,9 @@ function render(keepView) {
   s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="url(#pts)" pointer-events="none"/>'; // points de la grille
   S.slots.forEach(t => { s += '<rect class="slot" data-kind="slot" data-id="' + t.id + '" x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="transparent" stroke="' + (ch.includes(t.id) ? '#07999b' : '#8d6e57') + '" stroke-width="' + (ch.includes(t.id) ? 0.8 : 0.5) + '"/>'; });
   S.holes.forEach(h => { s += '<g class="hole" data-kind="hole" data-id="' + h.id + '"><circle cx="' + h.x + '" cy="' + h.y + '" r="' + Math.max(h.d / 2, 1.8) + '" fill="transparent"/><circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '" fill="none" stroke="' + (ch.includes(h.id) ? '#07999b' : '#8d6e57') + '" stroke-width="' + (ch.includes(h.id) ? 0.8 : 0.45) + '"/><path d="M' + (h.x - h.d / 2 - 1.2) + ' ' + h.y + 'h' + (h.d + 2.4) + 'M' + h.x + ' ' + (h.y - h.d / 2 - 1.2) + 'v' + (h.d + 2.4) + '" stroke="#b9a596" stroke-width="0.25"/></g>'; });
+  // cales de roue folle : repère visible à travers la plaque
+  S.comps.filter(cc => cc.cale > 0 && LIB[cc.type].haut && cc.face === 'dessous').forEach(cc => { const d = dims(cc), x = cc.x + d.w / 2, y = cc.y + d.h / 2, v = d.h > d.w;
+    s += '<g class="cale" pointer-events="none"><rect x="' + (cc.x - 0.6) + '" y="' + (cc.y - 0.6) + '" width="' + (d.w + 1.2) + '" height="' + (d.h + 1.2) + '" rx="3" fill="none" stroke="#2f7fc1" stroke-width="0.7"/><text x="' + x + '" y="' + y + '"' + (v ? ' transform="rotate(-90 ' + x + ' ' + y + ')"' : '') + ' dominant-baseline="central" text-anchor="middle" font-size="' + Math.min(4, Math.max(d.w, d.h) / 6) + '" font-weight="bold" fill="#1b5688" stroke="#f3ead9" stroke-width="0.9" paint-order="stroke">cale ' + fmt2(cc.cale) + '</text></g>'; });
   S.comps.filter(cc => cc.face !== 'dessous').forEach(cc => { s += drawComp(cc); });
   fixSlots().forEach(f => { s += '<rect x="' + f.x + '" y="' + f.y + '" width="' + f.w + '" height="' + f.h + '" rx="0.3" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   fixHoles().forEach(f => { s += '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
@@ -685,13 +688,29 @@ function vignette(L) {
   const [up, dn, g = 0] = L.saillie || [0, 0], w = L.w + 2 + g, h = L.h + 2 + up + dn;
   return '<svg class="vg" viewBox="' + (-1 - g) + ' ' + (-1 - up) + ' ' + w + ' ' + h + '" aria-hidden="true">' + L.draw() + '</svg>';
 }
+// cales de roue folle : elles se glissent entre la plaque et une roue folle (épaisseur t ; ajout = s'ajoute à la cale déjà posée ; sans t = épaisseur calculée)
+const CALES = {
+  mesure: { nom: 'Cale sur mesure', note: 'épaisseur calculée, STL à télécharger', types: ['follew420', 'folle952', 'folle950', 'follen20'] },
+  w7: { nom: 'Cale imprimée 7 mm pour W420', note: '50 × 24 × 7 mm · gabarit dragster', types: ['follew420'], t: 7 },
+  w875: { nom: 'Cale imprimée 8,75 mm pour W420', note: '50 × 24 × 8,75 mm · gabarit suiveur', types: ['follew420'], t: 8.75 },
+  p16: { nom: 'Cale Pololu 1,6 mm', note: 'fournie avec les roues folles 950 et 952', types: ['folle952', 'folle950'], t: 1.6, ajout: true },
+  p32: { nom: 'Cale Pololu 3,2 mm', note: 'fournie avec les roues folles 950 et 952', types: ['folle952', 'folle950'], t: 3.2, ajout: true }
+};
+const caleSVG = type => { const L = LIB[type]; return '<rect width="' + L.w + '" height="' + L.h + '" rx="' + Math.min(6, L.h / 2) + '" fill="#2f7fc1" stroke="#1b5688" stroke-width="0.5"/>' + L.holes.map(h => '<circle cx="' + h[0] + '" cy="' + h[1] + '" r="' + h[2] / 2 + '" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>').join(''); };
+function poserCale(k) { // sur la roue folle choisie, sinon sur la dernière qui convient, sinon avec une roue folle neuve
+  const C = CALES[k], va = c => c && c.type && C.types.includes(c.type) && c.face === 'dessous', s0 = findSel(); let e = va(s0) ? s0 : S.comps.filter(va).pop();
+  if (e) snapshot(); else { e = addComp(C.types[0]); e.face = 'dessous'; }
+  if (C.t) e.cale = cent(Math.min(40, (C.ajout ? e.cale || 0 : 0) + C.t)); else { contour = null; const t = casterState(e); if (t) e.cale = t.cale; }
+  sel = e.id; changed();
+}
 function buildLib() {
   const keys = Object.keys(LIB), plat = v => fmt(v);
   Object.entries(BANQUES).forEach(([id, cats]) => {
     $(id).innerHTML = cats.map(cat => { const ks = keys.filter(k => LIB[k].cat === cat && !LIB[k].cache).sort((a, b) => (fnOf(a) - fnOf(b)) || (LIB[a].wheel && LIB[b].wheel ? LIB[a].w - LIB[b].w : 0) || LIB[a].name.localeCompare(LIB[b].name, 'fr', { sensitivity: 'base' }));
       const btn = k => '<button type="button" data-lib="' + k + '" title="' + (LIB[k].src || LIB[k].name).replace(/"/g, '&quot;') + '">' + vignette(LIB[k]) + '<span>' + LIB[k].name + '<small>' + plat(LIB[k].w) + ' × ' + plat(LIB[k].h) + ' mm</small></span></button>';
       if (cat !== 'Motorisation') return '<div class="grp">' + cat + '</div>' + ks.map((k, i) => (fnOf(k) >= 0 && (i === 0 || fnOf(ks[i - 1]) !== fnOf(k)) ? '<div class="sub">' + FN[fnOf(k)][0] + '</div>' : '') + btn(k)).join('');
-      return ks.map((k, i) => (i === 0 || fnOf(ks[i - 1]) !== fnOf(k) ? '<div class="grp">' + (fnOf(k) >= 0 ? FN[fnOf(k)][0] : cat) + '</div>' : '') + btn(k)).join('');
+      return ks.map((k, i) => (i === 0 || fnOf(ks[i - 1]) !== fnOf(k) ? '<div class="grp">' + (fnOf(k) >= 0 ? FN[fnOf(k)][0] : cat) + '</div>' : '') + btn(k)).join('') +
+        '<div class="sub">Cales pour roue folle</div>' + Object.entries(CALES).map(([k, c]) => { const L = LIB[c.types[0]]; return '<button type="button" data-cale-lib="' + k + '" title="Se place entre la plaque et la roue folle choisie"><svg class="vg" viewBox="-1 -1 ' + (L.w + 2) + ' ' + (L.h + 2) + '" aria-hidden="true">' + caleSVG(c.types[0]) + '</svg><span>' + c.nom + '<small>' + c.note + '</small></span></button>'; }).join('');
     }).join('');
   });
 }
@@ -935,7 +954,7 @@ $('selPanel').addEventListener('click', ev => {
   else if (b.dataset.cale) { snapshot(); e.cale = +b.dataset.cale; changed(); }
   else if (b.dataset.calestl) download('cale-' + e.type.replace('folle', '') + '-' + String(e.cale).replace('.', '-') + 'mm.stl', caleSTL(e.type, e.cale), 'model/stl');
 });
-['libG', 'libD'].forEach(id => $(id).addEventListener('click', ev => { const b = ev.target.closest('[data-lib]'); if (b) addComp(b.dataset.lib); }));
+['libG', 'libD'].forEach(id => $(id).addEventListener('click', ev => { const b = ev.target.closest('[data-lib]'); if (b) addComp(b.dataset.lib); const c = ev.target.closest('[data-cale-lib]'); if (c) poserCale(c.dataset.caleLib); }));
 $('checks').addEventListener('click', ev => { const li = ev.target.closest('[data-goto]'); if (!li) return; sel = li.dataset.goto; render(true); });
 $('aimant').value = String(pas);
 $('aimant').addEventListener('change', e => { pas = +e.target.value; try { localStorage.setItem('vauban-maquette-aimant', String(pas)); } catch (err) { /* stockage indisponible */ } render(true); });

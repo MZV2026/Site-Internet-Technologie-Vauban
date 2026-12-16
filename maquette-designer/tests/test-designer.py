@@ -35,7 +35,7 @@ with sync_playwright() as p:
     # ajout d'un composant depuis la bibliothèque + glisser hors du châssis
     pg.evaluate("MD_TEST.setTemplate('deuxroues')")
     n0 = pg.evaluate("MD_TEST.state().comps.length")
-    res["banques"] = [pg.locator("#libG button").count(), pg.locator("#libD button").count(), pg.locator("#libG svg.vg").count() + pg.locator("#libD svg.vg").count() == pg.evaluate("Object.values(MD_TEST.LIB).filter(l=>!l.cache).length")]
+    res["banques"] = [pg.locator("#libG button").count(), pg.locator("#libD button").count(), pg.locator("[data-lib] svg.vg").count() == pg.evaluate("Object.values(MD_TEST.LIB).filter(l=>!l.cache).length")]
     pg.click('[data-lib="g_ultra"]')
     res["composant ajouté"] = pg.evaluate("MD_TEST.state().comps.length") == n0 + 1
     cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
@@ -210,6 +210,12 @@ with sync_playwright() as p:
     pg.select_option("#shape", "circle"); pg.select_option("#shape", "libre"); r = ch(); pg.click("#undo"); res["disque converti en points"] = [r[0], r[1], r[2], len(r[3]), ch()[0]]
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); n1 = etat(); pg.select_option("#shape", "libre"); res["gabarit converti : rien ne change"] = [etat() == n1, pg.evaluate("MD_TEST.problems().length"), pg.evaluate("MD_TEST.plate().chassis.L")]
     pg.click("#tracer"); pg.keyboard.press("Escape"); res["tracé annulé"] = [pg.evaluate("MD_TEST.trace()"), ch()[0]]
+    # cales de la bibliothèque : sur la roue folle choisie, sur mesure, cumul des cales Pololu, roue folle ajoutée si besoin
+    cales = lambda: pg.evaluate("MD_TEST.state().comps.filter(c=>c.type.startsWith('folle')).map(c=>[c.type,c.cale||0])"); r = []
+    pg.evaluate("MD_TEST.setTemplate('dragster')"); pg.evaluate("()=>{MD_TEST.state().comps.find(c=>c.type==='follew420').cale=0;MD_TEST.select(null)}"); r.append(etat())
+    pg.click('[data-cale-lib="mesure"]'); r += [cales(), etat()]; pg.click('[data-cale-lib="w875"]'); r.append(cales()); pg.click('[data-cale-lib="w7"]'); r += [cales(), etat()]; pg.click("#undo"); r.append(cales())
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.evaluate("()=>{MD_TEST.state().comps.find(c=>c.type==='folle952').cale=0;MD_TEST.select(null)}"); pg.click('[data-cale-lib="p16"]'); pg.click('[data-cale-lib="p32"]'); r += [cales(), etat(), pg.locator("#plan .cale").count()]; pg.locator(".stage").screenshot(path=str(out / "md-cale.png")); pg.locator("#libD").evaluate("e=>e.scrollTop=e.scrollHeight"); pg.locator("#libD").screenshot(path=str(out / "md-cale-lib.png"))
+    pg.evaluate("MD_TEST.setTemplate('vide')"); pg.click('[data-cale-lib="w7"]'); res["cales de la bibliothèque"] = r + [cales()]
     # sélection multiple, alignement, répartition, déplacement de groupe
     pg.evaluate("MD_TEST.setTemplate('vide')"); ids = pg.evaluate("()=>{const a=(t,x,y)=>Object.assign(MD_TEST.addComp(t),{x,y}).id,r=[a('g_led',5,8),a('g_ultra',32,40),a('g_button',110,70)];MD_TEST.select(null);return r}")
     xy = lambda: [pg.evaluate("id=>{const c=MD_TEST.state().comps.find(c=>c.id===id);return [c.x,c.y]}", i) for i in ids]

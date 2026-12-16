@@ -40,6 +40,11 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 16 décembre 2026 — Cales de roue folle dans la bibliothèque (Claude)
+
+- **Demande de l'enseignant** : proposer les cales dans la rubrique « Roues folles » de Maquette Designer.
+- **Cinq entrées** : cale sur mesure (épaisseur calculée), cales imprimées de 7 et 8,75 mm pour la W420, cales Pololu de 1,6 et 3,2 mm (elles s'additionnent). La cale se pose sur la roue folle choisie ; s'il n'y en a pas, la roue folle est ajoutée avec. Repère bleu et épaisseur sur le plan.
+
 ## 16 décembre 2026 — Contour de châssis point par point (Claude)
 
 - **Demandes de l'enseignant** : tracé du châssis point par point avec des formes arrondies ; roue folle posée hors du châssis qui tenait quand même le robot ; notice d'assemblage du support de capteurs ; LiPo de VAUBLOCKS identique à celle du designer.
