@@ -55,7 +55,7 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 - Tests avant l'envoi : géométrie 65/65, parcours Maquette Designer sans erreur JavaScript, générateur VAUBLOCKS 38/38.
 - **Informations promises par l'enseignant pour le 17 décembre** : distance trou ↔ bord long et côté des capteurs de la barrette HW-871 (pour son support réglable) ; position de l'axe et pattes (entraxe, diamètre des trous) du servomoteur FS5106R (pour son support imprimé).
 
-## 16 décembre 2026 — Vue de côté et vue de face cohérentes (Claude) — sur la branche de travail, pas encore en ligne
+## 16 décembre 2026 — Vue de côté et vue de face cohérentes (Claude)
 
 - **Défaut signalé par l'enseignant** : avec une roue en moins, la vue de face restait horizontale et flottait. Chaque vue calculait son équilibre séparément.
 - **Correction** : `posture()` cherche une seule position en trois dimensions (trois points de contact sous le centre de gravité) ; les deux vues la montrent. Remplace `pose` et l'ancien calcul de `bascule`. Le message précise le côté qui descend et s'il manque une roue ou une roue folle.
