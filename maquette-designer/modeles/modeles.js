@@ -117,7 +117,8 @@ window.MODELES = [
       ['Matière', '≈ 8 g en PETG plein'],
       ['Impression', 'les deux pièces à plat comme dans le fichier, sans supports']
     ],
-    note: 'Avant d\'imprimer, mesurer l\'entraxe des deux trous de la carte (prévu : 59,5 à 61,9 mm). Le robot s\'allonge de 35,5 mm : vérifier la longueur maximale du règlement.'
+    note: 'Avant d\'imprimer, mesurer l\'entraxe des deux trous de la carte (prévu : 59,5 à 61,9 mm). Le robot s\'allonge de 35,5 mm : vérifier la longueur maximale du règlement.',
+    docs: [['Assemblage du support', 'assemblage-support-capteurs.pdf']]
   },
   {
     id: 'cale-dragster',

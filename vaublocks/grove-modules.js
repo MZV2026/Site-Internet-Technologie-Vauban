@@ -154,15 +154,22 @@ return g;}
 // contrôleur I²C + batterie LiPo 2S + deux moteurs (vue de dessus, 1 unité = 1 mm)
 // moteurs : TT jaune à réducteur (cotes usuelles 70 × 22,5 × 18,8, axe double 37,5) ; FIT0564 (Gotronic : 49 × 12 × 15,5 mm, axe Ø 3 × 10 mm à méplat) ;
 // WT751 (Gotronic : Ø 25 × 54 mm, axe Ø 4 × 10 mm à méplat). LiPo 2S 7,4 V 1000 mAh (réf. VPLP009F : 67,5 × 34,6 × 12,7 mm, prise JST-RCY, équilibrage XH).
+// batterie LiPo 2S 1000 mAh 25C (réf. VPLP009F, 67,5 × 34,6 mm) vue de dessus, sans les fils ; miroir : côté des fils à droite. Utilisée aussi par Maquette Designer.
+function lipoBleueCorps(miroir){const T=x=>miroir?67.5-x:x;
+let g='<defs><linearGradient id="mdNoir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0c0d"/><stop offset=".14" stop-color="#4a4c50"/><stop offset=".4" stop-color="#222326"/><stop offset="1" stop-color="#08080a"/></linearGradient><linearGradient id="mdBleu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fc6f2"/><stop offset=".5" stop-color="#2a93d8"/><stop offset="1" stop-color="#0d5fae"/></linearGradient></defs>';
+g+='<g'+(miroir?' transform="translate(67.5 0) scale(-1 1)"':'')+'><rect width="67.5" height="34.6" rx="2.6" fill="url(#mdNoir)" stroke="#000" stroke-width="0.4"/><path d="M0.4 6Q8.5 7 9 17.3Q8.5 27.6 0.4 28.6z" fill="#aeb9b8" stroke="#6f7a79" stroke-width="0.3"/>';
+for(let y=8;y<28;y+=1.9)g+='<path d="M0.6 '+y.toFixed(1)+'H'+(8.6-Math.pow((y-17.3)/6.2,2)).toFixed(1)+'" stroke="#eef3f2" stroke-width="0.7"/>';
+g+='<rect x="14" y="3.2" width="50" height="31.2" fill="url(#mdBleu)"/><path d="M14 30C30 18 46 30 64 12V16C48 32 32 22 14 33z" fill="#fff" fill-opacity="0.2"/><path d="M14 10C32 4 48 12 64 4" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.5"/></g>';
+return g+'<text x="'+T(39)+'" y="19.2" font-size="12" font-weight="bold" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="1.1" paint-order="stroke" letter-spacing="0.4">1000</text><text x="'+T(39)+'" y="25" font-size="3.4" font-weight="bold" text-anchor="middle" fill="#fff">mAh · LiPo 2S</text><text x="'+T(39)+'" y="30.4" font-size="3.6" font-weight="bold" font-style="italic" text-anchor="middle" fill="#fff">7,4 V · 25C</text>';}
 function drvMotors(kind){const DY=42;let g='<g transform="translate(0 '+DY+')">'+DRAW.mdrv()+'</g>';
 // batterie LiPo 2S au-dessus du contrôleur, à la cote (67,5 × 34,6 mm)
-g+='<rect x="0" y="0" width="67.5" height="34.6" rx="2.5" fill="#2f5d9b" stroke="#1d3e6b" stroke-width="0.45"/><rect x="0" y="0" width="67.5" height="6" rx="2" fill="#3c71b8"/>';
-g+='<text x="38" y="16.4" font-size="4" fill="#fff" text-anchor="middle" font-weight="700">LiPo 2S · 7,4 V</text><text x="38" y="22" font-size="2.6" fill="#d7e6fb" text-anchor="middle">1000 mAh · 25C</text><text x="38" y="26.8" font-size="2.1" fill="#a9c4ea" text-anchor="middle">alimente les moteurs</text>';
-g+='<rect x="50" y="34.6" width="7" height="3.2" rx="0.6" fill="#f3f3f3" stroke="#999" stroke-width="0.3"/><text x="53.5" y="40.2" font-size="1.6" fill="#77716c" text-anchor="middle">équilibrage XH</text>';
 const wire=(x1,y1,x2,y2,c,k)=>{const d=k===undefined?'M'+x1+' '+y1+'C'+(x1+7)+' '+y1+' '+(x2-7)+' '+y2+' '+x2+' '+y2:'M'+x1+' '+y1+'C'+(x1+k)+' '+(y1+8)+' '+(x2-7)+' '+y2+' '+x2+' '+y2;return '<path d="'+d+'" stroke="#2a2a2a" stroke-width="1.05" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="0.75" fill="none" stroke-linecap="round"/>';};
-// fils de la LiPo entrant par le bord de la carte dans le bornier (VM rouge, GND noir)
-const vw=(x1,x2,c)=>{const d='M'+x1+' 34.6C'+x1+' '+(DY-3)+' '+x2+' '+(DY-4)+' '+x2+' '+(DY+1.2);return '<path d="'+d+'" stroke="#2a2a2a" stroke-width="1.05" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="0.75" fill="none" stroke-linecap="round"/>';};
-g+=vw(15,19.1,'#d32f2f')+vw(19,23.9,'#1b1b1b')+'<rect x="13" y="35.4" width="8" height="3" rx="0.6" fill="#c62828" stroke="#7f1d1d" stroke-width="0.3"/><text x="9" y="37.6" font-size="1.6" fill="#77716c" text-anchor="middle">JST</text>';
+// fils de la LiPo : sortent à droite, passent entre la batterie et la carte par la prise JST rouge, puis entrent dans le bornier (VM rouge, GND noir)
+const fl=(d,c)=>'<path d="'+d+'" stroke="#2a2a2a" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="0.85" fill="none" stroke-linecap="round"/>';
+g+=fl('M64 27.6C72.4 27.6 72.4 39.3 62 39.3H30C25 39.3 23.9 40.6 23.9 '+(DY+1.2),'#1b1b1b')+fl('M64 29.6C70 29.6 70 37.3 62 37.3H27C21 37.3 19.1 39 19.1 '+(DY+1.2),'#d32f2f');
+g+='<rect x="40" y="35.8" width="9" height="5" rx="0.6" fill="#c81e1e" stroke="#7f1010" stroke-width="0.3"/><path d="M44.5 35.8v5" stroke="#7f1010" stroke-width="0.35"/><text x="54" y="36.5" font-size="1.6" fill="#77716c" text-anchor="middle">prise JST</text>';
+g+=fl('M64 7C69 7 70 7.6 73 7.6','#1b1b1b')+fl('M64 9C69 9 70 9.6 73 9.6','#2456c4')+fl('M64 11C69 11 70 11.6 73 11.6','#d32f2f')+'<rect x="72.6" y="5" width="6.6" height="9.4" rx="0.7" fill="#f4f4f2" stroke="#a9a9a5" stroke-width="0.3"/>'+[7.6,9.6,11.6].map(v=>'<rect x="76.8" y="'+(v-0.5)+'" width="1.8" height="1" fill="#55585c"/>').join('')+'<text x="76" y="17" font-size="1.6" fill="#77716c" text-anchor="middle">équilibrage</text>';
+g+=lipoBleueCorps(true);
 // moteurs : bornes côté contrôleur (x = 72)
 const motor=(y0,lab)=>{let m='<g transform="translate(72 '+y0+')">',t1,t2;
  if(kind==='tt'){m+='<rect x="0" y="1.85" width="25" height="18.8" rx="2.5" fill="#c3c8cd" stroke="#7d848b" stroke-width="0.4"/><path d="M4 1.85v18.8M21 1.85v18.8" stroke="#a3a9af" stroke-width="0.5"/>';

@@ -190,6 +190,26 @@ with sync_playwright() as p:
     res["barrette : longueur du robot"] = pg.evaluate("()=>{const c=MD_TEST.state().comps;return Math.max(...c.map(k=>k.x+(k.rot%180?MD_TEST.LIB[k.type].h:MD_TEST.LIB[k.type].w)))}")
     v = glisse(l3["id"], l3["x"] + 5, l3["y"] + 3); res["barrette : aimantée au bord"] = v[0] == l3["x"] or v
     pg.evaluate("id=>{const c=MD_TEST.state().comps.find(c=>c.id===id);c.x=120;MD_TEST.select(id)}", l3["id"]); res["barrette mal placée : signalée"] = len([m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "bord droit" in m])
+    # roue folle hors du châssis : ne porte pas le robot
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.evaluate("()=>{const a=MD_TEST.addComp('follew420');a.x=200;a.y=48;MD_TEST.select(null)}"); r = [etat(), "ne compte pas" in pg.locator("#vueInfo").inner_text()]
+    pg.evaluate("()=>{const S=MD_TEST.state();S.comps=S.comps.filter(c=>c.type!=='folle952');MD_TEST.select(null)}"); res["roue folle hors du châssis"] = r + [etat()]
+    # contour libre : tracé point par point, points, courbes, recalage, annulation, fichier
+    XY = lambda x, y: pg.evaluate("([x,y])=>{const m=document.querySelector('#plan').getScreenCTM();return [m.e+x*m.a,m.f+y*m.a]}", [x, y])
+    vue0 = "document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'})"; ch = lambda: pg.evaluate("(({shape,L,W,pts})=>[shape,L,W,(pts||[]).map(p=>[p.x,p.y,p.r,p.f])])(MD_TEST.state().chassis)")
+    def tire(sel_, dx, dy):
+        pg.evaluate(vue0); b0 = pg.locator(sel_).bounding_box(); X, Y = b0["x"] + b0["width"] / 2, b0["y"] + b0["height"] / 2; a = pg.evaluate("document.querySelector('#plan').getScreenCTM().a"); pg.mouse.move(X, Y); pg.mouse.down(); pg.mouse.move(X + dx * a, Y + dy * a, steps=6); pg.mouse.up()
+    pg.evaluate("MD_TEST.setTemplate('vide')"); pg.click("#tracer"); pg.evaluate(vue0)
+    for x, y in [(21, 9), (141, 11), (160, 50), (140, 91)]: pg.mouse.click(*XY(x, y))
+    pg.locator(".stagebox").screenshot(path=str(out / "md-trace.png")); r = [pg.evaluate("MD_TEST.trace().pts.length")]; pg.mouse.click(*XY(60, 60)); pg.click("#trMoins"); pg.mouse.click(*XY(20, 90)); pg.mouse.click(*XY(20, 10))
+    res["tracé point par point"] = r + [ch(), pg.evaluate("MD_TEST.trace()"), pg.evaluate("MD_TEST.problems().length")]
+    tire('#plan [data-pt] >> nth=2', 20, 0); res["point glissé"] = ch(); tire('#plan [data-co] >> nth=4', -15, 0); res["côté bombé vers l'extérieur (contour recalé)"] = ch()
+    pg.fill('#selPanel [data-ct="f"]', "-10"); pg.keyboard.press("Tab"); res["côté creusé"] = ch(); pg.click('#selPanel [data-cb="droit"]'); pg.click('#selPanel [data-cb="plus"]'); res["point ajouté"] = len(ch()[3]); pg.keyboard.press("Delete"); res["point retiré"] = len(ch()[3])
+    pg.mouse.click(*XY(60, 20)); pg.fill('#selPanel [data-ct="tous"]', "12"); pg.keyboard.press("Tab"); res["coins arrondis"] = [p[2] for p in ch()[3]]; pg.locator("#plan").screenshot(path=str(out / "md-libre.png")); pg.locator("#selPanel").screenshot(path=str(out / "md-libre-fiche.png"))
+    with pg.expect_download() as d: pg.click("#expSTL")
+    d.value.save_as(str(out / "libre.stl")); res["contour libre : STL"] = stl_ok(out / "libre.stl", 1); av = ch(); pg.reload(); res["contour libre retrouvé après rechargement"] = ch() == av
+    pg.select_option("#shape", "circle"); pg.select_option("#shape", "libre"); r = ch(); pg.click("#undo"); res["disque converti en points"] = [r[0], r[1], r[2], len(r[3]), ch()[0]]
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); n1 = etat(); pg.select_option("#shape", "libre"); res["gabarit converti : rien ne change"] = [etat() == n1, pg.evaluate("MD_TEST.problems().length"), pg.evaluate("MD_TEST.plate().chassis.L")]
+    pg.click("#tracer"); pg.keyboard.press("Escape"); res["tracé annulé"] = [pg.evaluate("MD_TEST.trace()"), ch()[0]]
     # sélection multiple, alignement, répartition, déplacement de groupe
     pg.evaluate("MD_TEST.setTemplate('vide')"); ids = pg.evaluate("()=>{const a=(t,x,y)=>Object.assign(MD_TEST.addComp(t),{x,y}).id,r=[a('g_led',5,8),a('g_ultra',32,40),a('g_button',110,70)];MD_TEST.select(null);return r}")
     xy = lambda: [pg.evaluate("id=>{const c=MD_TEST.state().comps.find(c=>c.id===id);return [c.x,c.y]}", i) for i in ids]

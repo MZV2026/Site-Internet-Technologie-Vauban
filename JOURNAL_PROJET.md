@@ -40,6 +40,15 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 16 décembre 2026 — Contour de châssis point par point (Claude)
+
+- **Demandes de l'enseignant** : tracé du châssis point par point avec des formes arrondies ; roue folle posée hors du châssis qui tenait quand même le robot ; notice d'assemblage du support de capteurs ; LiPo de VAUBLOCKS identique à celle du designer.
+- **Contour libre** : bouton « Tracer le contour point par point » ou forme « Contour libre (points) » pour modifier une forme existante. Ronds = points, losanges = courbure des côtés (arcs de cercle, vers l'intérieur ou l'extérieur), rayon par coin ou pour tous. Contour croisé refusé. Exports STL, SVG et papier compris.
+- **Équilibre** : seuls les éléments fixés sur la plaque comptent (appuis, masses, garde au sol).
+- **Notice** `modeles/assemblage-support-capteurs.pdf` (2 pages), liée à la fiche du support sous le nom « Assemblage du support ».
+- **LiPo** : dessin partagé dans `vaublocks/grove-modules.js` (`lipoBleueCorps`), fils et prises redessinés dans les trois montages à moteurs.
+- **Tests** : géométrie 65/65 (20 nouveaux cas), tracé à la souris et au doigt (simulé), VAUBLOCKS sans croisement ni erreur.
+
 ## 16 décembre 2026 — Équilibre du robot et support réglable de capteurs de ligne (Claude)
 
 - **Bug signalé par l'enseignant** : sans roue folle, le robot restait horizontal. La vue calcule maintenant le centre de gravité (masses approximatives) et fait basculer le robot jusqu'à ce qu'une autre partie touche le sol ; message dans les contrôles.

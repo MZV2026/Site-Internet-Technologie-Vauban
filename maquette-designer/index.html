@@ -27,7 +27,7 @@
     .md{display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr) minmax(220px,270px);grid-template-areas:"ch ch ch" "g c d" "g s d";grid-template-rows:auto auto 1fr;gap:14px;padding-bottom:40px;align-items:start}
     .f input[type=checkbox]{width:auto;flex:none}
     .chassis{grid-area:ch;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px}
-    .chassis h2{width:100%;margin:0!important}.chassis .row{margin:0;flex:1 1 220px}.chassis .row.one{flex:1.4 1 250px}.chassis .btns{flex:none}.chassis .hint{flex:1 1 320px;margin:0!important}.chassis>.f{flex:1 1 320px;margin:0!important}
+    .chassis h2{width:100%;margin:0!important}.chassis .row{margin:0;flex:1 1 220px}.chassis .row.one{flex:1.4 1 250px}.chassis .btns{flex:0 1 auto;min-width:0}.chassis .hint{flex:1 1 320px;margin:0!important}.chassis>.f{flex:1 1 320px;margin:0!important}
     .banque{position:sticky;top:10px}.gauche{grid-area:g}.droite{grid-area:d}.stage{grid-area:c}
     .vuebox{margin-top:14px;padding:10px 8px 8px}.vuehaut{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 6px 8px}.vuehaut h2{margin:0}
     .md .vuehaut button[aria-pressed=true]{background:#006896;border-color:#006896;color:#fff}
@@ -65,7 +65,7 @@
     #plan{width:100%;height:min(64vh,620px);display:block;background:#fbf9f6;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
     #plan:focus{outline:2px solid #006896;outline-offset:2px}
     #plan .comp,#plan .hole,#plan .slot{cursor:grab}
-    #plan .dragging{cursor:grabbing}
+    #plan .dragging{cursor:grabbing}#plan .poignee{cursor:move}
     .sel-empty{font-size:13px;color:#8a7b72}
     .info{font-size:13px;color:#5f5853;line-height:1.5}
     .info strong{color:#4c4143}
@@ -144,13 +144,13 @@
           <option value="dragster">Dragster (moteurs FIT0564, roues Ø 42)</option>
           <option value="vide">Plaque vide 150 × 100 mm</option>
         </select></label></div>
-        <div class="row"><label class="f">Forme<select id="shape"><option value="rect">Rectangle</option><option value="rrect">Rectangle arrondi</option><option value="circle">Disque</option></select></label>
+        <div class="row"><label class="f">Forme<select id="shape"><option value="rect">Rectangle</option><option value="rrect">Rectangle arrondi</option><option value="circle">Disque</option><option value="libre">Contour libre (points)</option></select></label>
           <label class="f" id="fR">Rayon d'angle (mm)<input id="cR" type="number" min="0" max="100" step="1"></label></div>
         <div class="row"><label class="f" id="fL">Longueur (mm)<input id="cL" type="number" min="20" max="400" step="1"></label>
           <label class="f" id="fW">Largeur (mm)<input id="cW" type="number" min="20" max="400" step="1"></label></div>
         <div class="row"><label class="f">Épaisseur (mm)<input id="cT" type="number" min="1" max="20" step="0.5"></label>
           <label class="f">Nom du projet<input id="pname" type="text" maxlength="40"></label></div>
-        <div class="btns"><button type="button" id="addHole">+ Perçage</button><button type="button" id="addSlot">+ Découpe</button></div>
+        <div class="btns"><button type="button" id="tracer" aria-pressed="false">✎ Tracer le contour point par point</button><button type="button" id="addHole">+ Perçage</button><button type="button" id="addSlot">+ Découpe</button></div>
         <div class="row"><label class="f">Ø des perçages (mm)<select id="holeD"><option value="2.2">2,2 (vis M2)</option><option value="3.2" selected>3,2 (vis M3)</option><option value="4.2">4,2 (vis M4)</option><option value="6">6</option><option value="10">10 (passage de fils)</option></select></label>
           <label class="f">Découpe (L × l)<select id="slotD"><option value="69x28">69 × 28 (roue Ø 65)</option><option value="30x10" selected>30 × 10 (passage de fils)</option><option value="20x6">20 × 6 (collier)</option></select></label></div>
         <p class="hint">Glisse les perçages et les découpes sur le plan. Les fichiers sont refusés tant qu'une ouverture touche le bord ou une autre ouverture.</p>
@@ -176,6 +176,7 @@
           <span class="sp"></span>
           <span class="legend"><span><i style="background:#efe3cf;border:1px solid #8d6e57"></i>châssis</span><span><i style="background:#1565c0"></i>dessus</span><span><i style="background:repeating-linear-gradient(45deg,#c7bdb4 0 2px,#fff 2px 4px)"></i>dessous</span></span>
         </div>
+        <div id="trBar" class="albar" role="group" aria-label="Tracer le contour" hidden><span id="trNb" role="status" style="flex:1 1 240px"></span><div class="btns"><button type="button" id="trMoins">↶ Dernier point</button><button type="button" id="trFin" class="main">Terminer</button><button type="button" id="trNon">Annuler le tracé</button></div></div>
         <div id="alBar" class="albar" role="group" aria-label="Aligner les éléments" hidden><span id="alNb" role="status"></span><label class="aimant">Par rapport <select id="alRef"><option value="eux">aux autres</option><option value="chassis">au châssis</option></select></label><div class="alb"><button type="button" data-al="g" title="À gauche"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2V18" stroke="#006896" stroke-width="1.6"/><rect x="5" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="5" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>À gauche</span></button><button type="button" data-al="c" title="Centrer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="6.5" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>Centrer</span></button><button type="button" data-al="d" title="À droite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 2V18" stroke="#006896" stroke-width="1.6"/><rect x="3" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="8" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>À droite</span></button><button type="button" data-al="h" title="En haut"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3H18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="5" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="5" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>En haut</span></button><button type="button" data-al="m" title="Au milieu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10H18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="4" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="6.5" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>Au milieu</span></button><button type="button" data-al="b" title="En bas"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 17H18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="3" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="8" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>En bas</span></button><button type="button" data-al="H" title="Répartir en largeur"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 2V18M18.5 2V18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="5" width="3" height="10" rx="1" fill="#6f655e"/><rect x="8.5" y="5" width="3" height="10" rx="1" fill="#6f655e"/><rect x="13" y="5" width="3" height="10" rx="1" fill="#6f655e"/></svg><span>Répartir en largeur</span></button><button type="button" data-al="V" title="Répartir en hauteur"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 1.5H18M2 18.5H18" stroke="#006896" stroke-width="1.6"/><rect x="5" y="4" width="10" height="3" rx="1" fill="#6f655e"/><rect x="5" y="8.5" width="10" height="3" rx="1" fill="#6f655e"/><rect x="5" y="13" width="10" height="3" rx="1" fill="#6f655e"/></svg><span>Répartir en hauteur</span></button></div></div>
         <div class="planbox"><svg id="plan" tabindex="0" role="application" aria-label="Plan du châssis à l'échelle, quadrillage de 10 mm"></svg>
           <div class="zoom" role="group" aria-label="Zoom du plan"><button type="button" id="zPlus" title="Agrandir (+)" aria-label="Agrandir">+</button><button type="button" id="zNiv" title="Revoir tout le robot (0)">100 %</button><button type="button" id="zMoins" title="Réduire (-)" aria-label="Réduire">−</button></div></div>
@@ -218,9 +219,9 @@
 </main>
 <div id="printSheet"></div>
 <footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
-<script src="../vaublocks/grove-modules.js?v=20261216a"></script>
-<script src="geometrie.js?v=20261216a"></script>
-<script src="designer.js?v=20261216g"></script>
+<script src="../vaublocks/grove-modules.js?v=20261216b"></script>
+<script src="geometrie.js?v=20261216b"></script>
+<script src="designer.js?v=20261216h"></script>
 <script>
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});

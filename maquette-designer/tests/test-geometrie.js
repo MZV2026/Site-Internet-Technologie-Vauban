@@ -36,6 +36,20 @@ for (let k = 0; k < 40; k++) {
   slots.forEach(s => { const t = { ...st, holes: keepH, slots: keepS.concat([s]) }; if (!G.checkPlate(t).length) keepS.push(s); });
   res.push(check('aléatoire ' + (k + 1) + ' (' + st.chassis.shape + ', ' + keepH.length + ' perçages, ' + keepS.length + ' découpes)', { ...st, holes: keepH, slots: keepS }));
 }
+// contours libres : surfaces exactes connues, arcs vers l'intérieur et l'extérieur, contour croisé refusé
+const P = l => l.map(([x, y, r, f], i) => ({ id: 'p' + i, x, y, r: r || 0, f: f || 0 })), lib = (l, h) => ({ chassis: { shape: 'libre', pts: P(l), L: 0, W: 0, t: 3 }, holes: h || [], slots: [] });
+const cadre = st => { const o = G.outlinePoly(st.chassis); st.chassis.L = Math.max(...o.map(p => p[0])); st.chassis.W = Math.max(...o.map(p => p[1])); return st; };
+const aire = (nom, st, want) => { const a = Math.abs(G.area(G.outlinePoly(st.chassis))), ok = Math.abs(a - want) < 0.002 * want; console.log(ok ? 'OK   ' : 'ÉCHEC', nom, a.toFixed(1), '/', want.toFixed(1)); res.push(ok ? 'ok' : 'echec'); };
+const q = 50 * (1 - Math.SQRT1_2), k2 = 50 * Math.SQRT1_2, c4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [50 + a * k2, 50 + b * k2, 0, q]);
+aire('libre : rectangle aux coins arrondis', lib([[0, 0, 10], [80, 0, 10], [80, 50, 10], [0, 50, 10]]), 4000 - (4 - Math.PI) * 100);
+aire('libre : même contour tracé dans l\'autre sens', lib([[0, 50, 10], [80, 50, 10], [80, 0, 10], [0, 0, 10]]), 4000 - (4 - Math.PI) * 100);
+aire('libre : disque en 4 arcs', lib(c4), Math.PI * 2500);
+aire('libre : demi-cercle dehors, demi-cercle dedans', lib([[0, 0, 0, 0], [80, 0, 0, 20], [80, 40, 0, 0], [0, 40, 0, -20]]), 3200);
+res.push(check('libre : en L, coins rentrants arrondis', cadre(lib([[0, 0, 8], [120, 0, 8], [120, 40, 8], [60, 40, 12], [60, 100, 8], [0, 100, 8]], [{ id: 1, x: 20, y: 20, d: 5 }, { id: 2, x: 30, y: 80, d: 10 }]))));
+res.push(check('libre : disque', cadre(lib(c4, [{ id: 1, x: 50, y: 50, d: 20 }]))));
+res.push(check('libre : avant bombé, flancs creusés', cadre(lib([[10, 20, 6], [140, 20, 0, 12], [140, 90, 0], [80, 90, 0, -15], [10, 90, 6]], [{ id: 1, x: 40, y: 40, d: 6 }]))));
+res.push(check('libre : contour croisé (doit être refusé)', cadre(lib([[0, 0], [100, 80], [100, 0], [0, 80]]))));
+for (let k = 0; k < 12; k++) { const N = 5 + (k % 6), l = []; for (let i = 0; i < N; i++) { const a = 2 * Math.PI * i / N, d = 45 + rnd() * 45; l.push([100 + d * Math.cos(a), 100 + d * Math.sin(a), k % 2 ? rnd() * 12 : 0, k % 3 ? (rnd() - 0.4) * 8 : 0]); } res.push(check('libre aléatoire ' + (k + 1), cadre(lib(l, [{ id: 1, x: 100, y: 100, d: 8 }])))); }
 const n = res.filter(r => r !== 'echec').length;
 console.log(n + '/' + res.length + ' cas conformes (dont ' + res.filter(r => r === 'refus').length + ' refusé(s) à juste titre)');
 fs.writeFileSync('/tmp/chassis-test.stl', Buffer.from(G.stlBinary(G.plateTriangles({ chassis: { shape: 'rrect', L: 160, W: 120, r: 12, t: 3 }, holes: [{ id: 1, x: 20, y: 20, d: 3.2 }], slots: [{ id: 2, x: 60, y: 40, w: 30, h: 10 }] }))));

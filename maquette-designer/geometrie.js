@@ -24,9 +24,45 @@
   }
   function area(p) { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; }
 
+  // contour libre : points { x, y, r, f } ; r = arrondi du coin (entre deux côtés droits), f = flèche du côté suivant (0 = droit, positif = bombé vers l'extérieur)
+  function cote(pts, i) { // côté i : extrémités, milieu, normale vers l'extérieur, flèche limitée au demi-cercle
+    const a = pts[i], b = pts[(i + 1) % pts.length], c = Math.hypot(b.x - a.x, b.y - a.y) || 1e-9, s = area(pts.map(p => [p.x, p.y])) >= 0 ? 1 : -1;
+    const u = [(b.x - a.x) / c, (b.y - a.y) / c], n = [u[1] * s, -u[0] * s], f = Math.max(-c / 2, Math.min(c / 2, a.f || 0));
+    return { a, b, c, u, n, f, m: [(a.x + b.x) / 2, (a.y + b.y) / 2] };
+  }
+  function librePoly(pts) {
+    const out = [], N = pts.length, seg = (R, ang) => Math.max(2, Math.ceil(Math.abs(ang) / Math.max(0.05, 2 * Math.acos(Math.max(-1, 1 - 0.04 / Math.max(R, 0.1))))));
+    for (let i = 0; i < N; i++) {
+      const a = cote(pts, (i + N - 1) % N), b = cote(pts, i), p = pts[i];
+      const cos = -(a.u[0] * b.u[0] + a.u[1] * b.u[1]), th = Math.acos(Math.max(-1, Math.min(1, cos))); // angle entre les deux côtés
+      if (p.r > 0.05 && Math.abs(a.f) < 0.05 && Math.abs(b.f) < 0.05 && th > 0.05 && th < Math.PI - 0.02) {
+        const t = Math.min(p.r / Math.tan(th / 2), a.c / 2 - 0.005, b.c / 2 - 0.005), R = t * Math.tan(th / 2);
+        const bis = [b.u[0] - a.u[0], b.u[1] - a.u[1]], l = Math.hypot(bis[0], bis[1]), d = R / Math.sin(th / 2), C = [p.x + bis[0] / l * d, p.y + bis[1] / l * d];
+        const p0 = [p.x - a.u[0] * t, p.y - a.u[1] * t], p1 = [p.x + b.u[0] * t, p.y + b.u[1] * t], g0 = Math.atan2(p0[1] - C[1], p0[0] - C[0]); let g = Math.atan2(p1[1] - C[1], p1[0] - C[0]) - g0;
+        while (g > Math.PI) g -= 2 * Math.PI; while (g < -Math.PI) g += 2 * Math.PI;
+        const n = seg(R, g); for (let k = 0; k <= n; k++) out.push([C[0] + R * Math.cos(g0 + g * k / n), C[1] + R * Math.sin(g0 + g * k / n)]);
+      } else out.push([p.x, p.y]);
+      if (Math.abs(b.f) >= 0.05) { // côté bombé : arc de cercle
+        const F = Math.abs(b.f), sg = Math.sign(b.f), R = (b.c * b.c / 4 + F * F) / (2 * F), w = 4 * Math.atan(2 * F / b.c), n = seg(R, w), C = [b.m[0] + b.n[0] * sg * (F - R), b.m[1] + b.n[1] * sg * (F - R)];
+        for (let k = 1; k < n; k++) { const q = -w / 2 + w * k / n; out.push([C[0] + R * (Math.sin(q) * b.u[0] + Math.cos(q) * b.n[0] * sg), C[1] + R * (Math.sin(q) * b.u[1] + Math.cos(q) * b.n[1] * sg)]); }
+      }
+    }
+    return out;
+  }
+  function seCroise(P) { // deux côtés non voisins se coupent-ils ?
+    const o = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), N = P.length;
+    for (let i = 0; i < N; i++) for (let j = i + 2; j < N; j++) { if (i === 0 && j === N - 1) continue; const a = P[i], b = P[i + 1], c = P[j], d = P[(j + 1) % N];
+      if (Math.max(a[0], b[0]) < Math.min(c[0], d[0]) || Math.max(c[0], d[0]) < Math.min(a[0], b[0]) || Math.max(a[1], b[1]) < Math.min(c[1], d[1]) || Math.max(c[1], d[1]) < Math.min(a[1], b[1])) continue;
+      if (o(a, b, c) * o(a, b, d) <= 0 && o(c, d, a) * o(c, d, b) <= 0) return true; }
+    return false;
+  }
+  // centre de gravité d'un contour
+  function centroide(P) { let A = 0, X = 0, Y = 0; P.forEach((a, i) => { const b = P[(i + 1) % P.length], k = a[0] * b[1] - b[0] * a[1]; A += k; X += (a[0] + b[0]) * k; Y += (a[1] + b[1]) * k; }); return [X / (3 * A), Y / (3 * A)]; }
+
   // contour du châssis (repère : origine en haut à gauche, y vers le bas)
   function outlinePoly(c) {
     if (c.shape === 'circle') return circlePoly(c.L / 2, c.L / 2, c.L / 2, 128);
+    if (c.shape === 'libre') return librePoly(c.pts);
     if (c.shape === 'rrect') return roundRectPoly(0, 0, c.L, c.W, c.r, 12);
     return rectPoly(0, 0, c.L, c.W);
   }
@@ -62,6 +98,7 @@
   function checkPlate(state, margin) {
     margin = margin === undefined ? 1 : margin;
     const outer = outlinePoly(state.chassis), hs = holePolys(state), pb = [];
+    if (state.chassis.shape === 'libre' && (Math.abs(area(outer)) < 100 || seCroise(outer))) return [{ id: 'chassis', msg: 'Le contour du châssis se croise ou est trop petit : déplace un point.' }];
     hs.forEach(h => {
       const inside = h.poly.every(p => pointInPoly(p, outer));
       const un = h.kind === 'découpe' ? 'Une découpe' : h.kind === 'fixation' ? 'Un trou de fixation' : 'Un perçage';
@@ -164,6 +201,7 @@
     s += '<!-- VAUBAN Maquette Designer : rouge = découpe, bleu = gravure (emplacements des composants). Unités : mm, échelle 1. -->\n';
     s += '<g id="decoupe" fill="none" stroke="#ff0000" stroke-width="0.1">\n';
     if (c.shape === 'circle') s += '<circle cx="' + W / 2 + '" cy="' + W / 2 + '" r="' + W / 2 + '"/>\n';
+    else if (c.shape === 'libre') s += '<path d="' + pathOf(outlinePoly(c)) + '"/>\n';
     else if (c.shape === 'rrect' && c.r > 0.05) s += '<rect x="0" y="0" width="' + c.L + '" height="' + c.W + '" rx="' + Math.min(c.r, c.L / 2, c.W / 2) + '"/>\n';
     else s += '<rect x="0" y="0" width="' + c.L + '" height="' + c.W + '"/>\n';
     state.holes.forEach(h => { s += '<circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '"/>\n'; });
@@ -178,5 +216,5 @@
     return s + '</svg>\n';
   }
 
-  global.VBGeo = { rectPoly, roundRectPoly, circlePoly, area, outlinePoly, holePolys, pointInPoly, polyDist, checkPlate, triangulate, plateTriangles, stlBinary, plateArea, cutSVG, pathOf };
+  global.VBGeo = { rectPoly, roundRectPoly, circlePoly, area, cote, librePoly, seCroise, centroide, outlinePoly, holePolys, pointInPoly, polyDist, checkPlate, triangulate, plateTriangles, stlBinary, plateArea, cutSVG, pathOf };
 })(typeof window !== 'undefined' ? window : globalThis);
