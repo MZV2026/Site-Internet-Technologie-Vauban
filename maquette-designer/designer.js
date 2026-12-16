@@ -172,17 +172,32 @@ Object.assign(LIB.g_servo, { w: 32.3, h: 27.7, axe: 6.05, arbre: 4.86, saillie: 
   src: 'DF9GMS (DFRobot SER0006), couché sur le flanc : épaisseur 12,5 mm ; pattes et axe repris du plan FS90R, à mesurer' });
 Object.assign(LIB.g_cservo, { w: 32.3, h: 27.7, face: 'dessous', axe: 6.05, arbre: 4.86, saillie: [3, 0], bouts: [[11, -2.5]], flanc: true, draw: mir => servoCoucheSVG('#26292d', '#0e1012', true, mir),
   src: 'FS90R (Feetech), couché sur le flanc : épaisseur 12,1 mm, axe à 6 mm de la plaque ; plan du fabricant' });
-// servomoteurs standards couchés sur le flanc (MG946R, FS5106R) : pattes 54 mm, corps 40,7 mm, axe à 17 mm du bout des pattes, épaisseur 20 mm, axe à mi-épaisseur
+// servomoteurs standards couchés sur le flanc (MG946R, FS5106R) : pattes 54 mm, axe à 17 mm du bout des pattes, axe à mi-épaisseur
+// FS5106R : plan Feetech (spécification A/0 du 29/07/2021) : corps 40,15 × 20,15 × 37,2 mm, pattes 54 mm (trous Ø 4,5, entraxe 49,5 × 10),
+// dessus des pattes à 28,55 mm et dessous à 25,9 mm de la base, cannelure 25 dents jusqu'à 42,85 mm, axe à 10,05 mm du bout du corps
+// MG946R : 40,7 × 19,7 × 42,9 mm (Cytron) ; pattes et axe repris du FS5106R
+const SERVO_STD = { true: { x0: 6.925, L: 40.15, H: 37.2, p0: 8.65, p1: 11.3, can: 5.65 }, false: { x0: 6.65, L: 40.7, H: 38, p0: 7.5, p1: 10.1, can: 5 } };
 function servoStdSVG(cont, mir) {
-  const st = ' fill="#26292d" stroke="#0e1012" stroke-width="0.4"', metal = cont ? '#f4f4f4' : '#d8b04a';
+  const st = ' fill="#26292d" stroke="#0e1012" stroke-width="0.4"', metal = cont ? '#f4f4f4' : '#d8b04a', d = SERVO_STD[cont];
   let g = ['#6b4a2f', '#c62828', '#e8a23a'].map((f, i) => '<path d="M47 ' + (32 + i * 1.4) + 'h8.5" stroke="' + f + '" stroke-width="1.2"/>').join('');
-  g += '<rect x="14.1" y="-5" width="5.8" height="5.4" fill="' + metal + '" stroke="#7d848b" stroke-width="0.3"/>' + [15.4, 17, 18.6].map(x => '<path d="M' + x + ' -4.8V0" stroke="#7d848b" stroke-width="0.3"/>').join('');
-  g += '<rect x="0" y="7.5" width="54" height="2.6" rx="0.5"' + st + '/><rect x="6.7" y="0" width="40.7" height="38" rx="1"' + st + '/><path d="M6.7 7.5h40.7M6.7 30h40.7" stroke="#4a5057" stroke-width="0.4"/>';
+  g += '<rect x="14.1" y="' + (-d.can) + '" width="5.8" height="' + (d.can + 0.4) + '" fill="' + metal + '" stroke="#7d848b" stroke-width="0.3"/>' + [15.4, 17, 18.6].map(x => '<path d="M' + x + ' ' + (0.2 - d.can) + 'V0" stroke="#7d848b" stroke-width="0.3"/>').join('');
+  g += '<rect x="0" y="' + d.p0 + '" width="54" height="' + (d.p1 - d.p0) + '" rx="0.5"' + st + '/><rect x="' + d.x0 + '" y="0" width="' + d.L + '" height="' + d.H + '" rx="1"' + st + '/><path d="M' + d.x0 + ' ' + d.p0 + 'h' + d.L + 'M' + d.x0 + ' ' + (d.H - 8) + 'h' + d.L + '" stroke="#4a5057" stroke-width="0.4"/>';
   return g + '<text x="27" y="20"' + (mir ? ' transform="translate(54 0) scale(-1 1)"' : '') + ' font-size="5.4" font-weight="bold" fill="' + (cont ? '#f57c00' : '#fff') + '" text-anchor="middle">' + (cont ? '↻ 360°' : '∠ 180°') + '</text><text x="27" y="26.4"' + (mir ? ' transform="translate(54 0) scale(-1 1)"' : '') + ' font-size="4" fill="#cfd6db" text-anchor="middle">' + (cont ? 'FS5106R' : 'MG946R') + '</text>';
 }
 [['servostd', 'Servomoteur standard 180° MG946R', false, 'dessus', 'MG946R (Cytron) : 40,7 × 19,7 × 42,9 mm, 55 g, pignons métal'], ['cservostd', 'Servomoteur standard à rotation continue FS5106R', true, 'dessous', 'FS5106R (Feetech, Gotronic 25840) : 41 × 20 × 38 mm, 40 g, 4,8 à 6 V']].forEach(([k, name, cont, face, quoi]) => {
-  LIB[k] = { name, cat: 'Motorisation', w: 54, h: 38, face, axe: 10, dessus: 20, arbre: 5.8, saillie: [5, 0], bouts: [[17, -4]], flanc: true, src: quoi + ', couché sur le flanc ; axe cannelé 25 dents ; pattes et position de l\'axe à mesurer', draw: mir => servoStdSVG(cont, mir) };
+  LIB[k] = { name, cat: 'Motorisation', w: 54, h: SERVO_STD[cont].H, face, axe: cont ? 10.075 : 10, dessus: cont ? 20.15 : 20, arbre: 5.8, saillie: [5, 0], bouts: [[17, -4]], flanc: true, src: quoi + ', couché sur le flanc ; axe cannelé 25 dents' + (cont ? ' ; cotes du plan Feetech (pattes 54 mm, trous Ø 4,5 à 49,5 × 10 mm, axe à 10,05 mm du bout du corps)' : ' ; pattes et position de l\'axe reprises du FS5106R, à mesurer'), draw: mir => servoStdSVG(cont, mir) };
 });
+// FS5106R couché dans son support imprimé (stl/support-servo-standard.stl) : portique de 72 × 23,6 × 10 mm sous les pattes,
+// 4 vis M3 dans les pattes du servomoteur (entraxe 49,5 × 10), 2 vis M3 sur le châssis à 64 mm
+function supServoStdSVG(mir) {
+  let g = '<g transform="translate(9 0)">' + servoStdSVG(true, mir) + '</g>';
+  g += '<g fill="#2f7fc1" stroke="#1b5688" stroke-width="0.3"><path d="M15.55 11.3H1.5L0 12.8V19.8L1.5 21.3H15.55zM56.45 11.3H70.5L72 12.8V19.8L70.5 21.3H56.45z"/><rect x="15.55" y="11.3" width="40.9" height="10"/></g>';
+  g += [11.25, 60.75].map(x => '<path d="M' + x + ' 9V23" stroke="#9aa2a8" stroke-width="1.6"/><rect x="' + (x - 2.2) + '' + '" y="8.6" width="4.4" height="1.6" rx="0.5" fill="#9aa2a8" stroke="#5f676d" stroke-width="0.25"/>').join('');
+  g += [4, 68].map(x => '<circle cx="' + x + '" cy="16.3" r="1.6" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>').join('');
+  return g + '<text x="36" y="18.1"' + (mir ? ' transform="translate(72 0) scale(-1 1)"' : '') + ' font-size="5" font-weight="bold" fill="#fff" text-anchor="middle">↻ 360°</text>';
+}
+LIB.supcservostd = { name: 'Support imprimé + servomoteur standard FS5106R', cat: 'Motorisation', w: 72, h: 37.2, face: 'dessous', axe: 10.075, dessus: 23.6, arbre: 5.8, saillie: [5, 0], bouts: [[26, -4]], flanc: true, stl: 'stl/support-servo-standard.stl', holes: [[4, 16.3, 3.2], [68, 16.3, 3.2]],
+  src: 'servomoteur FS5106R couché (plan Feetech) ; support 72 × 23,6 × 10 mm, 4 vis M3 sur le servomoteur, 2 vis M3 à 64 mm sur le châssis ; jamais imprimé : à valider par un essai', draw: mir => supServoStdSVG(mir) };
 // train avant directeur imprimé : dessin partagé avec VAUBLOCKS (trainAvantSVG dans grove-modules.js)
 // bordT : distance entre l'avant du dessin et le bord du châssis ; emprise : partie de la platine vissée sous le châssis ; appui : milieu de l'essieu
 [['train9', 'Train avant directeur imprimé + DF9GMS', false, 83, 59, [65, 77], 'stl/train-avant-df9gms.stl', 'servomoteur DF9GMS'], ['trainmg', 'Train avant directeur imprimé + MG946R', true, 100, 76, [82, 94], 'stl/train-avant-mg946r.stl', 'servomoteur MG946R']].forEach(([k, name, std, h, bordT, ys, stl, quoi]) => {
@@ -217,12 +232,12 @@ function ligne3SVG() {
 LIB.ligne3 = { name: 'Support réglable + barrette 3 capteurs de ligne', cat: 'Modules Grove', w: 69, h: 49.5, face: 'dessous', bord: 35.5, emprise: [4.5, 35.5, 60, 14], holes: [[9.5, 43.5, 3.2], [59.5, 43.5, 3.2]], stl: 'stl/support-ligne-3-capteurs.stl', stlNom: 'les deux pièces du support',
   src: 'carte à 3 capteurs TCRT5000, 69 × 28 mm (à mesurer) ; support en deux pièces, 2 vis M3 à 50 mm sur le châssis ; se place à l\'avant, contre un bord droit', draw: ligne3SVG };
 LIB.ligne5 = { name: 'Barrette 5 capteurs de ligne (HW-871)', cat: 'Modules Grove', w: 97, h: 26, face: 'dessous', holes: [[16, 4.6, 3.2], [81, 4.6, 3.2]], src: 'Funduino HW-871, 97 × 26 mm ; 2 trous oblongs de 20 × 4 mm à 65 mm l\'un de l\'autre (mesurés en classe), 2 vis M3 ; distance des trous au bord long à mesurer', draw: () => '<svg x="0" y="0" width="97" height="26" viewBox="28 7 97 26">' + DRAW.line5() + '</svg>' };
-const AVEC_SUPPORT = { g_servo: 'supservo', g_cservo: 'supcservo' };
+const AVEC_SUPPORT = { g_servo: 'supservo', g_cservo: 'supcservo', cservostd: 'supcservostd' };
 const BANQUES = { libG: ['Cartes', 'Alimentation', 'Modules Grove'], libD: ['Motorisation'] }; // électronique à gauche, mécanique à droite
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
 const FN = [['Lumière', ['g_light']], ['Température', ['g_temp']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']], ['Suivi de ligne', ['g_line', 'ligne3', 'ligne5']],
   ['Appui et contact', ['g_button']], ['Réglage et direction', ['g_pot', 'g_joy']], ['Signal lumineux', ['g_led']], ['Affichage', ['g_disp4']], ['Signal sonore', ['g_buzzer']], ['Commutation', ['g_relay']], ['Commande de moteurs', ['g_mdrv']],
-  ['Moteurs', ['tt', 'g_servo', 'g_cservo', 'servostd', 'cservostd']], ['Moteurs avec support imprimé', ['supfit', 'supg16', 'supwt', 'supservo', 'supcservo']], ['Roues', ['wheel28', 'wheel32', 'wheel42', 'wheel43', 'wheel60', 'wheel64', 'wheel', 'wheel69', 'wheel70', 'wheel80']], ['Direction', ['train9', 'trainmg']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
+  ['Moteurs', ['tt', 'g_servo', 'g_cservo', 'servostd', 'cservostd']], ['Moteurs avec support imprimé', ['supfit', 'supg16', 'supwt', 'supservo', 'supcservo', 'supcservostd']], ['Roues', ['wheel28', 'wheel32', 'wheel42', 'wheel43', 'wheel60', 'wheel64', 'wheel', 'wheel69', 'wheel70', 'wheel80']], ['Direction', ['train9', 'trainmg']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
 const fnOf = k => FN.findIndex(([, l]) => l.includes(k));
 
 // ---------- état ----------
@@ -333,7 +348,7 @@ function ligneInfo(e) {
 function zone(c, x, y, w, h) { const a = toWorld(c, x, y), b = toWorld(c, x + w, y + h); return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) }; }
 // ---------- équilibre ----------
 // masses approximatives en grammes (modules Grove : 8 g)
-const MASSE = { uno: 50, aa22: 107, aa4: 107, lipo45: 55, lipo25: 53, tt: 32, supwt: 100, supfit: 28, supg16: 28, g_servo: 9, g_cservo: 9, supservo: 13, supcservo: 13, ligne3: 22, ligne5: 15, caster: 25, folle950: 4, folle952: 6, follen20: 12, follew420: 25, servostd: 55, cservostd: 40, train9: 95, trainmg: 140 };
+const MASSE = { uno: 50, aa22: 107, aa4: 107, lipo45: 55, lipo25: 53, tt: 32, supwt: 100, supfit: 28, supg16: 28, g_servo: 9, g_cservo: 9, supservo: 13, supcservo: 13, supcservostd: 46, ligne3: 22, ligne5: 15, caster: 25, folle950: 4, folle952: 6, follen20: 12, follew420: 25, servostd: 55, cservostd: 40, train9: 95, trainmg: 140 };
 const haute = c => { const L = LIB[c.type]; return L.dessus || L.haut && L.haut + (c.cale || 0) || (L.flanc ? 12.1 : HAUT[c.type] || 10); };
 function centreGravite() {
   const t = S.chassis.t, m = G.plateArea(plate()) * t / 1000 * 1.24; const o = G.centroide(G.outlinePoly(S.chassis)); let M = m, X = m * o[0], Y = m * o[1], Z = m * t / 2;
@@ -1024,7 +1039,7 @@ new ResizeObserver(() => elevation()).observe($('plan'));
 $('selPanel').addEventListener('click', ev => {
   const b = ev.target.closest('button'), e = findSel(); if (!b || !e) return;
   if (b.dataset.flanc) retourner(b.dataset.flanc);
-  else if (b.dataset.support) { snapshot(); e.type = AVEC_SUPPORT[e.type]; if (e.rot % 180) e.y -= 7.6; else e.x -= 7.6; e.x = cent(e.x); e.y = cent(e.y); changed(); } // le servomoteur ne bouge pas
+  else if (b.dataset.support) { snapshot(); const dx = (LIB[AVEC_SUPPORT[e.type]].w - LIB[e.type].w) / 2; e.type = AVEC_SUPPORT[e.type]; if (e.rot % 180) e.y -= dx; else e.x -= dx; e.x = cent(e.x); e.y = cent(e.y); changed(); } // le servomoteur ne bouge pas
   else if (b.dataset.cale) { snapshot(); e.cale = +b.dataset.cale; changed(); }
   else if (b.dataset.calestl) download('cale-' + e.type.replace('folle', '') + '-' + String(e.cale).replace('.', '-') + 'mm.stl', caleSTL(e.type, e.cale), 'model/stl');
 });

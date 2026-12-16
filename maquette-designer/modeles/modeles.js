@@ -98,6 +98,26 @@ window.MODELES = [
     note: 'Avant d\'imprimer, mesurer l\'entraxe des trous du servomoteur (28 mm prévus) et son corps (23,2 × 12,5 mm au maximum). Visser le servomoteur avant de monter la roue.'
   },
   {
+    id: 'support-servo-standard',
+    nom: 'Support pour servomoteur standard FS5106R',
+    categorie: 'Supports moteur',
+    etat: 'a-tester',
+    usage: 'Portique qui passe par-dessus le servomoteur couché. Les pattes du servomoteur se vissent sur la face avant du support, côté roue (roue Ø 70 ou SRVT01N Ø 69).',
+    stl: '../stl/support-servo-standard.stl',
+    apercu: 'apercus/support-servo-standard.png',
+    fiche: [
+      ['Dimensions', '72 × 23,6 × 10 mm'],
+      ['Servomoteur', 'FS5106R (rotation continue) : cotes du plan Feetech'],
+      ['Ouverture', '40,9 × 20,6 mm (corps 40,15 × 20,15)'],
+      ['Sur le servomoteur', '4 vis M3 × 16 et 4 écrous M3, entraxe 49,5 × 10 mm'],
+      ['Sur le châssis', '2 vis M3 × 10 et 2 écrous M3 (châssis de 3 mm)'],
+      ['Perçages', '2 trous Ø 3,2 · entraxe 64 mm'],
+      ['Matière', '≈ 6 g en PETG plein'],
+      ['Impression', 'couché sur la face avant, comme dans le fichier, sans supports']
+    ],
+    note: 'Cotes du plan du fabricant, pas encore vérifiées sur la pièce : contrôler l\'entraxe des trous des pattes (49,5 × 10 mm) avant d\'imprimer. Visser le servomoteur avant de monter la roue.'
+  },
+  {
     id: 'support-ligne-3',
     nom: 'Support réglable pour barrette 3 capteurs de ligne',
     categorie: 'Supports de capteurs',

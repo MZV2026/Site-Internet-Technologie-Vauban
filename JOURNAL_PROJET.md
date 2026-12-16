@@ -41,6 +41,14 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 17 décembre 2026 — Support imprimé pour servomoteur standard FS5106R (Claude) — sur la branche de travail, pas encore en ligne
+
+- **Données de l'enseignant** : fiche Feetech V1.0 puis plan coté de la spécification A/0 (29/07/2021) : corps 40,15 × 20,15 × 37,2 mm, pattes 54 mm, 4 trous Ø 4,5 à 49,5 × 10 mm, dessous des pattes à 25,9 mm et dessus à 28,55 mm de la base, cannelure 25 dents jusqu'à 42,85 mm, axe à 10,05 mm du bout du corps et au milieu de la largeur.
+- **Maquette Designer** : dessin du FS5106R corrigé d'après ce plan (corps 40,15, hauteur 37,2, pattes, cannelure) ; l'axe reste à 17 mm du bout des pattes (déjà correct). Le MG946R garde ses cotes, ses pattes et son axe restent à mesurer.
+- **Nouveau modèle** `stl/support-servo-standard.stl` (script `modeles/sources/build5.py`) : portique de 72 × 23,6 × 10 mm, même principe que le support 9 g ; ouverture 40,9 × 20,6 mm ; 4 trous Ø 3,3 pour vis M3 dans les pattes du servomoteur (entraxe 49,5 × 10) ; 2 pattes avec vis M3 à 64 mm sur le châssis ; ≈ 6 g de PETG. Contrôles par calcul : maillage fermé, aucune collision avec le corps (jeu 0,38 mm de chaque côté, 0,45 mm au-dessus), 2,1 mm de matière autour des trous. **Jamais imprimé.**
+- Galerie 3D : fiche « Support pour servomoteur standard FS5106R » (catégorie Supports moteur). Bibliothèque : « Support imprimé + servomoteur standard FS5106R » (Moteurs avec support imprimé) et bouton « Ajouter le support imprimé » sur le FS5106R (le servomoteur ne bouge pas).
+- Tests : géométrie 65/65, parcours Maquette Designer et galerie (11 cartes) sans erreur JavaScript.
+
 ## 16 décembre 2026 (soir) — Mise en ligne de la branche de travail (Claude)
 
 - **Accord de l'enseignant** : branche `claude/maquette-supports-moteur` envoyée sur `main` — trous oblongs de la barrette HW-871 (2 perçages Ø 3,2 à 65 mm, distance au bord long **supposée** 4,6 mm), `REPRISE.md`, sources des modèles 3D (`maquette-designer/modeles/sources/`).
