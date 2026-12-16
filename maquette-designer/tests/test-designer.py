@@ -140,7 +140,7 @@ with sync_playwright() as p:
     for t, x, y, att in [("g_ultra", 31.7, 12.1, [30, 10, 0]), ("g_ultra", 108, 78.3, [107, 77, 2]), ("g_ultra", 54.5, 22, [53.5, 20, 1])]:
         pg.evaluate("MD_TEST.setTemplate('vide')"); i = pg.evaluate("t=>MD_TEST.addComp(t).id", t); v = glisse(i, x, y); res["aimant %s %s" % (x, y)] = v == att or v
     pg.evaluate("MD_TEST.setTemplate('vide')"); pg.click("#addHole"); v = glisse(pg.evaluate("MD_TEST.state().holes[0].id"), 32, 18.4); res["aimant perçage"] = v == [30, 20, 0] or v
-    for tpl in ["deuxroues", "quatreroues", "suiveur", "dragster"]:  # chaque roue retrouve la place prévue dans le gabarit
+    for tpl in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster"]:  # chaque roue retrouve la place prévue dans le gabarit
         pg.evaluate("k=>MD_TEST.setTemplate(k)", tpl); bon = []
         for w in pg.evaluate("MD_TEST.state().comps.filter(c=>MD_TEST.LIB[c.type].wheel).map(c=>[c.id,c.x,c.y])"):
             glisse(w[0], w[1] + 4, w[2] + 2); pg.evaluate("w=>{const e=MD_TEST.state().comps.find(c=>c.id===w[0]);e.x=w[1]+20;MD_TEST.select(w[0]);}", w)
@@ -149,6 +149,41 @@ with sync_playwright() as p:
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); w = pg.evaluate("MD_TEST.state().comps[1]"); v = glisse(w["id"], w["x"] + .5, w["y"]); res["clic tremblé : rien ne bouge"] = v[:2] == [w["x"], w["y"]]
     pg.select_option("#aimant", "10"); pg.evaluate("MD_TEST.setTemplate('vide')"); i = pg.evaluate("MD_TEST.addComp('g_ultra').id"); res["aimant 10"] = glisse(i, 24, 16)
     pg.select_option("#aimant", "0"); res["aimant non"] = glisse(i, 33.2, 17.1); pg.select_option("#aimant", "5")
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    # roues et moteurs : centrage des gabarits, attraction dans les deux sens, roue qui suit, quel que soit l'aimant
+    pos = lambda i: pg.evaluate("id=>{const c=MD_TEST.state().comps.find(c=>c.id===id);return [c.x,c.y,c.rot]}", i)
+    ecarts = "()=>MD_TEST.state().comps.filter(c=>MD_TEST.LIB[c.type].wheel).map(w=>{const m=MD_TEST.motorOf(w);if(!m)return 'sans moteur';const t=MD_TEST.montage(w,m);return Math.round(Math.hypot(t.x-w.x,t.y-w.y)*100)/100+(t.rot!==w.rot%180?90:0)})"
+    for tpl in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster"]:
+        pg.evaluate("k=>MD_TEST.setTemplate(k)", tpl); res["roues centrées " + tpl] = pg.evaluate(ecarts)
+    for a in ["0", "2", "5", "10"]:
+        pg.select_option("#aimant", a); pg.evaluate("MD_TEST.setTemplate('vide')")
+        m, w = pg.evaluate("()=>{const a=(t,x,y)=>Object.assign(MD_TEST.addComp(t),{x,y}).id,r=[a('supg16',60,10),a('wheel42',23.3,-40.7)];MD_TEST.select(null);return r}")
+        glisse(m, 24, -15); r1 = pg.evaluate(ecarts); glisse(m, 41.3, 0.4); res["aimant %s : moteur vers roue, puis roue qui suit" % a] = [r1, pg.evaluate(ecarts), pos(m)[:2]]
+        glisse(w, 100, 60); r2 = pg.evaluate(ecarts); glisse(w, 47, -18); res["aimant %s : roue retirée, puis remise" % a] = [r2, pg.evaluate(ecarts)]
+    pg.select_option("#aimant", "5")
+    pg.evaluate("MD_TEST.setTemplate('vide')"); m, w = pg.evaluate("()=>{const a=(t,x,y,r)=>Object.assign(MD_TEST.addComp(t),{x,y,rot:r||0}).id,r=[a('supg16',0,30,270),a('wheel42',60,60)];MD_TEST.select(null);return r}")
+    glisse(w, -35, 37); res["roue en travers : tournée toute seule"] = [pg.evaluate(ecarts), pos(w)]
+    pg.evaluate("MD_TEST.setTemplate('vide')"); i = pg.evaluate("()=>{const a=(t,x,y,r)=>Object.assign(MD_TEST.addComp(t),{x,y,rot:r||0}).id,r=[a('supg16',31.3,0),a('supg16',80,65,180)];MD_TEST.select(null);return r}")
+    res["deux moteurs sur la même ligne d'axe"] = glisse(i[1], 33, 63.5)
+    # demi-tours du moteur TT : axe Y = miroir gauche-droite, axe X = miroir haut-bas ; la roue suit
+    for rot in [0, 90, 180, 270]:
+        pg.evaluate("MD_TEST.setTemplate('vide')"); m = pg.evaluate("r=>{const m=MD_TEST.addComp('tt');Object.assign(m,{x:40,y:30,rot:r});const w=MD_TEST.addComp('wheel'),t=MD_TEST.montage(w,m);Object.assign(w,{x:t.x,y:t.y,rot:t.rot});MD_TEST.select(m.id);return m.id}", rot)
+        etat2 = "()=>{const s=MD_TEST.state().comps,m=s[0],d=m.rot%180?[23.6,70]:[70,23.6],w=s[1],e=w.rot?[26,65]:[65,26],f=MD_TEST.plate().slots[0];return [f.x+f.w/2-m.x-d[0]/2,f.y+f.h/2-m.y-d[1]/2,w.x+e[0]/2-m.x-d[0]/2,w.y+e[1]/2-m.y-d[1]/2]}"
+        e0 = pg.evaluate(etat2); pg.click("#ret"); e1 = pg.evaluate(etat2); pg.keyboard.press("y"); pg.click('#selPanel [data-flanc="x"]'); e2 = pg.evaluate(etat2)
+        ok = lambda a, b: all(abs(u - v) < .02 for u, v in zip(a, b))
+        res["TT %d° : axe Y, axe X, roue" % rot] = [ok(e1, [-e0[0], e0[1], -e0[2], e0[3]]), ok(e2, [e0[0], -e0[1], e0[2], -e0[3]]), pg.evaluate(ecarts)]
+    # zoom : boutons, molette, déplacement du fond, glisser précis en zoom, deux doigts
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); z = lambda: pg.locator("#zNiv").inner_text(); r = [z()]; pg.click("#zPlus"); pg.click("#zPlus"); r.append(z())
+    bb = pg.locator("#plan").bounding_box(); cx, cy = bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2; k0 = pg.evaluate("MD_TEST.cadre()")
+    pg.evaluate("MD_TEST.select(null)"); s0 = pg.evaluate("JSON.stringify(MD_TEST.state())"); ech = pg.evaluate("document.querySelector('#plan').getScreenCTM().a")
+    vide = pg.evaluate("()=>{const m=document.querySelector('#plan').getScreenCTM();return [m.e+82*m.a,m.f+30*m.a]}")
+    pg.mouse.move(*vide); pg.mouse.down(); pg.mouse.move(vide[0] + 60, vide[1] + 30, steps=4); pg.mouse.up(); k1 = pg.evaluate("MD_TEST.cadre()")
+    res["zoom : niveaux"] = r; res["zoom : fond déplacé"] = [round((k0["x"] - k1["x"]) * ech), round((k0["y"] - k1["y"]) * ech), pg.evaluate("JSON.stringify(MD_TEST.state())") == s0]
+    pg.locator(".planbox").screenshot(path=str(out / "md-zoom.png"))
+    res["zoom : vue de côté inchangée"] = etat()
+    pg.click("#zNiv"); res["zoom : retour"] = z()
+    pg.keyboard.down("Control"); pg.mouse.move(vide[0], vide[1]); pg.mouse.wheel(0, -60); pg.mouse.wheel(0, -60); pg.keyboard.up("Control"); res["zoom : Ctrl + molette"] = z()
+    w = pg.evaluate("MD_TEST.state().comps[5]"); res["zoom : glisser l'Arduino"] = glisse(w["id"], 81, 31) ; pg.click("#zNiv")
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # rotation
     pg.evaluate("id=>MD_TEST.select(id)", cid); pg.click("#rot")
@@ -166,6 +201,12 @@ with sync_playwright() as p:
     m = b.new_page(viewport={"width": 390, "height": 860}); m.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_())
     m.goto(page_path.as_uri()); m.screenshot(path=str(out / "md-mobile.png"), full_page=False)
     res["téléphone : pas de défilement horizontal"] = m.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1")
+    c = b.new_context(viewport={"width": 390, "height": 860}, has_touch=True, is_mobile=True).new_page(); c.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_()); c.goto(page_path.as_uri())
+    c.evaluate("document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'})"); cd = c.context.new_cdp_session(c); bb = c.locator("#plan").bounding_box(); X, Y = bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2
+    s0 = c.evaluate("JSON.stringify(MD_TEST.state())"); T = lambda t, d: cd.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": [{"x": X - d, "y": Y, "id": 1}, {"x": X + d, "y": Y, "id": 2}] if d else []})
+    cd.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": X - 40, "y": Y, "id": 1}]}); T("touchStart", 40)
+    for d in range(45, 101, 5): T("touchMove", d)
+    T("touchEnd", 0); res["zoom : deux doigts"] = [c.locator("#zNiv").inner_text(), c.evaluate("JSON.stringify(MD_TEST.state())") == s0]; c.screenshot(path=str(out / "md-pince.png"))
     pg.screenshot(path=str(out / "md-page.png"), full_page=True)
     res["erreurs JS"] = errors
     b.close()

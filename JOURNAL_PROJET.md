@@ -42,6 +42,15 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 16 décembre 2026 — Maquette Designer : zoom, roues liées aux moteurs, demi-tour du moteur TT (Claude)
+
+- **Demandes de l'enseignant** : un zoom ; roue et moteur aimantés l'un à l'autre sans tenir compte de la grille ; pivoter le moteur jaune et sa patte autour de l'axe Y.
+- **Zoom** jusqu'à 800 % : boutons sur le plan, deux doigts, Ctrl + molette, touches + − 0 ; glisser le fond pour se déplacer. La vue de côté garde le robot entier. L'échelle ne change plus pendant un déplacement.
+- **Roue et moteur** : attraction dans les deux sens, même avec l'aimant sur « non » ; la roue se met dans le bon sens, puis suit le moteur (glisser, flèches, X/Y, rotation, demi-tour). Deux moteurs s'alignent sur la même ligne d'axe. Une roue mal centrée est signalée.
+- **Correction** : dans le gabarit « robot rond », les axes des moteurs étaient décalés de 20 mm par rapport au centre des roues.
+- **Demi-tour** : bouton « ⇋ Retourner » (axe Y) dans la barre, et haut-bas (axe X) dans la fiche ; moteur TT et servomoteurs.
+- **Tests** : roues centrées dans les 5 gabarits et pour les 4 réglages de l'aimant ; demi-tours du TT dans les 4 orientations ; zoom à la souris et à deux doigts (simulés).
+
 ## 16 décembre 2026 — Maquette Designer : aimant sur la grille (Claude)
 
 - **Demande de l'enseignant** : positionner les éléments sur les points de la grille.
