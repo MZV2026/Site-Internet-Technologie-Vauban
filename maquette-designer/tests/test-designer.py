@@ -188,6 +188,16 @@ with sync_playwright() as p:
     # équilibre : sans roue folle le robot bascule ; barrette de capteurs : réglage, bord du châssis, aimant
     for tpl in ["deuxroues", "rond", "suiveur", "dragster"]:
         pg.evaluate("k=>MD_TEST.setTemplate(k)", tpl); r = [etat()]; pg.evaluate("()=>{MD_TEST.choisir(MD_TEST.state().comps.filter(c=>c.type.startsWith('folle')).map(c=>c.id))}"); pg.keyboard.press("Delete"); r += [etat(), len([m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "bascule" in m])]; pg.click("#undo"); res["sans roue folle " + tpl] = r + [etat() == r[0]]
+    # une roue enlevée : les deux vues montrent la même position, le robot touche le sol en trois points et rien ne passe dessous
+    for tpl in ("deuxroues", "quatreroues", "dragster", "suiveur", "voiture"):
+        pg.evaluate("k=>{MD_TEST.setTemplate(k);const c=MD_TEST.state().comps,i=c.findIndex(q=>q.type.startsWith('wheel'));const id=c[i].id;c.splice(i,1);MD_TEST.select(null);}", tpl); r = []
+        for v in ("#vueCote", "#vueFace"): pg.click(v); r.append(pg.locator("#vueEtat").inner_text())
+        r.append(pg.evaluate("()=>{const q=MD_TEST.posture(),h=MD_TEST.pointsBas().map(p=>p[0]*q.n[0]+p[1]*q.n[1]+p[2]*q.n[2]-q.bas);return [Math.min(...h)>-1e-6,h.filter(x=>x<0.02).length>=3]}"))
+        # dessin : rien ne passe sous la ligne du sol (cercles inclinés exclus : leur cadre est plus grand qu'eux)
+        for v in ("#vueCote", "#vueFace"):
+            pg.click(v); r.append(pg.evaluate("()=>{const v=document.querySelector('#vue'),sol=v.querySelector('rect').getBoundingClientRect().top,e=v.viewBox.baseVal.width/v.getBoundingClientRect().width;const b=[...v.querySelectorAll('g.comp rect,g.comp path')].map(n=>n.getBoundingClientRect().bottom);return (Math.max(...b)-sol)*e<0.6}"))
+        res["une roue en moins " + tpl] = r
+    pg.click("#vueCote")
     pg.evaluate("MD_TEST.setTemplate('quatreroues')"); res["4 roues : stable"] = pg.evaluate("[MD_TEST.bascule('x'),MD_TEST.bascule('y')]")
     res["support ligne : STL"] = stl_ok(page_path.parent / "stl/support-ligne-3-capteurs.stl", 6)
     pg.evaluate("MD_TEST.setTemplate('suiveur')"); l3 = pg.evaluate("MD_TEST.state().comps.slice(-1)[0]"); res["barrette : réglage"] = pg.evaluate("MD_TEST.reglage(MD_TEST.state().comps.slice(-1)[0])")
