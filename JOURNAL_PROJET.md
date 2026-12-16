@@ -6,7 +6,7 @@
 
 Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connectés, Mes activités, Robotique et projets, Maquette Designer et Tutoriels. **VAUBLOCKS a son propre journal : [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md).**
 
-## Tâches restantes (mise à jour : 15 décembre 2026)
+## Tâches restantes (mise à jour : 16 décembre 2026)
 
 Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches restantes » et dans le journal [Mission Labyrinthe](https://github.com/MZV2026/Projet-jeu-video-4e/blob/main/JOURNAL_PROJET_MISSION_LABYRINTHE.md).
 
@@ -41,7 +41,13 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
-## 16 décembre 2026 — Trous de la barrette 5 capteurs, reprise (Claude) — pas encore en ligne
+## 16 décembre 2026 (soir) — Mise en ligne de la branche de travail (Claude)
+
+- **Accord de l'enseignant** : branche `claude/maquette-supports-moteur` envoyée sur `main` — trous oblongs de la barrette HW-871 (2 perçages Ø 3,2 à 65 mm, distance au bord long **supposée** 4,6 mm), `REPRISE.md`, sources des modèles 3D (`maquette-designer/modeles/sources/`).
+- Tests avant l'envoi : géométrie 65/65, parcours Maquette Designer sans erreur JavaScript, générateur VAUBLOCKS 38/38.
+- **Informations promises par l'enseignant pour le 17 décembre** : distance trou ↔ bord long et côté des capteurs de la barrette HW-871 (pour son support réglable) ; position de l'axe et pattes (entraxe, diamètre des trous) du servomoteur FS5106R (pour son support imprimé).
+
+## 16 décembre 2026 — Trous de la barrette 5 capteurs, reprise (Claude) — mis en ligne le 16 décembre au soir avec l'accord de l'enseignant
 
 - **Barrette HW-871** : trous oblongs 20 × 4 mm, 65 mm entre centres (mesure de l'enseignant). Deux perçages Ø 3,2 ajoutés au composant, dessin corrigé dans les deux outils. Distance au bord long **supposée** (4,6 mm).
 - `REPRISE.md` : point de départ pour continuer dans un autre fil. Sources des modèles 3D ajoutées dans `maquette-designer/modeles/sources/`.

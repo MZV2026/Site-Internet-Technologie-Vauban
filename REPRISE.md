@@ -23,7 +23,7 @@ Mise à jour : 16 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md` e
 
 ## En attente
 
-0. Sur la branche de travail seulement, accord de l'enseignant pas encore donné : trous oblongs de la barrette HW-871, ce fichier et `maquette-designer/modeles/sources/`.
+0. Mis en ligne le 16 décembre au soir (accord de l'enseignant) : trous oblongs de la barrette HW-871, ce fichier et `maquette-designer/modeles/sources/`. **Mesures promises pour le 17 décembre** : barrette HW-871 (distance trou ↔ bord long, côté des capteurs) et FS5106R (axe, pattes).
 1. Diaporama PID de l'enseignant, à mettre à la place du PDF dans Tutoriels.
 2. Support réglable pour la barrette HW-871 : trous oblongs 20 × 4 mm, 65 mm entre centres (mesurés). Il manque la distance entre le milieu d'un trou et le bord long de la carte, et de quel côté sont les capteurs.
 3. Support imprimé pour servomoteur standard (FS5106R).
