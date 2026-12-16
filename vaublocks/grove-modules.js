@@ -88,7 +88,7 @@ line5:()=>{const C=['#f2c230','#f4f4f4','#1b1b1b','#d32f2f'];let g='';
 [7,20,33].forEach((y,n)=>{g+='<rect x="1.6" y="'+(y-4.5)+'" width="4" height="9" rx="0.4" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>';[0,1,2,3].forEach(j=>{if(n===2&&j===1||n>0&&j>1)return;const yb=j>1?22.6+(j-2)*1.8:13.6+(n*2+j)*1.8;g+='<path d="M5.6 '+(y-3+j*2)+'C14 '+(y-3+j*2)+' 16 '+yb+' 30 '+yb+'" fill="none" stroke="#2a2a2a" stroke-width="0.9"/><path d="M5.6 '+(y-3+j*2)+'C14 '+(y-3+j*2)+' 16 '+yb+' 30 '+yb+'" fill="none" stroke="'+C[j]+'" stroke-width="0.6"/>';});});
 g+='<rect x="28" y="7" width="97" height="26" rx="1" fill="#2a6fb8" stroke="#174a82" stroke-width="0.5"/><rect x="29" y="12.4" width="3" height="13.2" rx="0.4" fill="#1f2226"/>';
 [0,1,2,3,4,5,6].forEach(k=>{g+='<circle cx="30.5" cy="'+(13.6+k*1.8)+'" r="0.45" fill="#d9a520"/>';});
-g+='<rect x="44" y="10" width="20" height="3.2" rx="1.6" fill="#fff"/><rect x="89" y="10" width="20" height="3.2" rx="1.6" fill="#fff"/>';
+g+='<rect x="34" y="9.6" width="20" height="4" rx="2" fill="#fff"/><rect x="99" y="9.6" width="20" height="4" rx="2" fill="#fff"/>';
 [0,1,2,3,4].forEach(k=>{const x=38+k*19.2;g+='<rect x="'+(x-3)+'" y="20.6" width="6" height="10.2" rx="0.8" fill="#1f2226" stroke="#0e1012" stroke-width="0.3"/><circle cx="'+x+'" cy="23.4" r="1.7" fill="#5c7fd6"/><circle cx="'+x+'" cy="28" r="1.7" fill="#3a3f45" stroke="#111" stroke-width="0.2"/><text x="'+x+'" y="18.8" font-size="3" fill="#fff" text-anchor="middle" font-weight="700">'+(k+1)+'</text>';});
 return g;},
 // barrette 3 capteurs, avant du robot vers le haut : capteur 1 (L) à gauche ; suivre les lettres imprimées sur la carte pour les broches

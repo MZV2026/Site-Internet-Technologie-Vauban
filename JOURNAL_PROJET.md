@@ -41,6 +41,12 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 16 décembre 2026 — Masquer les composants, trous de la barrette 5 capteurs, reprise (Claude)
+
+- **Maquette Designer** : bouton « Masquer les composants » ; le châssis apparaît seul, avec ses trous et ses découpes. Rien n'est supprimé ; ajouter un composant ou choisir un gabarit les réaffiche.
+- **Barrette HW-871** : trous oblongs 20 × 4 mm, 65 mm entre centres (mesure de l'enseignant). Deux perçages Ø 3,2 ajoutés au composant, dessin corrigé dans les deux outils. Distance au bord long **supposée** (4,6 mm).
+- `REPRISE.md` : point de départ pour continuer dans un autre fil. Sources des modèles 3D ajoutées dans `maquette-designer/modeles/sources/`.
+
 ## 16 décembre 2026 — Train avant directeur, servomoteurs standards (Claude)
 
 - **Tutoriels** : l'enseignant préfère son propre diaporama au PDF du correcteur PID ; fichier pas encore reçu, le PDF reste en ligne en attendant. (Un diaporama de remplacement, non retenu, se trouve dans le commit `605a8fb`.)

@@ -1,0 +1,8 @@
+# Sources des modèles 3D
+
+Scripts Python (numpy, matplotlib pour les vues), à lancer depuis ce dossier.
+
+- `csg.py` : union, soustraction, extrusions, contrôle du maillage, export STL. `simplif.py` : réduction du nombre de triangles.
+- `build.py` : supports FIT0564 et G16. `build2.py` : patte en T et WT751. `build3.py` : support de servomoteur 9 g. `build4.py` : support de la barrette 3 capteurs.
+- `train.py` puis `kit.py` : train avant directeur (versions DF9GMS et MG946R). `collision.py` : contrôle des collisions pendant le braquage.
+- `grand.py`, `render.py`, `train_vues.py` : vues annotées des notices. `notice-train-avant.html` : notice, à imprimer en PDF avec Chrome.

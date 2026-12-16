@@ -1,0 +1,31 @@
+# Reprendre le travail dans un autre fil
+
+Mise à jour : 16 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md` et `vaublocks/JOURNAL_VAUBLOCKS.md`.
+
+## Méthode
+
+- Site : https://mzv2026.github.io/Site-internet/ (GitHub Pages, branche `main`, environ 1 à 2 minutes après l'envoi).
+- Branche de travail : `claude/maquette-supports-moteur`. Tester, montrer un aperçu, demander l'accord, puis envoyer sur `main`.
+- Changer le numéro `?v=` d'un fichier JavaScript modifié. `vaublocks/grove-modules.js` sert aussi à Maquette Designer : changer le numéro dans les deux pages.
+- Mettre à jour les journaux et `suivi-projet.html`.
+- Tests : `maquette-designer/tests/` et `vaublocks/tests/` (mode d'emploi en tête de chaque fichier).
+- Pas de logo ni de marque reproduits ; pas de bibliothèque externe, sauf Blockly.
+
+## Matériel de la classe
+
+- Moteurs : jaune TT, FIT0564, Cytron G16 680 tr/min, Cytron 570 tr/min, WT751.
+- Servomoteurs : DF9GMS (180°, retenu pour la direction), FS90R et FS5106R (rotation continue), MG946R (vendu en 180° ; l'enseignant indique que le DF9GMS est son seul modèle non continu : à vérifier).
+- Roues (Gotronic) : RW2 Ø 28, 1088 Ø 32, FIT0085 Ø 42, FIT0494 Ø 43, FS90R Ø 60, TAM6427B Ø 64, DGR002 Ø 65, SRVT01N Ø 69, FS5103R Ø 70, WH80 Ø 80.
+- Roues folles : Pololu 950 et 952, mBot N20, W420.
+- Batteries : LiPo 2S 750788 et VPLP009F ; coupleur 4 AA.
+- Suivi de ligne : barrette 3 capteurs, barrette bleue HW-871 à 5 capteurs, Maker Line, Grove.
+- Carte : Arduino Uno + Grove Base Shield ; commande de moteurs Grove I2C 108020103.
+
+## En attente
+
+1. Diaporama PID de l'enseignant, à mettre à la place du PDF dans Tutoriels.
+2. Support réglable pour la barrette HW-871 : trous oblongs 20 × 4 mm, 65 mm entre centres (mesurés). Il manque la distance entre le milieu d'un trou et le bord long de la carte, et de quel côté sont les capteurs.
+3. Support imprimé pour servomoteur standard (FS5106R).
+4. Premiers essais d'impression : aucun modèle n'a encore été imprimé. Passer ensuite `etat` à `valide` dans `maquette-designer/modeles/modeles.js`.
+5. Mesures à faire : moteur G16, socle de la W420, entraxe des trous de la mBot N20, du DF9GMS (28 mm prévus) et de la barrette 3 capteurs (60,7 mm prévus).
+6. Essais sur carte : sens de rotation du train avant, milieu du joystick (450 prévu), ordre des broches et niveau « noir » de la barrette 3 capteurs.

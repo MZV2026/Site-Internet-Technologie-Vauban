@@ -36,6 +36,10 @@ with sync_playwright() as p:
     pg.evaluate("MD_TEST.setTemplate('deuxroues')")
     n0 = pg.evaluate("MD_TEST.state().comps.length")
     res["banques"] = [pg.locator("#libG button").count(), pg.locator("#libD button").count(), pg.locator("[data-lib] svg.vg").count() == pg.evaluate("Object.values(MD_TEST.LIB).filter(l=>!l.cache).length")]
+    pg.click("#masq"); res["composants masqués, trous visibles"] = [pg.locator("#plan .comp").count() == 0, pg.evaluate("MD_TEST.state().comps.length") == n0]
+    bx = pg.locator("#plan").bounding_box(); pg.mouse.click(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2)
+    res["masqués : un clic ne choisit pas de composant"] = not str(pg.evaluate("MD_TEST.selected()") or "").startswith("c") or pg.evaluate("MD_TEST.selected()") == "chassis"
+    pg.click("#masq"); res["composants réaffichés"] = pg.locator("#plan .comp").count() == n0
     pg.click('[data-lib="g_ultra"]')
     res["composant ajouté"] = pg.evaluate("MD_TEST.state().comps.length") == n0 + 1
     cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")

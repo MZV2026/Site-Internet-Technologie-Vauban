@@ -216,7 +216,7 @@ function ligne3SVG() {
 // bord : distance entre l'avant du dessin et le bord du châssis ; emprise : partie posée sur le châssis
 LIB.ligne3 = { name: 'Support réglable + barrette 3 capteurs de ligne', cat: 'Modules Grove', w: 69, h: 49.5, face: 'dessous', bord: 35.5, emprise: [4.5, 35.5, 60, 14], holes: [[9.5, 43.5, 3.2], [59.5, 43.5, 3.2]], stl: 'stl/support-ligne-3-capteurs.stl', stlNom: 'les deux pièces du support',
   src: 'carte à 3 capteurs TCRT5000, 69 × 28 mm (à mesurer) ; support en deux pièces, 2 vis M3 à 50 mm sur le châssis ; se place à l\'avant, contre un bord droit', draw: ligne3SVG };
-LIB.ligne5 = { name: 'Barrette 5 capteurs de ligne (HW-871)', cat: 'Modules Grove', w: 97, h: 26, face: 'dessous', src: 'Funduino HW-871, 97 × 26 mm ; trous de fixation à mesurer avant de percer', draw: () => '<svg x="0" y="0" width="97" height="26" viewBox="28 7 97 26">' + DRAW.line5() + '</svg>' };
+LIB.ligne5 = { name: 'Barrette 5 capteurs de ligne (HW-871)', cat: 'Modules Grove', w: 97, h: 26, face: 'dessous', holes: [[16, 4.6, 3.2], [81, 4.6, 3.2]], src: 'Funduino HW-871, 97 × 26 mm ; 2 trous oblongs de 20 × 4 mm à 65 mm l\'un de l\'autre (mesurés en classe), 2 vis M3 ; distance des trous au bord long à mesurer', draw: () => '<svg x="0" y="0" width="97" height="26" viewBox="28 7 97 26">' + DRAW.line5() + '</svg>' };
 const AVEC_SUPPORT = { g_servo: 'supservo', g_cservo: 'supcservo' };
 const BANQUES = { libG: ['Cartes', 'Alimentation', 'Modules Grove'], libD: ['Motorisation'] }; // électronique à gauche, mécanique à droite
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
@@ -636,7 +636,8 @@ function panneauContour(q) {
 }
 function render(keepView) {
   contour = null;
-  const svg = $('plan'), b = bbox();
+  if (masque) { const l = choix(); if (l.some(id => (trouver(id) || {}).type)) choisir(l.filter(id => !trouver(id).type)); } // un composant caché ne reste pas sélectionné
+  const svg = $('plan'), b = bbox(), vus = masque ? [] : S.comps;
   if (!keepView || !vb) { vb = b; zo = null; }
   else if (!drag && !(tire && tire.parti)) vb = { x0: Math.min(vb.x0, b.x0), y0: Math.min(vb.y0, b.y0), x1: Math.max(vb.x1, b.x1), y1: Math.max(vb.y1, b.y1) };
   poserCadre();
@@ -649,18 +650,18 @@ function render(keepView) {
   const drawComp = cc => { const L = LIB[cc.type], d = dims(cc), dn = cc.face === 'dessous';
     return '<g class="comp" data-kind="comp" data-id="' + cc.id + '"' + (dn ? ' opacity="0.6"' : '') + '><g transform="' + compTransform(cc) + '">' + L.draw(cc.mir) + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#hatch)"/>' : '') + '</g>' +
       '<rect x="' + cc.x + '" y="' + cc.y + '" width="' + d.w + '" height="' + d.h + '" fill="transparent" stroke="' + (ch.includes(cc.id) ? '#07999b' : 'none') + '" stroke-width="0.8" stroke-dasharray="' + (dn ? '2 1.2' : 'none') + '"/></g>'; };
-  S.comps.filter(cc => cc.face === 'dessous').forEach(cc => { s += drawComp(cc); });
+  vus.filter(cc => cc.face === 'dessous').forEach(cc => { s += drawComp(cc); });
   // plaque
   // plaque percée (règle pair-impair) : ce qui est dessous se voit à travers les perçages et les découpes
-  const openings = S.slots.map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, Math.min(1.5, t.w / 2, t.h / 2), 4))).concat(S.holes.map(h => G.pathOf(G.circlePoly(h.x, h.y, h.d / 2, 32)))).join('');
-  s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="#efe3cf" fill-opacity="' + (S.comps.some(cc => cc.face === 'dessous') ? 0.82 : 1) + '" stroke="#8d6e57" stroke-width="0.6"' + (sel === 'chassis' || ptSel() ? ' stroke-dasharray="3 1.5"' : '') + (trace ? ' opacity="0.35"' : '') + ' data-kind="chassis"/>';
+  const openings = S.slots.map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, Math.min(1.5, t.w / 2, t.h / 2), 4))).concat(S.holes.concat(masque ? fixHoles() : []).map(h => G.pathOf(G.circlePoly(h.x, h.y, h.d / 2, 32))), (masque ? fixSlots() : []).map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, 0.3, 2)))).join('');
+  s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="#efe3cf" fill-opacity="' + (vus.some(cc => cc.face === 'dessous') ? 0.82 : 1) + '" stroke="#8d6e57" stroke-width="0.6"' + (sel === 'chassis' || ptSel() ? ' stroke-dasharray="3 1.5"' : '') + (trace ? ' opacity="0.35"' : '') + ' data-kind="chassis"/>';
   s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="url(#pts)" pointer-events="none"/>'; // points de la grille
   S.slots.forEach(t => { s += '<rect class="slot" data-kind="slot" data-id="' + t.id + '" x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="transparent" stroke="' + (ch.includes(t.id) ? '#07999b' : '#8d6e57') + '" stroke-width="' + (ch.includes(t.id) ? 0.8 : 0.5) + '"/>'; });
   S.holes.forEach(h => { s += '<g class="hole" data-kind="hole" data-id="' + h.id + '"><circle cx="' + h.x + '" cy="' + h.y + '" r="' + Math.max(h.d / 2, 1.8) + '" fill="transparent"/><circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '" fill="none" stroke="' + (ch.includes(h.id) ? '#07999b' : '#8d6e57') + '" stroke-width="' + (ch.includes(h.id) ? 0.8 : 0.45) + '"/><path d="M' + (h.x - h.d / 2 - 1.2) + ' ' + h.y + 'h' + (h.d + 2.4) + 'M' + h.x + ' ' + (h.y - h.d / 2 - 1.2) + 'v' + (h.d + 2.4) + '" stroke="#b9a596" stroke-width="0.25"/></g>'; });
   // cales de roue folle : repère visible à travers la plaque
-  S.comps.filter(cc => cc.cale > 0 && LIB[cc.type].haut && cc.face === 'dessous').forEach(cc => { const E = LIB[cc.type].emprise, d = E ? zone(cc, ...E) : { x: cc.x, y: cc.y, ...dims(cc) }, x = d.x + d.w / 2, y = d.y + d.h / 2, v = d.h > d.w;
+  vus.filter(cc => cc.cale > 0 && LIB[cc.type].haut && cc.face === 'dessous').forEach(cc => { const E = LIB[cc.type].emprise, d = E ? zone(cc, ...E) : { x: cc.x, y: cc.y, ...dims(cc) }, x = d.x + d.w / 2, y = d.y + d.h / 2, v = d.h > d.w;
     s += '<g class="cale" pointer-events="none"><rect x="' + (d.x - 0.6) + '" y="' + (d.y - 0.6) + '" width="' + (d.w + 1.2) + '" height="' + (d.h + 1.2) + '" rx="3" fill="none" stroke="#2f7fc1" stroke-width="0.7"/><text x="' + x + '" y="' + y + '"' + (v ? ' transform="rotate(-90 ' + x + ' ' + y + ')"' : '') + ' dominant-baseline="central" text-anchor="middle" font-size="' + Math.min(4, Math.max(d.w, d.h) / 6) + '" font-weight="bold" fill="#1b5688" stroke="#f3ead9" stroke-width="0.9" paint-order="stroke">cale ' + fmt2(cc.cale) + '</text></g>'; });
-  S.comps.filter(cc => cc.face !== 'dessous').forEach(cc => { s += drawComp(cc); });
+  vus.filter(cc => cc.face !== 'dessous').forEach(cc => { s += drawComp(cc); });
   fixSlots().forEach(f => { s += '<rect x="' + f.x + '" y="' + f.y + '" width="' + f.w + '" height="' + f.h + '" rx="0.3" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   fixHoles().forEach(f => { s += '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   s += poignees() + traceSVG();
@@ -690,6 +691,8 @@ function syncForm() {
   $('fL').firstChild.textContent = c.shape === 'circle' ? 'Diamètre (mm)' : 'Longueur (mm)';
 }
 // sélection multiple : les autres éléments choisis ; elle tombe dès que l'élément principal change
+let masque = false; // composants cachés : seul le châssis percé est dessiné
+function masquer(o) { masque = o; $('masq').setAttribute('aria-pressed', String(o)); $('masq').textContent = o ? '👁 Afficher les composants' : '👁 Masquer les composants'; render(true); }
 let plus = [], plusDe = null, multi = false, lasso = null;
 const trouver = id => S.comps.find(x => x.id === id) || S.holes.find(x => x.id === id) || S.slots.find(x => x.id === id) || null;
 const choix = () => (findSel() ? [sel].concat(plusDe === sel ? plus.filter(id => id !== sel && trouver(id)) : []) : []);
@@ -761,7 +764,7 @@ function setState(st, fit) { S = st; sel = null; syncForm(); render(!fit); }
 function changed(fit) { syncForm(); render(!fit); }
 function center() { return [S.chassis.L / 2, chH() / 2]; }
 function addComp(k) {
-  snapshot(); const L = LIB[k], [cx, cy] = zo ? [zo.x + zo.w / 2, zo.y + zo.h / 2] : center(), c = comp(k, 0, 0); [c.x, c.y] = aimante(c, cx - L.w / 2, cy - L.h / 2); guides = [];
+  if (masque) masquer(false); snapshot(); const L = LIB[k], [cx, cy] = zo ? [zo.x + zo.w / 2, zo.y + zo.h / 2] : center(), c = comp(k, 0, 0); [c.x, c.y] = aimante(c, cx - L.w / 2, cy - L.h / 2); guides = [];
   if (L.bord || L.bordT) { c.rot = 90; c.x = cent(S.chassis.L - L.h + (L.bord || L.bordT)); c.y = cent(chH() / 2 - L.w / 2); } // à l'avant, côté droit du plan
   S.comps.push(c); sel = c.id; changed(); return c;
 }
@@ -868,7 +871,7 @@ function svgPoint(evt) { const svg = $('plan'), pt = svg.createSVGPoint(); pt.x 
 function under(t, p) {
   const l = t && t.dataset.id ? [t.dataset.id] : [], inside = c => { const d = dims(c); return p.x >= c.x && p.x <= c.x + d.w && p.y >= c.y && p.y <= c.y + d.h; };
   const size = c => { const d = dims(c); return d.w * d.h; };
-  S.comps.filter(c => inside(c) && !l.includes(c.id)).sort((a, b) => (a.face === 'dessous') - (b.face === 'dessous') || size(a) - size(b)).forEach(c => l.push(c.id));
+  if (!masque) S.comps.filter(c => inside(c) && !l.includes(c.id)).sort((a, b) => (a.face === 'dessous') - (b.face === 'dessous') || size(a) - size(b)).forEach(c => l.push(c.id));
   return l;
 }
 const doigts = new Map(); let pan = null, pince = null, tire = null;
@@ -960,7 +963,7 @@ document.addEventListener('keydown', ev => {
 function doUndo() { if (!undo.length) return; S = JSON.parse(undo.pop()); if (sel && !findSel() && sel !== 'chassis' && !ptSel()) sel = null; changed(); }
 
 // ---------- formulaires ----------
-$('tpl').addEventListener('change', e => { const v = e.target.value; if (!v) return; snapshot(); setState(TEMPLATES[v](), true); e.target.value = ''; });
+$('tpl').addEventListener('change', e => { const v = e.target.value; if (!v) return; if (masque) masquer(false); snapshot(); setState(TEMPLATES[v](), true); e.target.value = ''; });
 const num = (v, d) => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : d; };
 ['shape', 'cL', 'cW', 'cR', 'cT'].forEach(id => $(id).addEventListener('change', () => {
   snapshot(); const c = S.chassis, v = $('shape').value;
@@ -1002,6 +1005,7 @@ $('undo').addEventListener('click', doUndo);
 $('rot').addEventListener('click', rotateSel);
 $('flip').addEventListener('click', flipSel);
 $('al').addEventListener('click', () => ouvrirAligner(!multi));
+$('masq').addEventListener('click', () => masquer(!masque));
 $('alBar').addEventListener('click', ev => { const b = ev.target.closest('[data-al]'); if (b) aligner(b.dataset.al); });
 $('alRef').addEventListener('change', () => { alChoisi = true; majAligner(choix().length); });
 // plein écran : celui du navigateur s'il existe, sinon (iPhone) l'outil recouvre simplement la page
