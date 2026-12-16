@@ -199,9 +199,9 @@ function ligne3SVG() {
   return g + [9.5, 59.5].map(x => '<circle cx="' + x + '" cy="43.5" r="1.6" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>').join('') + '<text x="34.5" y="44.8" font-size="4" font-weight="bold" fill="#fff" text-anchor="middle">3 capteurs de ligne</text>';
 }
 // bord : distance entre l'avant du dessin et le bord du châssis ; emprise : partie posée sur le châssis
-LIB.ligne3 = { name: 'Support réglable + barrette 3 capteurs de ligne', cat: 'Modules Grove', w: 69, h: 49.5, face: 'dessous', bord: 35.5, emprise: [4.5, 35.5, 60, 14], holes: [[9.5, 43.5, 3.2], [59.5, 43.5, 3.2]], stl: 'stl/support-ligne-3-capteurs.stl', stlNom: 'les deux pièces du support',
+LIB.ligne3 = { cache: true, name: 'Support réglable + barrette 3 capteurs de ligne', cat: 'Modules Grove', w: 69, h: 49.5, face: 'dessous', bord: 35.5, emprise: [4.5, 35.5, 60, 14], holes: [[9.5, 43.5, 3.2], [59.5, 43.5, 3.2]], stl: 'stl/support-ligne-3-capteurs.stl', stlNom: 'les deux pièces du support',
   src: 'carte à 3 capteurs TCRT5000, 69 × 28 mm (à mesurer) ; support en deux pièces, 2 vis M3 à 50 mm sur le châssis ; se place à l\'avant, contre un bord droit', draw: ligne3SVG };
-LIB.ligne5 = { name: 'Barrette 5 capteurs de ligne (HW-871)', cat: 'Modules Grove', w: 97, h: 26, face: 'dessous', src: 'Funduino HW-871, 97 × 26 mm ; trous de fixation à mesurer avant de percer', draw: () => '<svg x="0" y="0" width="97" height="26" viewBox="28 7 97 26">' + DRAW.line5() + '</svg>' };
+LIB.ligne5 = { cache: true, name: 'Barrette 5 capteurs de ligne (HW-871)', cat: 'Modules Grove', w: 97, h: 26, face: 'dessous', src: 'Funduino HW-871, 97 × 26 mm ; trous de fixation à mesurer avant de percer', draw: () => '<svg x="0" y="0" width="97" height="26" viewBox="28 7 97 26">' + DRAW.line5() + '</svg>' };
 const AVEC_SUPPORT = { g_servo: 'supservo', g_cservo: 'supcservo' };
 const BANQUES = { libG: ['Cartes', 'Alimentation', 'Modules Grove'], libD: ['Motorisation'] }; // électronique à gauche, mécanique à droite
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
@@ -231,7 +231,7 @@ const TEMPLATES = {
   // (le dessus des supports reste libre pour les têtes de vis ; passage des fils entre les deux moteurs)
   suiveur: () => ({ name: 'suiveur-de-ligne', chassis: { shape: 'rrect', L: 160, W: 100, r: 6, t: 3 }, fix: true, slots: [],
     holes: [{ id: nid('h'), x: 26.5, y: 50, d: 10 }],
-    comps: [comp('supg16', 8, 0), comp('supg16', 8, 65, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 118, 25, 90), cale: 8.75 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90), comp('ligne3', 146, 15.5, 90)] }),
+    comps: [comp('supg16', 8, 0), comp('supg16', 8, 65, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 118, 25, 90), cale: 8.75 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90)] }),
   dragster: () => ({ name: 'dragster', chassis: { shape: 'rrect', L: 180, W: 100, r: 6, t: 3 }, fix: true, slots: [],
     holes: [{ id: nid('h'), x: 26.5, y: 50, d: 10 }],
     comps: [comp('supfit', 8, 0), comp('supfit', 8, 56, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 153, 25, 90), cale: 7 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90)] }),
