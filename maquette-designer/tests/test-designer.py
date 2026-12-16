@@ -172,6 +172,15 @@ with sync_playwright() as p:
         e0 = pg.evaluate(etat2); pg.click("#ret"); e1 = pg.evaluate(etat2); pg.keyboard.press("y"); pg.click('#selPanel [data-flanc="x"]'); e2 = pg.evaluate(etat2)
         ok = lambda a, b: all(abs(u - v) < .02 for u, v in zip(a, b))
         res["TT %d° : axe Y, axe X, roue" % rot] = [ok(e1, [-e0[0], e0[1], -e0[2], e0[3]]), ok(e2, [e0[0], -e0[1], e0[2], -e0[3]]), pg.evaluate(ecarts)]
+    # support imprimé de servomoteur : monté à partir du servomoteur seul sans le déplacer, trous percés, roue conservée, demi-tours
+    res["support servo : STL"] = stl_ok(page_path.parent / "stl/support-servo-9g.stl", 6)
+    for rot in [0, 90, 180, 270]:
+        pg.evaluate("MD_TEST.setTemplate('vide')"); i = pg.evaluate("r=>{const m=MD_TEST.addComp('g_cservo');Object.assign(m,{x:50,y:35,rot:r,face:'dessus'});const w=MD_TEST.addComp('wheel60'),t=MD_TEST.montage(w,m);Object.assign(w,{x:t.x,y:t.y,rot:t.rot});MD_TEST.select(m.id);return m.id}", rot)
+        pg.click("#selPanel [data-support]"); a = pg.evaluate(ecarts); t = pg.evaluate("MD_TEST.plate().fixHoles.map(f=>[f.x,f.y])"); ent = round(abs(t[0][0] - t[1][0]) + abs(t[0][1] - t[1][1]), 2)
+        pg.click("#ret"); pg.click('#selPanel [data-flanc="x"]'); res["support servo %d°" % rot] = [a, ent, pg.evaluate(ecarts), pg.evaluate("MD_TEST.state().comps[0].type")]
+    pg.evaluate("MD_TEST.setTemplate('vide')"); pg.evaluate("()=>{const a=(t,x,y,o)=>{const c=MD_TEST.addComp(t);Object.assign(c,{x,y},o);return c};const r=w=>{const m=MD_TEST.state().comps.slice(-2)[0],t=MD_TEST.montage(w,m);Object.assign(w,{x:t.x,y:t.y,rot:t.rot})};a('supcservo',20,0);r(a('wheel60',0,0));a('supcservo',20,72.3,{rot:180,mir:true});r(a('wheel60',0,0));const f=a('follew420',95,38,{rot:90});f.y=25;MD_TEST.select(null);}")
+    res["robot à deux supports servo"] = [pg.evaluate("MD_TEST.problems().map(p=>p.msg)"), pg.evaluate(ecarts), pg.evaluate("MD_TEST.plate().fixHoles.length")]
+    pg.locator(".planbox").screenshot(path=str(out / "md-servo.png")); pg.evaluate("MD_TEST.select(MD_TEST.state().comps[0].id)"); pg.locator("#selPanel").screenshot(path=str(out / "md-servo-fiche.png")); res["support servo : fiche"] = pg.locator("#selPanel").inner_text().replace("\n", " ")
     # zoom : boutons, molette, déplacement du fond, glisser précis en zoom, deux doigts
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); z = lambda: pg.locator("#zNiv").inner_text(); r = [z()]; pg.click("#zPlus"); pg.click("#zPlus"); r.append(z())
     bb = pg.locator("#plan").bounding_box(); cx, cy = bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2; k0 = pg.evaluate("MD_TEST.cadre()")

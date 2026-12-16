@@ -78,6 +78,26 @@ window.MODELES = [
     note: 'Axe de 4 mm : les roues pour axe de 3 mm ne se montent pas. Ne pas mettre de vis avant plus longues que 6 mm, elles toucheraient les engrenages.'
   },
   {
+    id: 'support-servo',
+    nom: 'Support pour servomoteur 9 g (FS90R, DF9GMS)',
+    categorie: 'Supports moteur',
+    etat: 'a-tester',
+    usage: 'Portique qui passe par-dessus le servomoteur couché. Les pattes du servomoteur se vissent sur la face avant du support, côté roue.',
+    stl: '../stl/support-servo-9g.stl',
+    apercu: 'apercus/support-servo.png',
+    fiche: [
+      ['Dimensions', '47,5 × 15 × 8 mm'],
+      ['Servomoteurs', 'FS90R (rotation continue), DF9GMS SER0006 (180°)'],
+      ['Ouverture', '23,8 × 12,8 mm'],
+      ['Sur le servomoteur', '2 vis M2 × 14 et 2 écrous M2, entraxe 28 mm'],
+      ['Sur le châssis', '2 vis M3 × 10 et 2 écrous M3 (châssis de 3 mm)'],
+      ['Perçages', '2 trous Ø 3,2 · entraxe 40 mm'],
+      ['Matière', '≈ 2 g en PETG plein'],
+      ['Impression', 'couché sur la face avant, comme dans le fichier, sans supports']
+    ],
+    note: 'Avant d\'imprimer, mesurer l\'entraxe des trous du servomoteur (28 mm prévus) et son corps (23,2 × 12,5 mm au maximum). Visser le servomoteur avant de monter la roue.'
+  },
+  {
     id: 'cale-dragster',
     nom: 'Cale de 7 mm pour roue folle W420 (dragster)',
     categorie: 'Cales de roue folle',

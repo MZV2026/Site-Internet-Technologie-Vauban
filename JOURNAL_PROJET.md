@@ -20,11 +20,10 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
 9. Rubrique **Tutoriels** : premier PDF en ligne (suiveur de ligne PID), autres tutoriels à ajouter.
 10. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; mesurer sur les pièces l'entraxe de la mBot N20 (15 mm ± 1) et le socle de la W420 (≈ 50 × 24 mm) avant de percer.
-11. **Modèles 3D à imprimer** : imprimer et essayer les trois supports moteur, la patte en T et les deux cales, puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
+11. **Modèles 3D à imprimer** : imprimer et essayer les quatre supports moteur (dont celui des servomoteurs), la patte en T et les deux cales, puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
 12. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support réglable en hauteur pour les barrettes de capteurs de ligne (barrette bleue 5 capteurs, barrette rouge Funduino 3 capteurs, Maker Line) : modèle 3D, fiche dans la galerie, composant dans l'outil ;
     - barrette 5 capteurs dans la bibliothèque de composants, puis capteurs placés dans le gabarit « Suiveur de ligne » ;
-    - support imprimé pour servomoteur couché (les trous des pattes sont horizontaux : pas de vissage direct sur la plaque) ;
 
 ## Règles de mise à jour
 
@@ -41,6 +40,12 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 16 décembre 2026 — Support imprimé pour servomoteurs (Claude)
+
+- **Demande de l'enseignant** : un support de servomoteur d'après son modèle SolidWorks (portique à deux pattes), dans la galerie et la bibliothèque.
+- **Pièce** `stl/support-servo-9g.stl` : 47,5 × 15 × 8 mm, ouverture 23,8 × 12,8 mm, trous Ø 2,4 à 28 mm (hauteur 6,15 mm), trous Ø 3,2 à 40 mm. Par rapport au modèle : pattes de 3 mm, élargies pour la tête de vis M3, coins chanfreinés pour imprimer sans supports. FS90R (versions 22,5 × 12,1 et 23,2 × 12,5 mm) et DF9GMS. **À imprimer et à essayer** ; entraxe de 28 mm repris des proportions du modèle, à mesurer.
+- **Galerie** : fiche, aperçu, vue 3D. **Bibliothèque** : « Support imprimé + servomoteur 180° » et « à rotation continue » ; bouton « Ajouter le support imprimé » sur un servomoteur déjà placé.
 
 ## 16 décembre 2026 — Maquette Designer : zoom, roues liées aux moteurs, demi-tour du moteur TT (Claude)
 

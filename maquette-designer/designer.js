@@ -135,11 +135,24 @@ Object.assign(LIB.g_servo, { w: 32.3, h: 27.7, axe: 6.05, arbre: 4.86, saillie: 
   src: 'DF9GMS (DFRobot SER0006), couché sur le flanc : épaisseur 12,5 mm ; pattes et axe repris du plan FS90R, à mesurer' });
 Object.assign(LIB.g_cservo, { w: 32.3, h: 27.7, face: 'dessous', axe: 6.05, arbre: 4.86, saillie: [3, 0], bouts: [[11, -2.5]], flanc: true, draw: mir => servoCoucheSVG('#26292d', '#0e1012', true, mir),
   src: 'FS90R (Feetech), couché sur le flanc : épaisseur 12,1 mm, axe à 6 mm de la plaque ; plan du fabricant' });
+// servomoteur couché dans son support imprimé : les pattes du servomoteur se vissent sur la face avant du portique
+function supServoSVG(cont, mir) {
+  let g = '<g transform="translate(7.6 0)">' + (cont ? servoCoucheSVG('#26292d', '#0e1012', true, mir) : servoCoucheSVG('#1e88e5', '#0d5aa7', false, mir)) + '</g>';
+  g += '<g fill="#2f7fc1" stroke="#1b5688" stroke-width="0.3"><path d="M7 11H1.5L0 12.5V17.5L1.5 19H7zM40.5 11H46L47.5 12.5V17.5L46 19H40.5z"/><rect x="6.75" y="11" width="34" height="8" fill-opacity="0.8"/></g>';
+  g += [9.75, 37.75].map(x => '<path d="M' + x + ' 7.2V20.6" stroke="#9aa2a8" stroke-width="1.4"/><rect x="' + (x - 1.8) + '" y="7" width="3.6" height="1.5" rx="0.5" fill="#9aa2a8" stroke="#5f676d" stroke-width="0.25"/>').join('');
+  g += [3.75, 43.75].map(x => '<circle cx="' + x + '" cy="15" r="1.6" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>').join('');
+  return g + '<text x="23.75" y="16.6"' + (mir ? ' transform="translate(47.5 0) scale(-1 1)"' : '') + ' font-size="4.6" font-weight="bold" fill="#fff" text-anchor="middle">' + (cont ? '↻ 360°' : '∠ 180°') + '</text>';
+}
+[['supservo', 'Support imprimé + servomoteur 180°', false, 'dessus', 'servomoteur DF9GMS (DFRobot SER0006) : pattes à mesurer'], ['supcservo', 'Support imprimé + servomoteur à rotation continue', true, 'dessous', 'servomoteur FS90R (Feetech)']].forEach(([k, name, cont, face, quoi]) => {
+  LIB[k] = { name, cat: 'Motorisation', w: 47.5, h: 27.7, face, axe: 6.05, dessus: 15, arbre: 4.86, saillie: [3, 0], bouts: [[18.6, -2.5]], flanc: true, stl: 'stl/support-servo-9g.stl', holes: [[3.75, 15, 3.2], [43.75, 15, 3.2]],
+    src: quoi + ' couché ; support 47,5 × 15 × 8 mm, 2 vis M3 à 40 mm sur le châssis, 2 vis M2 sur le servomoteur ; à valider par un essai', draw: mir => supServoSVG(cont, mir) };
+});
+const AVEC_SUPPORT = { g_servo: 'supservo', g_cservo: 'supcservo' };
 const BANQUES = { libG: ['Cartes', 'Alimentation', 'Modules Grove'], libD: ['Motorisation'] }; // électronique à gauche, mécanique à droite
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
 const FN = [['Lumière', ['g_light']], ['Température', ['g_temp']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']], ['Suivi de ligne', ['g_line']],
   ['Appui et contact', ['g_button']], ['Réglage et direction', ['g_pot', 'g_joy']], ['Signal lumineux', ['g_led']], ['Affichage', ['g_disp4']], ['Signal sonore', ['g_buzzer']], ['Commutation', ['g_relay']], ['Commande de moteurs', ['g_mdrv']],
-  ['Moteurs', ['tt', 'g_servo', 'g_cservo']], ['Moteurs avec support imprimé', ['supfit', 'supg16', 'supwt']], ['Roues', ['wheel28', 'wheel32', 'wheel42', 'wheel43', 'wheel60', 'wheel64', 'wheel', 'wheel80']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
+  ['Moteurs', ['tt', 'g_servo', 'g_cservo']], ['Moteurs avec support imprimé', ['supfit', 'supg16', 'supwt', 'supservo', 'supcservo']], ['Roues', ['wheel28', 'wheel32', 'wheel42', 'wheel43', 'wheel60', 'wheel64', 'wheel', 'wheel80']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
 const fnOf = k => FN.findIndex(([, l]) => l.includes(k));
 
 // ---------- état ----------
@@ -454,7 +467,7 @@ function panel(pbs) {
   if (!e) p.innerHTML = '<span class="sel-empty">Clique sur un élément du plan pour le modifier.</span>';
   else if (e.type) { const L = LIB[e.type], d = dims(e);
     p.innerHTML = '<div class="info"><strong>' + L.name + '</strong><br><small>' + L.src + '</small><br>Encombrement : ' + fmt(d.w) + ' × ' + fmt(d.h) + ' mm · ' + (e.face === 'dessous' ? 'sous le châssis' : 'sur le châssis') + supportInfo(e) + casterInfo(e) + '</div>' +
-      '<div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="1" data-edit="x" value="' + fmt(e.x).replace(',', '.') + '"></label><label class="f">Y (mm)<input type="number" step="1" data-edit="y" value="' + fmt(e.y).replace(',', '.') + '"></label></div>' + casterTools(e) + (L.flanc ? '<div class="btns"><button type="button" data-flanc="y">⇋ Retourner gauche-droite (axe Y)</button><button type="button" data-flanc="x">⇅ Retourner haut-bas (axe X)</button></div><p class="hint">' + (e.type === 'tt' ? 'La patte reste du côté opposé à la roue, vers l\'intérieur du châssis. ' : '') + 'La roue montée sur le moteur le suit.</p>' : ''); }
+      '<div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="1" data-edit="x" value="' + fmt(e.x).replace(',', '.') + '"></label><label class="f">Y (mm)<input type="number" step="1" data-edit="y" value="' + fmt(e.y).replace(',', '.') + '"></label></div>' + casterTools(e) + (AVEC_SUPPORT[e.type] ? '<div class="btns" style="margin-bottom:6px"><button type="button" data-support="1">Ajouter le support imprimé</button></div>' : '') + (L.flanc ? '<div class="btns"><button type="button" data-flanc="y">⇋ Retourner gauche-droite (axe Y)</button><button type="button" data-flanc="x">⇅ Retourner haut-bas (axe X)</button></div><p class="hint">' + (e.type === 'tt' ? 'La patte reste du côté opposé à la roue, vers l\'intérieur du châssis. ' : '') + 'La roue montée sur le moteur le suit.</p>' : ''); }
   else if (e.d !== undefined) p.innerHTML = '<div class="info"><strong>Perçage</strong></div><div class="row" style="margin-top:8px"><label class="f">Centre X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Centre Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row one"><label class="f">Diamètre (mm)<input type="number" min="1" max="60" step="0.1" data-edit="d" value="' + e.d + '"></label></div>';
   else p.innerHTML = '<div class="info"><strong>Découpe</strong></div><div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row"><label class="f">Longueur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="w" value="' + e.w + '"></label><label class="f">Largeur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="h" value="' + e.h + '"></label></div>';
   // vérifications et informations
@@ -641,6 +654,7 @@ new ResizeObserver(() => elevation()).observe($('plan'));
 $('selPanel').addEventListener('click', ev => {
   const b = ev.target.closest('button'), e = findSel(); if (!b || !e) return;
   if (b.dataset.flanc) retourner(b.dataset.flanc);
+  else if (b.dataset.support) { snapshot(); e.type = AVEC_SUPPORT[e.type]; if (e.rot % 180) e.y -= 7.6; else e.x -= 7.6; e.x = cent(e.x); e.y = cent(e.y); changed(); } // le servomoteur ne bouge pas
   else if (b.dataset.cale) { snapshot(); e.cale = +b.dataset.cale; changed(); }
   else if (b.dataset.calestl) download('cale-' + e.type.replace('folle', '') + '-' + String(e.cale).replace('.', '-') + 'mm.stl', caleSTL(e.type, e.cale), 'model/stl');
 });
