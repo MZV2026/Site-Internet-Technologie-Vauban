@@ -21,6 +21,11 @@ buzzer:{name:'Buzzer',ref:'107020000',kind:'D',w:20,h:20,dir:'out',cat:'Actionne
 relay:{name:'Relais',ref:'103020005',kind:'D',w:42,h:20,dir:'out',cat:'Actionneurs Grove'},
 servo:{name:'Servomoteur 180°',ref:'DF9GMS (DFRobot SER0006)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
 cservo:{name:'Servomoteur à rotation continue',ref:'FS90R (Feetech)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
+// servomoteurs standards (corps 41 × 20 mm, pattes 54 mm) : mêmes blocs que les petits servomoteurs
+servostd:{name:'Servomoteur standard 180°',ref:'MG946R (Cytron)',kind:'D',w:72,h:22,dir:'out',cat:'Actionneurs Grove',servo:true,blocksOf:'servo',noLib:true},
+cservostd:{name:'Servomoteur standard à rotation continue',ref:'FS5106R (Gotronic 25840)',kind:'D',w:72,h:22,dir:'out',cat:'Actionneurs Grove',servo:true,blocksOf:'cservo',noLib:true},
+// train avant directeur imprimé en 3D (maquette-designer/modeles) : un seul servomoteur commande les deux roues avant ; avant du robot vers le haut
+train:{name:'Train avant directeur',ref:'pièces imprimées + servomoteur 180°',kind:'D',w:180,h:114,plugY:105,dir:'out',cat:'Actionneurs Grove',servo:true,noLib:true,flat:true},
 // afficheur 4 digits (TM1637) : 42 × 24 × 14 mm (wiki Seeed), CLK = Dn (fil jaune), DIO = Dn+1 (fil blanc)
 disp4:{name:'Afficheur 4 digits',ref:'104030003',kind:'D',w:42,h:24,dir:'out',cat:'Actionneurs Grove',pins:2,noPinMode:true,flat:true},  // flat : toujours affiché à l'horizontale (lisible), câble par la gauche
 // commande I2C de 2 moteurs CC (TB6612FNG) : 60 × 40 mm (Gotronic), adresse I2C 0x14
@@ -45,6 +50,32 @@ let g='<rect x="1.6" y="2.5" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[-3
 if(cont)g+='<circle cx="35" cy="7" r="5.4" fill="#eceff1" stroke="#90a4ae" stroke-width="0.4"/><circle cx="35" cy="7" r="1.3" fill="#90a4ae"/><path d="M31.6 4.4A4.3 4.3 0 1 1 30.8 8.2" fill="none" stroke="#f57c00" stroke-width="0.8"/><path d="M29.7 7.2l1.1 1.6 1.5-1.2" fill="none" stroke="#f57c00" stroke-width="0.7"/><text x="25" y="8" font-size="2.6" fill="#f57c00" text-anchor="middle" font-weight="700">360°</text>';
 else g+='<path d="M29 7A6 6 0 0 1 41 7" fill="none" stroke="#fff" stroke-width="0.35" stroke-dasharray="0.6 0.8"/><rect x="34.2" y="0.6" width="1.6" height="7" rx="0.8" fill="#f5f5f5" stroke="#9e9e9e" stroke-width="0.3"/><circle cx="35" cy="7" r="1.8" fill="#f5f5f5" stroke="#9e9e9e" stroke-width="0.3"/><text x="25" y="8" font-size="2.6" fill="#fff" text-anchor="middle" font-weight="700">180°</text>';
 return g;}
+// servomoteur standard vu de dessus : prise et cordon à gauche, corps 40,7 × 20 mm, axe à 10 mm du bord droit
+function servoStdDessusSVG(cont){const st='stroke="#0e1012" stroke-width="0.4"';
+let g='<rect x="1.6" y="6.5" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(11+d)+'" r="0.45" fill="#e0a11b"/>').join('')+'<path d="M5.6 10.2H18" stroke="#f0a020" stroke-width="0.7"/><path d="M5.6 11H18" stroke="#c62828" stroke-width="0.7"/><path d="M5.6 11.8H18" stroke="#6d4c2f" stroke-width="0.7"/>';
+g+='<rect x="16" y="1.4" width="54" height="19.2" rx="1" fill="#26292d" '+st+'/>'+[[18.4,6],[18.4,16],[67.6,6],[67.6,16]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.7" fill="#fff"/>').join('')+'<rect x="22.7" y="1" width="40.7" height="20" rx="1.2" fill="#33383e" '+st+'/>';
+if(cont)g+='<circle cx="53.2" cy="11" r="8.6" fill="#eceff1" stroke="#90a4ae" stroke-width="0.4"/><circle cx="53.2" cy="11" r="1.8" fill="#90a4ae"/><path d="M47.8 7.2A6.6 6.6 0 1 1 46.8 12.8" fill="none" stroke="#f57c00" stroke-width="1"/><path d="M45.3 11.4l1.5 2.3 2.2-1.7" fill="none" stroke="#f57c00" stroke-width="0.9"/>';
+else g+='<circle cx="53.2" cy="11" r="6" fill="#d8b04a" stroke="#8d6b1f" stroke-width="0.4"/><path d="M50.2 11L51.4 1.6a1.8 1.8 0 0 1 3.6 0L56.2 11a3 3 0 0 1-6 0z" fill="#f5f5f5" stroke="#777" stroke-width="0.35"/><circle cx="53.2" cy="11" r="1.6" fill="#9aa2a8"/>';
+return g+'<text x="34" y="10" font-size="4.6" fill="'+(cont?'#f57c00':'#fff')+'" text-anchor="middle" font-weight="700">'+(cont?'360°':'180°')+'</text><text x="34" y="15.4" font-size="3" fill="#cfd6db" text-anchor="middle">'+(cont?'FS5106R':'MG946R')+'</text>';}
+// train avant directeur imprimé, vu de dessus, avant du robot vers le haut du dessin (176 × 100 mm avec le MG946R, 176 × 83 mm avec le DF9GMS)
+// repère : pivots à x = 88 ± 55, y = 35 ; couleurs du schéma de l'enseignant : platine verte, porte-fusées bleus, barre rouge, bras blanc
+function trainAvantSVG(std) {
+  const X = 88, Y = 35, pt2 = l => 'M' + l.map(([x, y]) => (X + x) + ' ' + (Y - y)).join('L') + 'Z', b = (x0, x1, y0, y1, rx, f, st, o) => '<rect x="' + (X + x0) + '" y="' + (Y - y1) + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '" rx="' + rx + '" fill="' + f + '" stroke="' + st + '" stroke-width="0.4"' + (o || '') + '/>', c = (x, y, q, f, st) => '<circle cx="' + (X + x) + '" cy="' + (Y - y) + '" r="' + q + '" fill="' + f + '" stroke="' + (st || 'none') + '" stroke-width="0.35"/>';
+  const fin = std ? -65 : -48, ys = std ? 0 : 6, a = std ? 20 : 14, vis = std ? [-47, -59] : [-30, -42], G2 = std ? -32 : -27; let g = '';
+  [-1, 1].forEach(k => { const q = (u, v) => (k > 0 ? [u, v] : [-v, -u]), w = q(72, 83), m = q(83, 87.8), n = q(68, 72), f = q(50, 68);
+    g += b(...m, -3.5, 3.5, 0.6, '#b0b8be', '#6f777e') + b(...n, -2.2, 2.2, 0.3, '#b0b8be', '#6f777e') + b(...w, -34, 34, 2, '#2a2d31', '#16181a');
+    for (let y = -30; y < 33; y += 4.5) g += '<path d="M' + (X + w[0] + 1) + ' ' + (Y - y) + 'h9" stroke="#4a5056" stroke-width="1"/>';
+    g += b(...f, -7, 7, 1.5, '#2d69d7', '#173f8a') + b(k * 55 - 5, k * 55 + 5, 0, 25, 5, '#2d69d7', '#173f8a'); });
+  const front = std ? 20.5 : 19.8;
+  g += '<path fill="#2f8f3d" stroke="#1d5c27" stroke-width="0.4" d="' + pt2([[-22, fin], [22, fin], [22, G2 - 1], [46, -12], [55, -8.5], [63, -3], [63, 3], [55, 8.5], [47, 2], [22, 2], [22, 5], [15, front], [-15, front], [-22, 5], [-22, 2], [-47, 2], [-55, 8.5], [-63, 3], [-63, -3], [-55, -8.5], [-46, -12], [-22, G2 - 1]]) + '"/>';
+  g += std ? b(-9.9, 9.9, -30.5, 10.2, 1, '#26292d', '#0e1012') + c(0, 0, 6, '#d8b04a', '#8d6b1f') : b(-6.1, 6.1, ys - 16.4, ys + 6.1, 0.8, '#1e88e5', '#0d5aa7');
+  g += '<text x="' + X + '" y="' + (std ? Y + 23 : Y + 8) + '" font-size="' + (std ? 4.4 : 2.9) + '" font-weight="bold" fill="#fff" text-anchor="middle">' + (std ? 'MG946R' : 'DF9GMS') + '</text>';
+  g += b(-60, 60, 15, 25, 5, '#d8322c', '#8e1b17') + '<path d="M' + X + ' ' + (Y - 17.4) + 'v-5.2" stroke="#5e0f0c" stroke-width="2.4" stroke-linecap="round"/>';
+  g += '<path d="M' + (X - 3.4) + ' ' + (Y - ys) + 'L' + (X - 2) + ' ' + (Y - ys - a) + 'a2 2 0 0 1 4 0L' + (X + 3.4) + ' ' + (Y - ys) + 'a3.4 3.4 0 0 1 -6.8 0z" fill="#fff" stroke="#777" stroke-width="0.35"/>' + c(0, ys, 1.7, '#9aa2a8', '#5f676d') + c(0, ys + a, 1.4, '#9aa2a8', '#5f676d');
+  [-55, 55].forEach(x => { g += c(x, 0, 2.6, '#12401b', '#0b2a11') + c(x, 20, 2.6, '#7c1713', '#4d0c0a'); });
+  vis.forEach(y => [-16, 16].forEach(x => { g += c(x, y, 1.6, '#fff', '#1d5c27'); }));
+  return g;
+}
 // dessins des modules, vue de dessus, à l'échelle (1 unité = 1 mm), style des planches validées
 function pcb(w,h){const bg='#ffffff';return '<rect width="'+w+'" height="'+h+'" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/><circle cx="'+w/2+'" cy="2.3" r="1.1" fill="'+bg+'"/><circle cx="'+w/2+'" cy="'+(h-2.3)+'" r="1.1" fill="'+bg+'"/><circle cx="0" cy="'+h/2+'" r="1.6" fill="'+bg+'"/><circle cx="'+w+'" cy="'+h/2+'" r="1.6" fill="'+bg+'"/>';}
 function plugV(h){return '<rect x="1.6" y="'+(h/2-4.5)+'" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(h/2+d)+'" r="0.45" fill="#e0a11b"/>').join('');}
@@ -83,6 +114,12 @@ buzzer:()=>pcb(20,20)+plugV(20)+'<circle cx="13.2" cy="10" r="5.8" fill="#1f2226
 relay:()=>pcb(40,20)+plugV(20)+'<rect x="8.6" y="2.25" width="19" height="15.5" rx="0.8" fill="#2a6fdb" stroke="#123d82" stroke-width="0.4"/><text x="18.1" y="9.6" font-size="2.6" fill="#e8f0ff" text-anchor="middle" font-weight="700">RELAIS</text><text x="18.1" y="13.2" font-size="2.1" fill="#e8f0ff" text-anchor="middle">10 A</text><circle cx="7" cy="17.6" r="0.9" fill="#e53935"/><rect x="32" y="3.5" width="10" height="13" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[6.8,13.2].map(y=>'<circle cx="36.6" cy="'+y+'" r="2.1" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M35.2 '+y+'h2.8" stroke="#5f666c" stroke-width="0.5"/>').join(''),
 servo:()=>servoSVG('#1e88e5','#0d5aa7',false,22,12.5),
 cservo:()=>servoSVG('#26292d','#0e1012',true,23,12),
+servostd:()=>servoStdDessusSVG(false),
+cservostd:()=>servoStdDessusSVG(true),
+// cordon du servomoteur : du dessous de la platine jusqu'à la prise, en bas à gauche
+train:()=>{let g='<rect x="1.6" y="100.5" width="4" height="9" rx="0.4" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(105+d)+'" r="0.45" fill="#e0a11b"/>').join('');
+[['#f0a020',-0.9],['#c62828',0],['#6d4c2f',0.9]].forEach(([c,d])=>{g+='<path d="M5.6 '+(105+d)+'H'+(88-d)+'Q'+(92-d)+' '+(105+d)+' '+(92-d)+' '+(101-d)+'V40" fill="none" stroke="'+c+'" stroke-width="0.9"/>';});
+return g+'<g transform="translate(4 2)">'+trainAvantSVG(false)+'</g>';},
 disp4:()=>{let g=pcb(42,24)+plugV(24)+'<rect x="9" y="3.2" width="30.5" height="17.6" rx="0.8" fill="#151515" stroke="#000" stroke-width="0.4"/>';
 // 4 chiffres 7 segments (allumés : 12:34), segments éteints en rouge sombre
 const SEG={a:[0.6,0,3.3,0.8],b:[3.9,0.6,0.8,4.2],c:[3.9,5.6,0.8,4.2],d:[0.6,9.4,3.3,0.8],e:[-0.2,5.6,0.8,4.2],f:[-0.2,0.6,0.8,4.2],g:[0.6,4.7,3.3,0.8]};

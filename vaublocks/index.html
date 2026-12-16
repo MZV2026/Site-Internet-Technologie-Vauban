@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261216c"></script>
+<script src="grove-modules.js?v=20261216d"></script>
 <script src="vaublocks-scene.js?v=20261215a"></script>
 <script src="vaublocks-pont.js?v=20261215a"></script>
 <style>
@@ -128,6 +128,7 @@ body.mode-scene.scene-carte .config-wide.only-carte{display:block!important}body
 <div class="tip only-scene t-capt"><span class="tip-ico" aria-hidden="true">🕹️</span><div><b>Piloter un lutin avec la carte</b><ol class="tip-steps"><li>Coche <kbd>🔌 Avec la carte</kbd> (Maquette, par exemple la manette joystick, ou Libre), puis branche les modules sur le schéma.</li><li>Les blocs <strong>Capteurs Grove</strong> (bleus) apparaissent : « position X de Joystick », « Bouton est appuyé »…</li><li>Sans carte, essaie avec le <strong>pupitre virtuel</strong> sous la scène. Avec la carte : <kbd>🔌 Connecter la carte</kbd> (Chrome ou Edge).</li></ol><p class="tip-small">Avant la première connexion, téléverser une fois sur la carte le <a href="pont/vaublocks_pont.ino" download>programme pont VAUBLOCKS</a> avec l’IDE Arduino (aucune bibliothèque à installer).</p></div></div>
 <div class="tip only-scene t-steps"><span class="tip-ico" aria-hidden="true">🎭</span><div><b>Mode Scène</b><p>Comme dans Scratch : chaque lutin a ses propres scripts. Clique sur un lutin (sous la scène) pour voir et modifier les siens.</p><ol class="tip-steps"><li>Commence un script par un bloc <strong>Événements</strong> (par exemple « quand 🚩 est cliqué »).</li><li>Clique sur <kbd>🚩 Drapeau vert</kbd> pour tout lancer, sur <kbd>⏹ Stop</kbd> pour tout arrêter.</li><li>Un clic sur un groupe de blocs le lance tout seul.</li></ol><p class="tip-small">Sur la scène, x va de -240 à 240 et y de -180 à 180 (centre : 0, 0). Pense à <kbd>💾 Enregistrer</kbd> ton projet.</p></div></div>
 <div class="tip only-carte t-steps"><span class="tip-ico" aria-hidden="true">🏁</span><div><b>Exemple : robot suiveur de ligne</b><p>Montage et programme complets avec un correcteur PD : barrette 5 capteurs, contrôleur de 2 moteurs et bouton de départ.</p><button type="button" id="exPID">Ouvrir l'exemple</button><p class="tip-small">Règle ensuite <strong>Vbase</strong>, <strong>Kp</strong> et <strong>Kd</strong> sur la piste.</p></div></div>
+<div class="tip only-carte t-steps"><span class="tip-ico" aria-hidden="true">🏎️</span><div><b>Exemple : train avant directeur</b><p>Le joystick braque les deux roues avant, comme sur une voiture radiocommandée.</p><button type="button" id="exDir">Ouvrir l'exemple</button><p class="tip-small"><a href="../maquette-designer/modeles/#train-avant-df9gms">Pièces à imprimer et notice</a>. Les servomoteurs standards (MG946R, FS5106R) demandent leur propre alimentation de 5 à 6 V, avec la masse reliée à la carte.</p></div></div>
 <div class="tip only-carte t-steps"><span class="tip-ico" aria-hidden="true">🚀</span><div><b>Tester mon programme</b><ol class="tip-steps"><li>Clique sur <kbd>Générer le code</kbd>.</li><li><kbd>Copier</kbd> ou <kbd>Télécharger .ino</kbd>.</li><li>Ouvre le logiciel <strong>Arduino IDE</strong>, colle le code et téléverse-le sur la carte.</li></ol></div></div>
 <div class="tip only-carte t-capt"><span class="tip-ico" aria-hidden="true">📏</span><div><b>Des nombres de 0 à 1023</b><p>Le capteur de luminosité et le potentiomètre donnent un nombre entre <strong>0</strong> et <strong>1023</strong>. Ce ne sont ni des lux, ni des degrés : à toi de mesurer pour savoir ce que « sombre » veut dire !</p></div></div>
 <div class="tip only-carte t-capt"><span class="tip-ico" aria-hidden="true">🌡️</span><div><b>La température en °C</b><p>Le capteur de température donne directement des degrés Celsius (formule du fabricant).</p></div></div>
@@ -178,7 +179,7 @@ const CATALOGUE=[
 ['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur suiveur de ligne','line'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Capteur IR réfléchissant'],['Capteur température/humidité DHT11'],['Capteur humidité du sol (résistif)'],['Capteur humidité du sol (capacitif)'],['Capteur de niveau d’eau']]],
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur'],['Microrupteur'],['Touche tactile'],['Joystick','joy']]],
 ['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD'],['Afficheur 4 digits','disp4']]],
-['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
+['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Servomoteur standard 180° (MG946R)','servostd'],['Servomoteur standard à rotation continue (FS5106R)','cservostd'],['Train avant directeur','train'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
 ['communication / identification',[['Lecteur RFID 125 kHz','rfid'],['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
 ];
 // chaque famille est rangée par fonction (ordre des groupes = ordre d'affichage) ; dans un groupe, ordre alphabétique
@@ -188,12 +189,13 @@ const FONCTIONS=[
 ['Suivi de ligne',['Capteur suiveur de ligne','Barrette suiveuse 3 capteurs','Barrette suiveuse 5 capteurs']],['Eau et sol',['Capteur humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de niveau d’eau']],
 ['Appui et contact',['Bouton','Interrupteur','Microrupteur','Touche tactile']],['Réglage et direction',['Potentiomètre','Joystick']],
 ['Signal lumineux',['DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD','Afficheur 4 digits']],
-['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Contrôleur de 2 moteurs (I²C)','Contrôleur + 2 moteurs TT','Contrôleur + 2 motoréducteurs FIT0564','Contrôleur + 2 motoréducteurs WT751']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
+['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Servomoteur standard 180° (MG946R)','Servomoteur standard à rotation continue (FS5106R)','Train avant directeur','Contrôleur de 2 moteurs (I²C)','Contrôleur + 2 moteurs TT','Contrôleur + 2 motoréducteurs FIT0564','Contrôleur + 2 motoréducteurs WT751']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
 ['Identification (RFID)',['Lecteur RFID 125 kHz']],['Sans fil (radio)',['Module Bluetooth']],['Infrarouge',['Émetteur infrarouge','Récepteur infrarouge']]];
 function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?FONCTIONS.indexOf(f):-1;}
 // mode maquettes : liste définitive à fournir par l'enseignant
 const MAQUETTES=[{id:'suiveur3',name:'Suiveur de ligne : barrette 3 capteurs + 2 moteurs + bouton de départ',carteSeule:true,items:[['line3'],['mdrvm'],['button']]},
 {id:'suiveur5',name:'Suiveur de ligne : barrette 5 capteurs + 2 moteurs + bouton de départ',carteSeule:true,items:[['line5'],['mdrvm'],['button']]},
+{id:'direction',name:'Train avant directeur : servomoteur + joystick',carteSeule:true,items:[['train'],['joy']]},
 {id:'abribus',name:'Abribus (exemple, liste à confirmer)',items:[['led'],['led'],['pir'],['light'],[null,'Écran LCD']]},
 {id:'manette',name:'Manette joystick (4e · Mission Labyrinthe)',items:[['joy'],['button']],
  // support découpé de la manette (vue de dessus, mm, repère du shield) : contour, trous de fixation et fentes des supports
@@ -250,6 +252,7 @@ led:[['vb_led_on','allumer','stmt','Allume la DEL.'],['vb_led_off','éteindre','
 buzzer:[['vb_buzzer_on','faire sonner','stmt','Fait sonner le buzzer (buzzer actif : un son fixe).'],['vb_buzzer_off','arrêter le son de','stmt','Arrête le buzzer.']],
 relay:[['vb_relay_on','activer','stmt','Ferme le contact du relais (le voyant s’allume).'],['vb_relay_off','désactiver','stmt','Ouvre le contact du relais.']],
 servo:[['vb_servo_angle','∠ orienter','stmt','Place le bras du servomoteur à un angle compris entre 0 et 180°.',{input:'ANGLE',label:'à',suffix:'°',shadow:90}]],
+train:[['vb_train_turn','↔ tourner les roues de','stmt','Braque les deux roues avant. L\'angle est celui du servomoteur, limité à 30° pour ne pas forcer : avec le DF9GMS les roues tournent d\'environ 20° au maximum, avec le MG946R de 30°. Un nombre négatif braque de l\'autre côté. Si les roues partent du mauvais côté, échange droite et gauche.',{dir:[['à droite','R'],['à gauche','L']],input:'ANGLE',label:'de',suffix:'°',shadow:20}],['vb_train_mid','↔ mettre tout droit','stmt','Remet les roues avant droites (servomoteur au milieu : 90°).']],
 cservo:[['vb_cservo_run','↻ faire tourner','stmt','Fait tourner le servomoteur sans arrêt, dans le sens choisi, à la vitesse choisie (0 à 100 %).',{dir:true,input:'SPEED',label:'à',suffix:'% de vitesse',shadow:50}],['vb_cservo_stop','↻ arrêter','stmt','Arrête la rotation du servomoteur.']],
 disp4:[['vb_disp_num','🔢 afficher sur','stmt','Affiche un nombre entier de 0 à 9999 (les nombres à virgule sont tronqués).',{input:'NUM',label:'le nombre',suffix:'',shadow:1234}],
 ['vb_disp_pos','🔢 afficher sur','stmt','Affiche un nombre seulement sur les chiffres choisis, sans toucher aux autres. À gauche ou à droite : de 0 à 99 (pratique pour un tableau de score, une équipe de chaque côté) ; un seul chiffre : de 0 à 9. Les chiffres sont numérotés de 1 à 4 de gauche à droite.',{pos:[['à gauche (chiffres 1-2)','L'],['à droite (chiffres 3-4)','R'],['sur le chiffre 1','1'],['sur le chiffre 2','2'],['sur le chiffre 3','3'],['sur le chiffre 4','4']],input:'NUM',label:'le nombre',suffix:'',shadow:0}],
@@ -389,6 +392,10 @@ return chans.map(c=>ind+'moteurs.dcMotorRun('+c+', '+sp+');\n').join('');}
 return chans.map(c=>ind+'moteurs.'+(b.type==='vb_motor_stop'?'dcMotorStop':'dcMotorBrake')+'('+c+');\n').join('');}
 if(b.type==='vb_servo_angle'){const i=pinOf(b);if(!i)return ind+'// servomoteur non branché\n';const v=valCode(stmt(b,'ANGLE'));
 return ind+'servo_'+digitalPin(i.port)+'.write('+(isNum(v)?Math.min(180,Math.max(0,Math.round(+v))):'constrain('+v+', 0, 180)')+');\n';}
+if(b.type==='vb_train_mid'){const i=pinOf(b);return i?ind+'direction_'+digitalPin(i.port)+'.write(90);  // roues droites\n':ind+'// train avant non branché\n';}
+if(b.type==='vb_train_turn'){const i=pinOf(b);if(!i)return ind+'// train avant non branché\n';const v=valCode(stmt(b,'ANGLE')),g=b.getFieldValue('DIR')==='L';
+// 90 = tout droit ; plus petit = à droite, plus grand = à gauche (servomoteur vu de dessus) ; course limitée à 30° de chaque côté
+return ind+'direction_'+digitalPin(i.port)+'.write('+(isNum(v)?String(90+(g?1:-1)*Math.min(30,Math.max(-30,Math.round(+v)))):'90 '+(g?'+':'-')+' constrain('+v+', -30, 30)')+');\n';}
 if(b.type==='vb_cservo_run'){const i=pinOf(b);if(!i)return ind+'// servomoteur non branché\n';const v=valCode(stmt(b,'SPEED')),cw=b.getFieldValue('DIR')!=='CCW';
 // 90 = arrêt ; vers 0 = sens horaire, vers 180 = sens anti-horaire (vitesse croissante en s'éloignant de 90)
 const w=isNum(v)?String(cw?90-Math.round(Math.min(100,Math.max(0,+v))*0.9):90+Math.round(Math.min(100,Math.max(0,+v))*0.9)):'map(constrain('+v+', 0, 100), 0, 100, 90, '+(cw?'0':'180')+')';
@@ -446,7 +453,7 @@ if(needs.serial)init='  Serial.begin(9600);  // moniteur série\n'+init;
 const drivers=plugged.filter(i=>blocksTypeOf(i.type)==='mdrv'&&needs[i.uid]);
 if(drivers.length){head+='#include <Wire.h>\n#include "Grove_Motor_Driver_TB6612FNG.h"  // bibliothèque Seeed Grove Motor Driver TB6612FNG à installer\n';glob+='MotorDriver moteurs;  // '+drivers[0].label+' (adresse I2C 0x14) ; moteurs alimentés par le bornier Power In (2,5 à 12 V)\n';init+='  Wire.begin();\n  moteurs.init();\n';}
 const servos=plugged.filter(i=>TYPES[i.type].servo&&needs[i.uid]);
-if(servos.length){head+='#include <Servo.h>  // bibliothèque Servo (fournie avec l\'IDE Arduino)\n';servos.forEach(i=>{const n=(i.type==='servo'?'servo_':'rotation_')+digitalPin(i.port);glob+='Servo '+n+';  // '+i.label+'\n';init+='  '+n+'.attach('+digitalPin(i.port)+');  // '+i.label+'\n';});}
+if(servos.length){head+='#include <Servo.h>  // bibliothèque Servo (fournie avec l\'IDE Arduino)\n';servos.forEach(i=>{const k=blocksTypeOf(i.type),n=({servo:'servo_',train:'direction_'}[k]||'rotation_')+digitalPin(i.port);glob+='Servo '+n+';  // '+i.label+'\n';init+='  '+n+'.attach('+digitalPin(i.port)+');  // '+i.label+'\n';if(k==='train')init+='  '+n+'.write(90);  // roues droites au démarrage\n';});}
 const vars=Object.values(varInfo).filter(v=>v.used);
 if(vars.length){glob+='// variables\n';vars.forEach(v=>{const t=v.kinds.has('float')?'float':v.kinds.has('long')?'unsigned long':v.kinds.size===1&&v.kinds.has('bool')?'bool':v.kinds.size?'int':'int';glob+=t+' '+v.c+' = '+(t==='bool'?'false':'0')+';'+(v.c!==v.name?'  // « '+v.name+' »':'')+'\n';if(!v.set)warn('La variable « '+v.name+' » est utilisée mais ne reçoit jamais de valeur : elle vaut 0.');});}
 if(needs.timer)glob+='unsigned long chronoDebut = 0;  // départ du chronomètre (en millisecondes)\n';
@@ -827,8 +834,8 @@ function projLoad(d,name){if(!d||d.app!=='VAUBLOCKS'||!Array.isArray(d.modules))
  $('status').textContent='Programme ouvert : '+(name||'');}
 $('projSave').addEventListener('click',projSave);
 $('projOpen').addEventListener('click',()=>{const hasBlocks=ws.getAllBlocks&&ws.getAllBlocks(false).length;if((hasBlocks||INSTS.length)&&!confirm('Ouvrir un programme remplacera le montage et le programme actuels. Continuer ?'))return;$('projFile').value='';$('projFile').click();});
-$('exPID').addEventListener('click',()=>{const hasBlocks=ws.getAllBlocks&&ws.getAllBlocks(false).length;if((hasBlocks||INSTS.length)&&!confirm('Ouvrir l’exemple remplacera le montage et le programme actuels. Continuer ?'))return;
- fetch('exemples/suiveur-pid.vaublocks?v=20261215b').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{projLoad(d,'suiveur-pid.vaublocks');$('montage').scrollIntoView({behavior:'smooth',block:'center'});}).catch(()=>alert('L’exemple n’a pas pu être chargé : vérifie la connexion Internet.'));});
+[['exPID','suiveur-pid.vaublocks','20261215b'],['exDir','direction-joystick.vaublocks','20261216a']].forEach(([id,f,ver])=>$(id).addEventListener('click',()=>{const hasBlocks=ws.getAllBlocks&&ws.getAllBlocks(false).length;if((hasBlocks||INSTS.length)&&!confirm('Ouvrir l’exemple remplacera le montage et le programme actuels. Continuer ?'))return;
+ fetch('exemples/'+f+'?v='+ver).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{projLoad(d,f);$('montage').scrollIntoView({behavior:'smooth',block:'center'});}).catch(()=>alert('L’exemple n’a pas pu être chargé : vérifie la connexion Internet.'));}));
 $('projFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{try{projLoad(JSON.parse(t),f.name);}catch(err){alert('Ce fichier n’est pas un programme VAUBLOCKS valide.');}});});
 window.VB_TEST={insts:()=>INSTS,refreshAll,addInst,projData,projLoad,setBoard,board:()=>board,conn:()=>CONN,famOf:t=>CATALOGUE.findIndex(([f,items])=>items.some(x=>x[1]===t))};  // accès pour les tests automatiques
 // --- fin câblage graphique ---

@@ -69,6 +69,14 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 # Journal — du plus récent au plus ancien
 
+## 16 décembre 2026 — Servomoteurs standards et train avant directeur
+
+- Types `servostd` (MG946R, blocs de `servo`) et `cservostd` (FS5106R, blocs de `cservo`).
+- Type `train` : train avant directeur, un seul servomoteur ; blocs « tourner les roues de … à droite / à gauche de … ° » (limité à 30°) et « mettre tout droit ». Code : `Servo direction_N`, 90 = tout droit. Sens à vérifier sur le matériel.
+- Maquette « Train avant directeur : servomoteur + joystick » et exemple `exemples/direction-joystick.vaublocks` (milieu du joystick pris à 450, à ajuster). Pas encore utilisable en mode Scène.
+- Encadré : alimentation séparée de 5 à 6 V pour les servomoteurs standards.
+- Tests : 38 cas du générateur. Rien n'a été essayé sur une carte.
+
 ## 16 décembre 2026 — Maquettes « suiveur de ligne » et moteurs à l'horizontale
 
 - **Demande de l'enseignant** : deux maquettes, suiveur de ligne 3 capteurs et 5 capteurs, avec commande de 2 moteurs ; ensemble contrôleur + moteurs à l'horizontale.

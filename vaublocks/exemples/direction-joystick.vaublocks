@@ -1,0 +1,112 @@
+{
+ "app": "VAUBLOCKS",
+ "format": 1,
+ "date": "2026-12-16T16:00:00.000Z",
+ "carte": "uno",
+ "mode": "maquette",
+ "maquette": "direction",
+ "modules": [
+  {
+   "uid": "m1",
+   "type": "train",
+   "port": "D3"
+  },
+  {
+   "uid": "m2",
+   "type": "joy",
+   "port": "A0"
+  }
+ ],
+ "blocs": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "vb_setup",
+     "x": 40,
+     "y": 40,
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "vb_train_mid",
+        "fields": {
+         "INST": "m1"
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "vb_loop",
+     "x": 40,
+     "y": 200,
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "vb_train_turn",
+        "fields": {
+         "INST": "m1",
+         "DIR": "R"
+        },
+        "inputs": {
+         "ANGLE": {
+          "block": {
+           "type": "math_arithmetic",
+           "fields": {
+            "OP": "DIVIDE"
+           },
+           "inputs": {
+            "A": {
+             "block": {
+              "type": "math_arithmetic",
+              "fields": {
+               "OP": "MINUS"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "vb_joy_x",
+                 "fields": {
+                  "INST": "m2"
+                 }
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 450
+                 }
+                }
+               }
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 8
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "vb_delay",
+          "fields": {
+           "MS": 20
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

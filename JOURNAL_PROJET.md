@@ -18,10 +18,11 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 6. **Organisation du site** (à décider) : tuile « Robotique et projets » (rubrique à créer ou à fusionner avec « Mes séquences en cours ») ; menu du haut (« Ressources », « À propos ») ; pages Ariane, ébullition et musée à ranger dans un dossier par activité, avec redirection.
 7. **Systèmes intelligents** : fiches des autres modules Grove (potentiomètre, joystick, PIR miniature, RFID…), page Actionneurs à compléter avec le matériel de la classe, illustrations à l'échelle.
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
-9. Rubrique **Tutoriels** : premier PDF en ligne (suiveur de ligne PID), autres tutoriels à ajouter.
+9. Rubrique **Tutoriels** : diaporama du suiveur de ligne PID, autres tutoriels à ajouter.
 10. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; mesurer sur les pièces l'entraxe de la mBot N20 (15 mm ± 1) et le socle de la W420 (≈ 50 × 24 mm) avant de percer.
 11. **Modèles 3D à imprimer** : imprimer et essayer les quatre supports moteur (dont celui des servomoteurs), la patte en T et les deux cales, puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
 12. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
+    - support imprimé pour servomoteur standard (FS5106R, MG946R) ; premier essai d'impression du train avant directeur ;
     - support réglable pour la barrette bleue 5 capteurs et la Maker Line (attend l'entraxe et le diamètre des trous ; fait pour la barrette 3 capteurs) ;
 
 ## Règles de mise à jour
@@ -39,6 +40,16 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 16 décembre 2026 — Train avant directeur, servomoteurs standards, diaporama PID (Claude)
+
+- **Tutoriels** : le PDF du correcteur PID est remplacé dans la rubrique par un diaporama de 14 diapositives (`tutoriels/electronique-robotique/suiveur-de-ligne-pid/`), avec deux simulations (effet de P, effet de D). Créé à partir du PDF, aucun diaporama existant n'ayant été retrouvé. Le PDF reste dans le dépôt, sans lien.
+- **Maquette Designer** : servomoteurs MG946R (180°) et FS5106R (rotation continue) couchés sur le flanc ; roues Ø 70 × 11 (Gotronic 25857) et SRVT01N Ø 69 × 7,62 (Gotronic 28029), pour axe cannelé 25 dents. Cotes du corps : fiches fabricant ; position de l'axe et pattes : **à mesurer**.
+- **Train avant directeur** (d'après le schéma de l'enseignant) : platine en T, 2 porte-fusées, barre d'accouplement, 2 roues libres Ø 66 (68 avec élastique). Deux versions : DF9GMS et MG946R (`stl/train-avant-*.stl`). Le palonnier d'origine sert de bras ; un trou allongé dans la barre absorbe l'écart de longueur. Pivots à ± 55 mm, bras de 20 mm, braquage 30°, 45 mm sous le châssis, donc à plat avec des FS5106R sous la plaque et des roues Ø 70.
+- Contrôles par calcul : maillages fermés, aucune collision entre pièces, servomoteur, vis, roues et châssis de 100 mm jusqu'à 30° de chaque côté. **Jamais imprimé.**
+- Galerie 3D : deux fiches (catégorie Direction) et notice `modeles/assemblage-train-avant.pdf`.
+- Composants `train9` et `trainmg` (famille Direction) : contrôle du débattement des roues, de la largeur du châssis et de l'horizontalité ; gabarit « Voiture à direction ».
+- **À prévoir** : support imprimé pour servomoteur standard (le gabarit voiture place les FS5106R sans support).
 
 ## 16 décembre 2026 — Cales de roue folle dans la bibliothèque (Claude)
 

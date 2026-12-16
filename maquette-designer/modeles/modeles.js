@@ -121,6 +121,57 @@ window.MODELES = [
     docs: [['Assemblage du support', 'assemblage-support-capteurs.pdf']]
   },
   {
+    id: 'train-avant-df9gms',
+    nom: 'Train avant directeur (servomoteur DF9GMS)',
+    categorie: 'Direction',
+    etat: 'a-tester',
+    usage: 'Guide les deux roues avant comme sur une voiture radiocommandée : platine en T, deux porte-fusées, barre d\'accouplement et deux roues libres. Se visse sous l\'avant du châssis.',
+    stl: '../stl/train-avant-df9gms.stl',
+    apercu: 'apercus/train-avant-df9gms.png',
+    fiche: [
+      ['Monté', '176 mm de large, roues droites'],
+      ['Servomoteur', 'DF9GMS, SER0006 (180°)'],
+      ['Roues', 'Ø 66 mm, Ø 68 avec un élastique large de 1 mm d\'épaisseur'],
+      ['Braquage', '30° de chaque côté'],
+      ['Servomoteur : visserie', '2 vis M2 × 10 et 2 écrous M2'],
+      ['Barre', '2 vis M3 × 12, vissées directement dans les porte-fusées'],
+      ['Pivots', '2 vis M3 × 25 et 2 écrous frein M3'],
+      ['Axes des roues', '2 vis M4 × 25, 4 écrous et 4 rondelles M4'],
+      ['Palonnier', '1 vis M2 × 6, trou à 14 à 16 mm de l\'axe'],
+      ['Châssis', '4 vis M3 × 12 et 4 écrous M3 ; entraxes 32 × 12 mm ; 98 mm de large au maximum à l\'avant'],
+      ['Matière', '≈ 83 g en PETG plein, moins avec un remplissage partiel'],
+      ['Impression', 'plateau de 136 × 155 mm, comme dans le fichier, sans supports']
+    ],
+    note: 'Avant d\'imprimer, mesurer l\'entraxe des trous du servomoteur (28 mm prévus) et son corps (22,5 × 12,5 mm au maximum). Hauteur prévue sous le châssis : 45 mm ; Maquette Designer calcule la cale si elle est différente.',
+    docs: [['Notice d\'assemblage (PDF)', 'assemblage-train-avant.pdf']]
+  },
+  {
+    id: 'train-avant-mg946r',
+    nom: 'Train avant directeur (servomoteur MG946R)',
+    categorie: 'Direction',
+    etat: 'a-tester',
+    usage: 'Guide les deux roues avant comme sur une voiture radiocommandée : platine en T, deux porte-fusées, barre d\'accouplement et deux roues libres. Se visse sous l\'avant du châssis.',
+    stl: '../stl/train-avant-mg946r.stl',
+    apercu: 'apercus/train-avant-mg946r.png',
+    fiche: [
+      ['Monté', '176 mm de large, roues droites'],
+      ['Servomoteur', 'MG946R (180°, pignons métal)'],
+      ['Roues', 'Ø 66 mm, Ø 68 avec un élastique large de 1 mm d\'épaisseur'],
+      ['Braquage', '30° de chaque côté'],
+      ['Servomoteur : visserie', '4 vis M3 × 10 et 4 écrous M3'],
+      ['Barre', '2 vis M3 × 12, vissées directement dans les porte-fusées'],
+      ['Pivots', '2 vis M3 × 25 et 2 écrous frein M3'],
+      ['Axes des roues', '2 vis M4 × 25, 4 écrous et 4 rondelles M4'],
+      ['Palonnier', '1 vis M2 × 8, trou à 18 à 22 mm de l\'axe'],
+      ['Châssis', '4 vis M3 × 12 et 4 écrous M3 ; entraxes 32 × 12 mm ; 98 mm de large au maximum à l\'avant'],
+      ['Propulsion assortie', '2 servomoteurs FS5106R sous la plaque, roues Ø 70'],
+      ['Matière', '≈ 85 g en PETG plein, moins avec un remplissage partiel'],
+      ['Impression', 'plateau de 136 × 173 mm, comme dans le fichier, sans supports']
+    ],
+    note: 'Avant d\'imprimer, mesurer le servomoteur : trous à 49,5 × 10 mm, corps 41 × 20 mm, axe à 10 mm du bord. Donner au servomoteur sa propre alimentation de 5 à 6 V : il peut demander 1,2 A.',
+    docs: [['Notice d\'assemblage (PDF)', 'assemblage-train-avant.pdf']]
+  },
+  {
     id: 'cale-dragster',
     nom: 'Cale de 7 mm pour roue folle W420 (dragster)',
     categorie: 'Cales de roue folle',

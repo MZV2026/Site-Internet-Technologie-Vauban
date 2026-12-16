@@ -128,7 +128,7 @@
   </section>
   <a class="modeles3d" href="modeles/">
     <span class="vignettes" aria-hidden="true"><img src="modeles/apercus/support-fit0564.png" alt="" width="720" height="520"><img src="modeles/apercus/support-g16.png" alt="" width="720" height="520"></span>
-    <span class="txt"><strong>Modèles 3D à imprimer</strong><span>Supports moteur, pattes et cales : vue 3D, cotes et fichiers STL.</span></span>
+    <span class="txt"><strong>Modèles 3D à imprimer</strong><span>Supports moteur, train avant directeur et cales : vue 3D, cotes et fichiers STL.</span></span>
     <span class="bt">Voir les modèles</span>
   </a>
 
@@ -142,6 +142,7 @@
           <option value="rond">Robot rond (roues dans des découpes)</option>
           <option value="suiveur">Suiveur de ligne (moteurs G16, roues Ø 42)</option>
           <option value="dragster">Dragster (moteurs FIT0564, roues Ø 42)</option>
+          <option value="voiture">Voiture à direction (train avant + servomoteurs FS5106R, roues Ø 70)</option>
           <option value="vide">Plaque vide 150 × 100 mm</option>
         </select></label></div>
         <div class="row"><label class="f">Forme<select id="shape"><option value="rect">Rectangle</option><option value="rrect">Rectangle arrondi</option><option value="circle">Disque</option><option value="libre">Contour libre (points)</option></select></label>
@@ -219,9 +220,9 @@
 </main>
 <div id="printSheet"></div>
 <footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
-<script src="../vaublocks/grove-modules.js?v=20261216c"></script>
+<script src="../vaublocks/grove-modules.js?v=20261216d"></script>
 <script src="geometrie.js?v=20261216b"></script>
-<script src="designer.js?v=20261216j"></script>
+<script src="designer.js?v=20261216k"></script>
 <script>
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});

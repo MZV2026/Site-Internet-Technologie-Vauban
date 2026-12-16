@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_())
     pg.goto(page_path.as_uri())
-    for k in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "vide"]:
+    for k in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "voiture", "vide"]:
         pg.evaluate("k=>MD_TEST.setTemplate(k)", k)
         pbs = pg.evaluate("MD_TEST.problems().map(p=>p.msg)")
         res["gabarit " + k + " : problèmes"] = pbs or "aucun"
@@ -119,7 +119,7 @@ with sync_playwright() as p:
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # vue de côté : tous les gabarits à plat, robot penché signalé, alignement avec le plan
     etat = lambda: pg.locator("#vueEtat").inner_text()
-    for tpl in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "vide"]:
+    for tpl in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "voiture", "vide"]:
         pg.evaluate("k=>MD_TEST.setTemplate(k)", tpl); r = [etat()]
         pg.locator(".vuebox").screenshot(path=str(out / ("vue-%s.png" % tpl))); pg.click("#vueFace"); r.append(etat()); pg.locator(".vuebox").screenshot(path=str(out / ("face-%s.png" % tpl))); pg.click("#vueCote")
         res["vue " + tpl] = r + [pg.locator("#vueInfo").inner_text().split(").")[0]]
