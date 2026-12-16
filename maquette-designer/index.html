@@ -52,6 +52,12 @@
     .stagebox{padding:8px;min-width:0}.md>*{min-width:0}
     .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 4px 8px}
     .toolbar .sp{flex:1}
+    .md button[aria-pressed=true]{background:#006896;border-color:#006896;color:#fff}
+    .albar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 4px 8px;padding:8px 10px;background:#eaf3f7;border-radius:10px;font-size:13px;color:#3c3432}.albar[hidden]{display:none}.albar #alNb{flex:1 1 220px}
+    .alb{display:flex;flex-wrap:wrap;gap:6px;width:100%}.md .alb button{display:inline-flex;align-items:center;gap:6px;background:#fff;font-weight:500}.alb svg{width:20px;height:20px;flex:none}
+    body.plein{overflow:hidden}
+    .plein .md{position:fixed;inset:0;z-index:1000;background:#f2ebe5;padding:10px;overflow:auto;grid-template-areas:"g c d" "ch ch ch" "s s s";grid-template-rows:auto auto auto;align-content:start}
+    .plein .stagebox{display:flex;flex-direction:column;box-sizing:border-box;height:calc(100vh - 20px);height:calc(100dvh - 20px);min-height:480px}.plein .planbox{flex:1;min-height:0}.plein .md #plan{height:100%}.plein .banque{position:static}.plein .lib{max-height:calc(100vh - 90px)}.plein .stagebox .hint{display:none}
     .planbox{position:relative}.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}.md .zoom button{width:52px;height:38px;padding:0;background:#fff;box-shadow:0 2px 5px rgba(70,48,39,.14);font-size:20px}.md .zoom #zNiv{font-size:12.5px;height:30px}
     .aimant{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#4c4143}.aimant select{font:inherit;font-weight:400;color:#4c4143;padding:6px;border:1px solid #d7cdc4;border-radius:9px;background:#fff}
     .legend{font-size:12px;color:#7a6f68;display:flex;gap:6px 12px;flex-wrap:wrap;min-width:0}
@@ -77,8 +83,8 @@
     .md .lib button:focus-visible{box-shadow:inset 0 0 0 2px #006896}
     #printSheet{display:none}
     @media (max-width:1100px){.suite{grid-template-columns:1fr}}
-    @media (max-width:860px){.md{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ch ch" "c c" "g d" "s s";grid-template-rows:none}.banque{position:static}.lib{max-height:340px}#plan{height:56vh}}
-    @media (max-width:480px){main.wrap{width:calc(100% - 24px)}.banque{padding:10px}.md .lib button{flex-direction:column;align-items:flex-start;gap:3px;font-size:12.5px}}
+    @media (max-width:860px){.md{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ch ch" "c c" "g d" "s s";grid-template-rows:none}.banque{position:static}.lib{max-height:340px}#plan{height:56vh}.plein .md{grid-template-areas:"c c" "g d" "ch ch" "s s"}.plein .lib{max-height:60vh}}
+    @media (max-width:480px){.alb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.md .alb button{justify-content:center;padding:9px 0}.alb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}main.wrap{width:calc(100% - 24px)}.banque{padding:10px}.md .lib button{flex-direction:column;align-items:flex-start;gap:3px;font-size:12.5px}}
     @media print{
       @page{margin:10mm}
       body>*:not(#printSheet){display:none!important}
@@ -165,12 +171,15 @@
           <button type="button" id="flip" title="Passer dessus / dessous" disabled>Dessus / dessous</button>
           <button type="button" id="del" class="danger" title="Supprimer (Suppr)" disabled>Supprimer</button>
           <label class="aimant" title="Pas de la grille sur laquelle les éléments se placent">Aimant <select id="aimant"><option value="0">non</option><option value="2">2 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select></label>
+          <button type="button" id="al" aria-pressed="false" title="Sélectionner plusieurs éléments, les aligner, les répartir">⊟ Aligner</button>
+          <button type="button" id="plein" aria-pressed="false">⛶ Plein écran</button>
           <span class="sp"></span>
           <span class="legend"><span><i style="background:#efe3cf;border:1px solid #8d6e57"></i>châssis</span><span><i style="background:#1565c0"></i>dessus</span><span><i style="background:repeating-linear-gradient(45deg,#c7bdb4 0 2px,#fff 2px 4px)"></i>dessous</span></span>
         </div>
+        <div id="alBar" class="albar" role="group" aria-label="Aligner les éléments" hidden><span id="alNb" role="status"></span><label class="aimant">Par rapport <select id="alRef"><option value="eux">aux autres</option><option value="chassis">au châssis</option></select></label><div class="alb"><button type="button" data-al="g" title="À gauche"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2V18" stroke="#006896" stroke-width="1.6"/><rect x="5" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="5" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>À gauche</span></button><button type="button" data-al="c" title="Centrer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="6.5" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>Centrer</span></button><button type="button" data-al="d" title="À droite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 2V18" stroke="#006896" stroke-width="1.6"/><rect x="3" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="8" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>À droite</span></button><button type="button" data-al="h" title="En haut"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3H18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="5" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="5" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>En haut</span></button><button type="button" data-al="m" title="Au milieu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10H18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="4" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="6.5" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>Au milieu</span></button><button type="button" data-al="b" title="En bas"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 17H18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="3" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="8" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>En bas</span></button><button type="button" data-al="H" title="Répartir en largeur"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 2V18M18.5 2V18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="5" width="3" height="10" rx="1" fill="#6f655e"/><rect x="8.5" y="5" width="3" height="10" rx="1" fill="#6f655e"/><rect x="13" y="5" width="3" height="10" rx="1" fill="#6f655e"/></svg><span>Répartir en largeur</span></button><button type="button" data-al="V" title="Répartir en hauteur"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 1.5H18M2 18.5H18" stroke="#006896" stroke-width="1.6"/><rect x="5" y="4" width="10" height="3" rx="1" fill="#6f655e"/><rect x="5" y="8.5" width="10" height="3" rx="1" fill="#6f655e"/><rect x="5" y="13" width="10" height="3" rx="1" fill="#6f655e"/></svg><span>Répartir en hauteur</span></button></div></div>
         <div class="planbox"><svg id="plan" tabindex="0" role="application" aria-label="Plan du châssis à l'échelle, quadrillage de 10 mm"></svg>
           <div class="zoom" role="group" aria-label="Zoom du plan"><button type="button" id="zPlus" title="Agrandir (+)" aria-label="Agrandir">+</button><button type="button" id="zNiv" title="Revoir tout le robot (0)">100 %</button><button type="button" id="zMoins" title="Réduire (-)" aria-label="Réduire">−</button></div></div>
-        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. L'aimant cale les éléments sur la grille, les bords et le milieu du châssis. Une roue et un moteur s'attirent toujours, puis la roue suit le moteur ; pour l'enlever, fais glisser la roue. Si un élément en recouvre un autre, clique une deuxième fois au même endroit.<br>Zoom : boutons, deux doigts, ou Ctrl + molette ; fais glisser le fond pour te déplacer.<br>Clavier : flèches (1 mm, Maj = 5 mm), R tourner, Y ou X retourner, Suppr supprimer, Ctrl+Z annuler, + − 0 zoom.</p>
+        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. L'aimant cale les éléments sur la grille, les bords et le milieu du châssis. Une roue et un moteur s'attirent toujours, puis la roue suit le moteur ; pour l'enlever, fais glisser la roue. Si un élément en recouvre un autre, clique une deuxième fois au même endroit. Pour en choisir plusieurs : bouton « Aligner », ou Maj + clic.<br>Zoom : boutons, deux doigts, ou Ctrl + molette ; fais glisser le fond pour te déplacer.<br>Clavier : flèches (1 mm, Maj = 5 mm), R tourner, Y ou X retourner, Suppr supprimer, Ctrl+Z annuler, Ctrl+A tout choisir, + − 0 zoom.</p>
       </div>
       <section class="box vuebox" aria-labelledby="vueTitre">
         <div class="vuehaut"><h2 id="vueTitre">Robot posé au sol</h2>
@@ -211,7 +220,7 @@
 <footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
 <script src="../vaublocks/grove-modules.js?v=20261215b"></script>
 <script src="geometrie.js?v=20261216a"></script>
-<script src="designer.js?v=20261216e"></script>
+<script src="designer.js?v=20261216f"></script>
 <script>
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});

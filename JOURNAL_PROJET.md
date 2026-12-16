@@ -41,6 +41,15 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 16 décembre 2026 — Maquette Designer : plein écran, alignement, batteries LiPo (Claude)
+
+- **Demandes de l'enseignant** : plein écran, aligner les objets comme dans un traitement de texte, deux batteries LiPo, coupleur de piles redessiné, coupleur 2 × 2 supprimé.
+- **Plein écran** : bouton « Plein écran » / « Écran normal » ; si le navigateur n'a pas de plein écran (iPhone), l'outil recouvre la page.
+- **Aligner** : sélection de plusieurs éléments (bouton, Maj + clic, cadre, Ctrl + A), six alignements et deux répartitions, entre éléments ou par rapport au châssis ; le groupe se glisse et se supprime ensemble ; les roues suivent leurs moteurs.
+- **Batteries** : LiPo 2S 1000 mAh 45C (Technologie Services 750788, 68 × 33 × 13) et 25C (Breizh Modélisme VPLP009F, 67,5 × 34,6 × 12,7), dessinées d'après les photos, sans logos. Fils hors encombrement : prévoir 15 mm.
+- **Coupleur 4 AA** : dessin des piles de VAUBLOCKS ; 63 × 58 × 11 mm (Cytron CN-BA-UM3-04-A, cotes lues chez RobotShop, page Cytron inaccessible : **à vérifier**). Le 2 × 2 n'est plus proposé mais reste lisible dans les anciens projets.
+- **Gabarits** : coupleur 4 AA pour « 2 roues » et « 4 roues », LiPo 45C pour « robot rond », « suiveur » et « dragster ».
+
 ## 16 décembre 2026 — Support imprimé pour servomoteurs (Claude)
 
 - **Demande de l'enseignant** : un support de servomoteur d'après son modèle SolidWorks (portique à deux pattes), dans la galerie et la bibliothèque.

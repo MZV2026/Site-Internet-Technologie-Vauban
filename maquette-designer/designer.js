@@ -44,10 +44,49 @@ function aa22SVG() {
   [[2, 2], [2, 16.5], [29.5, 2], [29.5, 16.5]].forEach(([x, y]) => { g += '<rect x="' + x + '" y="' + y + '" width="25.5" height="13.5" rx="6.7" fill="#3d7bd9" stroke="#1e4f9a" stroke-width="0.3"/>'; });
   return g + '<text x="28.5" y="17.8" font-size="3" fill="#fff" text-anchor="middle">4 × AA</text>';
 }
+// pile AA en relief (même dessin que dans VAUBLOCKS) : 50,5 × Ø 14,5 mm, partie dorée et plot du côté +
+const DEG = '<defs><linearGradient id="mdPile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c1c"/><stop offset=".32" stop-color="#6b6b6b"/><stop offset=".5" stop-color="#3a3a3a"/><stop offset="1" stop-color="#121212"/></linearGradient>' +
+  '<linearGradient id="mdOr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5a12"/><stop offset=".32" stop-color="#f3cf6a"/><stop offset=".55" stop-color="#c99a2a"/><stop offset="1" stop-color="#5e440c"/></linearGradient>' +
+  '<linearGradient id="mdMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d9399"/><stop offset=".4" stop-color="#f2f4f6"/><stop offset="1" stop-color="#7c8288"/></linearGradient>' +
+  '<linearGradient id="mdVert" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcf3c"/><stop offset=".16" stop-color="#c6f27a"/><stop offset=".5" stop-color="#b2e85c"/><stop offset=".86" stop-color="#a3dc4a"/><stop offset="1" stop-color="#6fa82a"/></linearGradient>' +
+  '<linearGradient id="mdNoir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0c0d"/><stop offset=".14" stop-color="#4a4c50"/><stop offset=".4" stop-color="#222326"/><stop offset="1" stop-color="#08080a"/></linearGradient>' +
+  '<linearGradient id="mdBleu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fc6f2"/><stop offset=".5" stop-color="#2a93d8"/><stop offset="1" stop-color="#0d5fae"/></linearGradient></defs>';
+const filSVG = (d, c) => '<path d="' + d + '" fill="none" stroke="#1a1a1a" stroke-opacity="0.45" stroke-width="1.9" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="1.5" stroke-linecap="round"/>';
+function pileSVG(x0, y, plusDroite) {
+  const L = 50.5, H = 13.6, cy = y + H / 2, bx = plusDroite ? x0 : x0 + 1, m = plusDroite ? x0 : x0 + L, k = plusDroite ? -1 : 1, fond = plusDroite ? 1.9 : 61.1;
+  let c = '<path d="M' + m + ' ' + (cy - 2.6); for (let i = 1; i <= 6; i++) c += 'L' + (m + (fond - m) * i / 6).toFixed(2) + ' ' + (cy + (i % 2 ? 2.6 : -2.6)); c += '" fill="none" stroke="#c9cdd1" stroke-width="0.7" stroke-linejoin="round"/>';
+  c += '<rect x="' + bx + '" y="' + y + '" width="' + (L - 1) + '" height="' + H + '" rx="1.6" fill="url(#mdPile)"/><rect x="' + (plusDroite ? bx + L - 16 : bx) + '" y="' + y + '" width="15" height="' + H + '" rx="1.6" fill="url(#mdOr)"/>';
+  c += '<rect x="' + (plusDroite ? x0 + L - 1 : x0) + '" y="' + (cy - 2.75) + '" width="1" height="5.5" rx="0.4" fill="url(#mdMetal)"/><rect x="' + (plusDroite ? bx : bx + L - 1.8) + '" y="' + (y + 0.6) + '" width="0.8" height="' + (H - 1.2) + '" rx="0.3" fill="url(#mdMetal)"/>';
+  return c + '<text x="' + (plusDroite ? bx + L - 8.5 : bx + 7.5) + '" y="' + (cy + 1.8) + '" font-size="5" fill="#3b2a05" text-anchor="middle" font-weight="700">+</text><text x="' + (plusDroite ? bx + 17 : bx + L - 18) + '" y="' + (cy + 1.2) + '" font-size="3.4" fill="#d8d8d8" text-anchor="middle">AA 1,5 V</text>';
+}
+// coupleur 4 piles AA côte à côte, en série : + de la pile du haut et − de la pile du bas reliés aux fils, à gauche
 function aa4SVG() {
-  let g = '<rect x="0" y="0" width="62" height="58" rx="2" fill="#1f1f1f" stroke="#000" stroke-width="0.4"/>';
-  for (let i = 0; i < 4; i++) g += '<rect x="3" y="' + (3 + i * 13.2) + '" width="56" height="12.4" rx="6" fill="#3d7bd9" stroke="#1e4f9a" stroke-width="0.3"/>';
-  return g + '<text x="31" y="30.8" font-size="3.4" fill="#fff" text-anchor="middle">4 × AA</text>';
+  let g = DEG + filSVG('M3 5.5H-3C-6 5.5 -6 8 -9 8', '#d32f2f') + filSVG('M3 52.5H-3C-6 52.5 -6 50 -9 50', '#1b1b1b');
+  g += '<rect width="63" height="58" rx="1.5" fill="#262626" stroke="#000" stroke-width="0.4"/>';
+  for (let i = 0; i < 4; i++) { const y = 1 + i * 14.1; g += '<rect x="1.4" y="' + (y - 0.1) + '" width="60.2" height="13.8" rx="1" fill="#101010"/>' + pileSVG(i % 2 ? 10 : 2.5, y, i % 2 === 1); }
+  [[60.9, 3.8], [1.3, 17.9], [60.9, 32]].forEach(([x, y]) => { g += '<rect x="' + x + '" y="' + y + '" width="0.9" height="22" rx="0.3" fill="url(#mdMetal)"/>'; });
+  return g;
+}
+// batteries LiPo 2S vues de dessus ; fils à gauche : prise JST rouge (alimentation) et prise blanche XH (équilibrage)
+function lipoFils(h) {
+  const y = h - 7, f = filSVG;
+  let g = f('M4 ' + y + 'C-5 ' + y + ' -7 ' + (y + 1) + ' -9 ' + (y - 4), '#1b1b1b') + f('M4 ' + (y + 2) + 'C-5 ' + (y + 2) + ' -10 ' + (y + 2) + ' -11 ' + (y - 4), '#d32f2f');
+  g += f('M4 7C-3 7 -4 8 -7 8', '#1b1b1b') + f('M4 9C-3 9 -4 10 -7 10', '#2456c4') + f('M4 11C-3 11 -4 12 -7 12', '#d32f2f');
+  g += '<rect x="-13" y="5.2" width="6.6" height="9.6" rx="0.7" fill="#f4f4f2" stroke="#a9a9a5" stroke-width="0.3"/>' + [8, 10, 12].map(v => '<rect x="-12.4" y="' + (v - 0.5) + '" width="1.8" height="1" fill="#55585c"/>').join('');
+  return g + '<rect x="-12.6" y="' + (y - 12.5) + '" width="5.2" height="9" rx="0.7" fill="#c81e1e" stroke="#7f1010" stroke-width="0.3"/><path d="M-11.4 ' + (y - 11.6) + 'v2.4M-8.6 ' + (y - 11.6) + 'v2.4" stroke="#5e0b0b" stroke-width="0.9"/>';
+}
+function lipoVerteSVG() { // Technologie Services 750788
+  let g = DEG + lipoFils(33) + '<path d="M3.5 1.6Q4 0 6 0H65.5Q68 0 68 2.5V30.5Q68 33 65.5 33H6Q4 33 3.5 31.4L0.6 25V8z" fill="url(#mdVert)" stroke="#5f8f24" stroke-width="0.4"/>';
+  g += '<path d="M3.5 1.6L9 5.5V27.5L3.5 31.4M0.6 8L5 10M0.6 25L5 23" fill="none" stroke="#7fb535" stroke-width="0.4"/>';
+  g += '<path d="M12 3.6H64V29.4H12z" fill="#101214"/><path d="M12 3.6H64V9L12 20z" fill="#fff" fill-opacity="0.06"/><rect x="14.2" y="6" width="2" height="2" fill="#e53935"/>';
+  return g + '<text x="17.2" y="8.1" font-size="2.8" fill="#fff">7,4 V</text><text x="14" y="16.6" font-size="6" font-weight="bold" font-style="italic" fill="#1d3f70" stroke="#7fb4ea" stroke-width="0.25">45 C</text><text x="14" y="21" font-size="2.6" font-style="italic" fill="#a6e04a">LiPo 2S</text>' +
+    '<text x="62" y="21.8" font-size="9.4" font-weight="bold" font-style="italic" text-anchor="end" fill="#8fdc3c" stroke="#1f5f86" stroke-width="0.35">1000</text><text x="62" y="26.6" font-size="3.4" font-weight="bold" font-style="italic" text-anchor="end" fill="#8fdc3c">mAh</text>';
+}
+function lipoBleueSVG() { // Breizh Modélisme VPLP009F
+  let g = DEG + lipoFils(34.6) + '<rect width="67.5" height="34.6" rx="2.6" fill="url(#mdNoir)" stroke="#000" stroke-width="0.4"/>';
+  g += '<path d="M0.4 6Q8.5 7 9 17.3Q8.5 27.6 0.4 28.6z" fill="#aeb9b8" stroke="#6f7a79" stroke-width="0.3"/>'; for (let y = 8; y < 28; y += 1.9) g += '<path d="M0.6 ' + y + 'H' + (8.6 - Math.pow((y - 17.3) / 6.2, 2)).toFixed(1) + '" stroke="#eef3f2" stroke-width="0.7"/>';
+  g += '<rect x="14" y="3.2" width="50" height="31.2" fill="url(#mdBleu)"/><path d="M14 30C30 18 46 30 64 12V16C48 32 32 22 14 33z" fill="#fff" fill-opacity="0.2"/><path d="M14 10C32 4 48 12 64 4" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="0.5"/>';
+  return g + '<text x="39" y="19.2" font-size="12" font-weight="bold" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="1.1" paint-order="stroke" letter-spacing="0.4">1000</text><text x="39" y="25" font-size="3.4" font-weight="bold" text-anchor="middle" fill="#fff">mAh · LiPo 2S</text><text x="39" y="30.4" font-size="3.6" font-weight="bold" font-style="italic" text-anchor="middle" fill="#fff">7,4 V · 25C</text>';
 }
 // supports imprimés en 3D pour motoréducteurs à axe Ø 3 mm (vue de dessus, axe de la roue vers le haut, face avant au bord du châssis)
 // pattes à 13,5 mm de part et d'autre de l'axe moteur ; moteur vu en transparence
@@ -113,8 +152,10 @@ const EXTRA = {
   folle952: ballCaster('Roue folle Pololu 952, bille 12,7 mm', 20.3, 15.2, 13.5, 14.7, 2.4, 12.7, '#f7f7f7', 'Gotronic 34129 : hauteur 13,5 mm, 2 vis M2 à 14,7 mm ; cales de 1,6 et 3,2 mm fournies'),
   follen20: ballCaster('Roue folle mBot N20, bille acier', 23.7, 15.7, 16, 15, 4.2, 10, '#b0b7bd', 'Cytron WL-BTU-N20 : hauteur 16 mm, 2 vis M4 à 15 mm (± 1 mm : à mesurer avant de percer)'),
   follew420: ballCaster('Roue folle W420, bille acier', 50, 24, 20, 40, 3.2, 15, '#b0b7bd', 'Cytron WL-BTU-W420 : hauteur 20 mm, 2 vis M3 à 40 mm ; socle ≈ 50 × 24 mm, à mesurer'),
-  aa22: { name: 'Coupleur 4 piles AA (2 × 2)', cat: 'Alimentation', w: 57, h: 32, face: 'dessus', src: 'Pololu 1154 : 57 × 32 × 30 mm', draw: aa22SVG },
-  aa4: { name: 'Coupleur 4 piles AA à plat', cat: 'Alimentation', w: 62, h: 58, face: 'dessus', src: 'modèle courant ≈ 62 × 58 × 15 mm : à mesurer', draw: aa4SVG }
+  aa22: { name: 'Coupleur 4 piles AA (2 × 2)', cat: 'Alimentation', cache: true, w: 57, h: 32, face: 'dessus', src: 'Pololu 1154 : 57 × 32 × 30 mm ; retiré de la bibliothèque, gardé pour les anciens projets', draw: aa22SVG },
+  lipo45: { name: 'Batterie LiPo 2S 1000 mAh 45C', cat: 'Alimentation', w: 68, h: 33, face: 'dessus', saillie: [0, 0, 14], src: 'Technologie Services 750788 : 7,4 V, 68 × 33 × 13 mm, 55 g, prise JST BEC ; prévoir environ 15 mm pour les fils', draw: lipoVerteSVG },
+  lipo25: { name: 'Batterie LiPo 2S 1000 mAh 25C', cat: 'Alimentation', w: 67.5, h: 34.6, face: 'dessus', saillie: [0, 0, 14], src: 'Breizh Modélisme VPLP009F : 7,4 V, 67,5 × 34,6 × 12,7 mm, 53 g, prise JST-RCY (BEC) ; prévoir environ 15 mm pour les fils', draw: lipoBleueSVG },
+  aa4: { name: 'Coupleur 4 piles AA', cat: 'Alimentation', w: 63, h: 58, face: 'dessus', saillie: [0, 0, 10], src: 'Cytron CN-BA-UM3-04-A : 63 × 58 × 11 mm sans les piles, 6 V en série (cotes données par RobotShop)', draw: aa4SVG }
 };
 const LIB = {};
 Object.keys(EXTRA).forEach(k => { LIB[k] = EXTRA[k]; });
@@ -164,22 +205,22 @@ const TEMPLATES = {
   // moteurs TT posés sur la plaque, face au ras du bord, pattes en T côté intérieur ; roue folle Pololu 952 avec ses deux cales fournies (1,6 + 3,2 mm)
   deuxroues: () => ({ name: 'robot-2-roues', chassis: { shape: 'rrect', L: 160, W: 120, r: 12, t: 3 }, fix: true, slots: [],
     holes: [[8, 8], [152, 8], [8, 112], [152, 112]].map(([x, y]) => ({ id: nid('h'), x, y, d: 3.2 })).concat([{ id: nid('h'), x: 75, y: 60, d: 6 }]),
-    comps: [comp('tt', 20, 0), { ...comp('tt', 20, 96.4, 180), mir: true }, comp('wheel', 3.6, -29), comp('wheel', 3.6, 123), { ...comp('folle952', 127.85, 52.4), cale: 4.8 }, comp('uno', 86, 33.3), comp('aa22', 12, 44)] }),
+    comps: [comp('tt', 20, 0), { ...comp('tt', 20, 96.4, 180), mir: true }, comp('wheel', 3.6, -29), comp('wheel', 3.6, 123), { ...comp('folle952', 127.85, 52.4), cale: 4.8 }, comp('uno', 86, 33.3), comp('aa4', 12, 28.6, 270)] }),
   quatreroues: () => ({ name: 'robot-4-roues', chassis: { shape: 'rect', L: 190, W: 120, r: 0, t: 3 }, fix: true, slots: [],
     holes: [[6, 60], [184, 60]].map(([x, y]) => ({ id: nid('h'), x, y, d: 3.2 })),
-    comps: [comp('tt', 20, 0), { ...comp('tt', 100, 0), mir: true }, { ...comp('tt', 20, 96.4, 180), mir: true }, comp('tt', 100, 96.4, 180), comp('wheel', 3.6, -29), comp('wheel', 121.4, -29), comp('wheel', 3.6, 123), comp('wheel', 121.4, 123), comp('uno', 104, 33.3), comp('aa22', 24, 44)] }),
+    comps: [comp('tt', 20, 0), { ...comp('tt', 100, 0), mir: true }, { ...comp('tt', 20, 96.4, 180), mir: true }, comp('tt', 100, 96.4, 180), comp('wheel', 3.6, -29), comp('wheel', 121.4, -29), comp('wheel', 3.6, 123), comp('wheel', 121.4, 123), comp('uno', 104, 33.3), comp('aa4', 24, 31)] }),
   rond: () => ({ name: 'robot-rond', chassis: { shape: 'circle', L: 190, W: 190, r: 0, t: 3 }, fix: true,
     slots: [{ id: nid('s'), x: 60.5, y: 11, w: 69, h: 28 }, { id: nid('s'), x: 60.5, y: 151, w: 69, h: 28 }],
     holes: [{ id: nid('h'), x: 78, y: 95, d: 6 }],
-    comps: [comp('tt', 78.9, 41), comp('tt', 41.1, 125.4, 180), comp('wheel', 62.5, 12), comp('wheel', 62.5, 152), { ...comp('folle952', 162, 84.85, 90), cale: 4.8 }, { ...comp('folle952', 12.8, 84.85, 90), cale: 4.8 }, comp('uno', 89, 67.2), comp('aa22', 39, 66.5, 90)] }),
+    comps: [comp('tt', 78.9, 41), comp('tt', 41.1, 125.4, 180), comp('wheel', 62.5, 12), comp('wheel', 62.5, 152), { ...comp('folle952', 162, 84.85, 90), cale: 4.8 }, { ...comp('folle952', 12.8, 84.85, 90), cale: 4.8 }, comp('uno', 89, 67.2), comp('lipo45', 39, 56, 90)] }),
   // moteurs dos à dos sous la plaque, face avant du support au ras du bord ; roues Ø 42 centrées sur l'axe
   // (le dessus des supports reste libre pour les têtes de vis ; passage des fils entre les deux moteurs)
   suiveur: () => ({ name: 'suiveur-de-ligne', chassis: { shape: 'rrect', L: 160, W: 100, r: 6, t: 3 }, fix: true, slots: [],
     holes: [{ id: nid('h'), x: 26.5, y: 50, d: 10 }],
-    comps: [comp('supg16', 8, 0), comp('supg16', 8, 65, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 118, 25, 90), cale: 8.75 }, comp('uno', 87, 23.3), comp('aa22', 47, 21.5, 90)] }),
+    comps: [comp('supg16', 8, 0), comp('supg16', 8, 65, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 118, 25, 90), cale: 8.75 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90)] }),
   dragster: () => ({ name: 'dragster', chassis: { shape: 'rrect', L: 180, W: 100, r: 6, t: 3 }, fix: true, slots: [],
     holes: [{ id: nid('h'), x: 26.5, y: 50, d: 10 }],
-    comps: [comp('supfit', 8, 0), comp('supfit', 8, 56, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 153, 25, 90), cale: 7 }, comp('uno', 87, 23.3), comp('aa22', 47, 21.5, 90)] }),
+    comps: [comp('supfit', 8, 0), comp('supfit', 8, 56, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 153, 25, 90), cale: 7 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90)] }),
   vide: () => blank()
 };
 
@@ -304,7 +345,7 @@ function supportInfo(e) {
 
 // ---------- vue de côté / de face : le châssis est-il horizontal ? ----------
 // repère du robot : u le long de la vue, z = 0 sous la plaque, z vers le haut ; hauteurs des cartes et des piles approximatives
-const HAUT = { uno: 25, aa22: 30, aa4: 16 }, TEINTE = { uno: '#00878f', aa22: '#3a3f44', aa4: '#3a3f44', tt: '#f5c400', g_servo: '#1e88e5', g_cservo: '#26292d' };
+const HAUT = { uno: 25, aa22: 30, aa4: 16, lipo45: 13, lipo25: 12.7 }, TEINTE = { uno: '#00878f', aa22: '#3a3f44', aa4: '#3a3f44', lipo45: '#a6dd4d', lipo25: '#2a93d8', tt: '#f5c400', g_servo: '#1e88e5', g_cservo: '#26292d' };
 let vueSens = 'cote';
 function motorOf(w) { // moteur dont l'axe entre dans la roue w
   const d = dims(w);
@@ -415,7 +456,7 @@ function render(keepView) {
   if (!keepView || !vb) { vb = b; zo = null; }
   else if (!drag) vb = { x0: Math.min(vb.x0, b.x0), y0: Math.min(vb.y0, b.y0), x1: Math.max(vb.x1, b.x1), y1: Math.max(vb.y1, b.y1) };
   poserCadre();
-  const c = S.chassis, H = chH();
+  const c = S.chassis, H = chH(), ch = choix();
   let s = '<defs><pattern id="g10" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#e6ddd3" stroke-width="0.25"/></pattern>' +
     '<pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3" stroke="#ffffff" stroke-width="1.2" opacity="0.55"/></pattern>' +
     '<pattern id="pts" x="' + -(pas || 10) / 2 + '" y="' + -(pas || 10) / 2 + '" width="' + (pas || 10) + '" height="' + (pas || 10) + '" patternUnits="userSpaceOnUse"><circle cx="' + (pas || 10) / 2 + '" cy="' + (pas || 10) / 2 + '" r="' + (pas === 2 ? 0.2 : 0.38) + '" fill="#8d6e57" fill-opacity="0.6"/></pattern></defs>';
@@ -423,20 +464,21 @@ function render(keepView) {
   // composants dessous (sous la plaque, en transparence)
   const drawComp = cc => { const L = LIB[cc.type], d = dims(cc), dn = cc.face === 'dessous';
     return '<g class="comp" data-kind="comp" data-id="' + cc.id + '"' + (dn ? ' opacity="0.6"' : '') + '><g transform="' + compTransform(cc) + '">' + L.draw(cc.mir) + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#hatch)"/>' : '') + '</g>' +
-      '<rect x="' + cc.x + '" y="' + cc.y + '" width="' + d.w + '" height="' + d.h + '" fill="transparent" stroke="' + (sel === cc.id ? '#07999b' : 'none') + '" stroke-width="0.8" stroke-dasharray="' + (dn ? '2 1.2' : 'none') + '"/></g>'; };
+      '<rect x="' + cc.x + '" y="' + cc.y + '" width="' + d.w + '" height="' + d.h + '" fill="transparent" stroke="' + (ch.includes(cc.id) ? '#07999b' : 'none') + '" stroke-width="0.8" stroke-dasharray="' + (dn ? '2 1.2' : 'none') + '"/></g>'; };
   S.comps.filter(cc => cc.face === 'dessous').forEach(cc => { s += drawComp(cc); });
   // plaque
   // plaque percée (règle pair-impair) : ce qui est dessous se voit à travers les perçages et les découpes
   const openings = S.slots.map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, Math.min(1.5, t.w / 2, t.h / 2), 4))).concat(S.holes.map(h => G.pathOf(G.circlePoly(h.x, h.y, h.d / 2, 32)))).join('');
   s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="#efe3cf" fill-opacity="' + (S.comps.some(cc => cc.face === 'dessous') ? 0.82 : 1) + '" stroke="#8d6e57" stroke-width="0.6"' + (sel === 'chassis' ? ' stroke-dasharray="3 1.5"' : '') + ' data-kind="chassis"/>';
   s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="url(#pts)" pointer-events="none"/>'; // points de la grille
-  S.slots.forEach(t => { s += '<rect class="slot" data-kind="slot" data-id="' + t.id + '" x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="transparent" stroke="' + (sel === t.id ? '#07999b' : '#8d6e57') + '" stroke-width="' + (sel === t.id ? 0.8 : 0.5) + '"/>'; });
-  S.holes.forEach(h => { s += '<g class="hole" data-kind="hole" data-id="' + h.id + '"><circle cx="' + h.x + '" cy="' + h.y + '" r="' + Math.max(h.d / 2, 1.8) + '" fill="transparent"/><circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '" fill="none" stroke="' + (sel === h.id ? '#07999b' : '#8d6e57') + '" stroke-width="' + (sel === h.id ? 0.8 : 0.45) + '"/><path d="M' + (h.x - h.d / 2 - 1.2) + ' ' + h.y + 'h' + (h.d + 2.4) + 'M' + h.x + ' ' + (h.y - h.d / 2 - 1.2) + 'v' + (h.d + 2.4) + '" stroke="#b9a596" stroke-width="0.25"/></g>'; });
+  S.slots.forEach(t => { s += '<rect class="slot" data-kind="slot" data-id="' + t.id + '" x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="transparent" stroke="' + (ch.includes(t.id) ? '#07999b' : '#8d6e57') + '" stroke-width="' + (ch.includes(t.id) ? 0.8 : 0.5) + '"/>'; });
+  S.holes.forEach(h => { s += '<g class="hole" data-kind="hole" data-id="' + h.id + '"><circle cx="' + h.x + '" cy="' + h.y + '" r="' + Math.max(h.d / 2, 1.8) + '" fill="transparent"/><circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '" fill="none" stroke="' + (ch.includes(h.id) ? '#07999b' : '#8d6e57') + '" stroke-width="' + (ch.includes(h.id) ? 0.8 : 0.45) + '"/><path d="M' + (h.x - h.d / 2 - 1.2) + ' ' + h.y + 'h' + (h.d + 2.4) + 'M' + h.x + ' ' + (h.y - h.d / 2 - 1.2) + 'v' + (h.d + 2.4) + '" stroke="#b9a596" stroke-width="0.25"/></g>'; });
   S.comps.filter(cc => cc.face !== 'dessous').forEach(cc => { s += drawComp(cc); });
   fixSlots().forEach(f => { s += '<rect x="' + f.x + '" y="' + f.y + '" width="' + f.w + '" height="' + f.h + '" rx="0.3" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   fixHoles().forEach(f => { s += '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   // contour de l'élément sélectionné sous la plaque, dessiné par-dessus tout
-  const se = findSel(); if (se && se.face === 'dessous') { const d = dims(se); s += '<rect x="' + se.x + '" y="' + se.y + '" width="' + d.w + '" height="' + d.h + '" fill="#07999b" fill-opacity="0.12" stroke="#07999b" stroke-width="1" stroke-dasharray="3 1.5" pointer-events="none"/>'; }
+  ch.map(trouver).filter(se => se.face === 'dessous').forEach(se => { const d = dims(se); s += '<rect x="' + se.x + '" y="' + se.y + '" width="' + d.w + '" height="' + d.h + '" fill="#07999b" fill-opacity="0.12" stroke="#07999b" stroke-width="1" stroke-dasharray="3 1.5" pointer-events="none"/>'; });
+  if (lasso) s += '<rect class="lasso" x="' + Math.min(lasso.x, lasso.x2) + '" y="' + Math.min(lasso.y, lasso.y2) + '" width="' + Math.abs(lasso.x2 - lasso.x) + '" height="' + Math.abs(lasso.y2 - lasso.y) + '" fill="#006896" fill-opacity="0.1" stroke="#006896" stroke-width="0.5" stroke-dasharray="2 1" pointer-events="none"/>';
   // repères de l'aimant pendant le déplacement : axe de moteur, bord ou milieu du châssis
   guides.forEach(([ax, v]) => { s += '<path class="guide" d="' + (ax === 'x' ? 'M' + v + ' ' + vb.y0 + 'V' + vb.y1 : 'M' + vb.x0 + ' ' + v + 'H' + vb.x1) + '" stroke="#006896" stroke-width="0.5" stroke-dasharray="2.5 1.5" pointer-events="none"/>'; });
   // cotes placées sous et à gauche de tout ce qui est dessiné (roues comprises)
@@ -459,12 +501,25 @@ function syncForm() {
   $('fR').style.display = c.shape === 'rrect' ? '' : 'none'; $('fW').style.display = c.shape === 'circle' ? 'none' : '';
   $('fL').firstChild.textContent = c.shape === 'circle' ? 'Diamètre (mm)' : 'Longueur (mm)';
 }
+// sélection multiple : les autres éléments choisis ; elle tombe dès que l'élément principal change
+let plus = [], plusDe = null, multi = false, lasso = null;
+const trouver = id => S.comps.find(x => x.id === id) || S.holes.find(x => x.id === id) || S.slots.find(x => x.id === id) || null;
+const choix = () => (findSel() ? [sel].concat(plusDe === sel ? plus.filter(id => id !== sel && trouver(id)) : []) : []);
+function choisir(ids) { ids = [...new Set(ids)]; sel = ids.length ? ids[ids.length - 1] : null; plus = ids.slice(0, -1); plusDe = sel; }
+const boite = e => { if (e.type) { const d = dims(e); return { x: e.x, y: e.y, w: d.w, h: d.h }; } return e.d ? { x: e.x - e.d / 2, y: e.y - e.d / 2, w: e.d, h: e.d } : { x: e.x, y: e.y, w: e.w, h: e.h }; };
+// une roue montée sur un moteur se déplace avec lui : c'est le moteur qu'on bouge
+const porteur = e => (e.type && LIB[e.type].wheel && motorOf(e)) || e;
+const porteurs = l => [...new Set(l.map(porteur))];
+function decaler(e, dx, dy) { avecRoues(e, () => { e.x = cent(e.x + dx); e.y = cent(e.y + dy); }); }
 function findSel() { return S.comps.find(x => x.id === sel) || S.holes.find(x => x.id === sel) || S.slots.find(x => x.id === sel) || null; }
 function panel(pbs) {
   const e = findSel(), p = $('selPanel');
   ['rot', 'flip', 'del'].forEach(k => { $(k).disabled = !e; });
   $('rot').disabled = !e || !e.type && !e.w; $('flip').disabled = !e || !e.type; $('ret').disabled = !e || !e.type || !LIB[e.type].flanc;
-  if (!e) p.innerHTML = '<span class="sel-empty">Clique sur un élément du plan pour le modifier.</span>';
+  const nb = choix().length; if (nb > 1) ['rot', 'flip', 'ret'].forEach(k => { $(k).disabled = true; });
+  majAligner(nb);
+  if (nb > 1) p.innerHTML = '<div class="info"><strong>' + nb + ' éléments sélectionnés</strong><br>' + choix().map(id => { const x = trouver(id); return x.type ? LIB[x.type].name : x.d ? 'Perçage' : 'Découpe'; }).join('<br>') + '</div><p class="hint">Fais-les glisser ensemble, ou utilise « Aligner » au-dessus du plan.</p>';
+  else if (!e) p.innerHTML = '<span class="sel-empty">Clique sur un élément du plan pour le modifier.</span>';
   else if (e.type) { const L = LIB[e.type], d = dims(e);
     p.innerHTML = '<div class="info"><strong>' + L.name + '</strong><br><small>' + L.src + '</small><br>Encombrement : ' + fmt(d.w) + ' × ' + fmt(d.h) + ' mm · ' + (e.face === 'dessous' ? 'sous le châssis' : 'sur le châssis') + supportInfo(e) + casterInfo(e) + '</div>' +
       '<div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="1" data-edit="x" value="' + fmt(e.x).replace(',', '.') + '"></label><label class="f">Y (mm)<input type="number" step="1" data-edit="y" value="' + fmt(e.y).replace(',', '.') + '"></label></div>' + casterTools(e) + (AVEC_SUPPORT[e.type] ? '<div class="btns" style="margin-bottom:6px"><button type="button" data-support="1">Ajouter le support imprimé</button></div>' : '') + (L.flanc ? '<div class="btns"><button type="button" data-flanc="y">⇋ Retourner gauche-droite (axe Y)</button><button type="button" data-flanc="x">⇅ Retourner haut-bas (axe X)</button></div><p class="hint">' + (e.type === 'tt' ? 'La patte reste du côté opposé à la roue, vers l\'intérieur du châssis. ' : '') + 'La roue montée sur le moteur le suit.</p>' : ''); }
@@ -481,13 +536,13 @@ function panel(pbs) {
   save();
 }
 function vignette(L) {
-  const [up, dn] = L.saillie || [0, 0], w = L.w + 2, h = L.h + 2 + up + dn;
-  return '<svg class="vg" viewBox="-1 ' + (-1 - up) + ' ' + w + ' ' + h + '" aria-hidden="true">' + L.draw() + '</svg>';
+  const [up, dn, g = 0] = L.saillie || [0, 0], w = L.w + 2 + g, h = L.h + 2 + up + dn;
+  return '<svg class="vg" viewBox="' + (-1 - g) + ' ' + (-1 - up) + ' ' + w + ' ' + h + '" aria-hidden="true">' + L.draw() + '</svg>';
 }
 function buildLib() {
   const keys = Object.keys(LIB), plat = v => fmt(v);
   Object.entries(BANQUES).forEach(([id, cats]) => {
-    $(id).innerHTML = cats.map(cat => { const ks = keys.filter(k => LIB[k].cat === cat).sort((a, b) => (fnOf(a) - fnOf(b)) || (LIB[a].wheel && LIB[b].wheel ? LIB[a].w - LIB[b].w : 0) || LIB[a].name.localeCompare(LIB[b].name, 'fr', { sensitivity: 'base' }));
+    $(id).innerHTML = cats.map(cat => { const ks = keys.filter(k => LIB[k].cat === cat && !LIB[k].cache).sort((a, b) => (fnOf(a) - fnOf(b)) || (LIB[a].wheel && LIB[b].wheel ? LIB[a].w - LIB[b].w : 0) || LIB[a].name.localeCompare(LIB[b].name, 'fr', { sensitivity: 'base' }));
       const btn = k => '<button type="button" data-lib="' + k + '" title="' + (LIB[k].src || LIB[k].name).replace(/"/g, '&quot;') + '">' + vignette(LIB[k]) + '<span>' + LIB[k].name + '<small>' + plat(LIB[k].w) + ' × ' + plat(LIB[k].h) + ' mm</small></span></button>';
       if (cat !== 'Motorisation') return '<div class="grp">' + cat + '</div>' + ks.map((k, i) => (fnOf(k) >= 0 && (i === 0 || fnOf(ks[i - 1]) !== fnOf(k)) ? '<div class="sub">' + FN[fnOf(k)][0] + '</div>' : '') + btn(k)).join('');
       return ks.map((k, i) => (i === 0 || fnOf(ks[i - 1]) !== fnOf(k) ? '<div class="grp">' + (fnOf(k) >= 0 ? FN[fnOf(k)][0] : cat) + '</div>' : '') + btn(k)).join('');
@@ -505,8 +560,8 @@ function addComp(k) {
   S.comps.push(c); sel = c.id; changed(); return c;
 }
 function removeSel() {
-  if (!sel || sel === 'chassis') return; snapshot();
-  S.comps = S.comps.filter(x => x.id !== sel); S.holes = S.holes.filter(x => x.id !== sel); S.slots = S.slots.filter(x => x.id !== sel); sel = null; changed();
+  const l = choix(); if (!l.length) return; snapshot();
+  ['comps', 'holes', 'slots'].forEach(k => { S[k] = S[k].filter(x => !l.includes(x.id)); }); sel = null; changed();
 }
 function rotateSel() {
   const e = findSel(); if (!e) return; snapshot();
@@ -520,7 +575,36 @@ function retourner(ax) {
   const e = findSel(); if (!e || !e.type || !LIB[e.type].flanc) return; snapshot();
   avecRoues(e, () => { e.rot = ((ax === 'y' ? 360 : 540) - e.rot) % 360; if (e.mir) delete e.mir; else e.mir = true; }); changed();
 }
-function moveSel(dx, dy) { const e = findSel(); if (!e) return; snapshot(); avecRoues(e, () => { e.x = cent(e.x + dx); e.y = cent(e.y + dy); }); changed(); }
+function moveSel(dx, dy) { const l = choix().map(trouver); if (!l.length) return; snapshot(); (l.length > 1 ? porteurs(l) : l).forEach(e => decaler(e, dx, dy)); changed(); }
+
+// ---------- aligner et répartir (comme dans un diaporama) ----------
+// entre eux : sur le bord ou le milieu du groupe ; sur le châssis : sur ses bords ou son milieu
+function groupe() { // un seul repère par ensemble moteur + roue
+  const vus = new Set(); return choix().map(trouver).filter(e => { const p = porteur(e); if (vus.has(p)) return false; vus.add(p); return true; }).map(e => ({ p: porteur(e), b: boite(porteur(e) !== e && choix().includes(porteur(e).id) ? porteur(e) : e) }));
+}
+const surChassis = () => $('alRef').value === 'chassis' || groupe().length < 2;
+function aligner(mode) {
+  const l = groupe(); if (!l.length) return;
+  const ax = 'gcd'.includes(mode) || mode === 'H' ? 'x' : 'y', t = ax === 'x' ? 'w' : 'h', ref = surChassis(), rep = mode === 'H' || mode === 'V';
+  if (rep && l.length < (ref ? 2 : 3)) return;
+  const a = ref ? 0 : Math.min(...l.map(k => k.b[ax])), z = ref ? (ax === 'x' ? S.chassis.L : chH()) : Math.max(...l.map(k => k.b[ax] + k.b[t]));
+  snapshot();
+  const va = (k, v) => decaler(k.p, ax === 'x' ? v - k.b.x : 0, ax === 'y' ? v - k.b.y : 0);
+  if (rep) { // même espace entre les éléments
+    l.sort((m, n) => m.b[ax] + m.b[t] / 2 - n.b[ax] - n.b[t] / 2); const jeu = (z - a - l.reduce((q, k) => q + k.b[t], 0)) / (ref ? l.length + 1 : l.length - 1);
+    let v = ref ? a + jeu : a; l.forEach(k => { va(k, v); v += k.b[t] + jeu; });
+  } else l.forEach(k => va(k, 'gh'.includes(mode) ? a : 'db'.includes(mode) ? z - k.b[t] : (a + z - k.b[t]) / 2));
+  changed();
+}
+function majAligner(nb) {
+  const n = nb ? groupe().length : 0, ref = n && surChassis();
+  document.querySelectorAll('#alBar [data-al]').forEach(b => { b.disabled = !n || 'HV'.includes(b.dataset.al) && n < (ref ? 2 : 3); });
+  $('alRef').disabled = n === 1; if (n === 1) $('alRef').value = 'chassis';
+  else if (!alChoisi) $('alRef').value = 'eux';
+  $('alNb').textContent = !nb ? 'Touche les éléments à aligner, ou trace un cadre autour.' : nb === 1 ? '1 élément : il s\'aligne sur le châssis. Touches-en un autre pour les aligner entre eux.' : nb + ' éléments sélectionnés';
+}
+let alChoisi = false;
+function ouvrirAligner(o) { multi = o; $('alBar').hidden = !o; $('al').setAttribute('aria-pressed', String(o)); render(true); }
 
 // ---------- aimant ----------
 // pas de la grille en mm (0 = déplacement libre) ; choix propre au navigateur, pas au projet
@@ -545,10 +629,11 @@ const meilleur = l => l.filter(k => k.e < Infinity).sort((a, b) => a.e - b.e)[0]
 function aimante(e, x, y) {
   guides = [];
   const L = e.type && LIB[e.type], d = L ? dims(e) : e.d ? { w: 0, h: 0 } : { w: e.w, h: e.h }, axes = { x: [], y: [] };
-  if (L && L.wheel) {
+  const enGroupe = drag && drag.groupe.length;
+  if (L && L.wheel && !enGroupe) {
     const k = meilleur(S.comps.filter(m => LIB[m.type].axe && monte(L, LIB[m.type])).map(m => { const t = montage(e, m); return { t, e: accroche(t, x + d.w / 2, y + d.h / 2) }; }));
     if (k) { guides = [k.t.g]; e.rot = k.t.rot; return [k.t.x, k.t.y]; }
-  } else if (L && L.axe) {
+  } else if (L && L.axe && !enGroupe) {
     const x0 = e.x, y0 = e.y, pris = drag && drag.roues || []; e.x = x; e.y = y;
     const k = meilleur(S.comps.filter(w => LIB[w.type].wheel && monte(LIB[w.type], L) && !pris.includes(w)).map(w => { const t = montage(w, e), dw = dims(w), cx = w.x + dw.w / 2, cy = w.y + dw.h / 2; return { dx: cx - t.cx, dy: cy - t.cy, cx, cy, g: t.g[0], w, e: t.rot === w.rot % 180 ? accroche(t, cx, cy) : Infinity }; }).filter(k => { e.x = x0; e.y = y0; const m = motorOf(k.w); e.x = x; e.y = y; return !m || m === e; }));
     const sien = montage({ type: 'wheel' }, e).g;
@@ -584,31 +669,43 @@ $('plan').addEventListener('pointerdown', ev => {
   $('plan').setPointerCapture(ev.pointerId);
   if (doigts.size === 2) { // deux doigts : zoom ; un déplacement commencé avec le premier est annulé
     if (drag) { const o = undo.pop(); if (drag.moved) S = JSON.parse(o); drag = null; guides = []; $('plan').classList.remove('dragging'); render(true); }
-    pan = null; pince = milieu(); ev.preventDefault(); return;
+    pan = lasso = null; pince = milieu(); ev.preventDefault(); return;
   }
   if (doigts.size > 2) return;
   const t = ev.target.closest('[data-kind]'), p = svgPoint(ev), l = under(t, p);
+  const plusieurs = multi || ev.shiftKey || ev.ctrlKey || ev.metaKey;
+  if (!l.length && plusieurs) { lasso = { x: p.x, y: p.y, x2: p.x, y2: p.y, cx: ev.clientX, cy: ev.clientY, avant: choix() }; ev.preventDefault(); return; }
   if (!l.length) { sel = t ? 'chassis' : null; render(true); if (zo) { pan = { x: ev.clientX, y: ev.clientY }; $('plan').style.cursor = 'grabbing'; } return; }
   // un élément déjà sélectionné le reste (on peut le glisser même s'il est recouvert) ; un clic sans glisser passe au suivant
-  const next = l.includes(sel) && l.length > 1 ? l[(l.indexOf(sel) + 1) % l.length] : null;
-  if (!l.includes(sel)) sel = l[0];
-  const e = findSel(); if (!e) return; snapshot();
+  const ids = choix(), dedans = l.find(id => ids.includes(id));
+  let next = null, apres = null; // apres : sélection à appliquer si on relâche sans avoir glissé
+  if (plusieurs) { if (ids.includes(l[0])) apres = ids.filter(id => id !== l[0]); else choisir(ids.concat(l[0])); }
+  else if (ids.length > 1 && dedans) apres = [dedans];
+  else { next = l.includes(sel) && l.length > 1 ? l[(l.indexOf(sel) + 1) % l.length] : null; if (!l.includes(sel)) sel = l[0]; }
+  let e = findSel(), reste = []; if (!e) return;
+  if (choix().length > 1) { const tous = porteurs(choix().map(trouver)); e = porteur(trouver(plusieurs ? l[0] : dedans || sel)); reste = tous.filter(x => x !== e); }
+  snapshot();
   const d = e.type ? dims(e) : { w: 0, h: 0 };
-  drag = { e, roues: e.type ? rouesDe(e) : [], dx: p.x - e.x - d.w / 2, dy: p.y - e.y - d.h / 2, cx: ev.clientX, cy: ev.clientY, moved: false, next };
+  drag = { e, apres, groupe: reste.map(x => ({ e: x, x: x.x - e.x, y: x.y - e.y })), roues: e.type ? rouesDe(e) : [], dx: p.x - e.x - d.w / 2, dy: p.y - e.y - d.h / 2, cx: ev.clientX, cy: ev.clientY, moved: false, next };
   $('plan').classList.add('dragging'); render(true); ev.preventDefault();
 });
 $('plan').addEventListener('pointermove', ev => {
   if (doigts.has(ev.pointerId)) doigts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
   const glisser = (dx, dy) => { if (!zo) return; const a = $('plan').getScreenCTM().a; zo.x -= dx / a; zo.y -= dy / a; borner(); poserCadre(); };
   if (pince) { if (doigts.size !== 2) return; const m = milieu(); glisser(m.x - pince.x, m.y - pince.y); zoomer(m.d / pince.d, svgPoint({ clientX: m.x, clientY: m.y })); pince = m; return; }
+  if (lasso) {
+    const q = svgPoint(ev); lasso.x2 = q.x; lasso.y2 = q.y; if (Math.hypot(ev.clientX - lasso.cx, ev.clientY - lasso.cy) < 4) return; lasso.trace = true;
+    const x0 = Math.min(lasso.x, q.x), x1 = Math.max(lasso.x, q.x), y0 = Math.min(lasso.y, q.y), y1 = Math.max(lasso.y, q.y);
+    choisir(lasso.avant.concat(S.comps.concat(S.holes, S.slots).filter(e => { const b = boite(e), mx = b.x + b.w / 2, my = b.y + b.h / 2; return mx > x0 && mx < x1 && my > y0 && my < y1; }).map(e => e.id))); render(true); return;
+  }
   if (pan) { glisser(ev.clientX - pan.x, ev.clientY - pan.y); pan = { x: ev.clientX, y: ev.clientY }; return; }
   if (!drag) { $('plan').style.cursor = under(ev.target.closest('[data-kind]'), svgPoint(ev)).length ? 'grab' : zo ? 'move' : ''; return; } 
   if (!drag.parti) { if (Math.hypot(ev.clientX - drag.cx, ev.clientY - drag.cy) < 4) return; drag.parti = true; } // un simple clic ne déplace rien
   const p = svgPoint(ev), g0 = guides.join(), d = drag.e.type ? dims(drag.e) : { w: 0, h: 0 }, r0 = drag.e.rot, [nx, ny] = aimante(drag.e, p.x - drag.dx - d.w / 2, p.y - drag.dy - d.h / 2);
-  if (nx !== drag.e.x || ny !== drag.e.y || r0 !== drag.e.rot || g0 !== guides.join()) { drag.e.x = nx; drag.e.y = ny; drag.roues.forEach(w => monter(w, drag.e)); drag.moved = true; render(true); }
+  if (nx !== drag.e.x || ny !== drag.e.y || r0 !== drag.e.rot || g0 !== guides.join()) { drag.e.x = nx; drag.e.y = ny; drag.roues.forEach(w => monter(w, drag.e)); drag.groupe.forEach(k => decaler(k.e, drag.e.x + k.x - k.e.x, drag.e.y + k.y - k.e.y)); drag.moved = true; render(true); }
 });
-function endDrag() { if (!drag) return; if (!drag.moved) { undo.pop(); if (drag.next) sel = drag.next; } drag = null; guides = []; $('plan').classList.remove('dragging'); render(true); }
-function lever(ev) { doigts.delete(ev.pointerId); pan = null; if (pince) { if (!doigts.size) pince = null; return; } if (ev.type === 'pointercancel' && drag) drag.next = null; endDrag(); }
+function endDrag() { if (!drag) return; if (!drag.moved) { undo.pop(); if (drag.apres) choisir(drag.apres); else if (drag.next) sel = drag.next; } drag = null; guides = []; $('plan').classList.remove('dragging'); render(true); }
+function lever(ev) { doigts.delete(ev.pointerId); pan = null; if (lasso) { if (!lasso.trace) sel = null; lasso = null; render(true); return; } if (pince) { if (!doigts.size) pince = null; return; } if (ev.type === 'pointercancel' && drag) drag.next = drag.apres = null; endDrag(); }
 ['pointerup', 'pointercancel'].forEach(t => $('plan').addEventListener(t, lever));
 $('plan').addEventListener('wheel', ev => { if (!ev.ctrlKey && !ev.metaKey) return; ev.preventDefault(); zoomer(Math.exp(-Math.max(-60, Math.min(60, ev.deltaY)) * 0.005), svgPoint(ev)); }, { passive: false });
 $('zPlus').addEventListener('click', () => zoomer(1.4));
@@ -617,6 +714,8 @@ $('zNiv').addEventListener('click', () => { zo = null; poserCadre(); });
 document.addEventListener('keydown', ev => {
   if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); doUndo(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); choisir(S.comps.concat(S.holes, S.slots).map(e => e.id)); render(true); return; }
+  if (ev.key === 'Escape' && findSel()) { sel = null; render(true); return; }
   if (!ev.ctrlKey && !ev.metaKey && !ev.altKey) {
     if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); zoomer(1.4); return; }
     if (ev.key === '-') { ev.preventDefault(); zoomer(1 / 1.4); return; }
@@ -665,6 +764,20 @@ $('aimant').addEventListener('change', e => { pas = +e.target.value; try { local
 $('undo').addEventListener('click', doUndo);
 $('rot').addEventListener('click', rotateSel);
 $('flip').addEventListener('click', flipSel);
+$('al').addEventListener('click', () => ouvrirAligner(!multi));
+$('alBar').addEventListener('click', ev => { const b = ev.target.closest('[data-al]'); if (b) aligner(b.dataset.al); });
+$('alRef').addEventListener('change', () => { alChoisi = true; majAligner(choix().length); });
+// plein écran : celui du navigateur s'il existe, sinon (iPhone) l'outil recouvre simplement la page
+const enPlein = () => document.body.classList.contains('plein');
+function mettrePlein(o) {
+  document.body.classList.toggle('plein', o); $('plein').setAttribute('aria-pressed', String(o)); $('plein').textContent = o ? '✕ Écran normal' : '⛶ Plein écran';
+  const md = document.querySelector('.md'); if (o) md.scrollTop = 0; render(true); if (!o) document.querySelector('.stagebox').scrollIntoView({ block: 'nearest' });
+}
+$('plein').addEventListener('click', () => {
+  const o = !enPlein(), d = document.documentElement; mettrePlein(o);
+  if (o && d.requestFullscreen) d.requestFullscreen().catch(() => {}); else if (!o && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+});
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && enPlein()) mettrePlein(false); });
 $('ret').addEventListener('click', () => retourner('y'));
 $('del').addEventListener('click', removeSel);
 
@@ -711,5 +824,5 @@ try { const raw = localStorage.getItem('vauban-maquette-designer'); if (raw) sta
 S = TEMPLATES.deuxroues();
 if (start) { try { load(start); undo = []; } catch (e) { setState(TEMPLATES.deuxroues(), true); } } else setState(S, true);
 
-window.MD_TEST = { selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, cadre, montage, motorOf };
+window.MD_TEST = { selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, montage, motorOf };
 })();

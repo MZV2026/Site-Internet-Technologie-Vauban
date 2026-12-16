@@ -35,7 +35,7 @@ with sync_playwright() as p:
     # ajout d'un composant depuis la bibliothèque + glisser hors du châssis
     pg.evaluate("MD_TEST.setTemplate('deuxroues')")
     n0 = pg.evaluate("MD_TEST.state().comps.length")
-    res["banques"] = [pg.locator("#libG button").count(), pg.locator("#libD button").count(), pg.locator("#libG svg.vg").count() + pg.locator("#libD svg.vg").count() == pg.evaluate("Object.keys(MD_TEST.LIB).length")]
+    res["banques"] = [pg.locator("#libG button").count(), pg.locator("#libD button").count(), pg.locator("#libG svg.vg").count() + pg.locator("#libD svg.vg").count() == pg.evaluate("Object.values(MD_TEST.LIB).filter(l=>!l.cache).length")]
     pg.click('[data-lib="g_ultra"]')
     res["composant ajouté"] = pg.evaluate("MD_TEST.state().comps.length") == n0 + 1
     cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
@@ -181,6 +181,29 @@ with sync_playwright() as p:
     pg.evaluate("MD_TEST.setTemplate('vide')"); pg.evaluate("()=>{const a=(t,x,y,o)=>{const c=MD_TEST.addComp(t);Object.assign(c,{x,y},o);return c};const r=w=>{const m=MD_TEST.state().comps.slice(-2)[0],t=MD_TEST.montage(w,m);Object.assign(w,{x:t.x,y:t.y,rot:t.rot})};a('supcservo',20,0);r(a('wheel60',0,0));a('supcservo',20,72.3,{rot:180,mir:true});r(a('wheel60',0,0));const f=a('follew420',95,38,{rot:90});f.y=25;MD_TEST.select(null);}")
     res["robot à deux supports servo"] = [pg.evaluate("MD_TEST.problems().map(p=>p.msg)"), pg.evaluate(ecarts), pg.evaluate("MD_TEST.plate().fixHoles.length")]
     pg.locator(".planbox").screenshot(path=str(out / "md-servo.png")); pg.evaluate("MD_TEST.select(MD_TEST.state().comps[0].id)"); pg.locator("#selPanel").screenshot(path=str(out / "md-servo-fiche.png")); res["support servo : fiche"] = pg.locator("#selPanel").inner_text().replace("\n", " ")
+    # sélection multiple, alignement, répartition, déplacement de groupe
+    pg.evaluate("MD_TEST.setTemplate('vide')"); ids = pg.evaluate("()=>{const a=(t,x,y)=>Object.assign(MD_TEST.addComp(t),{x,y}).id,r=[a('g_led',5,8),a('g_ultra',32,40),a('g_button',110,70)];MD_TEST.select(null);return r}")
+    xy = lambda: [pg.evaluate("id=>{const c=MD_TEST.state().comps.find(c=>c.id===id);return [c.x,c.y]}", i) for i in ids]
+    def clic(i, **k): pg.evaluate("document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'})"); b0 = pg.locator('#plan [data-id="%s"] > rect' % i).last.bounding_box(); pg.mouse.click(b0["x"] + b0["width"] / 2, b0["y"] + b0["height"] / 2)
+    clic(ids[0]); pg.keyboard.down("Shift"); clic(ids[1]); clic(ids[2]); n3 = pg.evaluate("MD_TEST.choix().length"); clic(ids[1]); n2 = pg.evaluate("MD_TEST.choix().length"); clic(ids[1]); pg.keyboard.up("Shift"); res["Maj + clic : 3, 2, 3"] = [n3, n2, pg.evaluate("MD_TEST.choix().length")]
+    pg.click("#al"); att = {"g": [[5, 8], [5, 40], [5, 70]], "c": [[57.5, 8], [46, 40], [57.5, 70]], "d": [[110, 8], [87, 40], [110, 70]], "h": [[5, 8], [32, 8], [110, 8]], "m": [[5, 39], [32, 37.5], [110, 39]], "b": [[5, 70], [32, 67], [110, 70]], "H": [[5, 8], [46, 40], [110, 70]], "V": [[5, 8], [32, 37.5], [110, 70]]}
+    for k, v in att.items():
+        pg.click('[data-al="%s"]' % k); a = xy(); pg.click("#undo"); res["aligner " + k] = all(abs(p - q) < .02 for u, w in zip(a, v) for p, q in zip(u, w)) or a
+    res["annuler garde la sélection"] = pg.evaluate("MD_TEST.choix().length")
+    pg.select_option("#alRef", "chassis"); pg.click('[data-al="c"]'); pg.click('[data-al="V"]'); res["aligner sur le châssis"] = xy(); pg.click("#undo"); pg.click("#undo"); pg.select_option("#alRef", "eux")
+    a = xy(); glisse2 = pg.evaluate("id=>{const c=MD_TEST.state().comps.find(c=>c.id===id),m=document.querySelector('#plan').getScreenCTM();return [m.a,m.e+(c.x+10)*m.a,m.f+(c.y+10)*m.a]}", ids[0]); k, px, py = glisse2
+    pg.mouse.move(px, py); pg.mouse.down(); pg.mouse.move(px + 10 * k, py + 7 * k, steps=5); pg.mouse.up(); z2 = xy(); res["groupe déplacé ensemble"] = [z2[0], all(abs((q[0] - p[0]) - (z2[0][0] - a[0][0])) < .02 and abs((q[1] - p[1]) - (z2[0][1] - a[0][1])) < .02 for p, q in zip(a, z2)), pg.evaluate("MD_TEST.choix().length")]
+    pg.keyboard.press("ArrowRight"); res["groupe : flèche"] = [round(q[0] - p[0], 2) for p, q in zip(z2, xy())]
+    m = pg.evaluate("()=>{const m=document.querySelector('#plan').getScreenCTM();return [m.a,m.e,m.f]}"); P = lambda x, y: (m[1] + x * m[0], m[2] + y * m[0])
+    pg.mouse.click(*P(140, 10)); n0b = pg.evaluate("MD_TEST.choix().length"); pg.mouse.move(*P(2, 2)); pg.mouse.down(); pg.mouse.move(*P(90, 70), steps=5); cad = pg.locator("#plan .lasso").count(); pg.mouse.up(); res["cadre de sélection"] = [n0b, cad, pg.evaluate("MD_TEST.choix().length")]
+    pg.keyboard.press("Delete"); res["groupe supprimé"] = pg.evaluate("MD_TEST.state().comps.length"); pg.click("#al")
+    pg.evaluate("MD_TEST.setTemplate('quatreroues')"); pg.evaluate("()=>{const c=MD_TEST.state().comps;c[1].x+=0;MD_TEST.choisir([c[0].id,c[4].id,c[3].id]);MD_TEST.aligner('c')}"); res["moteurs alignés : roues montées"] = [pg.evaluate(ecarts), pg.evaluate("[0,3].map(i=>MD_TEST.state().comps[i].x)")]
+    # plein écran
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); h0 = pg.locator("#plan").bounding_box()["height"]; pg.click("#plein"); pg.wait_for_timeout(300); r = [pg.evaluate("!!document.fullscreenElement"), pg.locator("#plein").inner_text(), pg.locator("#plan").bounding_box()["height"] > h0, etat()]; pg.screenshot(path=str(out / "md-plein.png"))
+    pg.click("#plein"); pg.wait_for_timeout(300); r += [pg.evaluate("!!document.fullscreenElement"), pg.locator("#plein").inner_text()]
+    pg.click("#plein"); pg.wait_for_timeout(200); pg.evaluate("document.exitFullscreen()"); pg.wait_for_timeout(300); res["plein écran"] = r + [pg.evaluate("document.body.className")]
+    # ancien projet avec le coupleur 2 × 2 : toujours lisible
+    pg.evaluate("()=>{MD_TEST.setTemplate('vide');Object.assign(MD_TEST.addComp('aa22'),{x:20,y:20});MD_TEST.select(null)}"); pg.reload(); res["ancien coupleur conservé"] = [pg.evaluate("MD_TEST.state().comps.map(c=>c.type)"), pg.locator('[data-lib="aa22"]').count()]
     # zoom : boutons, molette, déplacement du fond, glisser précis en zoom, deux doigts
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); z = lambda: pg.locator("#zNiv").inner_text(); r = [z()]; pg.click("#zPlus"); pg.click("#zPlus"); r.append(z())
     bb = pg.locator("#plan").bounding_box(); cx, cy = bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2; k0 = pg.evaluate("MD_TEST.cadre()")
