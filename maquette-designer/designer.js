@@ -287,6 +287,81 @@ function supportInfo(e) {
     '<br><a href="' + L.stl + '" download style="color:#005a82;font-weight:600">Télécharger ' + (L.stlNom || 'le support') + ' (STL)</a>';
 }
 
+// ---------- vue de côté / de face : le châssis est-il horizontal ? ----------
+// repère du robot : u le long de la vue, z = 0 sous la plaque, z vers le haut ; hauteurs des cartes et des piles approximatives
+const HAUT = { uno: 25, aa22: 30, aa4: 16 }, TEINTE = { uno: '#00878f', aa22: '#3a3f44', aa4: '#3a3f44', tt: '#f5c400', g_servo: '#1e88e5', g_cservo: '#26292d' };
+let vueSens = 'cote';
+function motorOf(w) { // moteur dont l'axe entre dans la roue w
+  const d = dims(w);
+  return S.comps.find(m => LIB[m.type].axe && monte(LIB[w.type], LIB[m.type]) && LIB[m.type].bouts.some(b => { const p = toWorld(m, b[0], b[1]); return p[0] > w.x && p[0] < w.x + d.w && p[1] > w.y && p[1] < w.y + d.h; }));
+}
+// points d'appui : u, h = distance entre le dessous de la plaque et le sol sous ce point
+function appuis(ax) {
+  const out = [], t = S.chassis.t;
+  S.comps.forEach(c => { const L = LIB[c.type], d = dims(c), u = ax === 'x' ? c.x + d.w / 2 : c.y + d.h / 2;
+    if (L.wheel) { const m = motorOf(c); if (m) { const za = m.face === 'dessous' ? -LIB[m.type].axe : t + LIB[m.type].axe; out.push({ c, u, h: L.w / 2 - za, za, roue: true }); } }
+    else if (L.haut && c.face === 'dessous') out.push({ c, u, h: L.haut + (c.cale || 0) }); });
+  return out;
+}
+// les deux appuis qui portent réellement : arête de l'enveloppe supérieure située sous le milieu du châssis
+function pose(pts, milieu) {
+  const l = []; pts.slice().sort((a, b) => a.u - b.u).forEach(p => { const q = l[l.length - 1]; if (q && Math.abs(q.u - p.u) < 1) { if (p.h > q.h) l[l.length - 1] = p; } else l.push(p); });
+  if (l.length < 2) return null;
+  const e = []; l.forEach(p => { while (e.length > 1) { const a = e[e.length - 2], b = e[e.length - 1]; if ((b.h - a.h) * (p.u - a.u) <= (p.h - a.h) * (b.u - a.u)) e.pop(); else break; } e.push(p); });
+  let i = e.findIndex((p, k) => k < e.length - 1 && milieu <= e[k + 1].u); if (i < 0) i = e.length - 2;
+  return { a: e[i], b: e[i + 1], phi: Math.atan2(e[i + 1].h - e[i].h, e[i + 1].u - e[i].u) };
+}
+function elevation() {
+  const svg = $('vue'), box = svg.clientWidth; if (!box) return;
+  const mot = S.comps.find(m => LIB[m.type].axe), roulage = mot && mot.rot % 180 !== 0 ? 'y' : 'x', ax = vueSens === 'cote' ? roulage : roulage === 'x' ? 'y' : 'x';
+  const W = ax === 'x' ? S.chassis.L : chH(), t = S.chassis.t, cote_ = ax === roulage, ctm = $('plan').getScreenCTM();
+  const pts = appuis(ax), roues = pts.filter(p => p.roue), p = pose(cote_ ? pts : roues, W / 2), seul = roues[0] || pts[0];
+  const base = p ? p.a : seul || { u: W / 2, h: 25 }, phi = p ? p.phi : 0, plat = p && Math.abs(p.b.h - p.a.h) <= 0.5;
+  const ech = ctm ? ctm.a : 3, x0 = ax === 'x' && ctm ? (svg.getBoundingClientRect().left - ctm.e) / ech : W / 2 - box / ech / 2, lw = box / ech;
+  const monde = (u, z) => { const du = u - base.u, dy = -z - base.h, c = Math.cos(-phi), s = Math.sin(-phi); return [base.u + du * c - dy * s, -(du * s + dy * c)]; }; // [u, hauteur au-dessus du sol]
+  let g = '', top = 0, bas = { z: 1e9 };
+  const rect = (u, w, z, h, f, st, rx) => '<rect x="' + u + '" y="' + (-(z + h)) + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0.6) + '" fill="' + f + '" stroke="' + (st || '#4c4143') + '" stroke-width="0.35"/>';
+  const note = (u, w, z0, z1, nom) => { [[u, z0], [u + w, z0], [u, z1], [u + w, z1]].forEach(q => { const m = monde(q[0], q[1])[1]; top = Math.max(top, m); if (nom && m < bas.z) bas = { z: m, nom }; }); };
+  const el = (c, s) => '<g class="comp" data-id="' + c.id + '"' + (sel === c.id ? ' stroke-dasharray="1.6 0.8"' : '') + '><title>' + LIB[c.type].name + '</title>' + s + '</g>';
+  note(0, W, 0, t, 'le châssis');
+  const ordre = c => (LIB[c.type].wheel ? 2 : LIB[c.type].axe ? 1 : 0), absents = [], bords = roues.flatMap(q => { const d = dims(q.c), l = (ax === 'x' ? d.w : d.h) / 2; return [q.u - l, q.u + l]; });
+  S.comps.slice().sort((a, b) => ordre(a) - ordre(b)).forEach(c => {
+    const L = LIB[c.type], d = dims(c), u = ax === 'x' ? c.x : c.y, w = ax === 'x' ? d.w : d.h, dn = c.face === 'dessous', pose0 = h => (dn ? -h : t), st = sel === c.id ? '#07999b' : null;
+    if (L.wheel) {
+      const a = pts.find(q => q.c === c); if (!a) { absents.push(L.name); return; }
+      const R = L.w / 2, cx = u + w / 2, profil = (c.rot % 180 === 0) === (ax === 'x');
+      top = Math.max(top, monde(cx, a.za)[1] + R);
+      g += el(c, profil ? '<circle cx="' + cx + '" cy="' + (-a.za) + '" r="' + (R - 0.6) + '" fill="#2a2d31" fill-opacity="0.3" stroke="' + (st || '#2a2d31') + '" stroke-width="1.2"/><circle cx="' + cx + '" cy="' + (-a.za) + '" r="' + R * 0.62 + '" fill="none" stroke="#2a2d31" stroke-width="0.4"/><circle cx="' + cx + '" cy="' + (-a.za) + '" r="2" fill="#fff" stroke="#2a2d31" stroke-width="0.5"/>'
+        : rect(u, w, a.za - R, L.w, '#2a2d31', st, 1.5));
+      return;
+    }
+    if (L.haut) {
+      if (!dn) return; const ca = c.cale || 0, r = Math.min(L.haut * 0.42, 8), cx = u + w / 2;
+      g += el(c, (ca ? rect(u, w, -ca, ca, '#2f7fc1', st || '#1b5688') : '') + '<circle cx="' + cx + '" cy="' + (ca + L.haut - r) + '" r="' + r + '" fill="#dfe3e6" stroke="' + (st || '#5f676d') + '" stroke-width="0.4"/>' + rect(u, w, -ca - Math.max(2, L.haut - 1.5 * r), Math.max(2, L.haut - 1.5 * r), '#c9ced3', st || '#5f676d'));
+      return;
+    }
+    if (c.type === 'caster') { absents.push(L.name); return; }
+    const H = L.dessus || (L.flanc ? 12.1 : HAUT[c.type] || 10), z = pose0(H), f = L.holes && L.axe ? '#2f7fc1' : TEINTE[c.type] || '#1565c0';
+    let s = rect(u, w, z, H, f, st);
+    if (c.type === 'tt') fixSlots().filter(q => q.comp === c.id).forEach(q => { const m = ax === 'x' ? q.x + q.w / 2 : q.y + q.h / 2, b = (ax === 'x') === (c.rot % 180 === 0) ? 26 : 5; s += rect(m - b / 2, b, dn ? t : -5, 5, '#2f7fc1', '#1b5688'); if (!dn) note(m - b / 2, b, -5, 0, 'la patte en T'); });
+    note(u, w, z, z + H, dn ? L.name : '');
+    g += el(c, s);
+  });
+  const plaque = rect(0, W, 0, t, '#d9bd94', sel === 'chassis' ? '#07999b' : '#6f5440');
+  const E = 7, hv = top + 10, d1 = monde(0, 0), d2 = monde(W, 0), sol = '<rect x="' + x0 + '" y="0" width="' + lw + '" height="' + E + '" fill="#d8d0c8"/><path d="M' + x0 + ' 0h' + lw + '" stroke="#6f655e" stroke-width="0.6"/>';
+  const niveau = p && !plat ? '<path d="M' + Math.min(d1[0], d2[0]) + ' ' + (-Math.max(d1[1], d2[1])) + 'H' + Math.max(d1[0], d2[0]) + '" stroke="#c62828" stroke-width="0.5" stroke-dasharray="3 1.6"/>' : '';
+  const fl = (x, z) => '<path d="M' + x + ' 0V' + (-z) + '" stroke="#5f5853" stroke-width="0.3"/><path d="M' + x + ' 0l-1 -2.4h2zM' + x + ' ' + (-z) + 'l-1 2.4h2z" fill="#5f5853"/><text x="' + x + '" y="' + (-z / 2 + 1.3) + '" font-size="' + 12 / ech + '" fill="#3c3432" stroke="#fbf9f6" stroke-width="' + 3 / ech + '" paint-order="stroke" text-anchor="middle">' + fmt(z) + '</text>';
+  svg.setAttribute('viewBox', x0 + ' ' + (-hv) + ' ' + lw + ' ' + (hv + E)); svg.style.height = Math.round((hv + E) * ech) + 'px';
+  svg.innerHTML = sol + '<g transform="translate(0 ' + (-base.h) + ') rotate(' + (-phi * 180 / Math.PI) + ' ' + base.u + ' ' + base.h + ')">' + plaque + g + '</g>' + niveau + (p ? fl(Math.min(d1[0], ...bords) - 6, d1[1]) + fl(Math.max(d2[0], ...bords) + 6, d2[1]) : '');
+  const deg = Math.abs(phi) * 180 / Math.PI, v = $('vueEtat');
+  v.className = 'etatvue ' + (!p ? 'attente' : plat ? 'plat' : 'penche');
+  v.textContent = !p ? (cote_ ? 'Place une roue au bout d\'un moteur et un deuxième appui (roue folle ou autre roue) pour vérifier l\'horizontalité.' : 'Place une roue motrice de chaque côté pour vérifier l\'horizontalité.')
+    : plat ? '✓ Châssis horizontal' : 'Le châssis penche de ' + fmt(deg) + '° vers ' + (ax === 'x' ? (p.phi > 0 ? 'la gauche du plan' : 'la droite du plan') : (p.phi > 0 ? 'le haut du plan' : 'le bas du plan'));
+  $('vueInfo').textContent = (p ? 'Garde au sol la plus faible : ' + (bas.z > 0 ? fmt(bas.z) + ' mm' : '0 mm, ça touche le sol') + ' (' + bas.nom + '). ' : '') + (absents.length ? 'Non représenté, hauteur inconnue ou pas de moteur en face : ' + [...new Set(absents)].join(', ') + '. ' : '') + 'Les nombres sont les hauteurs sous la plaque, en mm. Hauteur des cartes et des piles approximative ; têtes de vis non comptées.';
+  $('vueCote').setAttribute('aria-pressed', String(vueSens === 'cote')); $('vueFace').setAttribute('aria-pressed', String(vueSens === 'face'));
+  svg.setAttribute('aria-label', (cote_ ? 'Vue de côté' : 'Vue de face') + ' du robot posé sur le sol. ' + v.textContent);
+}
+
 // ---------- dessin du plan ----------
 function el(tag, attrs, html) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html !== undefined) e.innerHTML = html; return e; }
 function bbox() {
@@ -337,6 +412,7 @@ function render(keepView) {
     s += '<rect x="' + (x - 1.2) + '" y="' + (y - 1.2) + '" width="' + (d.w + 2.4) + '" height="' + (d.h + 2.4) + '" rx="1.5" fill="none" stroke="#e53935" stroke-width="0.5" stroke-dasharray="1.6 1" pointer-events="none"/>'; });
   svg.innerHTML = s;
   panel(pbs);
+  elevation();
 }
 
 // ---------- panneaux ----------
@@ -458,6 +534,10 @@ $('fix').addEventListener('change', e => { snapshot(); S.fix = e.target.checked;
 $('addHole').addEventListener('click', () => { snapshot(); const [cx, cy] = center(); const h = { id: nid('h'), x: Math.round(cx), y: Math.round(cy), d: num($('holeD').value, 3.2) }; S.holes.push(h); sel = h.id; changed(); });
 $('addSlot').addEventListener('click', () => { snapshot(); const [w, h] = $('slotD').value.split('x').map(Number), [cx, cy] = center(); const t = { id: nid('s'), x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w, h }; S.slots.push(t); sel = t.id; changed(); });
 $('selPanel').addEventListener('change', ev => { const f = ev.target.dataset.edit, e = findSel(); if (!f || !e) return; snapshot(); let v = num(ev.target.value, e[f]); if (f === 'cale') v = Math.max(0, Math.min(40, v)); if (f === 'd') v = Math.max(1, Math.min(60, v)); if (f === 'w' || f === 'h') v = Math.max(2, Math.min(300, v)); e[f] = v; changed(); });
+$('vueCote').addEventListener('click', () => { vueSens = 'cote'; elevation(); });
+$('vueFace').addEventListener('click', () => { vueSens = 'face'; elevation(); });
+$('vue').addEventListener('click', ev => { const c = ev.target.closest('[data-id]'); sel = c ? c.dataset.id : null; render(true); });
+new ResizeObserver(() => elevation()).observe($('plan'));
 $('selPanel').addEventListener('click', ev => {
   const b = ev.target.closest('button'), e = findSel(); if (!b || !e) return;
   if (b.dataset.flanc) { snapshot(); if (e.mir) delete e.mir; else e.mir = true; changed(); }

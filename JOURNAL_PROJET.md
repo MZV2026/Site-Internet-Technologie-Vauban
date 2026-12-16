@@ -42,6 +42,13 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 16 décembre 2026 — Maquette Designer : vue du robot posé au sol (Claude)
+
+- **Demande de l'enseignant** : une vue sous le plan pour constater l'horizontalité du châssis.
+- **Vue de côté**, alignée sur le plan et à la même échelle, et **vue de face** (bouton) : robot posé au sol d'après les hauteurs réelles des axes, roues, roues folles et cales ; angle et sens de la pente, hauteur sous la plaque aux deux bouts, garde au sol la plus faible. Mise à jour pendant les déplacements ; un clic sélectionne l'élément.
+- **Limites** : hauteurs des cartes et des piles approximatives, têtes de vis non comptées ; une roue sans moteur en face et l'ancienne roue folle Ø 25 (hauteur inconnue) ne sont pas représentées. Au-delà de deux appuis, l'outil retient ceux qui encadrent le milieu du châssis, sans calculer le centre de gravité.
+- **Tests** : 5 gabarits à plat ; dragster sans cale : 2,9° ; avec une cale trop haute : pente inverse.
+
 ## 16 décembre 2026 — Maquette Designer : patte en T, support WT751, trois colonnes (Claude)
 
 - **Demandes de l'enseignant** : moteur TT posé sur le châssis ; patte en T imprimée passant par une fente ; support pour le moteur WT751 (Ø 25 mm) ; banques de composants des deux côtés du plan.

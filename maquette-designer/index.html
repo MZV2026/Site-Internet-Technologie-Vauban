@@ -29,6 +29,10 @@
     .chassis{grid-area:ch;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px}
     .chassis h2{width:100%;margin:0!important}.chassis .row{margin:0;flex:1 1 220px}.chassis .row.one{flex:1.4 1 250px}.chassis .btns{flex:none}.chassis .hint{flex:1 1 320px;margin:0!important}.chassis>.f{flex:1 1 320px;margin:0!important}
     .banque{position:sticky;top:10px}.gauche{grid-area:g}.droite{grid-area:d}.stage{grid-area:c}
+    .vuebox{margin-top:14px;padding:10px 8px 8px}.vuehaut{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 6px 8px}.vuehaut h2{margin:0}
+    .md .vuehaut button[aria-pressed=true]{background:#006896;border-color:#006896;color:#fff}
+    .etatvue{font-size:14px;border-radius:8px;padding:6px 10px;flex:1 1 200px}.etatvue.plat{background:#e7f5f2;color:#0f5a50}.etatvue.penche{background:#fbe6e2;color:#9a2f20}.etatvue.attente{background:#f2ebe5;color:#5f5853;font-weight:500}
+    #vue{width:100%;display:block;background:#fbf9f6;border-radius:12px}#vue .comp{cursor:pointer}.vuebox .hint{margin:6px 6px 0;color:#6a605a}
     .suite{grid-area:s;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:start}
     .box{background:#fff;border:1px solid #eee9e5;border-radius:16px;box-shadow:0 6px 14px rgba(70,48,39,.07);padding:14px}
     .box h2{font:600 15px/1.2 Asap,sans-serif;margin:0 0 10px;color:#4c4143;display:flex;align-items:center;gap:8px}
@@ -163,6 +167,13 @@
         <svg id="plan" tabindex="0" role="application" aria-label="Plan du châssis à l'échelle, quadrillage de 10 mm"></svg>
         <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. Si un élément en recouvre un autre, clique une deuxième fois au même endroit pour sélectionner celui du dessous. Clavier : flèches pour déplacer (Maj = 5 mm), R pour tourner, Suppr pour supprimer, Ctrl+Z pour annuler.</p>
       </div>
+      <section class="box vuebox" aria-labelledby="vueTitre">
+        <div class="vuehaut"><h2 id="vueTitre">Robot posé au sol</h2>
+          <div class="btns" role="group" aria-label="Choisir la vue"><button type="button" id="vueCote" aria-pressed="true">Vue de côté</button><button type="button" id="vueFace" aria-pressed="false">Vue de face</button></div>
+          <strong id="vueEtat" class="etatvue" role="status"></strong></div>
+        <svg id="vue" role="img"></svg>
+        <p class="hint" id="vueInfo"></p>
+      </section>
     </div>
 
       <section class="box banque droite">
@@ -195,7 +206,7 @@
 <footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
 <script src="../vaublocks/grove-modules.js?v=20261215b"></script>
 <script src="geometrie.js?v=20261216a"></script>
-<script src="designer.js?v=20261216a"></script>
+<script src="designer.js?v=20261216b"></script>
 <script>
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});

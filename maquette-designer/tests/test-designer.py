@@ -39,7 +39,7 @@ with sync_playwright() as p:
     pg.click('[data-lib="g_ultra"]')
     res["composant ajouté"] = pg.evaluate("MD_TEST.state().comps.length") == n0 + 1
     cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
-    box = pg.locator('[data-id="%s"]' % cid).bounding_box()
+    box = pg.locator('#plan [data-id="%s"]' % cid).bounding_box()
     pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2); pg.mouse.down()
     pg.mouse.move(box["x"] + 600, box["y"] + box["height"] / 2, steps=8); pg.mouse.up()
     res["glissé hors du châssis : signalé"] = [m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "Télémètre" in m]
@@ -116,6 +116,18 @@ with sync_playwright() as p:
     res["patte en T : STL"] = stl_ok(page_path.parent / "stl/patte-t-moteur-tt.stl", 6)
     pg.evaluate("MD_TEST.setTemplate('vide')"); pg.evaluate("()=>{const a=(t,x,y)=>Object.assign(MD_TEST.addComp(t),{x,y});a('supwt',20,0);a('wheel64',11.75,-30);a('folle952',110,42);MD_TEST.select(null);}")
     res["WT751 + TAM6427B"] = pg.evaluate("MD_TEST.problems().map(p=>p.msg)")
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    # vue de côté : tous les gabarits à plat, robot penché signalé, alignement avec le plan
+    etat = lambda: pg.locator("#vueEtat").inner_text()
+    for tpl in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "vide"]:
+        pg.evaluate("k=>MD_TEST.setTemplate(k)", tpl); r = [etat()]
+        pg.locator(".vuebox").screenshot(path=str(out / ("vue-%s.png" % tpl))); pg.click("#vueFace"); r.append(etat()); pg.locator(".vuebox").screenshot(path=str(out / ("face-%s.png" % tpl))); pg.click("#vueCote")
+        res["vue " + tpl] = r + [pg.locator("#vueInfo").inner_text().split(").")[0]]
+    pg.evaluate("MD_TEST.setTemplate('dragster')"); pg.evaluate("()=>{MD_TEST.state().comps.find(c=>c.type==='follew420').cale=0;MD_TEST.select(null);}")
+    res["vue sans cale"] = [etat(), pg.evaluate("MD_TEST.problems().map(p=>p.msg)")]; pg.locator(".vuebox").screenshot(path=str(out / "vue-penche.png"))
+    pg.evaluate("()=>{const c=MD_TEST.state().comps.find(c=>c.type==='follew420');c.cale=15;MD_TEST.select(null);}"); res["vue cale trop haute"] = etat()
+    pg.evaluate("MD_TEST.setTemplate('dragster')"); ids = pg.evaluate("MD_TEST.state().comps.filter(c=>c.type==='wheel42').map(c=>c.id)")
+    res["vue alignée sur le plan"] = pg.evaluate("id=>{const m=s=>{const r=document.querySelector(s+' [data-id=\"'+id+'\"]').getBoundingClientRect();return r.x+r.width/2;};return Math.abs(m('#plan')-m('#vue'))<3;}", ids[0])
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # rotation
     pg.evaluate("id=>MD_TEST.select(id)", cid); pg.click("#rot")
