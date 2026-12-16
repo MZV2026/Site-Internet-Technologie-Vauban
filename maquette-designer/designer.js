@@ -384,7 +384,8 @@ function render(keepView) {
   svg.setAttribute('viewBox', vb.x0 + ' ' + vb.y0 + ' ' + (vb.x1 - vb.x0) + ' ' + (vb.y1 - vb.y0));
   const c = S.chassis, H = chH();
   let s = '<defs><pattern id="g10" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#e6ddd3" stroke-width="0.25"/></pattern>' +
-    '<pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3" stroke="#ffffff" stroke-width="1.2" opacity="0.55"/></pattern></defs>';
+    '<pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3" stroke="#ffffff" stroke-width="1.2" opacity="0.55"/></pattern>' +
+    '<pattern id="pts" x="' + -(pas || 10) / 2 + '" y="' + -(pas || 10) / 2 + '" width="' + (pas || 10) + '" height="' + (pas || 10) + '" patternUnits="userSpaceOnUse"><circle cx="' + (pas || 10) / 2 + '" cy="' + (pas || 10) / 2 + '" r="' + (pas === 2 ? 0.2 : 0.38) + '" fill="#8d6e57" fill-opacity="0.6"/></pattern></defs>';
   s += '<rect x="' + (Math.floor(vb.x0 / 10) * 10) + '" y="' + (Math.floor(vb.y0 / 10) * 10) + '" width="' + (vb.x1 - vb.x0 + 20) + '" height="' + (vb.y1 - vb.y0 + 20) + '" fill="url(#g10)"/>';
   // composants dessous (sous la plaque, en transparence)
   const drawComp = cc => { const L = LIB[cc.type], d = dims(cc), dn = cc.face === 'dessous';
@@ -395,6 +396,7 @@ function render(keepView) {
   // plaque percée (règle pair-impair) : ce qui est dessous se voit à travers les perçages et les découpes
   const openings = S.slots.map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, Math.min(1.5, t.w / 2, t.h / 2), 4))).concat(S.holes.map(h => G.pathOf(G.circlePoly(h.x, h.y, h.d / 2, 32)))).join('');
   s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="#efe3cf" fill-opacity="' + (S.comps.some(cc => cc.face === 'dessous') ? 0.82 : 1) + '" stroke="#8d6e57" stroke-width="0.6"' + (sel === 'chassis' ? ' stroke-dasharray="3 1.5"' : '') + ' data-kind="chassis"/>';
+  s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="url(#pts)" pointer-events="none"/>'; // points de la grille
   S.slots.forEach(t => { s += '<rect class="slot" data-kind="slot" data-id="' + t.id + '" x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="transparent" stroke="' + (sel === t.id ? '#07999b' : '#8d6e57') + '" stroke-width="' + (sel === t.id ? 0.8 : 0.5) + '"/>'; });
   S.holes.forEach(h => { s += '<g class="hole" data-kind="hole" data-id="' + h.id + '"><circle cx="' + h.x + '" cy="' + h.y + '" r="' + Math.max(h.d / 2, 1.8) + '" fill="transparent"/><circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '" fill="none" stroke="' + (sel === h.id ? '#07999b' : '#8d6e57') + '" stroke-width="' + (sel === h.id ? 0.8 : 0.45) + '"/><path d="M' + (h.x - h.d / 2 - 1.2) + ' ' + h.y + 'h' + (h.d + 2.4) + 'M' + h.x + ' ' + (h.y - h.d / 2 - 1.2) + 'v' + (h.d + 2.4) + '" stroke="#b9a596" stroke-width="0.25"/></g>'; });
   S.comps.filter(cc => cc.face !== 'dessous').forEach(cc => { s += drawComp(cc); });
@@ -402,6 +404,8 @@ function render(keepView) {
   fixHoles().forEach(f => { s += '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   // contour de l'élément sélectionné sous la plaque, dessiné par-dessus tout
   const se = findSel(); if (se && se.face === 'dessous') { const d = dims(se); s += '<rect x="' + se.x + '" y="' + se.y + '" width="' + d.w + '" height="' + d.h + '" fill="#07999b" fill-opacity="0.12" stroke="#07999b" stroke-width="1" stroke-dasharray="3 1.5" pointer-events="none"/>'; }
+  // repères de l'aimant pendant le déplacement : axe de moteur, bord ou milieu du châssis
+  guides.forEach(([ax, v]) => { s += '<path class="guide" d="' + (ax === 'x' ? 'M' + v + ' ' + vb.y0 + 'V' + vb.y1 : 'M' + vb.x0 + ' ' + v + 'H' + vb.x1) + '" stroke="#006896" stroke-width="0.5" stroke-dasharray="2.5 1.5" pointer-events="none"/>'; });
   // cotes placées sous et à gauche de tout ce qui est dessiné (roues comprises)
   const yb = Math.max(H, ...S.comps.map(cc => cc.y + dims(cc).h)) + 9, xl = Math.min(0, ...S.comps.map(cc => cc.x)) - 9;
   if (c.shape === 'circle') s += cote(0, yb, c.L, yb, 'Ø ' + fmt(c.L) + ' mm');
@@ -464,7 +468,7 @@ function setState(st, fit) { S = st; sel = null; syncForm(); render(!fit); }
 function changed(fit) { syncForm(); render(!fit); }
 function center() { return [S.chassis.L / 2, chH() / 2]; }
 function addComp(k) {
-  snapshot(); const L = LIB[k], [cx, cy] = center(), c = comp(k, Math.round(cx - L.w / 2), Math.round(cy - L.h / 2));
+  snapshot(); const L = LIB[k], [cx, cy] = center(), c = comp(k, 0, 0); [c.x, c.y] = aimante(c, cx - L.w / 2, cy - L.h / 2); guides = [];
   S.comps.push(c); sel = c.id; changed(); return c;
 }
 function removeSel() {
@@ -478,7 +482,43 @@ function rotateSel() {
   changed();
 }
 function flipSel() { const e = findSel(); if (!e || !e.type) return; snapshot(); e.face = e.face === 'dessous' ? 'dessus' : 'dessous'; changed(); }
-function moveSel(dx, dy) { const e = findSel(); if (!e) return; snapshot(); e.x = Math.round((e.x + dx) * 2) / 2; e.y = Math.round((e.y + dy) * 2) / 2; changed(); }
+function moveSel(dx, dy) { const e = findSel(); if (!e) return; snapshot(); e.x = cent(e.x + dx); e.y = cent(e.y + dy); changed(); }
+
+// ---------- aimant ----------
+// pas de la grille en mm (0 = déplacement libre) ; choix propre au navigateur, pas au projet
+let pas = 5, guides = [];
+try { const v = localStorage.getItem('vauban-maquette-aimant'); if (['0', '2', '5', '10'].includes(v)) pas = +v; } catch (e) { /* stockage indisponible */ }
+const cent = v => Math.round(v * 100) / 100;
+// axe de moteur proche d'une roue : la roue se centre dessus et laisse le jeu prévu avec le moteur
+function aimantAxe(w, x, y) {
+  const W = LIB[w.type], d = dims(w);
+  let best = null;
+  S.comps.forEach(m => { const M = LIB[m.type]; if (!M.axe || !M.bouts || !monte(W, M)) return;
+    M.bouts.forEach(b => {
+      const p = toWorld(m, b[0], b[1]), q = toWorld(m, b[0], 0), vert = Math.abs(p[0] - q[0]) < 0.01;
+      if (vert !== (w.rot % 180 === 0)) return; // roue en travers de l'axe
+      if (p[0] < x - 4 || p[0] > x + d.w + 4 || p[1] < y - 4 || p[1] > y + d.h + 4) return;
+      const jeu = M.arbre === 5 ? 3 : -b[1] < 3 ? 1 : 2, sg = Math.sign(vert ? p[1] - q[1] : p[0] - q[0]);
+      const pos = f => (sg < 0 ? f - jeu - W.h : f + jeu), ecart = Math.hypot(p[0] - x - d.w / 2, p[1] - y - d.h / 2);
+      const r = vert ? { x: p[0] - d.w / 2, y: pos(q[1]), g: ['x', p[0]] } : { x: pos(q[0]), y: p[1] - d.h / 2, g: ['y', p[1]] };
+      if (!best || ecart < best.ecart) best = { ...r, ecart };
+    }); });
+  return best;
+}
+// position aimantée : axe de moteur (roues), puis bords et milieu du châssis, puis points de la grille
+function aimante(e, x, y) {
+  guides = [];
+  if (!pas) { const st = e.type ? 1 : 0.5; return [Math.round(x / st) * st, Math.round(y / st) * st]; }
+  if (e.type && LIB[e.type].wheel) { const a = aimantAxe(e, x, y); if (a) { guides = [a.g]; return [cent(a.x), cent(a.y)]; } }
+  const d = e.type ? dims(e) : e.d ? { w: 0, h: 0 } : { w: e.w, h: e.h }, tol = pas > 5 ? 3 : pas / 2.5, rond = S.chassis.shape === 'circle';
+  const un = (v, w, T, ax) => {
+    const c = [[T / 2 - w / 2, T / 2]]; if (w && !rond) c.push([0, 0], [T - w, T]);
+    const m = c.filter(k => Math.abs(k[0] - v) <= tol).sort((a, b) => Math.abs(a[0] - v) - Math.abs(b[0] - v))[0];
+    if (m) { guides.push([ax, m[1]]); return cent(m[0]); }
+    return Math.round(v / pas) * pas;
+  };
+  return [un(x, d.w, S.chassis.L, 'x'), un(y, d.h, chH(), 'y')];
+}
 
 // ---------- glisser-déposer ----------
 function svgPoint(evt) { const svg = $('plan'), pt = svg.createSVGPoint(); pt.x = evt.clientX; pt.y = evt.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
@@ -496,15 +536,16 @@ $('plan').addEventListener('pointerdown', ev => {
   const next = l.includes(sel) && l.length > 1 ? l[(l.indexOf(sel) + 1) % l.length] : null;
   if (!l.includes(sel)) sel = l[0];
   const e = findSel(); if (!e) return; snapshot();
-  drag = { e, dx: p.x - e.x, dy: p.y - e.y, moved: false, step: e.type ? 1 : 0.5, next };
+  drag = { e, dx: p.x - e.x, dy: p.y - e.y, cx: ev.clientX, cy: ev.clientY, moved: false, next };
   $('plan').setPointerCapture(ev.pointerId); $('plan').classList.add('dragging'); render(true); ev.preventDefault();
 });
 $('plan').addEventListener('pointermove', ev => {
-  if (!drag) { $('plan').style.cursor = under(ev.target.closest('[data-kind]'), svgPoint(ev)).length ? 'grab' : ''; return; } const p = svgPoint(ev), st = drag.step;
-  const nx = Math.round((p.x - drag.dx) / st) * st, ny = Math.round((p.y - drag.dy) / st) * st;
-  if (nx !== drag.e.x || ny !== drag.e.y) { drag.e.x = nx; drag.e.y = ny; drag.moved = true; render(true); }
+  if (!drag) { $('plan').style.cursor = under(ev.target.closest('[data-kind]'), svgPoint(ev)).length ? 'grab' : ''; return; } 
+  if (!drag.parti) { if (Math.hypot(ev.clientX - drag.cx, ev.clientY - drag.cy) < 4) return; drag.parti = true; } // un simple clic ne déplace rien
+  const p = svgPoint(ev), g0 = guides.join(), [nx, ny] = aimante(drag.e, p.x - drag.dx, p.y - drag.dy);
+  if (nx !== drag.e.x || ny !== drag.e.y || g0 !== guides.join()) { drag.e.x = nx; drag.e.y = ny; drag.moved = true; render(true); }
 });
-function endDrag() { if (!drag) return; if (!drag.moved) { undo.pop(); if (drag.next) sel = drag.next; } drag = null; $('plan').classList.remove('dragging'); render(true); }
+function endDrag() { if (!drag) return; if (!drag.moved) { undo.pop(); if (drag.next) sel = drag.next; } drag = null; guides = []; $('plan').classList.remove('dragging'); render(true); }
 $('plan').addEventListener('pointerup', endDrag);
 $('plan').addEventListener('pointercancel', () => { if (drag) drag.next = null; endDrag(); });
 document.addEventListener('keydown', ev => {
@@ -546,6 +587,8 @@ $('selPanel').addEventListener('click', ev => {
 });
 ['libG', 'libD'].forEach(id => $(id).addEventListener('click', ev => { const b = ev.target.closest('[data-lib]'); if (b) addComp(b.dataset.lib); }));
 $('checks').addEventListener('click', ev => { const li = ev.target.closest('[data-goto]'); if (!li) return; sel = li.dataset.goto; render(true); });
+$('aimant').value = String(pas);
+$('aimant').addEventListener('change', e => { pas = +e.target.value; try { localStorage.setItem('vauban-maquette-aimant', String(pas)); } catch (err) { /* stockage indisponible */ } render(true); });
 $('undo').addEventListener('click', doUndo);
 $('rot').addEventListener('click', rotateSel);
 $('flip').addEventListener('click', flipSel);

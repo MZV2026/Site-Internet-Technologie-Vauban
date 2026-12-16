@@ -42,6 +42,14 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 16 décembre 2026 — Maquette Designer : aimant sur la grille (Claude)
+
+- **Demande de l'enseignant** : positionner les éléments sur les points de la grille.
+- **Liste « Aimant »** au-dessus du plan : non, 2, 5 (par défaut) ou 10 mm, choix gardé par le navigateur. Les points de la grille sont dessinés sur le châssis. Le coin d'un élément ou d'une découpe, ou le centre d'un perçage, se cale sur le point le plus proche.
+- **Autres attirances**, signalées par un trait bleu : bords et milieu du châssis ; une roue se centre sur l'axe d'un moteur compatible, avec le jeu prévu (3 mm moteur TT, 2 mm supports imprimés, 1 mm servomoteurs).
+- Un clic qui tremble ne déplace plus l'élément ; les flèches déplacent de 1 mm sans aimant.
+- **Tests** : grille, bord, milieu, perçage, pas de 10 mm, sans aimant ; chaque roue des gabarits 2 roues, 4 roues, suiveur et dragster retrouve sa place exacte.
+
 ## 16 décembre 2026 — Maquette Designer : vue du robot posé au sol (Claude)
 
 - **Demande de l'enseignant** : une vue sous le plan pour constater l'horizontalité du châssis.

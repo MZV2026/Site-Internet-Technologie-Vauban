@@ -129,6 +129,27 @@ with sync_playwright() as p:
     pg.evaluate("MD_TEST.setTemplate('dragster')"); ids = pg.evaluate("MD_TEST.state().comps.filter(c=>c.type==='wheel42').map(c=>c.id)")
     res["vue alignée sur le plan"] = pg.evaluate("id=>{const m=s=>{const r=document.querySelector(s+' [data-id=\"'+id+'\"]').getBoundingClientRect();return r.x+r.width/2;};return Math.abs(m('#plan')-m('#vue'))<3;}", ids[0])
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    # aimant : grille, bord, milieu, axe de moteur, clic sans déplacement, déplacement libre
+    def glisse(i, x, y):  # amène le coin de l'élément vers (x, y), en mm du plan
+        pg.evaluate("document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'})")
+        e = pg.evaluate("id=>{const S=MD_TEST.state(),e=S.comps.concat(S.holes).find(c=>c.id===id);MD_TEST.select(id);return [e.x,e.y,(()=>{const m=document.querySelector('#plan').getScreenCTM(),L=e.type?MD_TEST.LIB[e.type]:{w:0,h:0},r=e.rot%180;const w=r?L.h:L.w,h=r?L.w:L.h;return [m.a,m.e+(e.x+w/2)*m.a,m.f+(e.y+h/2)*m.a]})()]}", i)
+        k, px, py = e[2]
+        pg.mouse.move(px, py); pg.mouse.down(); pg.mouse.move(px + (x - e[0]) * k, py + (y - e[1]) * k, steps=6); g = pg.locator("#plan .guide").count(); pg.mouse.up()
+        return pg.evaluate("id=>{const S=MD_TEST.state(),e=S.comps.concat(S.holes).find(c=>c.id===id);return [e.x,e.y]}", i) + [g]
+    res["aimant par défaut"] = pg.evaluate("document.querySelector('#aimant').value")
+    for t, x, y, att in [("g_ultra", 31.7, 12.1, [30, 10, 0]), ("g_ultra", 108, 78.3, [107, 77, 2]), ("g_ultra", 54.5, 22, [53.5, 20, 1])]:
+        pg.evaluate("MD_TEST.setTemplate('vide')"); i = pg.evaluate("t=>MD_TEST.addComp(t).id", t); v = glisse(i, x, y); res["aimant %s %s" % (x, y)] = v == att or v
+    pg.evaluate("MD_TEST.setTemplate('vide')"); pg.click("#addHole"); v = glisse(pg.evaluate("MD_TEST.state().holes[0].id"), 32, 18.4); res["aimant perçage"] = v == [30, 20, 0] or v
+    for tpl in ["deuxroues", "quatreroues", "suiveur", "dragster"]:  # chaque roue retrouve la place prévue dans le gabarit
+        pg.evaluate("k=>MD_TEST.setTemplate(k)", tpl); bon = []
+        for w in pg.evaluate("MD_TEST.state().comps.filter(c=>MD_TEST.LIB[c.type].wheel).map(c=>[c.id,c.x,c.y])"):
+            glisse(w[0], w[1] + 4, w[2] + 2); pg.evaluate("w=>{const e=MD_TEST.state().comps.find(c=>c.id===w[0]);e.x=w[1]+20;MD_TEST.select(w[0]);}", w)
+            v = glisse(w[0], w[1] + 3, w[2] - 1.5); bon.append(abs(v[0] - w[1]) < .02 and abs(v[1] - w[2]) < .02 and v[2] == 1 or [w, v])
+        res["aimant axe " + tpl] = bon
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); w = pg.evaluate("MD_TEST.state().comps[1]"); v = glisse(w["id"], w["x"] + .5, w["y"]); res["clic tremblé : rien ne bouge"] = v[:2] == [w["x"], w["y"]]
+    pg.select_option("#aimant", "10"); pg.evaluate("MD_TEST.setTemplate('vide')"); i = pg.evaluate("MD_TEST.addComp('g_ultra').id"); res["aimant 10"] = glisse(i, 24, 16)
+    pg.select_option("#aimant", "0"); res["aimant non"] = glisse(i, 33.2, 17.1); pg.select_option("#aimant", "5")
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # rotation
     pg.evaluate("id=>MD_TEST.select(id)", cid); pg.click("#rot")
     res["rotation"] = pg.evaluate("id=>MD_TEST.state().comps.find(c=>c.id===id).rot", cid)

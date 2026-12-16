@@ -52,6 +52,7 @@
     .stagebox{padding:8px;min-width:0}.md>*{min-width:0}
     .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 4px 8px}
     .toolbar .sp{flex:1}
+    .aimant{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#4c4143}.aimant select{font:inherit;font-weight:400;color:#4c4143;padding:6px;border:1px solid #d7cdc4;border-radius:9px;background:#fff}
     .legend{font-size:12px;color:#7a6f68;display:flex;gap:6px 12px;flex-wrap:wrap;min-width:0}
     .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
     #plan{width:100%;height:min(64vh,620px);display:block;background:#fbf9f6;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -161,11 +162,12 @@
           <button type="button" id="rot" title="Tourner l'élément sélectionné (R)" disabled>⟳ Tourner</button>
           <button type="button" id="flip" title="Passer dessus / dessous" disabled>Dessus / dessous</button>
           <button type="button" id="del" class="danger" title="Supprimer (Suppr)" disabled>Supprimer</button>
+          <label class="aimant" title="Pas de la grille sur laquelle les éléments se placent">Aimant <select id="aimant"><option value="0">non</option><option value="2">2 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select></label>
           <span class="sp"></span>
           <span class="legend"><span><i style="background:#efe3cf;border:1px solid #8d6e57"></i>châssis</span><span><i style="background:#1565c0"></i>dessus</span><span><i style="background:repeating-linear-gradient(45deg,#c7bdb4 0 2px,#fff 2px 4px)"></i>dessous</span></span>
         </div>
         <svg id="plan" tabindex="0" role="application" aria-label="Plan du châssis à l'échelle, quadrillage de 10 mm"></svg>
-        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. Si un élément en recouvre un autre, clique une deuxième fois au même endroit pour sélectionner celui du dessous. Clavier : flèches pour déplacer (Maj = 5 mm), R pour tourner, Suppr pour supprimer, Ctrl+Z pour annuler.</p>
+        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. Avec l'aimant, le coin d'un élément (le centre d'un perçage) se cale sur les points de la grille ; il est aussi attiré par les bords et le milieu du châssis, et une roue par l'axe d'un moteur. Si un élément en recouvre un autre, clique une deuxième fois au même endroit pour sélectionner celui du dessous. Clavier : flèches pour déplacer de 1 mm, sans aimant (Maj = 5 mm), R pour tourner, Suppr pour supprimer, Ctrl+Z pour annuler.</p>
       </div>
       <section class="box vuebox" aria-labelledby="vueTitre">
         <div class="vuehaut"><h2 id="vueTitre">Robot posé au sol</h2>
@@ -206,7 +208,7 @@
 <footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
 <script src="../vaublocks/grove-modules.js?v=20261215b"></script>
 <script src="geometrie.js?v=20261216a"></script>
-<script src="designer.js?v=20261216b"></script>
+<script src="designer.js?v=20261216c"></script>
 <script>
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
