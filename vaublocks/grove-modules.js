@@ -12,6 +12,8 @@ line:{name:'Capteur suiveur de ligne',ref:'101020172',kind:'D',w:20,h:20,dir:'in
 // barrette HW-871 (Funduino) : 5 capteurs TCRT5000, carte 97 × 26 mm, 5 sorties numériques OUT1 à OUT5 ; noir = niveau bas
 // pas de prise Grove : 3 câbles Grove → Dupont sur Dn, Dn+2 et Dn+4 (cables), fiches dessinées à gauche aux hauteurs plugs
 line5:{name:'Barrette suiveuse 5 capteurs',ref:'HW-871 (Funduino)',kind:'D',w:127,h:40,dir:'in',cat:'Capteurs Grove',pins:5,cables:[0,2,4],plugs:[7,20,33],plugY:20,noLib:true},
+// barrette 3 capteurs TCRT5000 (carte 69 × 28 mm, broches L, C, R, GND, VCC) : 2 câbles Grove → Dupont sur Dn (L, C, alimentation) et Dn+2 (R)
+line3:{name:'Barrette suiveuse 3 capteurs',ref:'3 × TCRT5000 (hors Grove)',kind:'D',w:103,h:46,dir:'in',cat:'Capteurs Grove',pins:3,cables:[0,2],plugs:[14,32],plugY:23,noLib:true},
 ultra:{name:'Télémètre à ultrasons',ref:'101020010',kind:'D',w:43,h:23,dir:'in',cat:'Capteurs Grove',bottom:true,check:true},
 led:{name:'DEL',ref:'104030005',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
 joy:{name:'Joystick',ref:'101020028',kind:'A',w:40,h:27.5,dir:'in',cat:'Capteurs Grove',pins:2},
@@ -57,6 +59,17 @@ g+='<rect x="28" y="7" width="97" height="26" rx="1" fill="#2a6fb8" stroke="#174
 [0,1,2,3,4,5,6].forEach(k=>{g+='<circle cx="30.5" cy="'+(13.6+k*1.8)+'" r="0.45" fill="#d9a520"/>';});
 g+='<rect x="44" y="10" width="20" height="3.2" rx="1.6" fill="#fff"/><rect x="89" y="10" width="20" height="3.2" rx="1.6" fill="#fff"/>';
 [0,1,2,3,4].forEach(k=>{const x=38+k*19.2;g+='<rect x="'+(x-3)+'" y="20.6" width="6" height="10.2" rx="0.8" fill="#1f2226" stroke="#0e1012" stroke-width="0.3"/><circle cx="'+x+'" cy="23.4" r="1.7" fill="#5c7fd6"/><circle cx="'+x+'" cy="28" r="1.7" fill="#3a3f45" stroke="#111" stroke-width="0.2"/><text x="'+x+'" y="18.8" font-size="3" fill="#fff" text-anchor="middle" font-weight="700">'+(k+1)+'</text>';});
+return g;},
+// barrette 3 capteurs, avant du robot vers le haut : capteur 1 (L) à gauche ; suivre les lettres imprimées sur la carte pour les broches
+line3:()=>{const X=32,Y=3,C=['#f2c230','#f4f4f4','#1b1b1b','#d32f2f'],cx=X+35,px=k=>cx+(k-2)*2.54;let g='';
+const fil=(y,x,c)=>{const d='M5.6 '+y+'C22 '+y+' '+(x-12)+' 43.6 '+x+' 36.5';g+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.95"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="0.65"/>';};
+[14,32].forEach(y=>{g+='<rect x="1.6" y="'+(y-4.5)+'" width="4" height="9" rx="0.4" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>';});
+fil(11,px(0),C[0]);fil(13,px(1),C[1]);fil(29,px(2),C[0]);fil(15,px(3),C[2]);fil(17,px(4),C[3]);
+g+='<path d="M'+(X+5.1)+' '+Y+'h58.8l5.1 5.1v22.9h-69v-22.9z" fill="#1b1d20" stroke="#000" stroke-width="0.4"/>'+[4.15,64.85].map(x=>'<circle cx="'+(X+x)+'" cy="'+(Y+23.8)+'" r="1.5" fill="#fff"/>').join('');
+[10.8,34.5,58.2].forEach((x,k)=>{g+='<rect x="'+(X+x-2.9)+'" y="'+(Y+4.5)+'" width="5.8" height="10.2" rx="0.6" fill="#2b2f34" stroke="#70767c" stroke-width="0.3"/><circle cx="'+(X+x)+'" cy="'+(Y+7.2)+'" r="1.6" fill="#5c7fd6"/><circle cx="'+(X+x)+'" cy="'+(Y+12)+'" r="1.6" fill="#15171a" stroke="#70767c" stroke-width="0.25"/><circle cx="'+(X+x)+'" cy="'+(Y+17.2)+'" r="1.5" fill="#e53935"/><text x="'+(X+x+5.6)+'" y="'+(Y+11)+'" font-size="3.6" fill="#fff" text-anchor="middle" font-weight="700">'+(k+1)+'</text>';});
+g+='<rect x="'+(X+46)+'" y="'+(Y+20.6)+'" width="6.8" height="6.8" rx="0.5" fill="#2a7fc9" stroke="#174a82" stroke-width="0.3"/><circle cx="'+(X+49.4)+'" cy="'+(Y+24)+'" r="1.7" fill="#d9dee2"/><path d="M'+(X+48.1)+' '+(Y+24)+'h2.6" stroke="#6f777e" stroke-width="0.5"/>';
+g+='<rect x="'+(cx-6.6)+'" y="'+(Y+25)+'" width="13.2" height="2.6" fill="#0c0d0f" stroke="#555" stroke-width="0.2"/>';
+['L','C','R','−','+'].forEach((t,k)=>{g+='<path d="M'+px(k)+' '+(Y+26)+'v7.6" stroke="#d9a520" stroke-width="0.7"/><text x="'+px(k)+'" y="'+(Y+24)+'" font-size="2.3" fill="#fff" text-anchor="middle">'+t+'</text>';});
 return g;},
 light:()=>pcb(20,20)+plugV(20)+'<circle cx="13.8" cy="12.6" r="3.6" fill="#f1dcc0" stroke="#8a6a4a" stroke-width="0.35"/><path d="M11.6 11.2h4.4M11.6 12.6h4.4M11.6 14h4.4M16 11.2v1.4M11.6 12.6v1.4" stroke="#d9771e" stroke-width="0.35" fill="none"/><circle cx="14.6" cy="5.6" r="1.2" fill="#fff"/><path d="M14.6 3.4v.8M14.6 7v.8M12.4 5.6h.8M16 5.6h.8M13 4l.5.5M15.7 6.7l.5.5M16.2 4l-.5.5M13.5 6.7l-.5.5" stroke="#fff" stroke-width="0.35"/>',
 led:()=>pcb(20,20)+plugV(20)+'<rect x="12.4" y="4" width="3.6" height="3.6" rx="0.5" fill="#f4f1ea"/><circle cx="14.2" cy="5.8" r="1.3" fill="#e8a23a"/><path d="M13.5 5.8h1.4M14.2 5.1v1.4" stroke="#7a4b00" stroke-width="0.3"/><circle cx="14.2" cy="13" r="3" fill="#d32f2f" stroke="#8e1b1b" stroke-width="0.35"/><circle cx="13.2" cy="12" r="0.8" fill="#ff8a80"/>',

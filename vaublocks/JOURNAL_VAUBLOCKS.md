@@ -69,6 +69,14 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 # Journal — du plus récent au plus ancien
 
+## 16 décembre 2026 — Barrette suiveuse 3 capteurs
+
+- **Demande de l'enseignant** : ajouter sa barrette à 3 capteurs TCRT5000 (carte 69 × 28 mm) au suivi de ligne.
+- **Module `line3`** : 2 câbles Grove → Dupont sur Dn (L, C, alimentation) et Dn+2 (R), 3 broches réservées. Blocs : position de la ligne (0, ±25, ±50, ±100 si perdue), nombre de capteurs sur le noir, capteur n° …
+- **Tracé des câbles** généralisé aux modules à 2 câbles ; ordre des fiches fixe, pour que le schéma montre les bons fils.
+- **À vérifier sur la carte** : ordre des broches imprimé (dessin : L, C, R, −, +), capteur L à gauche, et valeur sur le noir. Les vendeurs se contredisent ; `NOIR3 = HIGH` par défaut (TinyTronics), à passer à `LOW` si besoin.
+- Tests : générateur 36/36, câblage sans croisement, scène et sons sans erreur. Non testé sur une vraie carte ; pas encore utilisable dans le mode Scène.
+
 ## 15 décembre 2026 — Blocs de calcul et suiveurs de ligne : un correcteur PID est programmable
 
 - **Demande de l'enseignant** : pouvoir programmer un correcteur PID pour le robot suiveur de ligne (défi 1 du concours de Francfort, 14 avril 2027) ; publication directe sur `main`.

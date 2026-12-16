@@ -220,6 +220,16 @@ with sync_playwright() as p:
     tb = json.dumps(pg.evaluate("window.__toolbox"))
     res["barrette et calculs : blocs proposés"] = [x for x in ["vb_line_black", "vb_line5_pos", "vb_line5_count", "vb_line5_read", "math_arithmetic", "math_constrain", "logic_operation", "logic_negate", "vb_wait_until", "vb_timer", "vb_stop"] if '"%s"' % x in tb]
     pg.locator("#wiring svg").screenshot(path="barrette.png")
+    # barrette 3 capteurs : 2 câbles, 3 broches
+    start(pg); pg.evaluate("()=>{VB_TEST.insts().length=0;VB_TEST.refreshAll();}")
+    for t in ["line3", "mdrvm", "button"]: add(pg, t)
+    I = pg.evaluate("VB_TEST.insts().map(i=>i.uid)")
+    res["barrette 3 : ports proposés"] = pg.evaluate("u=>[...document.querySelectorAll('#port_'+u+' option')].map(o=>o.textContent)", I[0])
+    pg.click('[data-mod="%s"]' % I[0]); pg.click('[data-conn="D2"]'); pg.click('[data-mod="%s"]' % I[2]); pg.click('[data-conn="D4"]')
+    res["barrette 3 : bouton sur D4 refusé"] = pg.locator("#wiringMsg").inner_text()
+    pg.click('[data-conn="D8"]'); pg.click('[data-mod="%s"]' % I[1]); pg.click('[data-conn="I2C1"]')
+    res["barrette 3 : croisements, broches, blocs"] = [pg.get_attribute("#wiring svg", "data-crossings"), pg.locator("#code").inner_text().count("Barrette suiveuse 3 capteurs, capteur"), json.dumps(pg.evaluate("window.__toolbox")).count('"vb_line3_')]
+    pg.locator("#wiring svg").screenshot(path="barrette3.png")
     ex = page_path.parent / "exemples" / "suiveur-pid.vaublocks"
     pg.set_input_files("#projFile", str(ex)); pg.wait_for_timeout(300)
     res["exemple suiveur PID : montage"] = pg.evaluate("VB_TEST.insts().map(i=>i.type+'@'+i.port).join(' ')")

@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261215b"></script>
+<script src="grove-modules.js?v=20261216a"></script>
 <script src="vaublocks-scene.js?v=20261215a"></script>
 <script src="vaublocks-pont.js?v=20261215a"></script>
 <style>
@@ -173,9 +173,9 @@ Blockly.defineBlocksWithJsonArray([
 // --- modules Grove : catalogue, blocs et instances ---
 // Formats et références : fiches fabricant / distributeurs (voir JOURNAL_PROJET.md). Dimensions en mm.
 // TYPES (caractéristiques des modules) : voir grove-modules.js
-// catalogue de conception (28 composants) et modules ajoutés depuis (barrette 5 capteurs), avec le type VAUBLOCKS quand il est disponible
+// catalogue de conception (28 composants) et modules ajoutés depuis (barrettes 3 et 5 capteurs), avec le type VAUBLOCKS quand il est disponible
 const CATALOGUE=[
-['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur suiveur de ligne','line'],['Barrette suiveuse 5 capteurs','line5'],['Capteur IR réfléchissant'],['Capteur température/humidité DHT11'],['Capteur humidité du sol (résistif)'],['Capteur humidité du sol (capacitif)'],['Capteur de niveau d’eau']]],
+['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur suiveur de ligne','line'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Capteur IR réfléchissant'],['Capteur température/humidité DHT11'],['Capteur humidité du sol (résistif)'],['Capteur humidité du sol (capacitif)'],['Capteur de niveau d’eau']]],
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur'],['Microrupteur'],['Touche tactile'],['Joystick','joy']]],
 ['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD'],['Afficheur 4 digits','disp4']]],
 ['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
@@ -185,7 +185,7 @@ const CATALOGUE=[
 const FONCTIONS=[
 ['Lumière',['Capteur de luminosité']],['Température et humidité de l’air',['Capteur de température','Capteur température/humidité DHT11']],
 ['Présence et mouvement',['Détecteur PIR','Détecteur PIR miniature']],['Distance et obstacles',['Télémètre à ultrasons','Capteur IR réfléchissant']],
-['Suivi de ligne',['Capteur suiveur de ligne','Barrette suiveuse 5 capteurs']],['Eau et sol',['Capteur humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de niveau d’eau']],
+['Suivi de ligne',['Capteur suiveur de ligne','Barrette suiveuse 3 capteurs','Barrette suiveuse 5 capteurs']],['Eau et sol',['Capteur humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de niveau d’eau']],
 ['Appui et contact',['Bouton','Interrupteur','Microrupteur','Touche tactile']],['Réglage et direction',['Potentiomètre','Joystick']],
 ['Signal lumineux',['DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD','Afficheur 4 digits']],
 ['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Contrôleur de 2 moteurs (I²C)','Contrôleur + 2 moteurs TT','Contrôleur + 2 motoréducteurs FIT0564','Contrôleur + 2 motoréducteurs WT751']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
@@ -237,6 +237,9 @@ button:[['vb_button_pressed','est appuyé :','Boolean','Vrai quand le bouton est
 pir:[['vb_pir_detect','détecte un mouvement :','Boolean','Vrai quand le détecteur voit un mouvement.']],
 pirmini:[['vb_pirmini_detect','détecte un mouvement :','Boolean','Vrai quand le détecteur voit un mouvement.']],
 line:[['vb_line_black','voit du noir :','Boolean','Vrai quand le capteur est au-dessus d\'une surface noire. Règle la petite vis du module pour qu\'il distingue bien le noir du blanc.']],
+line3:[['vb_line3_pos','position de la ligne sous','Number','Écart entre la ligne et le milieu de la barrette : 0 = centrée, 25 ou 50 = la ligne est à gauche (le robot doit tourner à gauche), -25 ou -50 = elle est à droite. Si la ligne est perdue : 100 ou -100, du côté où elle a été vue en dernier.'],
+['vb_line3_count','nombre de capteurs sur le noir de','Number','De 0 (tout est blanc) à 3 (tout est noir, par exemple sur la ligne d\'arrivée).'],
+['vb_line3_read','noir (1) ou blanc (0) vu par','Number','Donne 1 si le capteur choisi voit du noir, 0 s\'il voit du blanc. Utilisable dans un calcul ou comme condition.',{num:[['n° 1 (à gauche)','1'],['n° 2 (au milieu)','2'],['n° 3 (à droite)','3']],types:['Number','Boolean']}]],
 line5:[['vb_line5_pos','position de la ligne sous','Number','Écart entre la ligne et le milieu de la barrette : 0 = centrée, nombre positif = la ligne est à gauche (le robot doit tourner à gauche), nombre négatif = elle est à droite. De -100 à 100. Si la ligne est perdue : 100 ou -100, du côté où elle a été vue en dernier.'],
 ['vb_line5_count','nombre de capteurs sur le noir de','Number','De 0 (tout est blanc) à 5 (tout est noir, par exemple sur la ligne d\'arrivée).'],
 ['vb_line5_read','noir (1) ou blanc (0) vu par','Number','Donne 1 si le capteur choisi voit du noir, 0 s\'il voit du blanc. Utilisable dans un calcul ou comme condition.',{num:[['n° 1 (à gauche)','1'],['n° 2','2'],['n° 3 (au milieu)','3'],['n° 4','4'],['n° 5 (à droite)','5']],types:['Number','Boolean']}]],
@@ -305,7 +308,7 @@ let warnings=[],needs={};
 function warn(m){if(!warnings.includes(m))warnings.push(m);}
 function digitalPin(p){return p.slice(1);}
 // variables Blockly -> variables C++ globales (nom sans accent ni espace, type déduit des valeurs reçues)
-const C_RESERVED=new Set(['int','float','long','bool','char','void','if','else','for','while','do','return','true','false','setup','loop','delay','HIGH','LOW','INPUT','OUTPUT','A0','A1','A2','A3','A4','A5','map','constrain','min','max','abs','Servo','switch','case','break','const','new','delete','class','struct','unsigned','signed','double','byte','word','boolean','string','String','millis','pow','NOIR','chronoDebut','positionLigne','nombreNoirs','moteurs']);
+const C_RESERVED=new Set(['int','float','long','bool','char','void','if','else','for','while','do','return','true','false','setup','loop','delay','HIGH','LOW','INPUT','OUTPUT','A0','A1','A2','A3','A4','A5','map','constrain','min','max','abs','Servo','switch','case','break','const','new','delete','class','struct','unsigned','signed','double','byte','word','boolean','string','String','millis','pow','NOIR','NOIR3','chronoDebut','positionLigne','nombreNoirs','positionLigne3','nombreNoirs3','moteurs']);
 let varInfo={};
 function varOf(b){const id=b.getFieldValue('VAR'),map=ws.getVariableMap?ws.getVariableMap():ws,v=map&&map.getVariableById?map.getVariableById(id):null,name=v?(v.getName?v.getName():v.name):String(id);
 if(!varInfo[id]){let c=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'');if(!c)c='variable';if(/^[0-9]/.test(c))c='v_'+c;if(C_RESERVED.has(c))c+='_var';
@@ -348,6 +351,9 @@ needs[b.type]=true;return (b.type==='vb_line5_pos'?'positionLigne(':'nombreNoirs
 if(b.type==='logic_compare')return '('+valCode(stmt(b,'A'))+' '+OPS[b.getFieldValue('OP')]+' '+valCode(stmt(b,'B'))+')';
 if(['vb_light_read','vb_pot_read'].includes(b.type)){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
 if(b.type==='vb_temp_read'){const i=pinOf(b);if(!i)return '0';needs.tempHelper=true;return 'lireTemperature('+i.port+')';}
+if(['vb_line3_pos','vb_line3_count','vb_line3_read'].includes(b.type)){const i=pinOf(b);if(!i)return '0';needs.line3=i;
+if(b.type==='vb_line3_read')return '(digitalRead('+digitalPin(pinsOf(i)[+b.getFieldValue('N')-1])+') == NOIR3)';
+needs[b.type]=true;return (b.type==='vb_line3_pos'?'positionLigne3(':'nombreNoirs3(')+digitalPin(i.port)+')';}
 if(['vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_line_black'].includes(b.type)){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == HIGH)':'false';}
 if(b.type==='vb_joy_x'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
 if(b.type==='vb_joy_y'){const i=pinOf(b);return i?'analogRead('+nextPin(i.port)+')':'0';}
@@ -445,10 +451,13 @@ if(needs.timer)glob+='unsigned long chronoDebut = 0;  // départ du chronomètre
 if(needs.line5){const l=pinsOf(needs.line5).map(digitalPin);glob+='\n// '+needs.line5.label+' : capteur 1 (à gauche) sur D'+l[0]+' ... capteur 5 (à droite) sur D'+l[4]+'\nconst int NOIR = LOW;  // valeur donnée par la barrette sur le noir ; mettre HIGH si ta barrette fait l\'inverse\n';
 if(needs.vb_line5_count)glob+='\n// nombre de capteurs qui voient du noir (0 à 5)\nint nombreNoirs(int broche1) {\n  int nb = 0;\n  for (int i = 0; i < 5; i++) {\n    if (digitalRead(broche1 + i) == NOIR) nb++;\n  }\n  return nb;\n}\n';
 if(needs.vb_line5_pos)glob+='\n// position de la ligne : 0 = centrée, positif = à gauche, négatif = à droite (-100 à 100)\nint positionLigne(int broche1) {\n  static int position = 0;  // gardée en mémoire pour savoir de quel côté la ligne a été perdue\n  int nb = 0, somme = 0;\n  for (int i = 0; i < 5; i++) {\n    if (digitalRead(broche1 + i) == NOIR) {\n      nb++;\n      somme += 2 - i;  // poids des capteurs : 2, 1, 0, -1, -2\n    }\n  }\n  if (nb > 0) position = 50 * somme / nb;\n  else if (position > 0) position = 100;   // ligne perdue à gauche\n  else if (position < 0) position = -100;  // ligne perdue à droite\n  return position;\n}\n';}
+if(needs.line3){const l=pinsOf(needs.line3).map(digitalPin);glob+='\n// '+needs.line3.label+' : capteur 1 (L, à gauche) sur D'+l[0]+', capteur 2 (C) sur D'+l[1]+', capteur 3 (R, à droite) sur D'+l[2]+'\nconst int NOIR3 = HIGH;  // valeur donnée par la barrette sur le noir ; mettre LOW si ta barrette fait l\'inverse\n';
+if(needs.vb_line3_count)glob+='\n// nombre de capteurs qui voient du noir (0 à 3)\nint nombreNoirs3(int broche1) {\n  int nb = 0;\n  for (int i = 0; i < 3; i++) {\n    if (digitalRead(broche1 + i) == NOIR3) nb++;\n  }\n  return nb;\n}\n';
+if(needs.vb_line3_pos)glob+='\n// position de la ligne : 0 = centrée, positif = à gauche, négatif = à droite (-100 à 100)\nint positionLigne3(int broche1) {\n  static int position = 0;  // gardée en mémoire pour savoir de quel côté la ligne a été perdue\n  int nb = 0, somme = 0;\n  for (int i = 0; i < 3; i++) {\n    if (digitalRead(broche1 + i) == NOIR3) {\n      nb++;\n      somme += 1 - i;  // poids des capteurs : 1, 0, -1\n    }\n  }\n  if (nb > 0) position = 50 * somme / nb;\n  else if (position > 0) position = 100;   // ligne perdue à gauche\n  else if (position < 0) position = -100;  // ligne perdue à droite\n  return position;\n}\n';}
 if(needs.tempHelper)glob+='\n// température à partir de la thermistance (formule du fabricant, Grove Temperature Sensor V1.2)\nfloat lireTemperature(int broche) {\n  int a = analogRead(broche);\n  float r = 1023.0 / a - 1.0;\n  r = 100000.0 * r;\n  return 1.0 / (log(r / 100000.0) / 4275.0 + 1.0 / 298.15) - 273.15;\n}\n';
 plugged.forEach(i=>{if(TYPES[i.type].kind==='D'&&i.type!=='ultra'&&!TYPES[i.type].servo&&!TYPES[i.type].noPinMode)(TYPES[i.type].cables?pinsOf(i):[i.port]).forEach((p,k)=>{init+='  pinMode('+digitalPin(p)+', '+(TYPES[i.type].dir==='out'?'OUTPUT':'INPUT')+');  // '+i.label+(TYPES[i.type].cables?', capteur '+(k+1):'')+'\n';});});
 const warnTxt=warnings.length?warnings.map(w=>'// ATTENTION : '+w).join('\n')+'\n\n':'';
-const cablage=plugged.length?'// Câblage : '+plugged.map(i=>i.label+' sur '+i.port+(TYPES[i.type].pins===2?' (utilise '+pinsOf(i).join(' et ')+')':TYPES[i.type].cables?' (3 câbles ; utilise '+pinsOf(i).join(', ')+')':TYPES[i.type].kind==='I'?' (bus I2C : SDA = A4, SCL = A5)':'')).join(', ')+'\n':'';
+const cablage=plugged.length?'// Câblage : '+plugged.map(i=>i.label+' sur '+i.port+(TYPES[i.type].pins===2?' (utilise '+pinsOf(i).join(' et ')+')':TYPES[i.type].cables?' ('+TYPES[i.type].cables.length+' câbles ; utilise '+pinsOf(i).join(', ')+')':TYPES[i.type].kind==='I'?' (bus I2C : SDA = A4, SCL = A5)':'')).join(', ')+'\n':'';
 const code=warnTxt+'// Programme généré par VAUBLOCKS — prototype Grove\n// '+BOARDS[board].name+' + '+BOARDS[board].shield+'\n'+(BOARDS[board].ide?'// Arduino IDE : '+BOARDS[board].ide+'\n':'')+cablage+(head?'\n'+head:'')+(glob?'\n'+glob:'')+'\nvoid setup() {\n'+init+setupBody+'}\n\nvoid loop() {\n'+loopBody+'}\n';
 $('code').innerHTML=colorCode(code);
 if(warnings.length)$('status').textContent='⚠ '+warnings.length+(warnings.length>1?' points à vérifier':' point à vérifier')+' : voir le haut du code';
@@ -547,10 +556,11 @@ if(r===180)return Object.assign(g,{px:x+t.w-21.75,py:y,ex:0,ey:-1,plug:H(x+t.w-2
 if(t.bottom)return Object.assign(g,{px:x+21.75,py:y+t.h,ex:0,ey:1,plug:H(x+21.75,y+18.7)});
 if(side==='L')return Object.assign(g,{flip:true,px:x+t.w-1.6,py:y+pY,ex:1,ey:0,plug:V(x+t.w-3.6,y+pY)});
 return Object.assign(g,{px:x+1.6,py:y+pY,ex:-1,ey:0,plug:V(x+3.6,y+pY)});}
-// câbles d'un module : un seul en général, trois pour la barrette suiveuse (chaque câble va vers la fiche qui évite de croiser les autres)
+// câbles d'un module : un seul en général, trois pour la barrette 5 capteurs (chaque câble va vers la fiche qui évite de croiser les autres), deux pour la barrette 3 capteurs (ordre fixe : chaque fiche a ses propres fils)
 const ORDRES3=[[0,1,2],[2,1,0],[0,2,1],[1,0,2],[1,2,0],[2,0,1]];
 function cablesOf(i,g){const t=TYPES[i.type];if(!t.cables)return [{k:cableCtrl(i.port,g),port:i.port,plug:g.plug}];
 const fiches=t.plugs.map(y=>placeGeom(i,g.side,g.x,g.y,y)),ports=connsOf(i);let best=null;
+if(ports.length<3)return ports.map((p,n)=>({k:cableCtrl(p,fiches[n]),port:p,plug:fiches[n].plug}));
 for(const o of ORDRES3){const l=ports.map((p,n)=>({k:cableCtrl(p,fiches[o[n]]),port:p,plug:fiches[o[n]].plug})),pts=l.map(c=>cablePoints(c.k));
 const x=curvesCross(pts[0],pts[1])+curvesCross(pts[0],pts[2])+curvesCross(pts[1],pts[2]);if(!best||x<best.x)best={x,l};if(!x)break;}
 return best.l;}
