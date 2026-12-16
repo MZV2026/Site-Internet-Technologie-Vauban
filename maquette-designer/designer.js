@@ -188,10 +188,24 @@ function supServoSVG(cont, mir) {
   LIB[k] = { name, cat: 'Motorisation', w: 47.5, h: 27.7, face, axe: 6.05, dessus: 15, arbre: 4.86, saillie: [3, 0], bouts: [[18.6, -2.5]], flanc: true, stl: 'stl/support-servo-9g.stl', holes: [[3.75, 15, 3.2], [43.75, 15, 3.2]],
     src: quoi + ' couché ; support 47,5 × 15 × 8 mm, 2 vis M3 à 40 mm sur le châssis, 2 vis M2 sur le servomoteur ; à valider par un essai', draw: mir => supServoSVG(cont, mir) };
 });
+// barrette 3 capteurs (carte 69 × 28 mm) sur son support réglable, vue de dessus, avant du robot vers le haut du dessin ; bord du châssis à 35,5 mm
+function ligne3SVG() {
+  const C = 34.5, bl = '#2f7fc1', st = ' stroke="#1b5688" stroke-width="0.3"';
+  let g = [-23.7, 0, 23.7].map(d => '<rect x="' + (C + d - 2.9) + '" y="4.5" width="5.8" height="10.2" rx="0.6" fill="none" stroke="#9fb4c6" stroke-width="0.3" stroke-dasharray="1 0.7"/><circle cx="' + (C + d) + '" cy="15.8" r="1.5" fill="#e53935" stroke="#7f1010" stroke-width="0.25"/>').join('');
+  g = '<path d="M5.1 0H63.9L69 5.1V28H0V5.1z" fill="#1b1d20" stroke="#000" stroke-width="0.4"/>' + g + '<rect x="13.4" y="20.4" width="7.6" height="5" rx="0.3" fill="#34383d"/><rect x="46.1" y="20.8" width="6.8" height="6.8" rx="0.5" fill="#2a7fc9" stroke="#174a82" stroke-width="0.3"/><circle cx="49.5" cy="24.2" r="1.7" fill="#d9dee2"/><path d="M48.2 24.2h2.6" stroke="#6f777e" stroke-width="0.5"/>';
+  g += '<rect x="28.6" y="25" width="13" height="2.6" fill="#0c0d0f"/>' + [-5.1, -2.5, 0, 2.5, 5.1].map(d => '<path d="M' + (35 + d) + ' 26V32" stroke="#d9a520" stroke-width="0.7"/>').join('');
+  g += '<g fill="' + bl + '"' + st + '><path d="M4.5 30.5H64.5V49.5H4.5z"/><rect x="5.5" y="27" width="58" height="3.5"/><rect x="0" y="19.8" width="12" height="10.7"/><rect x="57" y="19.8" width="12" height="10.7"/></g><path d="M4.5 35.5H64.5" stroke="#fff" stroke-width="0.4" stroke-dasharray="1.6 1"/>';
+  g += [4.15, 64.85].map(x => '<circle cx="' + x + '" cy="23.8" r="2.6" fill="#b9c0c6" stroke="#5f676d" stroke-width="0.3"/>').join('') + [10.5, 58.5].map(x => '<rect x="' + (x - 2.7) + '" y="24" width="5.4" height="3" rx="0.6" fill="#b9c0c6" stroke="#5f676d" stroke-width="0.3"/>').join('');
+  return g + [9.5, 59.5].map(x => '<circle cx="' + x + '" cy="43.5" r="1.6" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>').join('') + '<text x="34.5" y="44.8" font-size="4" font-weight="bold" fill="#fff" text-anchor="middle">3 capteurs de ligne</text>';
+}
+// bord : distance entre l'avant du dessin et le bord du châssis ; emprise : partie posée sur le châssis
+LIB.ligne3 = { name: 'Support réglable + barrette 3 capteurs de ligne', cat: 'Modules Grove', w: 69, h: 49.5, face: 'dessous', bord: 35.5, emprise: [4.5, 35.5, 60, 14], holes: [[9.5, 43.5, 3.2], [59.5, 43.5, 3.2]], stl: 'stl/support-ligne-3-capteurs.stl', stlNom: 'les deux pièces du support',
+  src: 'carte à 3 capteurs TCRT5000, 69 × 28 mm (à mesurer) ; support en deux pièces, 2 vis M3 à 50 mm sur le châssis ; se place à l\'avant, contre un bord droit', draw: ligne3SVG };
+LIB.ligne5 = { name: 'Barrette 5 capteurs de ligne (HW-871)', cat: 'Modules Grove', w: 97, h: 26, face: 'dessous', src: 'Funduino HW-871, 97 × 26 mm ; trous de fixation à mesurer avant de percer', draw: () => '<svg x="0" y="0" width="97" height="26" viewBox="28 7 97 26">' + DRAW.line5() + '</svg>' };
 const AVEC_SUPPORT = { g_servo: 'supservo', g_cservo: 'supcservo' };
 const BANQUES = { libG: ['Cartes', 'Alimentation', 'Modules Grove'], libD: ['Motorisation'] }; // électronique à gauche, mécanique à droite
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
-const FN = [['Lumière', ['g_light']], ['Température', ['g_temp']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']], ['Suivi de ligne', ['g_line']],
+const FN = [['Lumière', ['g_light']], ['Température', ['g_temp']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']], ['Suivi de ligne', ['g_line', 'ligne3', 'ligne5']],
   ['Appui et contact', ['g_button']], ['Réglage et direction', ['g_pot', 'g_joy']], ['Signal lumineux', ['g_led']], ['Affichage', ['g_disp4']], ['Signal sonore', ['g_buzzer']], ['Commutation', ['g_relay']], ['Commande de moteurs', ['g_mdrv']],
   ['Moteurs', ['tt', 'g_servo', 'g_cservo']], ['Moteurs avec support imprimé', ['supfit', 'supg16', 'supwt', 'supservo', 'supcservo']], ['Roues', ['wheel28', 'wheel32', 'wheel42', 'wheel43', 'wheel60', 'wheel64', 'wheel', 'wheel80']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
 const fnOf = k => FN.findIndex(([, l]) => l.includes(k));
@@ -217,7 +231,7 @@ const TEMPLATES = {
   // (le dessus des supports reste libre pour les têtes de vis ; passage des fils entre les deux moteurs)
   suiveur: () => ({ name: 'suiveur-de-ligne', chassis: { shape: 'rrect', L: 160, W: 100, r: 6, t: 3 }, fix: true, slots: [],
     holes: [{ id: nid('h'), x: 26.5, y: 50, d: 10 }],
-    comps: [comp('supg16', 8, 0), comp('supg16', 8, 65, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 118, 25, 90), cale: 8.75 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90)] }),
+    comps: [comp('supg16', 8, 0), comp('supg16', 8, 65, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 118, 25, 90), cale: 8.75 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90), comp('ligne3', 146, 15.5, 90)] }),
   dragster: () => ({ name: 'dragster', chassis: { shape: 'rrect', L: 180, W: 100, r: 6, t: 3 }, fix: true, slots: [],
     holes: [{ id: nid('h'), x: 26.5, y: 50, d: 10 }],
     comps: [comp('supfit', 8, 0), comp('supfit', 8, 56, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 153, 25, 90), cale: 7 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90)] }),
@@ -278,6 +292,48 @@ function casterState(c) { // manque > 0 : il faut une cale plus épaisse
   const dist = Math.abs(x * uy - y * ux) / Math.hypot(ux, uy), manque = r.H - L.haut - (c.cale || 0);
   return { ...r, manque, cale: Math.max(0, Math.round((r.H - L.haut) * 100) / 100), angle: dist > 1 ? Math.atan(manque / dist) * 180 / Math.PI : 0 };
 }
+const CAPTEURS = { min: 6.2, max: 17.4, sous: 15.1, ideal: 3 }; // sous : des vis de réglage au bas des capteurs
+function reglage(c) {
+  const q = rideHeight(), haut = c.face === 'dessous' ? 0 : S.chassis.t + 3, H = q ? q.H : 28;
+  const w = Math.max(CAPTEURS.min, Math.min(CAPTEURS.max, H + haut - CAPTEURS.sous - CAPTEURS.ideal));
+  return { w, haut, sol: H + haut - w - CAPTEURS.sous, connu: !!q };
+}
+function ligneInfo(e) {
+  if (!LIB[e.type].bord) return ''; const q = reglage(e);
+  return (q.connu ? '<br><strong>Réglage : ' + fmt(q.w) + ' mm</strong> entre le haut de l\'équerre et les deux vis → capteurs à ' + fmt(q.sol) + ' mm du sol.' : '<br>Place un moteur et sa roue pour connaître le réglage en hauteur.') + '<br>L\'équerre va ' + (e.face === 'dessous' ? 'sous' : 'sur') + ' le châssis, les capteurs devant.' +
+    '<br><a href="' + LIB[e.type].stl + '" download style="color:#005a82;font-weight:600">Télécharger les deux pièces (STL)</a>';
+}
+// rectangle du dessin -> rectangle du plan
+function zone(c, x, y, w, h) { const a = toWorld(c, x, y), b = toWorld(c, x + w, y + h); return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) }; }
+// ---------- équilibre ----------
+// masses approximatives en grammes (modules Grove : 8 g)
+const MASSE = { uno: 50, aa22: 107, aa4: 107, lipo45: 55, lipo25: 53, tt: 32, supwt: 100, supfit: 28, supg16: 28, g_servo: 9, g_cservo: 9, supservo: 13, supcservo: 13, ligne3: 22, ligne5: 15, caster: 25, folle950: 4, folle952: 6, follen20: 12, follew420: 25 };
+const haute = c => { const L = LIB[c.type]; return L.dessus || L.haut && L.haut + (c.cale || 0) || (L.flanc ? 12.1 : HAUT[c.type] || 10); };
+function centreGravite() {
+  const t = S.chassis.t, m = G.plateArea(plate()) * t / 1000 * 1.24; let M = m, X = m * S.chassis.L / 2, Y = m * chH() / 2, Z = m * t / 2;
+  S.comps.forEach(c => { const L = LIB[c.type], d = dims(c), k = L.wheel ? L.w * L.h * 0.018 : MASSE[c.type] || 8, mo = L.wheel && motorOf(c), z = mo ? (mo.face === 'dessous' ? -LIB[mo.type].axe : t + LIB[mo.type].axe) : haute(c) / 2 * (c.face === 'dessous' ? -1 : 1) + (c.face === 'dessous' ? 0 : t);
+    M += k; X += k * (c.x + d.w / 2); Y += k * (c.y + d.h / 2); Z += k * z; });
+  return { x: X / M, y: Y / M, z: Z / M };
+}
+// robot dont le centre de gravité n'est pas entre ses appuis : il tourne jusqu'à ce qu'une autre partie touche le sol
+// renvoie null s'il tient, sinon { phi, u0, z0 } : angle et point du sol sous la roue
+function bascule(ax) {
+  const pts = appuis(ax), roues = pts.filter(p => p.roue); if (!roues.length) return null;
+  const cg = centreGravite(), u = cg[ax], bords = pts.flatMap(p => { if (!p.roue) return [p.u]; const d = dims(p.c), l = (ax === 'x') === (p.c.rot % 180 === 0) ? 0 : (ax === 'x' ? d.w : d.h) / 2; return [p.u - l, p.u + l]; });
+  if (u >= Math.min(...bords) && u <= Math.max(...bords)) return null;
+  const P = [[0, 0], [ax === 'x' ? S.chassis.L : chH(), 0]], R = [];
+  S.comps.forEach(c => { const L = LIB[c.type], d = dims(c), a = ax === 'x' ? c.x : c.y, w = ax === 'x' ? d.w : d.h, q = pts.find(p => p.c === c);
+    if (L.wheel) { if (!q) return; if ((ax === 'x') === (c.rot % 180 === 0)) R.push([a + w / 2, q.za, L.w / 2]); else P.push([a, q.za - L.w / 2], [a + w, q.za - L.w / 2]); }
+    else if (L.bord) { const g = reglage(c), k = zone(c, 5, 5, 59, 10), z = g.haut - g.w - CAPTEURS.sous; P.push([k[ax], z], [k[ax] + (ax === 'x' ? k.w : k.h), z]); }
+    else if (q) P.push([a + w / 2, -q.h]); else if (c.face === 'dessous') P.push([a, -haute(c)], [a + w, -haute(c)]); else if (L.sous) fixSlots().filter(f => f.comp === c.id).forEach(f => { const m = ax === 'x' ? f.x + f.w / 2 : f.y + f.h / 2; P.push([m, -L.sous]); }); });
+  const bas = f => { const s = Math.sin(f), c = Math.cos(f); return Math.min(...P.map(p => p[0] * s + p[1] * c), ...R.map(q => q[0] * s + q[1] * c - q[2])); };
+  const haut = f => u * Math.sin(f) + cg.z * Math.cos(f) - bas(f), pasA = 0.001; // hauteur du centre de gravité : le robot descend jusqu'au creux
+  let f = 0; const sens = haut(pasA) < haut(-pasA) ? 1 : -1; while (Math.abs(f) < 1.2 && haut(f + sens * pasA) < haut(f)) f += sens * pasA;
+  if (Math.abs(f) < 0.004) return null;
+  const u0 = roues[0].u; return { phi: f, u0, z0: (bas(f) - u0 * Math.sin(f)) / Math.cos(f) };
+}
+const roulage = () => { const m = S.comps.find(k => LIB[k.type].axe && rouesDe(k).length) || S.comps.find(k => LIB[k.type].axe); return m && m.rot % 180 !== 0 ? 'y' : 'x'; };
+const versOu = (ax, phi) => (ax === 'x' ? (phi > 0 ? 'la gauche du plan' : 'la droite du plan') : (phi > 0 ? 'le haut du plan' : 'le bas du plan'));
 function casterInfo(e) {
   const L = LIB[e.type]; if (!L.haut) return '';
   const t = casterState(e), c = e.cale || 0; let h = '<br>Hauteur : ' + fmt2(L.haut + c) + ' mm' + (c ? ' (cale de ' + fmt2(c) + ' mm comprise)' : '');
@@ -298,7 +354,7 @@ function caleSTL(type, t) { return G.stlBinary(G.plateTriangles(caleState(type, 
 function problems() {
   const list = [], outline = G.outlinePoly(S.chassis);
   G.checkPlate(plate()).forEach(p => list.push({ id: String(p.id).split('_f')[0], msg: p.msg, block: true }));
-  const rects = S.comps.map(c => { const d = dims(c); return { c, x: c.x, y: c.y, w: d.w, h: d.h }; });
+  const rects = S.comps.map(c => { const d = dims(c), E = LIB[c.type].emprise; return { c, x: c.x, y: c.y, w: d.w, h: d.h, ...(E ? zone(c, ...E) : {}) }; });
   rects.forEach(r => {
     const L = LIB[r.c.type];
     if (L.wheel) {
@@ -315,6 +371,13 @@ function problems() {
       if (rub) list.push({ id: r.c.id, msg: '« ' + L.name + ' » frotte contre le châssis : place-la à l\'extérieur ou dans une découpe.' });
       return;
     }
+    if (L.bord) { // tout ce qui est devant l'équerre doit être hors du châssis
+      let touche = false; for (let x = 0.5; x < 69 && !touche; x += 2) for (let y = 20; y < 35.4 && !touche; y += 1.5) if (G.pointInPoly(toWorld(r.c, x, y), outline)) touche = true;
+      const e = zone(r.c, ...L.emprise), pose_ = [[e.x, e.y], [e.x + e.w, e.y], [e.x, e.y + e.h], [e.x + e.w, e.y + e.h]].every(q => G.pointInPoly([q[0] + Math.sign(e.x + e.w / 2 - q[0]) * 0.05, q[1] + Math.sign(e.y + e.h / 2 - q[1]) * 0.05], outline));
+      if (touche || !pose_) list.push({ id: r.c.id, msg: '« ' + L.name + ' » : place l\'équerre contre un bord droit du châssis, capteurs vers l\'extérieur.' });
+      const q = reglage(r.c); if (q.connu && (q.sol > 8 || q.sol < 1.5)) list.push({ id: r.c.id, msg: 'Capteurs de ligne à ' + fmt(q.sol) + ' mm du sol, même au bout du réglage : ' + (q.sol > 8 ? 'place l\'équerre sous le châssis ou prends des roues plus petites.' : 'place l\'équerre sur le châssis ou prends des roues plus grandes.') });
+      return;
+    }
     const cs = casterState(r.c);
     if (cs && cs.manque > 0.5) list.push({ id: r.c.id, msg: 'Le robot penche de ' + fmt(cs.angle) + '° : ajoute une cale de ' + fmt2(cs.cale) + ' mm à « ' + L.name + ' ».' });
     if (cs && cs.manque < -0.5) list.push({ id: r.c.id, msg: '« ' + L.name + ' » est trop haute de ' + fmt2(-cs.manque) + ' mm : ' + (cs.H < L.haut ? 'prends un modèle plus bas, des roues plus grandes ou place les moteurs dessous.' : 'réduis la cale à ' + fmt2(cs.cale) + ' mm.') });
@@ -329,6 +392,8 @@ function problems() {
     const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
     if (ox > 0.5 && oy > 0.5) list.push({ id: b.c.id, msg: '« ' + LIB[a.c.type].name + ' » et « ' + LIB[b.c.type].name + ' » se chevauchent (' + a.c.face + ').' });
   }
+  const chute = bascule(roulage());
+  if (chute) list.push({ id: (S.comps.find(c => LIB[c.type].wheel && motorOf(c)) || {}).id, msg: 'Il manque un appui : le robot bascule vers ' + versOu(roulage(), chute.phi) + '. Ajoute une roue folle de ce côté.' });
   return list;
 }
 
@@ -345,7 +410,7 @@ function supportInfo(e) {
 
 // ---------- vue de côté / de face : le châssis est-il horizontal ? ----------
 // repère du robot : u le long de la vue, z = 0 sous la plaque, z vers le haut ; hauteurs des cartes et des piles approximatives
-const HAUT = { uno: 25, aa22: 30, aa4: 16, lipo45: 13, lipo25: 12.7 }, TEINTE = { uno: '#00878f', aa22: '#3a3f44', aa4: '#3a3f44', lipo45: '#a6dd4d', lipo25: '#2a93d8', tt: '#f5c400', g_servo: '#1e88e5', g_cservo: '#26292d' };
+const HAUT = { uno: 25, aa22: 30, aa4: 16, lipo45: 13, lipo25: 12.7, ligne5: 15 }, TEINTE = { uno: '#00878f', aa22: '#3a3f44', aa4: '#3a3f44', lipo45: '#a6dd4d', lipo25: '#2a93d8', tt: '#f5c400', g_servo: '#1e88e5', g_cservo: '#26292d' };
 let vueSens = 'cote';
 function motorOf(w) { // moteur dont l'axe entre dans la roue w
   const d = dims(w);
@@ -369,12 +434,12 @@ function pose(pts, milieu) {
 }
 function elevation() {
   const svg = $('vue'), box = svg.clientWidth; if (!box) return;
-  const mot = S.comps.find(m => LIB[m.type].axe), roulage = mot && mot.rot % 180 !== 0 ? 'y' : 'x', ax = vueSens === 'cote' ? roulage : roulage === 'x' ? 'y' : 'x';
-  const W = ax === 'x' ? S.chassis.L : chH(), t = S.chassis.t, cote_ = ax === roulage, rp = $('plan').getBoundingClientRect(), a0 = Math.min(rp.width / (vb.x1 - vb.x0), rp.height / (vb.y1 - vb.y0));
+  const roul = roulage(), ax = vueSens === 'cote' ? roul : roul === 'x' ? 'y' : 'x';
+  const W = ax === 'x' ? S.chassis.L : chH(), t = S.chassis.t, cote_ = ax === roul, rp = $('plan').getBoundingClientRect(), a0 = Math.min(rp.width / (vb.x1 - vb.x0), rp.height / (vb.y1 - vb.y0));
   // repère du plan sans zoom : la vue garde toujours le robot entier
   const ctm = a0 ? { a: a0, e: rp.left + rp.width / 2 - (vb.x0 + vb.x1) / 2 * a0 } : null;
-  const pts = appuis(ax), roues = pts.filter(p => p.roue), p = pose(cote_ ? pts : roues, W / 2), seul = roues[0] || pts[0];
-  const base = p ? p.a : seul || { u: W / 2, h: 25 }, phi = p ? p.phi : 0, plat = p && Math.abs(p.b.h - p.a.h) <= 0.5;
+  const pts = appuis(ax), roues = pts.filter(p => p.roue), chute = bascule(ax), p = chute ? { phi: chute.phi, a: { u: chute.u0, h: -chute.z0 }, b: { u: chute.u0, h: -chute.z0 } } : pose(cote_ ? pts : roues, W / 2), seul = roues[0] || pts[0];
+  const base = p ? p.a : seul || { u: W / 2, h: 25 }, phi = p ? p.phi : 0, plat = p && !chute && Math.abs(p.b.h - p.a.h) <= 0.5;
   const ech = ctm ? ctm.a : 3, x0 = ax === 'x' && ctm ? (svg.getBoundingClientRect().left - ctm.e) / ech : W / 2 - box / ech / 2, lw = box / ech;
   const monde = (u, z) => { const du = u - base.u, dy = -z - base.h, c = Math.cos(-phi), s = Math.sin(-phi); return [base.u + du * c - dy * s, -(du * s + dy * c)]; }; // [u, hauteur au-dessus du sol]
   let g = '', top = 0, bas = { z: 1e9 };
@@ -382,7 +447,7 @@ function elevation() {
   const note = (u, w, z0, z1, nom) => { [[u, z0], [u + w, z0], [u, z1], [u + w, z1]].forEach(q => { const m = monde(q[0], q[1])[1]; top = Math.max(top, m); if (nom && m < bas.z) bas = { z: m, nom }; }); };
   const el = (c, s) => '<g class="comp" data-id="' + c.id + '"' + (sel === c.id ? ' stroke-dasharray="1.6 0.8"' : '') + '><title>' + LIB[c.type].name + '</title>' + s + '</g>';
   note(0, W, 0, t, 'le châssis');
-  const ordre = c => (LIB[c.type].wheel ? 2 : LIB[c.type].axe ? 1 : 0), absents = [], bords = roues.flatMap(q => { const d = dims(q.c), l = (ax === 'x' ? d.w : d.h) / 2; return [q.u - l, q.u + l]; });
+  const ordre = c => (LIB[c.type].wheel ? 2 : LIB[c.type].axe ? 1 : 0), absents = [], bords = roues.flatMap(q => { const d = dims(q.c), l = (ax === 'x' ? d.w : d.h) / 2; return [q.u - l, q.u + l]; }).concat(S.comps.filter(c => LIB[c.type].bord).flatMap(c => { const d = dims(c); return ax === 'x' ? [c.x, c.x + d.w] : [c.y, c.y + d.h]; }));
   S.comps.slice().sort((a, b) => ordre(a) - ordre(b)).forEach(c => {
     const L = LIB[c.type], d = dims(c), u = ax === 'x' ? c.x : c.y, w = ax === 'x' ? d.w : d.h, dn = c.face === 'dessous', pose0 = h => (dn ? -h : t), st = sel === c.id ? '#07999b' : null;
     if (L.wheel) {
@@ -399,6 +464,14 @@ function elevation() {
       return;
     }
     if (c.type === 'caster') { absents.push(L.name); return; }
+    if (L.bord) { // équerre, porte-capteurs, carte et capteurs à la hauteur réglée
+      const q = reglage(c), z = q.haut - q.w - 6.2, b = (x, y, w2, h2, z0, h3, col, bo) => { const k = zone(c, x, y, w2, h2); return rect(k[ax], ax === 'x' ? k.w : k.h, z0, h3, col, st || bo); };
+      let s = b(4.5, 30.5, 60, 19, q.haut - 3, 3, '#2f7fc1', '#1b5688') + b(5.5, 30.5, 10, 5, q.haut - 21, 18, '#2f7fc1', '#1b5688') + b(53.5, 30.5, 10, 5, q.haut - 21, 18, '#2f7fc1', '#1b5688');
+      s += b(5.5, 27, 58, 3.5, z + 9, 4, '#5a9fd6', '#1b5688') + b(5.5, 27, 10, 3.5, z, 13, '#5a9fd6', '#1b5688') + b(53.5, 27, 10, 3.5, z, 13, '#5a9fd6', '#1b5688') + b(0, 19.8, 12, 10.7, z, 3, '#5a9fd6', '#1b5688') + b(57, 19.8, 12, 10.7, z, 3, '#5a9fd6', '#1b5688');
+      s += b(0, 0, 69, 28, z - 1.6, 1.6, '#1b1d20', '#000') + [10.8, 34.5, 58.2].map(x => b(x - 2.9, 4.5, 5.8, 10.2, z - 8.9, 7.3, '#3a3f44', '#111') + b(x - 1.5, 14.3, 3, 3, z, 6.5, '#e53935', '#7f1010')).join('');
+      const k = zone(c, 7.9, 4.5, 53.2, 10.2); note(k[ax], ax === 'x' ? k.w : k.h, z - 8.9, q.haut, '');
+      g += el(c, s); return;
+    }
     const H = L.dessus || (L.flanc ? 12.1 : HAUT[c.type] || 10), z = pose0(H), f = L.holes && L.axe ? '#2f7fc1' : TEINTE[c.type] || '#1565c0';
     let s = rect(u, w, z, H, f, st);
     if (c.type === 'tt') fixSlots().filter(q => q.comp === c.id).forEach(q => { const m = ax === 'x' ? q.x + q.w / 2 : q.y + q.h / 2, b = (ax === 'x') === (c.rot % 180 === 0) ? 26 : 5; s += rect(m - b / 2, b, dn ? t : -5, 5, '#2f7fc1', '#1b5688'); if (!dn) note(m - b / 2, b, -5, 0, 'la patte en T'); });
@@ -414,7 +487,7 @@ function elevation() {
   const deg = Math.abs(phi) * 180 / Math.PI, v = $('vueEtat');
   v.className = 'etatvue ' + (!p ? 'attente' : plat ? 'plat' : 'penche');
   v.textContent = !p ? (cote_ ? 'Place une roue au bout d\'un moteur et un deuxième appui (roue folle ou autre roue) pour vérifier l\'horizontalité.' : 'Place une roue motrice de chaque côté pour vérifier l\'horizontalité.')
-    : plat ? '✓ Châssis horizontal' : 'Le châssis penche de ' + fmt(deg) + '° vers ' + (ax === 'x' ? (p.phi > 0 ? 'la gauche du plan' : 'la droite du plan') : (p.phi > 0 ? 'le haut du plan' : 'le bas du plan'));
+    : plat ? '✓ Châssis horizontal' : (chute ? 'Il manque un appui : le robot bascule de ' : 'Le châssis penche de ') + fmt(deg) + '° vers ' + versOu(ax, p.phi);
   $('vueInfo').textContent = (p ? 'Garde au sol la plus faible : ' + (bas.z > 0 ? fmt(bas.z) + ' mm' : '0 mm, ça touche le sol') + ' (' + bas.nom + '). ' : '') + (absents.length ? 'Non représenté, hauteur inconnue ou pas de moteur en face : ' + [...new Set(absents)].join(', ') + '. ' : '') + 'Les nombres sont les hauteurs sous la plaque, en mm. Hauteur des cartes et des piles approximative ; têtes de vis non comptées.';
   $('vueCote').setAttribute('aria-pressed', String(vueSens === 'cote')); $('vueFace').setAttribute('aria-pressed', String(vueSens === 'face'));
   svg.setAttribute('aria-label', (cote_ ? 'Vue de côté' : 'Vue de face') + ' du robot posé sur le sol. ' + v.textContent);
@@ -521,7 +594,7 @@ function panel(pbs) {
   if (nb > 1) p.innerHTML = '<div class="info"><strong>' + nb + ' éléments sélectionnés</strong><br>' + choix().map(id => { const x = trouver(id); return x.type ? LIB[x.type].name : x.d ? 'Perçage' : 'Découpe'; }).join('<br>') + '</div><p class="hint">Fais-les glisser ensemble, ou utilise « Aligner » au-dessus du plan.</p>';
   else if (!e) p.innerHTML = '<span class="sel-empty">Clique sur un élément du plan pour le modifier.</span>';
   else if (e.type) { const L = LIB[e.type], d = dims(e);
-    p.innerHTML = '<div class="info"><strong>' + L.name + '</strong><br><small>' + L.src + '</small><br>Encombrement : ' + fmt(d.w) + ' × ' + fmt(d.h) + ' mm · ' + (e.face === 'dessous' ? 'sous le châssis' : 'sur le châssis') + supportInfo(e) + casterInfo(e) + '</div>' +
+    p.innerHTML = '<div class="info"><strong>' + L.name + '</strong><br><small>' + L.src + '</small><br>Encombrement : ' + fmt(d.w) + ' × ' + fmt(d.h) + ' mm · ' + (e.face === 'dessous' ? 'sous le châssis' : 'sur le châssis') + (LIB[e.type].bord ? ligneInfo(e) : supportInfo(e)) + casterInfo(e) + '</div>' +
       '<div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="1" data-edit="x" value="' + fmt(e.x).replace(',', '.') + '"></label><label class="f">Y (mm)<input type="number" step="1" data-edit="y" value="' + fmt(e.y).replace(',', '.') + '"></label></div>' + casterTools(e) + (AVEC_SUPPORT[e.type] ? '<div class="btns" style="margin-bottom:6px"><button type="button" data-support="1">Ajouter le support imprimé</button></div>' : '') + (L.flanc ? '<div class="btns"><button type="button" data-flanc="y">⇋ Retourner gauche-droite (axe Y)</button><button type="button" data-flanc="x">⇅ Retourner haut-bas (axe X)</button></div><p class="hint">' + (e.type === 'tt' ? 'La patte reste du côté opposé à la roue, vers l\'intérieur du châssis. ' : '') + 'La roue montée sur le moteur le suit.</p>' : ''); }
   else if (e.d !== undefined) p.innerHTML = '<div class="info"><strong>Perçage</strong></div><div class="row" style="margin-top:8px"><label class="f">Centre X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Centre Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row one"><label class="f">Diamètre (mm)<input type="number" min="1" max="60" step="0.1" data-edit="d" value="' + e.d + '"></label></div>';
   else p.innerHTML = '<div class="info"><strong>Découpe</strong></div><div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row"><label class="f">Longueur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="w" value="' + e.w + '"></label><label class="f">Largeur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="h" value="' + e.h + '"></label></div>';
@@ -557,6 +630,7 @@ function changed(fit) { syncForm(); render(!fit); }
 function center() { return [S.chassis.L / 2, chH() / 2]; }
 function addComp(k) {
   snapshot(); const L = LIB[k], [cx, cy] = zo ? [zo.x + zo.w / 2, zo.y + zo.h / 2] : center(), c = comp(k, 0, 0); [c.x, c.y] = aimante(c, cx - L.w / 2, cy - L.h / 2); guides = [];
+  if (L.bord) { c.rot = 90; c.x = cent(S.chassis.L - L.h + L.bord); c.y = cent(chH() / 2 - L.w / 2); } // à l'avant, côté droit du plan
   S.comps.push(c); sel = c.id; changed(); return c;
 }
 function removeSel() {
@@ -642,9 +716,12 @@ function aimante(e, x, y) {
     // même ligne d'axe qu'un autre moteur
     S.comps.filter(m => m !== e && LIB[m.type].axe).forEach(m => { const g = montage({ type: 'wheel' }, m).g; if (g[0] === sien[0]) axes[g[0]].push([g[1] - sien[1] + (g[0] === 'x' ? x : y), g[1]]); });
   }
+  if (L && L.bord) { // équerre contre le bord du châssis
+    const H = chH(), W = S.chassis.L, k = { 0: ['y', -L.bord, 0], 90: ['x', W - L.h + L.bord, W], 180: ['y', H - L.h + L.bord, H], 270: ['x', -L.bord, 0] }[e.rot]; axes[k[0]].push([k[1], k[2], 7]);
+  }
   const tol = !pas ? 0 : pas > 5 ? 3 : pas / 2.5, rond = S.chassis.shape === 'circle', st = pas || (e.type ? 1 : 0.5);
   const un = (v, w, T, ax) => {
-    const proche = (l, max) => l.filter(k => Math.abs(k[0] - v) <= max).sort((a, b) => Math.abs(a[0] - v) - Math.abs(b[0] - v))[0];
+    const proche = (l, max) => l.filter(k => Math.abs(k[0] - v) <= (k[2] || max)).sort((a, b) => Math.abs(a[0] - v) - Math.abs(b[0] - v))[0];
     const c = pas ? [[T / 2 - w / 2, T / 2]] : []; if (pas && w && !rond) c.push([0, 0], [T - w, T]);
     const m = proche(axes[ax], 3) || proche(c, tol);
     if (m) { guides.push([ax, m[1]]); return cent(m[0]); }
@@ -824,5 +901,5 @@ try { const raw = localStorage.getItem('vauban-maquette-designer'); if (raw) sta
 S = TEMPLATES.deuxroues();
 if (start) { try { load(start); undo = []; } catch (e) { setState(TEMPLATES.deuxroues(), true); } } else setState(S, true);
 
-window.MD_TEST = { selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, montage, motorOf };
+window.MD_TEST = { selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
 })();

@@ -181,6 +181,15 @@ with sync_playwright() as p:
     pg.evaluate("MD_TEST.setTemplate('vide')"); pg.evaluate("()=>{const a=(t,x,y,o)=>{const c=MD_TEST.addComp(t);Object.assign(c,{x,y},o);return c};const r=w=>{const m=MD_TEST.state().comps.slice(-2)[0],t=MD_TEST.montage(w,m);Object.assign(w,{x:t.x,y:t.y,rot:t.rot})};a('supcservo',20,0);r(a('wheel60',0,0));a('supcservo',20,72.3,{rot:180,mir:true});r(a('wheel60',0,0));const f=a('follew420',95,38,{rot:90});f.y=25;MD_TEST.select(null);}")
     res["robot à deux supports servo"] = [pg.evaluate("MD_TEST.problems().map(p=>p.msg)"), pg.evaluate(ecarts), pg.evaluate("MD_TEST.plate().fixHoles.length")]
     pg.locator(".planbox").screenshot(path=str(out / "md-servo.png")); pg.evaluate("MD_TEST.select(MD_TEST.state().comps[0].id)"); pg.locator("#selPanel").screenshot(path=str(out / "md-servo-fiche.png")); res["support servo : fiche"] = pg.locator("#selPanel").inner_text().replace("\n", " ")
+    # équilibre : sans roue folle le robot bascule ; barrette de capteurs : réglage, bord du châssis, aimant
+    for tpl in ["deuxroues", "rond", "suiveur", "dragster"]:
+        pg.evaluate("k=>MD_TEST.setTemplate(k)", tpl); r = [etat()]; pg.evaluate("()=>{MD_TEST.choisir(MD_TEST.state().comps.filter(c=>c.type.startsWith('folle')).map(c=>c.id))}"); pg.keyboard.press("Delete"); r += [etat(), len([m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "bascule" in m])]; pg.click("#undo"); res["sans roue folle " + tpl] = r + [etat() == r[0]]
+    pg.evaluate("MD_TEST.setTemplate('quatreroues')"); res["4 roues : stable"] = pg.evaluate("[MD_TEST.bascule('x'),MD_TEST.bascule('y')]")
+    res["support ligne : STL"] = stl_ok(page_path.parent / "stl/support-ligne-3-capteurs.stl", 6)
+    pg.evaluate("MD_TEST.setTemplate('suiveur')"); l3 = pg.evaluate("MD_TEST.state().comps.slice(-1)[0]"); res["barrette : réglage"] = pg.evaluate("MD_TEST.reglage(MD_TEST.state().comps.slice(-1)[0])")
+    res["barrette : longueur du robot"] = pg.evaluate("()=>{const c=MD_TEST.state().comps;return Math.max(...c.map(k=>k.x+(k.rot%180?MD_TEST.LIB[k.type].h:MD_TEST.LIB[k.type].w)))}")
+    v = glisse(l3["id"], l3["x"] + 5, l3["y"] + 3); res["barrette : aimantée au bord"] = v[0] == l3["x"] or v
+    pg.evaluate("id=>{const c=MD_TEST.state().comps.find(c=>c.id===id);c.x=120;MD_TEST.select(id)}", l3["id"]); res["barrette mal placée : signalée"] = len([m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "bord droit" in m])
     # sélection multiple, alignement, répartition, déplacement de groupe
     pg.evaluate("MD_TEST.setTemplate('vide')"); ids = pg.evaluate("()=>{const a=(t,x,y)=>Object.assign(MD_TEST.addComp(t),{x,y}).id,r=[a('g_led',5,8),a('g_ultra',32,40),a('g_button',110,70)];MD_TEST.select(null);return r}")
     xy = lambda: [pg.evaluate("id=>{const c=MD_TEST.state().comps.find(c=>c.id===id);return [c.x,c.y]}", i) for i in ids]

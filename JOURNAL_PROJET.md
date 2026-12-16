@@ -22,8 +22,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 10. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; mesurer sur les pièces l'entraxe de la mBot N20 (15 mm ± 1) et le socle de la W420 (≈ 50 × 24 mm) avant de percer.
 11. **Modèles 3D à imprimer** : imprimer et essayer les quatre supports moteur (dont celui des servomoteurs), la patte en T et les deux cales, puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
 12. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
-    - support réglable en hauteur pour les barrettes de capteurs de ligne (barrette bleue 5 capteurs, barrette rouge Funduino 3 capteurs, Maker Line) : modèle 3D, fiche dans la galerie, composant dans l'outil ;
-    - barrette 5 capteurs dans la bibliothèque de composants, puis capteurs placés dans le gabarit « Suiveur de ligne » ;
+    - support réglable pour la barrette bleue 5 capteurs et la Maker Line (attend l'entraxe et le diamètre des trous ; fait pour la barrette 3 capteurs) ;
 
 ## Règles de mise à jour
 
@@ -40,6 +39,12 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 16 décembre 2026 — Équilibre du robot et support réglable de capteurs de ligne (Claude)
+
+- **Bug signalé par l'enseignant** : sans roue folle, le robot restait horizontal. La vue calcule maintenant le centre de gravité (masses approximatives) et fait basculer le robot jusqu'à ce qu'une autre partie touche le sol ; message dans les contrôles.
+- **Support réglable** `stl/support-ligne-3-capteurs.stl` (équerre + porte-capteurs), course de 11 mm, sous ou sur le châssis. Carte relevée sur la vue SolidWorks de l'enseignant, mise à l'échelle avec les cotes 69 × 28 mm d'un revendeur (TinyTronics) : entraxe des trous ≈ 60,7 mm, **à mesurer**. Page AliExpress inaccessible (vérification anti-robot).
+- **Maquette Designer** : composant « Support réglable + barrette 3 capteurs », aimanté au bord, réglage calculé pour des capteurs à 3 mm du sol ; ajouté au gabarit « Suiveur de ligne » (robot de 195,5 mm de long). Barrette 5 capteurs HW-871 ajoutée sans trous.
 
 ## 16 décembre 2026 — Maquette Designer : plein écran, alignement, batteries LiPo (Claude)
 
