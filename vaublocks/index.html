@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261216b"></script>
+<script src="grove-modules.js?v=20261216c"></script>
 <script src="vaublocks-scene.js?v=20261215a"></script>
 <script src="vaublocks-pont.js?v=20261215a"></script>
 <style>
@@ -192,7 +192,9 @@ const FONCTIONS=[
 ['Identification (RFID)',['Lecteur RFID 125 kHz']],['Sans fil (radio)',['Module Bluetooth']],['Infrarouge',['Émetteur infrarouge','Récepteur infrarouge']]];
 function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?FONCTIONS.indexOf(f):-1;}
 // mode maquettes : liste définitive à fournir par l'enseignant
-const MAQUETTES=[{id:'abribus',name:'Abribus (exemple, liste à confirmer)',items:[['led'],['led'],['pir'],['light'],[null,'Écran LCD']]},
+const MAQUETTES=[{id:'suiveur3',name:'Suiveur de ligne : barrette 3 capteurs + 2 moteurs',carteSeule:true,items:[['line3'],['mdrvm']]},
+{id:'suiveur5',name:'Suiveur de ligne : barrette 5 capteurs + 2 moteurs',carteSeule:true,items:[['line5'],['mdrvm']]},
+{id:'abribus',name:'Abribus (exemple, liste à confirmer)',items:[['led'],['led'],['pir'],['light'],[null,'Écran LCD']]},
 {id:'manette',name:'Manette joystick (4e · Mission Labyrinthe)',items:[['joy'],['button']],
  // support découpé de la manette (vue de dessus, mm, repère du shield) : contour, trous de fixation et fentes des supports
  // relevés sur le modèle SolidWorks « Manette » de l'enseignant (165 × 69 mm), tourné de 90° pour que la carte soit orientée
@@ -734,7 +736,7 @@ return '<svg viewBox="-1 -1 '+(T.w+2)+' '+(T.h+2)+'" width="'+(T.w+2)*k+'" heigh
 function showPreview(btn){const pop=btn.closest('.cat-pop');if(!pop)return;pop.querySelector('.cat-prev').innerHTML=previewHTML([btn.dataset.name,btn.dataset.prev]);pop.querySelectorAll('.cat-item').forEach(b=>b.classList.toggle('on',b===btn));}
 function buildMontage(){
 let h='';
-if(montageKind()==='maquette')h+='<div class="montage-bar"><strong>Maquette :</strong><select id="maquetteSel" aria-label="Choix de la maquette"><option value="">— choisir une maquette —</option>'+MAQUETTES.map(m=>'<option value="'+m.id+'"'+(m.id===maquetteId?' selected':'')+'>'+m.name+'</option>').join('')+'</select></div>';
+if(montageKind()==='maquette')h+='<div class="montage-bar"><strong>Maquette :</strong><select id="maquetteSel" aria-label="Choix de la maquette"><option value="">— choisir une maquette —</option>'+MAQUETTES.filter(m=>!m.carteSeule||montageMode!=='scene').map(m=>'<option value="'+m.id+'"'+(m.id===maquetteId?' selected':'')+'>'+m.name+'</option>').join('')+'</select></div>';
 // mode libre : un menu déroulant par famille, éléments par ordre alphabétique ;
 // survoler (ou parcourir au clavier) un élément affiche son dessin à l'échelle ; cliquer l'ajoute au montage
 if(montageKind()==='libre'){

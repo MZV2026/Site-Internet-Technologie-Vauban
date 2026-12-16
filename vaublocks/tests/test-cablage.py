@@ -235,6 +235,13 @@ with sync_playwright() as p:
     res["exemple suiveur PID : montage"] = pg.evaluate("VB_TEST.insts().map(i=>i.type+'@'+i.port).join(' ')")
     res["exemple : croisements"] = pg.get_attribute("#wiring svg", "data-crossings")
     pg.locator("#wiring svg").screenshot(path="exemple-pid.png")
+    # maquettes « suiveur de ligne » : modules imposés, ensemble contrôleur + moteurs à l'horizontale, programme
+    pg.goto(page_path.as_uri()); pg.evaluate("document.querySelector('input[name=montageMode][value=maquette]').click()")
+    res["maquettes proposées"] = pg.evaluate("[...document.querySelectorAll('#maquetteSel option')].length")
+    for m, port in (("suiveur3", "D2"), ("suiveur5", "D2")):
+        pg.select_option("#maquetteSel", m); I = pg.evaluate("VB_TEST.insts().map(i=>i.uid)"); pg.click('[data-mod="%s"]' % I[0]); pg.click('[data-conn="%s"]' % port); pg.click('[data-mod="%s"]' % I[1]); pg.click('[data-conn="I2C1"]')
+        v = [float(x) for x in pg.get_attribute("#wiring svg", "viewBox").split()]
+        res["maquette " + m] = [pg.evaluate("VB_TEST.insts().map(i=>i.type+'@'+i.port).join(' ')"), "croisements " + pg.get_attribute("#wiring svg", "data-crossings"), "plus large que haut : %s" % (v[2] > v[3])]
     # choix de la carte : Arduino Nano + Grove Shield Nano
     pg.goto(page_path.as_uri()); pg.click('.board-card[data-board="nano"]')
     res["Nano : connecteurs"] = pg.evaluate("Object.keys(VB_TEST.conn()).join(' ')")

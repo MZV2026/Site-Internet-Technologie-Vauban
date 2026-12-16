@@ -29,9 +29,9 @@ mdrv:{name:'Contrôleur de 2 moteurs (I²C)',ref:'108020103',kind:'I',w:60,h:40,
 relayp:{name:'Relais + pompe PM3V',ref:'103020005 + PM3V',kind:'D',w:116,h:72,dir:'out',cat:'Actionneurs Grove',blocksOf:'relay',noLib:true},
 // contrôleur I²C + LiPo 2S sur le bornier Power In + deux moteurs CC sur les borniers A et B ; trois modèles de moteurs (choix de l'enseignant)
 // plugY : position du connecteur Grove du contrôleur dans le dessin composé (le contrôleur n'est pas centré)
-mdrvm:{name:'Contrôleur + 2 moteurs TT',ref:'108020103 + 2 moteurs TT',kind:'I',w:142,h:94,plugY:62,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true},
-mdrvf:{name:'Contrôleur + 2 motoréducteurs FIT0564',ref:'108020103 + 2 × FIT0564',kind:'I',w:121,h:82,plugY:62,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true},
-mdrvw:{name:'Contrôleur + 2 motoréducteurs WT751',ref:'108020103 + 2 × WT751',kind:'I',w:136,h:89,plugY:62,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true},
+mdrvm:{name:'Contrôleur + 2 moteurs TT',ref:'108020103 + 2 moteurs TT',kind:'I',w:150,h:94,plugY:62,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true,flat:true},
+mdrvf:{name:'Contrôleur + 2 motoréducteurs FIT0564',ref:'108020103 + 2 × FIT0564',kind:'I',w:129,h:82,plugY:62,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true,flat:true},
+mdrvw:{name:'Contrôleur + 2 motoréducteurs WT751',ref:'108020103 + 2 × WT751',kind:'I',w:144,h:89,plugY:62,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true,flat:true},
 // lecteur RFID 125 kHz : carte 40 × 20 × 15 mm et antenne 43 × 33 × 3 mm (Gotronic) ; liaison série (UART, 9600 bauds) : 2 broches
 rfid:{name:'Lecteur RFID 125 kHz',ref:'113020002',kind:'D',w:89,h:33,dir:'in',cat:'Capteurs Grove',pins:2,noPinMode:true}
 };
@@ -163,15 +163,15 @@ g+='<rect x="14" y="3.2" width="50" height="31.2" fill="url(#mdBleu)"/><path d="
 return g+'<text x="'+T(39)+'" y="19.2" font-size="12" font-weight="bold" text-anchor="middle" fill="#111" stroke="#fff" stroke-width="1.1" paint-order="stroke" letter-spacing="0.4">1000</text><text x="'+T(39)+'" y="25" font-size="3.4" font-weight="bold" text-anchor="middle" fill="#fff">mAh · LiPo 2S</text><text x="'+T(39)+'" y="30.4" font-size="3.6" font-weight="bold" font-style="italic" text-anchor="middle" fill="#fff">7,4 V · 25C</text>';}
 function drvMotors(kind){const DY=42;let g='<g transform="translate(0 '+DY+')">'+DRAW.mdrv()+'</g>';
 // batterie LiPo 2S au-dessus du contrôleur, à la cote (67,5 × 34,6 mm)
-const wire=(x1,y1,x2,y2,c,k)=>{const d=k===undefined?'M'+x1+' '+y1+'C'+(x1+7)+' '+y1+' '+(x2-7)+' '+y2+' '+x2+' '+y2:'M'+x1+' '+y1+'C'+(x1+k)+' '+(y1+8)+' '+(x2-7)+' '+y2+' '+x2+' '+y2;return '<path d="'+d+'" stroke="#2a2a2a" stroke-width="1.05" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="0.75" fill="none" stroke-linecap="round"/>';};
+const wire=(x1,y1,x2,y2,c,k)=>{const d=k===undefined?'M'+x1+' '+y1+'C'+(x1+12)+' '+y1+' '+(x2-5)+' '+y2+' '+x2+' '+y2:'M'+x1+' '+y1+'C'+(x1+k)+' '+(y1+8)+' '+(x2-7)+' '+y2+' '+x2+' '+y2;return '<path d="'+d+'" stroke="#2a2a2a" stroke-width="1.05" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="0.75" fill="none" stroke-linecap="round"/>';};
 // fils de la LiPo : sortent à droite, passent entre la batterie et la carte par la prise JST rouge, puis entrent dans le bornier (VM rouge, GND noir)
 const fl=(d,c)=>'<path d="'+d+'" stroke="#2a2a2a" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="0.85" fill="none" stroke-linecap="round"/>';
-g+=fl('M64 27.6C72.4 27.6 72.4 39.3 62 39.3H30C25 39.3 23.9 40.6 23.9 '+(DY+1.2),'#1b1b1b')+fl('M64 29.6C70 29.6 70 37.3 62 37.3H27C21 37.3 19.1 39 19.1 '+(DY+1.2),'#d32f2f');
+g+=fl('M64 27.6C71.2 27.6 71.2 39.3 62 39.3H30C25 39.3 23.9 40.6 23.9 '+(DY+1.2),'#1b1b1b')+fl('M64 29.6C69.2 29.6 69.2 37.3 62 37.3H27C21 37.3 19.1 39 19.1 '+(DY+1.2),'#d32f2f');
 g+='<rect x="40" y="35.8" width="9" height="5" rx="0.6" fill="#c81e1e" stroke="#7f1010" stroke-width="0.3"/><path d="M44.5 35.8v5" stroke="#7f1010" stroke-width="0.35"/><text x="54" y="36.5" font-size="1.6" fill="#77716c" text-anchor="middle">prise JST</text>';
 g+=fl('M64 7C69 7 70 7.6 73 7.6','#1b1b1b')+fl('M64 9C69 9 70 9.6 73 9.6','#2456c4')+fl('M64 11C69 11 70 11.6 73 11.6','#d32f2f')+'<rect x="72.6" y="5" width="6.6" height="9.4" rx="0.7" fill="#f4f4f2" stroke="#a9a9a5" stroke-width="0.3"/>'+[7.6,9.6,11.6].map(v=>'<rect x="76.8" y="'+(v-0.5)+'" width="1.8" height="1" fill="#55585c"/>').join('')+'<text x="76" y="17" font-size="1.6" fill="#77716c" text-anchor="middle">équilibrage</text>';
 g+=lipoBleueCorps(true);
 // moteurs : bornes côté contrôleur (x = 72)
-const motor=(y0,lab)=>{let m='<g transform="translate(72 '+y0+')">',t1,t2;
+const motor=(y0,lab)=>{let m='<g transform="translate(80 '+y0+')">',t1,t2;
  if(kind==='tt'){m+='<rect x="0" y="1.85" width="25" height="18.8" rx="2.5" fill="#c3c8cd" stroke="#7d848b" stroke-width="0.4"/><path d="M4 1.85v18.8M21 1.85v18.8" stroke="#a3a9af" stroke-width="0.5"/>';
   m+='<rect x="25" y="0" width="45" height="22.5" rx="1.4" fill="#f2c230" stroke="#b8901c" stroke-width="0.45"/><rect x="31" y="-3" width="6" height="3.2" rx="0.6" fill="#f2c230" stroke="#b8901c" stroke-width="0.4"/>';
   m+='<rect x="56.4" y="-7.5" width="5.4" height="37.5" rx="1" fill="#f7f7f5" stroke="#a9a9a3" stroke-width="0.4"/><rect x="57.6" y="-7.5" width="3" height="37.5" fill="#e6e6e1"/>';
@@ -186,6 +186,6 @@ const motor=(y0,lab)=>{let m='<g transform="translate(72 '+y0+')">',t1,t2;
 const Y=kind==='tt'?[26,63.5]:kind==='fit'?[DY+1.5,DY+26.5]:[DY-6,DY+21];
 const mb=motor(Y[0],'Moteur B'),ma=motor(Y[1],'Moteur A');g+=mb.m+ma.m;
 // borniers B1/B2 (y = DY + 5,1 / 9,9) et A1/A2 (y = DY + 30,1 / 34,9), vis à x = 53,5
-g+=wire(56,DY+5.1,69.4,mb.t1,'#d32f2f')+wire(56,DY+9.9,69.4,mb.t2,'#1b1b1b');
-g+=wire(56,DY+30.1,69.4,ma.t1,'#d32f2f')+wire(56,DY+34.9,69.4,ma.t2,'#1b1b1b');
+g+=wire(56,DY+5.1,77.4,mb.t1,'#d32f2f')+wire(56,DY+9.9,77.4,mb.t2,'#1b1b1b');
+g+=wire(56,DY+30.1,77.4,ma.t1,'#d32f2f')+wire(56,DY+34.9,77.4,ma.t2,'#1b1b1b');
 return g;}

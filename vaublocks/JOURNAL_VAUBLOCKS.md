@@ -69,6 +69,13 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 # Journal — du plus récent au plus ancien
 
+## 16 décembre 2026 — Maquettes « suiveur de ligne » et moteurs à l'horizontale
+
+- **Demande de l'enseignant** : deux maquettes, suiveur de ligne 3 capteurs et 5 capteurs, avec commande de 2 moteurs ; ensemble contrôleur + moteurs à l'horizontale.
+- **Maquettes** `suiveur3` et `suiveur5` : barrette + contrôleur I²C avec 2 moteurs TT. Non proposées en mode Scène (modules pas encore pris en charge).
+- **Schéma** : les trois ensembles (TT, FIT0564, WT751) ne pivotent plus (`flat`) ; moteurs écartés de 8 mm pour que leurs fils ne croisent plus ceux de la batterie.
+- Tests : câblage sans croisement (40 montages de 6 modules, 15 de 11 modules), générateur 36/36, scène et sons sans erreur.
+
 ## 16 décembre 2026 — Barrette suiveuse 3 capteurs
 
 - **Demande de l'enseignant** : ajouter sa barrette à 3 capteurs TCRT5000 (carte 69 × 28 mm) au suivi de ligne.
