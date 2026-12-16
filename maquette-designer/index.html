@@ -173,6 +173,7 @@
           <button type="button" id="del" class="danger" title="Supprimer (Suppr)" disabled>Supprimer</button>
           <label class="aimant" title="Pas de la grille sur laquelle les éléments se placent">Aimant <select id="aimant"><option value="0">non</option><option value="2">2 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select></label>
           <button type="button" id="al" aria-pressed="false" title="Sélectionner plusieurs éléments, les aligner, les répartir">⊟ Aligner</button>
+          <button type="button" id="masq" aria-pressed="false" title="Cacher ou montrer les composants pour voir le châssis seul, avec ses trous et ses découpes">👁 Masquer les composants</button>
           <button type="button" id="plein" aria-pressed="false">⛶ Plein écran</button>
           <span class="sp"></span>
           <span class="legend"><span><i style="background:#efe3cf;border:1px solid #8d6e57"></i>châssis</span><span><i style="background:#1565c0"></i>dessus</span><span><i style="background:repeating-linear-gradient(45deg,#c7bdb4 0 2px,#fff 2px 4px)"></i>dessous</span></span>
@@ -222,7 +223,7 @@
 <footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
 <script src="../vaublocks/grove-modules.js?v=20261216d"></script>
 <script src="geometrie.js?v=20261216b"></script>
-<script src="designer.js?v=20261216l"></script>
+<script src="designer.js?v=20261216m"></script>
 <script>
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
