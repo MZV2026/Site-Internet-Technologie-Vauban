@@ -35,7 +35,7 @@ with sync_playwright() as p:
     # ajout d'un composant depuis la bibliothèque + glisser hors du châssis
     pg.evaluate("MD_TEST.setTemplate('deuxroues')")
     n0 = pg.evaluate("MD_TEST.state().comps.length")
-    pg.hover('[data-lib="g_ultra"]'); res["aperçu bibliothèque"] = pg.locator("#libprev").inner_text().replace("\n", " ")
+    res["banques"] = [pg.locator("#libG button").count(), pg.locator("#libD button").count(), pg.locator("#libG svg.vg").count() + pg.locator("#libD svg.vg").count() == pg.evaluate("Object.keys(MD_TEST.LIB).length")]
     pg.click('[data-lib="g_ultra"]')
     res["composant ajouté"] = pg.evaluate("MD_TEST.state().comps.length") == n0 + 1
     cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
@@ -53,7 +53,7 @@ with sync_playwright() as p:
     pg.evaluate("id=>MD_TEST.select(id)", h); pg.click("#del")
     res["perçage supprimé : STL débloqué"] = not pg.locator("#expSTL").is_disabled()
     # supports moteur imprimés : fixation percée, STL fourni fermé, garde au sol
-    for k in ["supfit", "supg16"]:
+    for k in ["supfit", "supg16", "supwt"]:
         pg.evaluate("MD_TEST.setTemplate('vide')"); pg.click('[data-lib="%s"]' % k)
         res["support " + k + " : trous percés"] = pg.evaluate("MD_TEST.plate().fixHoles.length") == 4
         res["support " + k + " : fiche"] = pg.locator("#selPanel").inner_text().replace("\n", " ")
@@ -110,6 +110,12 @@ with sync_playwright() as p:
     pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 60, y + 30, steps=5); pg.mouse.up(); c2 = pg.evaluate("MD_TEST.state().comps[0]")
     res["glisser un moteur sous la plaque"] = [c2["x"] > c["x"], c2["y"] > c["y"], pg.evaluate(nom)]
     pg.evaluate("MD_TEST.select(MD_TEST.state().comps[0].id)"); pg.locator("#plan").screenshot(path=str(out / "md-dessous.png"))
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    # moteur TT : fente de la patte en T, STL de la plaque fermé ; WT751 et roue TAM6427B
+    pg.evaluate("MD_TEST.setTemplate('quatreroues')"); res["patte en T : fentes"] = pg.evaluate("MD_TEST.plate().slots.filter(f=>f.comp).map(f=>[f.x,f.y,f.w,f.h].map(v=>+v.toFixed(2)))")
+    res["patte en T : STL"] = stl_ok(page_path.parent / "stl/patte-t-moteur-tt.stl", 6)
+    pg.evaluate("MD_TEST.setTemplate('vide')"); pg.evaluate("()=>{const a=(t,x,y)=>Object.assign(MD_TEST.addComp(t),{x,y});a('supwt',20,0);a('wheel64',11.75,-30);a('folle952',110,42);MD_TEST.select(null);}")
+    res["WT751 + TAM6427B"] = pg.evaluate("MD_TEST.problems().map(p=>p.msg)")
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # rotation
     pg.evaluate("id=>MD_TEST.select(id)", cid); pg.click("#rot")

@@ -33,7 +33,7 @@
   function holePolys(state) {
     const out = [];
     state.holes.forEach(h => out.push({ id: h.id, kind: 'perçage', poly: circlePoly(h.x, h.y, h.d / 2) }));
-    state.slots.forEach(s => out.push({ id: s.id, kind: 'découpe', poly: roundRectPoly(s.x, s.y, s.w, s.h, Math.min(1.5, s.w / 2, s.h / 2), 4) }));
+    state.slots.forEach(s => out.push({ id: s.id, kind: 'découpe', poly: roundRectPoly(s.x, s.y, s.w, s.h, Math.min(s.r === undefined ? 1.5 : s.r, s.w / 2, s.h / 2), 4) }));
     (state.fixHoles || []).forEach(f => out.push({ id: f.id, kind: 'fixation', poly: circlePoly(f.x, f.y, f.d / 2) }));
     return out;
   }
@@ -168,7 +168,7 @@
     else s += '<rect x="0" y="0" width="' + c.L + '" height="' + c.W + '"/>\n';
     state.holes.forEach(h => { s += '<circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '"/>\n'; });
     (state.fixHoles || []).forEach(h => { s += '<circle cx="' + h.x.toFixed(2) + '" cy="' + h.y.toFixed(2) + '" r="' + h.d / 2 + '"/>\n'; });
-    state.slots.forEach(t => { s += '<rect x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '"/>\n'; });
+    state.slots.forEach(t => { s += '<rect x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(t.r === undefined ? 1.5 : t.r, t.w / 2, t.h / 2) + '"/>\n'; });
     s += '</g>\n';
     if (engrave && engrave.length) {
       s += '<g id="gravure" fill="none" stroke="#0000ff" stroke-width="0.1">\n';

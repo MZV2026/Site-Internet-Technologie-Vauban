@@ -20,12 +20,11 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
 9. Rubrique **Tutoriels** : premier PDF en ligne (suiveur de ligne PID), autres tutoriels à ajouter.
 10. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; mesurer sur les pièces l'entraxe de la mBot N20 (15 mm ± 1) et le socle de la W420 (≈ 50 × 24 mm) avant de percer.
-11. **Modèles 3D à imprimer** : imprimer et essayer les deux supports moteur et les deux cales, puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
+11. **Modèles 3D à imprimer** : imprimer et essayer les trois supports moteur, la patte en T et les deux cales, puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
 12. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support réglable en hauteur pour les barrettes de capteurs de ligne (barrette bleue 5 capteurs, barrette rouge Funduino 3 capteurs, Maker Line) : modèle 3D, fiche dans la galerie, composant dans l'outil ;
     - barrette 5 capteurs dans la bibliothèque de composants, puis capteurs placés dans le gabarit « Suiveur de ligne » ;
     - support imprimé pour servomoteur couché (les trous des pattes sont horizontaux : pas de vissage direct sur la plaque) ;
-    - moteur TT : mesurer un moteur de la classe (cotes usuelles utilisées : 70 × 18,8 × 22,5 mm, axe à 11,25 mm de la plaque) et choisir la roue folle des gabarits 2 roues et robot rond ;
 
 ## Règles de mise à jour
 
@@ -42,6 +41,14 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 16 décembre 2026 — Maquette Designer : patte en T, support WT751, trois colonnes (Claude)
+
+- **Demandes de l'enseignant** : moteur TT posé sur le châssis ; patte en T imprimée passant par une fente ; support pour le moteur WT751 (Ø 25 mm) ; banques de composants des deux côtés du plan.
+- **Moteur TT** redessiné d'après le plan coté fourni par l'enseignant (70 mm, épaisseur 18,6, hauteur 22,44, axe double 36,6). Il est posé sur la plaque ; la fente de la patte en T est découpée automatiquement. Gabarits « 2 roues », « 4 roues » et « robot rond » refaits (le robot rond passe à Ø 190 mm) ; avec des roues Ø 65, la Pololu 952 et ses deux cales fournies (4,8 mm) mettent le robot à plat.
+- **Deux modèles 3D** : patte en T (26 × 32,5 × 5 mm, 2 vis M3 × 25) et berceau WT751 (47,5 × 28 × 20,5 mm), dans la galerie et dans l'outil. Axe du WT751 : 4 mm ; seule la roue TAM6427B convient, avec un moyeu Ø 4 (Pololu 2684).
+- **Disposition** : châssis en bandeau, « Électronique » à gauche, plan au centre, « Mécanique » à droite, avec une vignette par composant ; réglages et exports sous le plan.
+- **Documenté** : plan du TT (enseignant), plan du WT751 (arobose.com), fiche Gotronic. **Pas encore testé sur le matériel** : les deux pièces, la largeur de la fente (0,4 mm de jeu).
 
 ## 15 décembre 2026 — Maquette Designer : sélection sous la plaque et moteur TT couché (Claude)
 

@@ -23,8 +23,13 @@
     .modeles3d strong{font:600 21px/1.2 Asap,sans-serif}.modeles3d .txt span{font-size:15px;line-height:1.4;color:#5f5853}
     .modeles3d .bt{flex:none;background:#006896;color:#fff;font-weight:600;font-size:15px;border-radius:9px;padding:11px 16px}
     @media (max-width:760px){.modeles3d{flex-wrap:wrap;gap:10px 14px;padding:12px 14px}.modeles3d img{width:84px}.modeles3d img+img{display:none}.modeles3d .bt{width:100%;text-align:center;box-sizing:border-box}}
-    .md{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;padding-bottom:40px;align-items:start}
-    .side{display:flex;flex-direction:column;gap:12px}
+    main.wrap{width:min(1560px,calc(100% - 40px));max-width:none}
+    .md{display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr) minmax(220px,270px);grid-template-areas:"ch ch ch" "g c d" "g s d";grid-template-rows:auto auto 1fr;gap:14px;padding-bottom:40px;align-items:start}
+    .f input[type=checkbox]{width:auto;flex:none}
+    .chassis{grid-area:ch;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px}
+    .chassis h2{width:100%;margin:0!important}.chassis .row{margin:0;flex:1 1 220px}.chassis .row.one{flex:1.4 1 250px}.chassis .btns{flex:none}.chassis .hint{flex:1 1 320px;margin:0!important}.chassis>.f{flex:1 1 320px;margin:0!important}
+    .banque{position:sticky;top:10px}.gauche{grid-area:g}.droite{grid-area:d}.stage{grid-area:c}
+    .suite{grid-area:s;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:start}
     .box{background:#fff;border:1px solid #eee9e5;border-radius:16px;box-shadow:0 6px 14px rgba(70,48,39,.07);padding:14px}
     .box h2{font:600 15px/1.2 Asap,sans-serif;margin:0 0 10px;color:#4c4143;display:flex;align-items:center;gap:8px}
     .box h2 .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#006896;color:#fff;font-size:12px}
@@ -40,13 +45,12 @@
     .md button:disabled{opacity:.45;cursor:not-allowed}
     .md button.danger{color:#a23b2a}
     .hint{font-size:12px;color:#8a7b72;line-height:1.4;margin:6px 0 0}
-    .stage{position:sticky;top:10px}
     .stagebox{padding:8px;min-width:0}.md>*{min-width:0}
     .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 4px 8px}
     .toolbar .sp{flex:1}
     .legend{font-size:12px;color:#7a6f68;display:flex;gap:6px 12px;flex-wrap:wrap;min-width:0}
     .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
-    #plan{width:100%;height:min(68vh,640px);display:block;background:#fbf9f6;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+    #plan{width:100%;height:min(64vh,620px);display:block;background:#fbf9f6;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
     #plan:focus{outline:2px solid #006896;outline-offset:2px}
     #plan .comp,#plan .hole,#plan .slot{cursor:grab}
     #plan .dragging{cursor:grabbing}
@@ -57,15 +61,18 @@
     #checks li{padding:6px 8px;border-radius:8px;background:#fdf1e6;color:#8a4b17;cursor:pointer}
     #checks li.block{background:#fbe6e2;color:#9a2f20}
     #checks li.ok{background:#e7f5f2;color:#126b5f;cursor:default}
-    .lib{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:2px}
-    .lib .grp{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#a08f84;margin:8px 0 2px}
-    .lib .sub{font-size:11px;color:#b3a396;font-style:italic;margin:4px 6px 0}.lib button{display:flex;justify-content:space-between;gap:8px;text-align:left;background:none;border:0;padding:5px 6px;font-weight:500}
-    .lib button small{color:#9a928b;font-weight:400;white-space:nowrap}
-    .lib button:hover,.lib button:focus-visible{background:#e3f1fb;outline:none}
-    .libprev{min-height:96px;margin-top:8px;border-radius:10px;background:#f2ebe5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;font-size:12px;color:#7a6f68}
-    .libprev svg{max-width:100%;height:auto}
+    .lib{max-height:calc(100vh - 90px);min-height:320px;overflow:auto;display:flex;flex-direction:column;gap:2px;margin:0 -6px;padding:0 6px}
+    .lib .grp{font-size:12px;font-weight:700;color:#4c4143;background:#f2ebe5;border-radius:6px;padding:5px 8px;margin:8px 0 2px}.lib .grp:first-child{margin-top:0}
+    .lib .sub{font-size:12px;color:#756a63;margin:6px 6px 0}
+    .md .lib button{display:flex;align-items:center;gap:9px;text-align:left;background:none;border:0;padding:5px 6px;font-weight:500;line-height:1.25}
+    .lib button span{min-width:0}.lib button small{display:block;color:#756a63;font-weight:400;margin-top:1px}
+    .lib .vg{flex:none;width:44px;height:36px}
+    .md .lib button:hover,.md .lib button:focus-visible{background:#e3f1fb;outline:none}
+    .md .lib button:focus-visible{box-shadow:inset 0 0 0 2px #006896}
     #printSheet{display:none}
-    @media (max-width:980px){.md{grid-template-columns:1fr}.stage{position:static;order:-1}#plan{height:62vh}}
+    @media (max-width:1100px){.suite{grid-template-columns:1fr}}
+    @media (max-width:860px){.md{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ch ch" "c c" "g d" "s s";grid-template-rows:none}.banque{position:static}.lib{max-height:340px}#plan{height:56vh}}
+    @media (max-width:480px){main.wrap{width:calc(100% - 24px)}.banque{padding:10px}.md .lib button{flex-direction:column;align-items:flex-start;gap:3px;font-size:12.5px}}
     @media print{
       @page{margin:10mm}
       body>*:not(#printSheet){display:none!important}
@@ -109,13 +116,12 @@
   </section>
   <a class="modeles3d" href="modeles/">
     <span class="vignettes" aria-hidden="true"><img src="modeles/apercus/support-fit0564.png" alt="" width="720" height="520"><img src="modeles/apercus/support-g16.png" alt="" width="720" height="520"></span>
-    <span class="txt"><strong>Modèles 3D à imprimer</strong><span>Supports moteur et cales de roue folle : vue 3D, cotes et fichiers STL.</span></span>
+    <span class="txt"><strong>Modèles 3D à imprimer</strong><span>Supports moteur, pattes et cales : vue 3D, cotes et fichiers STL.</span></span>
     <span class="bt">Voir les modèles</span>
   </a>
 
   <div class="md">
-    <div class="side">
-      <section class="box">
+      <section class="box chassis">
         <h2><span class="num">1</span>Châssis</h2>
         <div class="row one"><label class="f">Partir d'un gabarit<select id="tpl">
           <option value="">— choisir un gabarit —</option>
@@ -127,24 +133,44 @@
           <option value="vide">Plaque vide 150 × 100 mm</option>
         </select></label></div>
         <div class="row"><label class="f">Forme<select id="shape"><option value="rect">Rectangle</option><option value="rrect">Rectangle arrondi</option><option value="circle">Disque</option></select></label>
-          <label class="f" id="fR">Rayon des angles (mm)<input id="cR" type="number" min="0" max="100" step="1"></label></div>
+          <label class="f" id="fR">Rayon d'angle (mm)<input id="cR" type="number" min="0" max="100" step="1"></label></div>
         <div class="row"><label class="f" id="fL">Longueur (mm)<input id="cL" type="number" min="20" max="400" step="1"></label>
           <label class="f" id="fW">Largeur (mm)<input id="cW" type="number" min="20" max="400" step="1"></label></div>
         <div class="row"><label class="f">Épaisseur (mm)<input id="cT" type="number" min="1" max="20" step="0.5"></label>
           <label class="f">Nom du projet<input id="pname" type="text" maxlength="40"></label></div>
         <div class="btns"><button type="button" id="addHole">+ Perçage</button><button type="button" id="addSlot">+ Découpe</button></div>
-        <div class="row" style="margin-top:8px"><label class="f">Ø des perçages (mm)<select id="holeD"><option value="2.2">2,2 (vis M2)</option><option value="3.2" selected>3,2 (vis M3)</option><option value="4.2">4,2 (vis M4)</option><option value="6">6</option><option value="10">10 (passage de fils)</option></select></label>
+        <div class="row"><label class="f">Ø des perçages (mm)<select id="holeD"><option value="2.2">2,2 (vis M2)</option><option value="3.2" selected>3,2 (vis M3)</option><option value="4.2">4,2 (vis M4)</option><option value="6">6</option><option value="10">10 (passage de fils)</option></select></label>
           <label class="f">Découpe (L × l)<select id="slotD"><option value="69x28">69 × 28 (roue Ø 65)</option><option value="30x10" selected>30 × 10 (passage de fils)</option><option value="20x6">20 × 6 (collier)</option></select></label></div>
         <p class="hint">Glisse les perçages et les découpes sur le plan. Les fichiers sont refusés tant qu'une ouverture touche le bord ou une autre ouverture.</p>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="fix" checked> Percer les trous et fentes de fixation (Arduino, supports, pattes en T, roues folles)</label>
       </section>
 
-      <section class="box">
-        <h2><span class="num">2</span>Composants</h2>
-        <div class="lib" id="lib"></div>
-        <div class="libprev" id="libprev">Passe la souris sur un composant pour voir son dessin à l'échelle.</div>
-        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="fix" checked> Percer les trous de fixation (Arduino, supports moteur, roues folles)</label>
+      <section class="box banque gauche">
+        <h2><span class="num">2</span>Électronique</h2>
+        <div class="lib" id="libG"></div>
       </section>
 
+    <div class="stage">
+      <div class="box stagebox">
+        <div class="toolbar">
+          <button type="button" id="undo" title="Annuler (Ctrl+Z)">↶ Annuler</button>
+          <button type="button" id="rot" title="Tourner l'élément sélectionné (R)" disabled>⟳ Tourner</button>
+          <button type="button" id="flip" title="Passer dessus / dessous" disabled>Dessus / dessous</button>
+          <button type="button" id="del" class="danger" title="Supprimer (Suppr)" disabled>Supprimer</button>
+          <span class="sp"></span>
+          <span class="legend"><span><i style="background:#efe3cf;border:1px solid #8d6e57"></i>châssis</span><span><i style="background:#1565c0"></i>dessus</span><span><i style="background:repeating-linear-gradient(45deg,#c7bdb4 0 2px,#fff 2px 4px)"></i>dessous</span></span>
+        </div>
+        <svg id="plan" tabindex="0" role="application" aria-label="Plan du châssis à l'échelle, quadrillage de 10 mm"></svg>
+        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. Si un élément en recouvre un autre, clique une deuxième fois au même endroit pour sélectionner celui du dessous. Clavier : flèches pour déplacer (Maj = 5 mm), R pour tourner, Suppr pour supprimer, Ctrl+Z pour annuler.</p>
+      </div>
+    </div>
+
+      <section class="box banque droite">
+        <h2><span class="num">2</span>Mécanique</h2>
+        <div class="lib" id="libD"></div>
+      </section>
+
+    <div class="suite">
       <section class="box">
         <h2>Élément sélectionné</h2>
         <div id="selPanel" class="sel-empty">Clique sur un élément du plan pour le modifier.</div>
@@ -163,28 +189,13 @@
         <div class="btns" style="margin-top:10px"><button type="button" id="save">Enregistrer le projet</button><button type="button" id="openBtn">Ouvrir un projet</button><input type="file" id="openFile" accept=".json,application/json" hidden></div>
       </section>
     </div>
-
-    <div class="stage">
-      <div class="box stagebox">
-        <div class="toolbar">
-          <button type="button" id="undo" title="Annuler (Ctrl+Z)">↶ Annuler</button>
-          <button type="button" id="rot" title="Tourner l'élément sélectionné (R)" disabled>⟳ Tourner</button>
-          <button type="button" id="flip" title="Passer dessus / dessous" disabled>Dessus / dessous</button>
-          <button type="button" id="del" class="danger" title="Supprimer (Suppr)" disabled>Supprimer</button>
-          <span class="sp"></span>
-          <span class="legend"><span><i style="background:#efe3cf;border:1px solid #8d6e57"></i>châssis</span><span><i style="background:#1565c0"></i>dessus</span><span><i style="background:repeating-linear-gradient(45deg,#c7bdb4 0 2px,#fff 2px 4px)"></i>dessous</span></span>
-        </div>
-        <svg id="plan" tabindex="0" role="application" aria-label="Plan du châssis à l'échelle, quadrillage de 10 mm"></svg>
-        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. Si un élément en recouvre un autre, clique une deuxième fois au même endroit pour sélectionner celui du dessous. Clavier : flèches pour déplacer (Maj = 5 mm), R pour tourner, Suppr pour supprimer, Ctrl+Z pour annuler.</p>
-      </div>
-    </div>
   </div>
 </main>
 <div id="printSheet"></div>
 <footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
 <script src="../vaublocks/grove-modules.js?v=20261215b"></script>
-<script src="geometrie.js?v=20261211d"></script>
-<script src="designer.js?v=20261215h"></script>
+<script src="geometrie.js?v=20261216a"></script>
+<script src="designer.js?v=20261216a"></script>
 <script>
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});

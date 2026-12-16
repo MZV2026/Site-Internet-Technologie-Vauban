@@ -40,6 +40,44 @@ window.MODELES = [
     docs: [['Gabarit de perçage (PDF)', 'gabarits-percage-supports.pdf']]
   },
   {
+    id: 'patte-tt',
+    nom: 'Patte en T pour moteur jaune TT',
+    categorie: 'Supports moteur',
+    etat: 'a-tester',
+    usage: 'Passe par une fente du châssis, depuis le dessous, et se visse à travers le moteur posé sur la plaque. Une patte par moteur, côté intérieur.',
+    stl: '../stl/patte-t-moteur-tt.stl',
+    apercu: 'apercus/patte-tt.png',
+    fiche: [
+      ['Dimensions', '26 × 32,5 × 5 mm'],
+      ['Moteur', 'motoréducteur TT 1:48, axe double'],
+      ['Châssis', '3 mm d\'épaisseur'],
+      ['Découpe', 'fente de 12,5 × 5,4 mm contre le moteur, faite par Maquette Designer'],
+      ['Visserie', '2 vis M3 × 25 et 2 écrous M3, logés dans la patte'],
+      ['Matière', '≈ 3 g en PETG plein'],
+      ['Impression', 'à plat, logements d\'écrou vers le haut, sans supports']
+    ],
+    note: 'Laisser environ 3 mm entre le moteur et la roue pour les têtes de vis.'
+  },
+  {
+    id: 'support-wt751',
+    nom: 'Support moteur WT751 (Ø 25 mm)',
+    categorie: 'Supports moteur',
+    etat: 'a-tester',
+    usage: 'Berceau ouvert : le moteur se pose par le dessus, puis deux vis le tiennent par sa face avant. La face avant se place au ras du bord, côté roue.',
+    stl: '../stl/support-wt751.stl',
+    apercu: 'apercus/support-wt751.png',
+    fiche: [
+      ['Dimensions', '47,5 × 28 × 20,5 mm'],
+      ['Moteur', 'WT751, 6 V, 133 tr/min (Gotronic 25891)'],
+      ['Sur le moteur', '2 vis M3 × 6, entraxe 17 mm'],
+      ['Sur le châssis', '4 vis M3 × 8 et 4 écrous M3 (châssis de 3 mm)'],
+      ['Perçages', '4 trous Ø 3,2 · entraxes 38 × 16 mm'],
+      ['Matière', '≈ 11 g en PETG plein'],
+      ['Impression', 'base à plat, sans supports']
+    ],
+    note: 'Axe de 4 mm : les roues pour axe de 3 mm ne se montent pas. Ne pas mettre de vis avant plus longues que 6 mm, elles toucheraient les engrenages.'
+  },
+  {
     id: 'cale-dragster',
     nom: 'Cale de 7 mm pour roue folle W420 (dragster)',
     categorie: 'Cales de roue folle',
