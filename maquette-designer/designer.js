@@ -341,23 +341,47 @@ function centreGravite() {
     M += k; X += k * (c.x + d.w / 2); Y += k * (c.y + d.h / 2); Z += k * z; });
   return { x: X / M, y: Y / M, z: Z / M };
 }
-// robot dont le centre de gravité n'est pas entre ses appuis : il tourne jusqu'à ce qu'une autre partie touche le sol
-// renvoie null s'il tient, sinon { phi, u0, z0 } : angle et point du sol sous la roue
-function bascule(ax) {
-  const pts = appuis(ax), roues = pts.filter(p => p.roue); if (!roues.length) return null;
-  const cg = centreGravite(), u = cg[ax], bords = pts.flatMap(p => { if (!p.roue) return [p.u]; const d = dims(p.c), l = (ax === 'x') === (p.c.rot % 180 === 0) ? 0 : (ax === 'x' ? d.w : d.h) / 2; return [p.u - l, p.u + l]; });
-  if (u >= Math.min(...bords) && u <= Math.max(...bords)) return null;
-  const P = [[0, 0], [ax === 'x' ? S.chassis.L : chH(), 0]], R = [];
-  S.comps.filter(tient).forEach(c => { const L = LIB[c.type], d = dims(c), a = ax === 'x' ? c.x : c.y, w = ax === 'x' ? d.w : d.h, q = pts.find(p => p.c === c);
-    if (L.wheel) { if (!q) return; if ((ax === 'x') === (c.rot % 180 === 0)) R.push([a + w / 2, q.za, L.w / 2]); else P.push([a, q.za - L.w / 2], [a + w, q.za - L.w / 2]); }
-    else if (L.bord) { const g = reglage(c), k = zone(c, 5, 5, 59, 10), z = g.haut - g.w - CAPTEURS.sous; P.push([k[ax], z], [k[ax] + (ax === 'x' ? k.w : k.h), z]); }
-    else if (q) P.push([q.u, -q.h]); else if (c.face === 'dessous') P.push([a, -haute(c)], [a + w, -haute(c)]); else if (L.sous) fixSlots().filter(f => f.comp === c.id).forEach(f => { const m = ax === 'x' ? f.x + f.w / 2 : f.y + f.h / 2; P.push([m, -L.sous]); }); });
-  const bas = f => { const s = Math.sin(f), c = Math.cos(f); return Math.min(...P.map(p => p[0] * s + p[1] * c), ...R.map(q => q[0] * s + q[1] * c - q[2])); };
-  const haut = f => u * Math.sin(f) + cg.z * Math.cos(f) - bas(f), pasA = 0.001; // hauteur du centre de gravité : le robot descend jusqu'au creux
-  let f = 0; const sens = haut(pasA) < haut(-pasA) ? 1 : -1; while (Math.abs(f) < 1.2 && haut(f + sens * pasA) < haut(f)) f += sens * pasA;
-  if (Math.abs(f) < 0.004) return null;
-  const u0 = roues[0].u; return { phi: f, u0, z0: (bas(f) - u0 * Math.sin(f)) / Math.cos(f) };
+// robot posé au sol, en trois dimensions : une seule position, montrée par la vue de côté et par la vue de face
+// points qui peuvent toucher le sol, [x, y, z, appui ?] ; z = 0 sous la plaque
+function pointsBas() {
+  const P = G.outlinePoly(S.chassis).map(q => [q[0], q[1], 0, false]);
+  S.comps.filter(tient).forEach(c => { const L = LIB[c.type], d = dims(c), coins = (k, z, a) => [[k.x, k.y], [k.x + k.w, k.y], [k.x, k.y + k.h], [k.x + k.w, k.y + k.h]].forEach(q => P.push([q[0], q[1], z, a]));
+    if (L.wheel) { const m = motorOf(c); if (!m) return; const za = m.face === 'dessous' ? -LIB[m.type].axe : S.chassis.t + LIB[m.type].axe, enX = c.rot % 180 === 0, R = L.w / 2;
+      for (let a = -75; a <= 75; a += 1.5) { const f = a * Math.PI / 180, l = R * Math.sin(f), z = za - R * Math.cos(f); [0, 1].forEach(k => P.push(enX ? [c.x + d.w / 2 + l, c.y + k * d.h, z, true] : [c.x + k * d.w, c.y + d.h / 2 + l, z, true])); } }
+    else if (L.avant) { if (c.face === 'dessous') [5, 16, 160, 171].forEach(x => P.push([...toWorld(c, x, L.appui[1]), -L.haut - (c.cale || 0), true])); }
+    else if (L.bord) { const g = reglage(c); coins(zone(c, 5, 5, 59, 10), g.haut - g.w - CAPTEURS.sous, false); }
+    else if (L.haut && c.face === 'dessous') P.push([c.x + d.w / 2, c.y + d.h / 2, -L.haut - (c.cale || 0), true]);
+    else if (c.face === 'dessous') coins({ x: c.x, y: c.y, w: d.w, h: d.h }, -haute(c), false);
+    else if (L.sous) fixSlots().filter(f => f.comp === c.id).forEach(f => coins(f, -L.sous, false)); });
+  return P;
 }
+// trois points de contact sous le centre de gravité C, pour une verticale n : on descend de triangle en triangle
+function contacts(P, C, n) {
+  const l = Math.hypot(n[0], n[2]), e = [n[2] / l, 0, -n[0] / l], f = [n[1] * e[2] - n[2] * e[1], n[2] * e[0] - n[0] * e[2], n[0] * e[1] - n[1] * e[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const Q = P.map((q, i) => { const v = [q[0] - C[0], q[1] - C[1], q[2] - C[2]]; return [dot(v, e), dot(v, f), dot(v, n), i]; });
+  const det = (a, b) => a[0] * b[1] - a[1] * b[0], poids = T => { const A = det(T[0], T[1]) + det(T[1], T[2]) + det(T[2], T[0]); return Math.abs(A) < 1e-7 ? [-1, 0, 0] : [det(T[1], T[2]) / A, det(T[2], T[0]) / A, det(T[0], T[1]) / A]; };
+  let T = [[-1e4, -1e4, 1e4, -1], [1e4, -1e4, 1e4, -1], [0, 2e4, 1e4, -1]];
+  for (let k = 0; k < 200; k++) {
+    const A = det([T[1][0] - T[0][0], T[1][1] - T[0][1]], [T[2][0] - T[0][0], T[2][1] - T[0][1]]), u = [T[1][0] - T[0][0], T[1][1] - T[0][1], T[1][2] - T[0][2]], v = [T[2][0] - T[0][0], T[2][1] - T[0][1], T[2][2] - T[0][2]];
+    const a = (u[2] * v[1] - v[2] * u[1]) / A, b = (u[0] * v[2] - v[0] * u[2]) / A; let pire = -1e-6, q = null;
+    Q.forEach(w => { const h = w[2] - T[0][2] - a * (w[0] - T[0][0]) - b * (w[1] - T[0][1]); if (h < pire) { pire = h; q = w; } });
+    if (!q) { if (T.some(w => w[3] < 0)) return null; const m = Math.hypot(a, b, 1); return { pts: T.map(w => P[w[3]]), n: [0, 1, 2].map(i => (n[i] - a * e[i] - b * f[i]) / m) }; }
+    T = [[q, T[1], T[2]], [T[0], q, T[2]], [T[0], T[1], q]].map(t => [Math.min(...poids(t)), t]).sort((x, y) => y[0] - x[0])[0][1];
+  }
+  return null;
+}
+// position d'équilibre : n = verticale dans le repère du robot, h(x, y, z) = hauteur au-dessus du sol, chute = une partie qui n'est pas un appui touche le sol
+function posture() {
+  if (!appuis('x').some(p => p.roue)) return null;
+  const g = centreGravite(), C = [g.x, g.y, g.z], P = pointsBas(); let n = [0, 0, 1], q = null;
+  for (let k = 0; k < 150; k++) { const v = contacts(P, C, n); if (!v || v.n[2] < 0.3) break; q = v; const ecart = Math.hypot(v.n[0] - n[0], v.n[1] - n[1]); n = v.n; if (ecart < 1e-5) break; }
+  if (!q) return null;
+  const bas = Math.min(...P.map(p => p[0] * n[0] + p[1] * n[1] + p[2] * n[2]));
+  const pente = ax => { const i = ax === 'x' ? 0 : 1, l = q.pts.map(p => p[i]), t = n[i] / n[2]; return { phi: Math.atan(t), plat: Math.abs(t) * Math.max(30, Math.max(...l) - Math.min(...l)) <= 0.5 }; };
+  return { n, bas, chute: q.pts.some(p => !p[3]), x: pente('x'), y: pente('y') };
+}
+// bascule vue le long d'un axe : null si le robot tient ou s'il reste horizontal dans ce sens
+function bascule(ax, po) { const q = po === undefined ? posture() : po; return q && q.chute && !q[ax].plat ? { phi: q[ax].phi } : null; }
 const roulage = () => { const m = S.comps.find(k => LIB[k.type].axe && rouesDe(k).length) || S.comps.find(k => LIB[k.type].axe); return m && m.rot % 180 !== 0 ? 'y' : 'x'; };
 const versOu = (ax, phi) => (ax === 'x' ? (phi > 0 ? 'la gauche du plan' : 'la droite du plan') : (phi > 0 ? 'le haut du plan' : 'le bas du plan'));
 function casterInfo(e) {
@@ -424,8 +448,8 @@ function problems() {
     const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
     if (ox > 0.5 && oy > 0.5) list.push({ id: b.c.id, msg: '« ' + LIB[a.c.type].name + ' » et « ' + LIB[b.c.type].name + ' » se chevauchent (' + a.c.face + ').' });
   }
-  const chute = bascule(roulage());
-  if (chute) list.push({ id: (S.comps.find(c => LIB[c.type].wheel && motorOf(c)) || {}).id, msg: 'Il manque un appui : le robot bascule vers ' + versOu(roulage(), chute.phi) + '. Ajoute une roue folle de ce côté.' });
+  const po = posture(), dir = po && Math.abs(po.x.phi) < Math.abs(po.y.phi) ? 'y' : 'x', chute = bascule(dir, po);
+  if (chute) list.push({ id: (S.comps.find(c => LIB[c.type].wheel && motorOf(c)) || {}).id, msg: 'Il manque un appui : le robot bascule vers ' + versOu(dir, chute.phi) + '. Ajoute une roue' + (dir === roulage() ? ' folle' : ' et son moteur') + ' de ce côté.' });
   return list;
 }
 
@@ -459,13 +483,9 @@ function appuis(ax) {
     else if (L.haut && c.face === 'dessous') out.push({ c, u, h: L.haut + (c.cale || 0) }); });
   return out;
 }
-// les deux appuis qui portent réellement : arête de l'enveloppe supérieure située sous le milieu du châssis
-function pose(pts, milieu) {
-  const l = []; pts.slice().sort((a, b) => a.u - b.u).forEach(p => { const q = l[l.length - 1]; if (q && Math.abs(q.u - p.u) < 1) { if (p.h > q.h) l[l.length - 1] = p; } else l.push(p); });
-  if (l.length < 2) return null;
-  const e = []; l.forEach(p => { while (e.length > 1) { const a = e[e.length - 2], b = e[e.length - 1]; if ((b.h - a.h) * (p.u - a.u) <= (p.h - a.h) * (b.u - a.u)) e.pop(); else break; } e.push(p); });
-  let i = e.findIndex((p, k) => k < e.length - 1 && milieu <= e[k + 1].u); if (i < 0) i = e.length - 2;
-  return { a: e[i], b: e[i + 1], phi: Math.atan2(e[i + 1].h - e[i].h, e[i + 1].u - e[i].u) };
+function enveloppe(l) { // contour convexe de quelques points [x, y]
+  l = l.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const f = m => { const o = []; m.forEach(q => { while (o.length > 1 && (o[o.length - 1][0] - o[o.length - 2][0]) * (q[1] - o[o.length - 2][1]) - (o[o.length - 1][1] - o[o.length - 2][1]) * (q[0] - o[o.length - 2][0]) <= 1e-9) o.pop(); o.push(q); }); o.pop(); return o; };
+  return f(l).concat(f(l.slice().reverse()));
 }
 function elevation() {
   const svg = $('vue'), box = svg.clientWidth; if (!box) return;
@@ -473,64 +493,75 @@ function elevation() {
   const W = ax === 'x' ? S.chassis.L : chH(), t = S.chassis.t, cote_ = ax === roul, rp = $('plan').getBoundingClientRect(), a0 = Math.min(rp.width / (vb.x1 - vb.x0), rp.height / (vb.y1 - vb.y0));
   // repère du plan sans zoom : la vue garde toujours le robot entier
   const ctm = a0 ? { a: a0, e: rp.left + rp.width / 2 - (vb.x0 + vb.x1) / 2 * a0 } : null;
-  const pts = appuis(ax), roues = pts.filter(p => p.roue), chute = bascule(ax), p = chute ? { phi: chute.phi, a: { u: chute.u0, h: -chute.z0 }, b: { u: chute.u0, h: -chute.z0 } } : pose(cote_ ? pts : roues, W / 2), seul = roues[0] || pts[0];
-  const base = p ? p.a : seul || { u: W / 2, h: 25 }, phi = p ? p.phi : 0, plat = p && !chute && Math.abs(p.b.h - p.a.h) <= 0.5;
+  const pts = appuis(ax), roues = pts.filter(p => p.roue), po = posture(), ecart = pts.length ? Math.max(...pts.map(q => q.u)) - Math.min(...pts.map(q => q.u)) : 0;
+  const p = po && (po.chute || ecart > 1) ? po[ax] : null, chute = !!p && po.chute, plat = !!p && p.plat, phi = p ? p.phi : 0, seul = roues[0] || pts[0], iu = ax === 'x' ? 0 : 1;
+  // projection exacte : n = verticale, (eu, ew, ez) = horizontale de la vue ; u le long de la vue, w en profondeur, z vers le haut du robot
+  const n = p ? po.n : [0, 0, 1], nu = n[iu], nw = n[1 - iu], nz = n[2], D0 = p ? -po.bas : seul ? seul.h : 25, k0 = Math.hypot(1 - nu * nu, nu * nw, nu * nz), eu = (1 - nu * nu) / k0, ew = -nu * nw / k0, ez = -nu * nz / k0;
+  const PR = ax === 'x' ? chH() : S.chassis.L, du = W / 2 - eu * W / 2 - ew * PR / 2; let prof = [0, PR]; // profondeur de l'élément en cours de dessin
   const ech = ctm ? ctm.a : 3, x0 = ax === 'x' && ctm ? (svg.getBoundingClientRect().left - ctm.e) / ech : W / 2 - box / ech / 2, lw = box / ech;
-  const monde = (u, z) => { const du = u - base.u, dy = -z - base.h, c = Math.cos(-phi), s = Math.sin(-phi); return [base.u + du * c - dy * s, -(du * s + dy * c)]; }; // [u, hauteur au-dessus du sol]
+  const monde = (u, z, w = PR / 2) => [du + eu * u + ew * w + ez * z, nu * u + nw * w + nz * z + D0]; // [position dans la vue, hauteur au-dessus du sol]
+  const mat = w => ' transform="matrix(' + [eu, -nu, -ez, nz, du + ew * w, -(nw * w + D0)].map(v => v.toFixed(5)).join(' ') + ')"';
   let g = '', top = 0, bas = { z: 1e9 };
-  const rect = (u, w, z, h, f, st, rx) => '<rect x="' + u + '" y="' + (-(z + h)) + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0.6) + '" fill="' + f + '" stroke="' + (st || '#4c4143') + '" stroke-width="0.35"/>';
-  const note = (u, w, z0, z1, nom) => { [[u, z0], [u + w, z0], [u, z1], [u + w, z1]].forEach(q => { const m = monde(q[0], q[1])[1]; top = Math.max(top, m); if (nom && m < bas.z) bas = { z: m, nom }; }); };
+  const rect = (u, w, z, h, f, st, rx) => { const tr = ' fill="' + f + '" stroke="' + (st || '#4c4143') + '" stroke-width="0.35"';
+    if (Math.abs(nw * (prof[1] - prof[0])) < 0.1) return '<rect x="' + u + '" y="' + (-(z + h)) + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0.6) + '"' + tr + mat((prof[0] + prof[1]) / 2) + '/>';
+    return '<path d="M' + enveloppe([u, u + w].flatMap(a => [z, z + h].flatMap(b => prof.map(q => { const m = monde(a, b, q); return [m[0], -m[1]]; })))).map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L') + 'Z" stroke-linejoin="round"' + tr + '/>'; };
+  const cercle = (cu, z, q, tr, w) => '<circle cx="' + cu + '" cy="' + (-z) + '" r="' + q + '" ' + tr + mat(w === undefined ? (prof[0] + prof[1]) / 2 : w) + '/>';
+  const note = (u, w, z0, z1, nom) => prof.forEach(q => [[u, z0], [u + w, z0], [u, z1], [u + w, z1]].forEach(a => { const m = monde(a[0], a[1], q)[1]; top = Math.max(top, m); if (nom && m < bas.z - 0.01) bas = { z: m, nom }; }));
+  const profDe = k => (ax === 'x' ? [k.y, k.y + k.h] : [k.x, k.x + k.w]);
   const el = (c, s) => '<g class="comp" data-id="' + c.id + '"' + (sel === c.id ? ' stroke-dasharray="1.6 0.8"' : '') + '><title>' + LIB[c.type].name + '</title>' + s + '</g>';
   note(0, W, 0, t, 'le châssis');
   const ordre = c => (LIB[c.type].wheel ? 2 : LIB[c.type].axe ? 1 : 0), absents = [], dehors = S.comps.filter(c => !LIB[c.type].wheel && !tient(c)), bords = S.comps.filter(c => LIB[c.type].avant && tient(c)).flatMap(c => { const d = dims(c); return ax === 'x' ? [c.x, c.x + d.w] : [c.y, c.y + d.h]; }).concat(roues.flatMap(q => { const d = dims(q.c), l = (ax === 'x' ? d.w : d.h) / 2; return [q.u - l, q.u + l]; })).concat(S.comps.filter(c => LIB[c.type].bord && tient(c)).flatMap(c => { const d = dims(c); return ax === 'x' ? [c.x, c.x + d.w] : [c.y, c.y + d.h]; }));
   S.comps.filter(c => !dehors.includes(c)).sort((a, b) => ordre(a) - ordre(b)).forEach(c => {
-    const L = LIB[c.type], d = dims(c), u = ax === 'x' ? c.x : c.y, w = ax === 'x' ? d.w : d.h, dn = c.face === 'dessous', pose0 = h => (dn ? -h : t), st = sel === c.id ? '#07999b' : null;
+    const L = LIB[c.type], d = dims(c), u = ax === 'x' ? c.x : c.y, w = ax === 'x' ? d.w : d.h, dn = c.face === 'dessous', tout = profDe({ x: c.x, y: c.y, w: d.w, h: d.h }), pose0 = h => (dn ? -h : t), st = sel === c.id ? '#07999b' : null;
+    prof = tout;
     if (L.wheel) {
       const a = pts.find(q => q.c === c); if (!a) { absents.push(L.name); return; }
       const R = L.w / 2, cx = u + w / 2, profil = (c.rot % 180 === 0) === (ax === 'x');
-      top = Math.max(top, monde(cx, a.za)[1] + R);
-      g += el(c, profil ? '<circle cx="' + cx + '" cy="' + (-a.za) + '" r="' + (R - 0.6) + '" fill="#2a2d31" fill-opacity="0.3" stroke="' + (st || '#2a2d31') + '" stroke-width="1.2"/><circle cx="' + cx + '" cy="' + (-a.za) + '" r="' + R * 0.62 + '" fill="none" stroke="#2a2d31" stroke-width="0.4"/><circle cx="' + cx + '" cy="' + (-a.za) + '" r="2" fill="#fff" stroke="#2a2d31" stroke-width="0.5"/>'
-        : rect(u, w, a.za - R, L.w, '#2a2d31', st, 1.5));
+      top = Math.max(top, ...prof.map(q => monde(cx, a.za, q)[1] + R));
+      const faces = Math.abs(nw * (prof[1] - prof[0])) < 0.1 ? [undefined] : prof.slice().sort((v, q) => (v - q) * (ax === 'x' ? 1 : -1)), pres = faces[faces.length - 1];
+      g += el(c, profil ? faces.map(q => cercle(cx, a.za, R - 0.6, 'fill="#2a2d31" fill-opacity="' + 0.3 / faces.length + '" stroke="' + (st || '#2a2d31') + '" stroke-width="1.2"', q)).join('') + cercle(cx, a.za, R * 0.62, 'fill="none" stroke="#2a2d31" stroke-width="0.4"', pres) + cercle(cx, a.za, 2, 'fill="#fff" stroke="#2a2d31" stroke-width="0.5"', pres)
+        : Math.abs(nw) < 0.002 ? rect(u, w, a.za - R, L.w, '#2a2d31', st, 1.5) // roue vue par la tranche ; inclinée, on prend le contour du cylindre
+          : '<path d="M' + enveloppe(Array.from({ length: 48 }, (_, i) => i * Math.PI / 24).flatMap(v => [u, u + w].map(x => { const m = monde(x, a.za + R * Math.sin(v), (prof[0] + prof[1]) / 2 + R * Math.cos(v)); return [m[0], -m[1]]; }))).map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L') + 'Z" fill="#2a2d31" stroke="' + (st || '#4c4143') + '" stroke-width="0.35"/>');
       return;
     }
     if (L.avant) {
-      if (!dn) return; const ca = c.cale || 0, b = (x, y, w2, h2, z0, h3, col, bo) => { const k = zone(c, x, y, w2, h2); return rect(k[ax], ax === 'x' ? k.w : k.h, z0 - ca, h3, col, st || bo); }, cote2 = (c.rot % 180 === 0) === (ax === 'y'), ce = appuiXY(c)[ax === 'x' ? 0 : 1], z = -11 - ca;
+      if (!dn) return; const ca = c.cale || 0, b = (x, y, w2, h2, z0, h3, col, bo) => { const k = zone(c, x, y, w2, h2); prof = profDe(k); return rect(k[ax], ax === 'x' ? k.w : k.h, z0 - ca, h3, col, st || bo); }, cote2 = (c.rot % 180 === 0) === (ax === 'y'), ce = appuiXY(c)[ax === 'x' ? 0 : 1], z = -11 - ca;
       const serv = L.std ? [78, 24.8, 20, 40.7, -35.5, 38] : [82, 22.9, 12, 22.5, -24.2, 23.4], k = zone(c, ...serv.slice(0, 4)); let s2 = (ca ? b(...L.emprise, 0, ca, '#2f7fc1', '#1b5688') : '') + b(...serv, L.std ? '#26292d' : '#1e88e5', '#0e1012');
       s2 += b(24.5, 26.5, 127, 8.5, -5, 5, '#2f8f3d', '#1d5c27') + b(66, 15, 44, L.h - 15, -5, 5, '#2f8f3d', '#1d5c27') + [38, 128].map(x => b(x, 10, 10, 33, -17, 11.7, '#2d69d7', '#173f8a')).join('') + b(28, 10, 120, 10, 0.6, 3, '#d8322c', '#8e1b17');
-      s2 += cote2 ? '<circle cx="' + ce + '" cy="' + (-z) + '" r="33.4" fill="#2a2d31" fill-opacity="0.3" stroke="' + (st || '#2a2d31') + '" stroke-width="1.2"/><circle cx="' + ce + '" cy="' + (-z) + '" r="3.4" fill="#c9ced3" stroke="#2a2d31" stroke-width="0.4"/>' : [5, 160].map(x => b(x, 1, 11, 68, -45, 68, '#2a2d31', '#16181a')).join('');
-      note(k[ax], ax === 'x' ? k.w : k.h, serv[4] - ca, 0, 'le servomoteur de direction'); top = Math.max(top, monde(ce, z)[1] + 34); g += el(c, s2); return;
+      prof = tout; s2 += cote2 ? cercle(ce, z, 33.4, 'fill="#2a2d31" fill-opacity="0.3" stroke="' + (st || '#2a2d31') + '" stroke-width="1.2"') + cercle(ce, z, 3.4, 'fill="#c9ced3" stroke="#2a2d31" stroke-width="0.4"') : [5, 160].map(x => b(x, 1, 11, 68, -45, 68, '#2a2d31', '#16181a')).join('');
+      prof = profDe(k); note(k[ax], ax === 'x' ? k.w : k.h, serv[4] - ca, 0, 'le servomoteur de direction'); top = Math.max(top, monde(ce, z)[1] + 34); g += el(c, s2); return;
     }
     if (L.haut) {
       if (!dn) return; const ca = c.cale || 0, r = Math.min(L.haut * 0.42, 8), cx = u + w / 2;
-      g += el(c, (ca ? rect(u, w, -ca, ca, '#2f7fc1', st || '#1b5688') : '') + '<circle cx="' + cx + '" cy="' + (ca + L.haut - r) + '" r="' + r + '" fill="#dfe3e6" stroke="' + (st || '#5f676d') + '" stroke-width="0.4"/>' + rect(u, w, -ca - Math.max(2, L.haut - 1.5 * r), Math.max(2, L.haut - 1.5 * r), '#c9ced3', st || '#5f676d'));
+      g += el(c, (ca ? rect(u, w, -ca, ca, '#2f7fc1', st || '#1b5688') : '') + cercle(cx, -ca - L.haut + r, r, 'fill="#dfe3e6" stroke="' + (st || '#5f676d') + '" stroke-width="0.4"') + rect(u, w, -ca - Math.max(2, L.haut - 1.5 * r), Math.max(2, L.haut - 1.5 * r), '#c9ced3', st || '#5f676d'));
       return;
     }
     if (c.type === 'caster') { absents.push(L.name); return; }
     if (L.bord) { // équerre, porte-capteurs, carte et capteurs à la hauteur réglée
-      const q = reglage(c), z = q.haut - q.w - 6.2, b = (x, y, w2, h2, z0, h3, col, bo) => { const k = zone(c, x, y, w2, h2); return rect(k[ax], ax === 'x' ? k.w : k.h, z0, h3, col, st || bo); };
+      const q = reglage(c), z = q.haut - q.w - 6.2, b = (x, y, w2, h2, z0, h3, col, bo) => { const k = zone(c, x, y, w2, h2); prof = profDe(k); return rect(k[ax], ax === 'x' ? k.w : k.h, z0, h3, col, st || bo); };
       let s = b(4.5, 30.5, 60, 19, q.haut - 3, 3, '#2f7fc1', '#1b5688') + b(5.5, 30.5, 10, 5, q.haut - 21, 18, '#2f7fc1', '#1b5688') + b(53.5, 30.5, 10, 5, q.haut - 21, 18, '#2f7fc1', '#1b5688');
       s += b(5.5, 27, 58, 3.5, z + 9, 4, '#5a9fd6', '#1b5688') + b(5.5, 27, 10, 3.5, z, 13, '#5a9fd6', '#1b5688') + b(53.5, 27, 10, 3.5, z, 13, '#5a9fd6', '#1b5688') + b(0, 19.8, 12, 10.7, z, 3, '#5a9fd6', '#1b5688') + b(57, 19.8, 12, 10.7, z, 3, '#5a9fd6', '#1b5688');
       s += b(0, 0, 69, 28, z - 1.6, 1.6, '#1b1d20', '#000') + [10.8, 34.5, 58.2].map(x => b(x - 2.9, 4.5, 5.8, 10.2, z - 8.9, 7.3, '#3a3f44', '#111') + b(x - 1.5, 14.3, 3, 3, z, 6.5, '#e53935', '#7f1010')).join('');
-      const k = zone(c, 7.9, 4.5, 53.2, 10.2); note(k[ax], ax === 'x' ? k.w : k.h, z - 8.9, q.haut, '');
+      const k = zone(c, 7.9, 4.5, 53.2, 10.2); prof = profDe(k); note(k[ax], ax === 'x' ? k.w : k.h, z - 8.9, q.haut, '');
       g += el(c, s); return;
     }
     const H = L.dessus || (L.flanc ? 12.1 : HAUT[c.type] || 10), z = pose0(H), f = L.holes && L.axe ? '#2f7fc1' : TEINTE[c.type] || '#1565c0';
     let s = rect(u, w, z, H, f, st);
-    if (c.type === 'tt') fixSlots().filter(q => q.comp === c.id).forEach(q => { const m = ax === 'x' ? q.x + q.w / 2 : q.y + q.h / 2, b = (ax === 'x') === (c.rot % 180 === 0) ? 26 : 5; s += rect(m - b / 2, b, dn ? t : -5, 5, '#2f7fc1', '#1b5688'); if (!dn) note(m - b / 2, b, -5, 0, 'la patte en T'); });
-    note(u, w, z, z + H, dn ? L.name : '');
+    if (c.type === 'tt') fixSlots().filter(q => q.comp === c.id).forEach(q => { const m = ax === 'x' ? q.x + q.w / 2 : q.y + q.h / 2, b = (ax === 'x') === (c.rot % 180 === 0) ? 26 : 5; prof = profDe(q); s += rect(m - b / 2, b, dn ? t : -5, 5, '#2f7fc1', '#1b5688'); if (!dn) note(m - b / 2, b, -5, 0, 'la patte en T'); });
+    prof = tout; note(u, w, z, z + H, dn ? L.name : '');
     g += el(c, s);
   });
-  const plaque = rect(0, W, 0, t, '#d9bd94', sel === 'chassis' ? '#07999b' : '#6f5440');
+  prof = [0, PR]; const plaque = rect(0, W, 0, t, '#d9bd94', sel === 'chassis' ? '#07999b' : '#6f5440');
   const E = 7, hv = top + 10, d1 = monde(0, 0), d2 = monde(W, 0), sol = '<rect x="' + x0 + '" y="0" width="' + lw + '" height="' + E + '" fill="#d8d0c8"/><path d="M' + x0 + ' 0h' + lw + '" stroke="#6f655e" stroke-width="0.6"/>';
   const niveau = p && !plat ? '<path d="M' + Math.min(d1[0], d2[0]) + ' ' + (-Math.max(d1[1], d2[1])) + 'H' + Math.max(d1[0], d2[0]) + '" stroke="#c62828" stroke-width="0.5" stroke-dasharray="3 1.6"/>' : '';
   const fl = (x, z) => '<path d="M' + x + ' 0V' + (-z) + '" stroke="#5f5853" stroke-width="0.3"/><path d="M' + x + ' 0l-1 -2.4h2zM' + x + ' ' + (-z) + 'l-1 2.4h2z" fill="#5f5853"/><text x="' + x + '" y="' + (-z / 2 + 1.3) + '" font-size="' + 12 / ech + '" fill="#3c3432" stroke="#fbf9f6" stroke-width="' + 3 / ech + '" paint-order="stroke" text-anchor="middle">' + fmt(z) + '</text>';
   svg.setAttribute('viewBox', x0 + ' ' + (-hv) + ' ' + lw + ' ' + (hv + E)); svg.style.height = Math.round((hv + E) * ech) + 'px';
-  svg.innerHTML = sol + '<g transform="translate(0 ' + (-base.h) + ') rotate(' + (-phi * 180 / Math.PI) + ' ' + base.u + ' ' + base.h + ')">' + plaque + g + '</g>' + niveau + (p ? fl(Math.min(d1[0], ...bords) - 6, d1[1]) + fl(Math.max(d2[0], ...bords) + 6, d2[1]) : '');
+  svg.innerHTML = sol + '<g>' + plaque + g + '</g>' + niveau + (p ? fl(Math.min(d1[0], ...bords) - 6, d1[1]) + fl(Math.max(d2[0], ...bords) + 6, d2[1]) : '');
   const deg = Math.abs(phi) * 180 / Math.PI, v = $('vueEtat');
   v.className = 'etatvue ' + (!p ? 'attente' : plat ? 'plat' : 'penche');
   v.textContent = !p ? (cote_ ? 'Place une roue au bout d\'un moteur et un deuxième appui (roue folle ou autre roue) pour vérifier l\'horizontalité.' : 'Place une roue motrice de chaque côté pour vérifier l\'horizontalité.')
     : plat ? '✓ Châssis horizontal' : (chute ? 'Il manque un appui : le robot bascule de ' : 'Le châssis penche de ') + fmt(deg) + '° vers ' + versOu(ax, p.phi);
-  $('vueInfo').textContent = (p ? 'Garde au sol la plus faible : ' + (bas.z > 0 ? fmt(bas.z) + ' mm' : '0 mm, ça touche le sol') + ' (' + bas.nom + '). ' : '') + (dehors.length ? 'Hors du châssis, ne compte pas : ' + [...new Set(dehors.map(c => LIB[c.type].name))].join(', ') + '. ' : '') + (absents.length ? 'Non représenté, hauteur inconnue ou pas de moteur en face : ' + [...new Set(absents)].join(', ') + '. ' : '') + 'Les nombres sont les hauteurs sous la plaque, en mm. Hauteur des cartes et des piles approximative ; têtes de vis non comptées.';
+  $('vueInfo').textContent = (p ? 'Garde au sol la plus faible : ' + (bas.z > 0.05 ? fmt(bas.z) + ' mm' : '0 mm, ça touche le sol') + ' (' + bas.nom + '). ' : '') + (dehors.length ? 'Hors du châssis, ne compte pas : ' + [...new Set(dehors.map(c => LIB[c.type].name))].join(', ') + '. ' : '') + (absents.length ? 'Non représenté, hauteur inconnue ou pas de moteur en face : ' + [...new Set(absents)].join(', ') + '. ' : '') + 'Les nombres sont les hauteurs sous la plaque, en mm' + (p && Math.abs(nw) > 0.01 ? ', au milieu de sa profondeur' : '') + '. Hauteur des cartes et des piles approximative ; têtes de vis non comptées.';
   $('vueCote').setAttribute('aria-pressed', String(vueSens === 'cote')); $('vueFace').setAttribute('aria-pressed', String(vueSens === 'face'));
   svg.setAttribute('aria-label', (cote_ ? 'Vue de côté' : 'Vue de face') + ' du robot posé sur le sol. ' + v.textContent);
 }
@@ -1069,5 +1100,5 @@ try { const raw = localStorage.getItem('vauban-maquette-designer'); if (raw) sta
 S = TEMPLATES.deuxroues();
 if (start) { try { load(start); undo = []; } catch (e) { setState(TEMPLATES.deuxroues(), true); } } else setState(S, true);
 
-window.MD_TEST = { selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
+window.MD_TEST = { posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
 })();

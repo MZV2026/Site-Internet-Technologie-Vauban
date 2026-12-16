@@ -41,6 +41,12 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 16 décembre 2026 — Vue de côté et vue de face cohérentes (Claude)
+
+- **Défaut signalé par l'enseignant** : avec une roue en moins, la vue de face restait horizontale et flottait. Chaque vue calculait son équilibre séparément.
+- **Correction** : `posture()` cherche une seule position en trois dimensions (trois points de contact sous le centre de gravité) ; les deux vues la montrent. Remplace `pose` et l'ancien calcul de `bascule`. Le message précise le côté qui descend et s'il manque une roue ou une roue folle.
+- Robots complets : résultats inchangés. Nouveau test : une roue enlevée sur cinq gabarits, trois contacts au sol, rien sous la ligne du sol. Position calculée avec des masses approximatives.
+
 ## 16 décembre 2026 — Trous de la barrette 5 capteurs, reprise (Claude) — pas encore en ligne
 
 - **Barrette HW-871** : trous oblongs 20 × 4 mm, 65 mm entre centres (mesure de l'enseignant). Deux perçages Ø 3,2 ajoutés au composant, dessin corrigé dans les deux outils. Distance au bord long **supposée** (4,6 mm).
