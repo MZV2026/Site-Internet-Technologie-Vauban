@@ -41,6 +41,13 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 17 décembre 2026 — 4e : séquence sur l'intelligence artificielle, grisée (Claude)
+
+- **Demande de l'enseignant** : ajouter la séquence sur le site, en grisé et non consultable ; il dira quand l'activer. Pas de numéro de séquence pour le moment.
+- **Nouveau champ** `disponible: false` dans `activites/sequences.js` : carte grise « Bientôt disponible » sans lien, page de séquence fermée même par son adresse directe. `sequences.js?v=11`.
+- **Séquence** `comprendre-ia` (4e, environ 2 h, en binômes). La fiche n'est pas déposée, car le dépôt est public ; elle est conservée avec son corrigé par l'enseignant.
+- **Pour l'activer** : déposer la fiche élève dans `activites/4e/comprendre-ia/activite-1-apprentissage/`, renseigner son `href`, supprimer la ligne `disponible`, augmenter le numéro de version.
+
 ## 17 décembre 2026 — Support imprimé pour servomoteur standard FS5106R (Claude) — mis en ligne le 17 décembre au matin avec l'accord de l'enseignant
 
 - **Données de l'enseignant** : fiche Feetech V1.0 puis plan coté de la spécification A/0 (29/07/2021) : corps 40,15 × 20,15 × 37,2 mm, pattes 54 mm, 4 trous Ø 4,5 à 49,5 × 10 mm, dessous des pattes à 25,9 mm et dessus à 28,55 mm de la base, cannelure 25 dents jusqu'à 42,85 mm, axe à 10,05 mm du bout du corps et au milieu de la largeur.

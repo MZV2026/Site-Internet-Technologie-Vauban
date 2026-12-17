@@ -80,13 +80,14 @@
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
 </script>
-<script src="sequences.js?v=10"></script>
+<script src="sequences.js?v=11"></script>
 <script src="activites.js?v=3"></script>
 <script>
 (function(){
   const {esc,icone,motif,ressource}=VBA, S=window.SEQUENCES||[];
   const id=new URLSearchParams(location.search).get('s'), s=S.find(x=>x.id===id), M=document.getElementById('seqMain');
   if(!s){M.innerHTML='<section class="missing"><p class="crumb"><a href="../">Accueil</a> / <a href="./">Mes séquences en cours</a></p><h1>Séquence introuvable</h1><p><a class="back" href="./">← Retour à Mes séquences en cours</a></p></section>';return;}
+  if(s.disponible===false){M.innerHTML='<section class="missing"><p class="crumb"><a href="../">Accueil</a> / <a href="./#'+esc(s.niveau)+'">Mes séquences en cours</a> / '+esc(s.niveau)+'</p><h1>Séquence bientôt disponible</h1><p>Cette séquence n\'est pas encore ouverte.</p><p><a class="back" href="./#'+esc(s.niveau)+'">← Toutes les séquences de '+esc(s.niveau)+'</a></p></section>';return;}
   document.title=s.titre+' · '+s.niveau+' · VAUBAN Espace Technologie';
   document.documentElement.style.setProperty('--c',s.couleur);
   const st='--c:'+s.couleur+';--c2:'+s.couleur2+';--fond:'+s.fond;

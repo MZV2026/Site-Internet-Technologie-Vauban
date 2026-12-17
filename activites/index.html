@@ -22,6 +22,7 @@
     .seq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:22px;padding-bottom:40px}
     .seq{--c:#006896;--c2:#fecc00;display:flex;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden;text-decoration:none;color:#4c4143;box-shadow:0 8px 18px rgba(70,48,39,.1);transition:transform .18s,box-shadow .18s}
     .seq:hover{transform:translateY(-3px);box-shadow:0 14px 24px rgba(70,48,39,.16)}
+    .seq.off{filter:grayscale(1);opacity:.6;cursor:not-allowed}.seq.off:hover{transform:none;box-shadow:0 8px 18px rgba(70,48,39,.1)}
     .seq-top{position:relative;height:118px;background:var(--c);display:flex;align-items:flex-end;padding:14px 18px;color:#fff}
     .seq-top .ico{position:absolute;right:16px;top:14px;width:66px;height:66px;fill:none;stroke:var(--c2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
     .seq-kicker{font:600 12px 'Fira Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.16);padding:5px 10px;border-radius:20px}
@@ -77,7 +78,7 @@
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
 </script>
-<script src="sequences.js?v=10"></script>
+<script src="sequences.js?v=11"></script>
 <script src="activites.js?v=3"></script>
 <script>
 (function(){
@@ -87,10 +88,10 @@ menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')
   function show(nv){
     document.querySelectorAll('.lvl').forEach(b=>b.setAttribute('aria-selected',b.dataset.nv===nv));
     const L=S.filter(s=>s.niveau===nv);
-    document.getElementById('seqGrid').innerHTML=L.length?L.map(s=>'<a class="seq" href="sequence.html?s='+encodeURIComponent(s.id)+'" style="--c:'+s.couleur+';--c2:'+s.couleur2+';--fond:'+s.fond+'">'+
+    document.getElementById('seqGrid').innerHTML=L.length?L.map(s=>(s.disponible===false?'<div class="seq off" aria-disabled="true" style=':'<a class="seq" href="sequence.html?s='+encodeURIComponent(s.id)+'" style=')+'"--c:'+s.couleur+';--c2:'+s.couleur2+';--fond:'+s.fond+'">'+
       '<div class="seq-top" style="background-image:'+motif(s.motif,s.couleur,s.couleur2)+'">'+icone(s.icone,'ico')+'<span class="seq-kicker">'+esc(s.niveau)+(s.numero?' · '+esc(s.numero):'')+(s.discipline&&s.discipline!=='Technologie'?' · '+esc(s.discipline):'')+'</span></div>'+
       '<div class="seq-body"><h2>'+esc(s.titre)+'</h2><p class="pb">'+esc(s.problematique)+'</p><div class="seq-meta"><span>'+s.activites.length+' activité'+(s.activites.length>1?'s':'')+'</span>'+(s.duree?'<span>'+esc(s.duree)+'</span>':'')+(s.modalite?'<span>'+esc(s.modalite)+'</span>':'')+'</div></div>'+
-      '<span class="seq-go">Ouvrir la séquence<span aria-hidden="true">→</span></span></a>').join('')
+      (s.disponible===false?'<span class="seq-go">Bientôt disponible</span></div>':'<span class="seq-go">Ouvrir la séquence<span aria-hidden="true">→</span></span></a>')).join('')
       :'<p class="empty">Les séquences de '+nv+' arrivent bientôt.</p>';
     history.replaceState(null,'','#'+nv);
   }

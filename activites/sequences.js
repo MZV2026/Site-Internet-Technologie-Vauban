@@ -6,6 +6,10 @@
    fichiers dans  activites/<niveau>/<id>/<dossier de l'activité>/
    (voir activites/LISEZMOI.md).
 
+   Champ facultatif d'une séquence :
+     disponible : false  → carte grisée « Bientôt disponible », page non consultable.
+                  Supprimer la ligne pour ouvrir la séquence.
+
    Champs d'une ressource :
      titre  : texte affiché
      type   : fiche | pdf | page | quiz | logiciel | video | image | doc
@@ -139,6 +143,25 @@ window.SEQUENCES = [
       fiche: { titre: "Fiche d'activité", type: 'fiche', href: '' },
       ressources: [
         { titre: "Musée des objets techniques", type: 'page', href: '../4e/musee-objets-techniques.html' }
+      ] }
+  ]
+},
+{
+  // Grisée : fiche non déposée (dépôt public). Pour l'activer : déposer la fiche, renseigner son href, supprimer la ligne « disponible ».
+  id: 'comprendre-ia', niveau: '4e', numero: '', discipline: 'Technologie',
+  disponible: false,
+  titre: "L'intelligence artificielle : comment une machine apprend-elle ?",
+  problematique: "Comment une machine peut-elle apprendre à reconnaître un objet, et peut-on toujours lui faire confiance ?",
+  duree: 'environ 2 h', modalite: 'en binômes',
+  notions: ["Programme classique et intelligence artificielle", "Données, entraînement, modèle, taux de confiance", "Grands types d'apprentissage des IA", "Biais et esprit critique"],
+  couleur: '#0f5a52', couleur2: '#ffb84d', fond: '#e6f3f1', motif: 'circuit', icone: 'puce',
+  dossier: '4e/comprendre-ia/',
+  activites: [
+    { titre: "Comment une machine apprend-elle ?", dossier: 'activite-1-apprentissage/',
+      resume: "Jouer le rôle de la machine, entraîner une IA à reconnaître des canettes et des bouteilles, puis chercher ses erreurs.",
+      fiche: { titre: "Fiche d'activité", type: 'fiche', href: '' },
+      ressources: [
+        { titre: "Vittascience IA : reconnaissance d'images", type: 'logiciel', href: 'https://fr.vittascience.com/ia/' }
       ] }
   ]
 },

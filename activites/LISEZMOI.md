@@ -28,4 +28,9 @@ activites/
 4. Lien `href` d'une ressource : relatif à la page `activites/` (ex. `'4e/mission-labyrinthe/activite-1-cahier-des-charges/fiche-activite-1.pdf'`)
    ou adresse complète `https://…`. Laisser `''` tant que le fichier n'est pas déposé : la ressource s'affiche « bientôt disponible ».
 
+## Griser une séquence (non consultable)
+
+Ajouter `disponible: false` dans son bloc de `sequences.js` : la carte s'affiche en gris, « Bientôt disponible », et sa page ne s'ouvre pas.
+Supprimer la ligne pour l'ouvrir. **Le dépôt est public** : ne pas y déposer la fiche avant l'ouverture, et ne jamais y déposer un corrigé.
+
 Types de ressource : `fiche`, `pdf`, `page`, `quiz`, `logiciel`, `video`, `image`, `doc` (l'icône change selon le type).
