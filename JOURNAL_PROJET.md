@@ -48,6 +48,12 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 - Liens entre les deux parties rendus relatifs : ils fonctionneront aussi sur le futur serveur, quelle que soit son adresse.
 - Les numéros de PR cités dans les journaux renvoient aux anciens dépôts. Supabase est inchangé.
 
+## 17 décembre 2026 (soir) — 4e : fiche élève de la séquence IA déposée, séquence toujours grisée (Claude)
+
+- **Demande de l'enseignant** : faire les PDF de l'activité 1 (mise en page revue) et mettre le site à jour.
+- **Fichier** `activites/4e/comprendre-ia/activite-1-apprentissage/fiche-activite-1.pdf` (2 pages A4), lien renseigné dans `sequences.js` (`?v=12`). Le corrigé n'est pas déposé : dépôt public.
+- La séquence reste grisée (`disponible: false`). **Pour l'activer** : supprimer cette ligne et augmenter le numéro de version.
+
 ## 17 décembre 2026 — 4e : séquence sur l'intelligence artificielle, grisée (Claude)
 
 - **Demande de l'enseignant** : ajouter la séquence sur le site, en grisé et non consultable ; il dira quand l'activer. Pas de numéro de séquence pour le moment.
