@@ -1,14 +1,14 @@
 # Journal de bord — VAUBAN Espace Technologie
 
-**Dépôt :** MZV2026/Site-internet  
-**Portail :** https://mzv2026.github.io/Site-internet/  
+**Dépôt :** MZV2026/Site-Internet-Technologie-Vauban  
+**Portail :** https://mzv2026.github.io/Site-Internet-Technologie-Vauban/  
 **Branche principale :** `main`
 
 Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connectés, Mes activités, Robotique et projets, Maquette Designer et Tutoriels. **VAUBLOCKS a son propre journal : [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md).**
 
 ## Tâches restantes (mise à jour : 17 décembre 2026)
 
-Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches restantes » et dans le journal [Mission Labyrinthe](https://github.com/MZV2026/Projet-jeu-video-4e/blob/main/JOURNAL_PROJET_MISSION_LABYRINTHE.md).
+Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches restantes » et dans le journal [Mission Labyrinthe](https://github.com/MZV2026/Site-Internet-Technologie-Vauban/blob/main/projet-jeu-video-4e/JOURNAL_PROJET_MISSION_LABYRINTHE.md).
 
 1. **Mise en service de la galerie Mission Labyrinthe** : script SQL, fonction `galerie-vote`, PR #31 du dépôt Projet-jeu-video-4e, test dépôt → publication → vote, référent RGPD.
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : mode Scène « avec la carte » de VAUBLOCKS développé le 15 décembre (pont Arduino + liaison USB) ; à essayer avec la vraie manette.
@@ -40,6 +40,13 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 17 décembre 2026 — Réunion des deux dépôts (Claude)
+
+- **Demande de l'enseignant :** un seul dépôt, `Site-Internet-Technologie-Vauban`, en vue d'un hébergement sur un serveur interne.
+- Contenu de `Site-internet` à la racine, contenu de `Projet-jeu-video-4e` dans `projet-jeu-video-4e/` ; historique des deux dépôts conservé.
+- Liens entre les deux parties rendus relatifs : ils fonctionneront aussi sur le futur serveur, quelle que soit son adresse.
+- Les numéros de PR cités dans les journaux renvoient aux anciens dépôts. Supabase est inchangé.
 
 ## 17 décembre 2026 — 4e : séquence sur l'intelligence artificielle, grisée (Claude)
 
@@ -200,7 +207,7 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 ## 15 décembre 2026 — Bilan et tâches restantes, tous projets (Claude)
 
-Les trois projets sont liés : le site VAUBAN héberge les séquences et la galerie de Mission Labyrinthe ; VAUBLOCKS sert à câbler la manette de la partie 2 ; le site Mission Labyrinthe (dépôt Projet-jeu-video-4e) gère les comptes, les validations, le dépôt des jeux et le vote. Journaux : [Mission Labyrinthe](https://github.com/MZV2026/Projet-jeu-video-4e/blob/main/JOURNAL_PROJET_MISSION_LABYRINTHE.md) · [VAUBLOCKS](vaublocks/JOURNAL_VAUBLOCKS.md).
+Les trois projets sont liés : le site VAUBAN héberge les séquences et la galerie de Mission Labyrinthe ; VAUBLOCKS sert à câbler la manette de la partie 2 ; le site Mission Labyrinthe (dépôt Projet-jeu-video-4e) gère les comptes, les validations, le dépôt des jeux et le vote. Journaux : [Mission Labyrinthe](https://github.com/MZV2026/Site-Internet-Technologie-Vauban/blob/main/projet-jeu-video-4e/JOURNAL_PROJET_MISSION_LABYRINTHE.md) · [VAUBLOCKS](vaublocks/JOURNAL_VAUBLOCKS.md).
 
 ### Où on en est
 | Chantier | État |
@@ -219,7 +226,7 @@ Les trois projets sont liés : le site VAUBAN héberge les séquences et la gale
 6. Rubriques à cadrer : Robotique et projets, Tutoriels ; illustrations des capteurs à l'échelle.
 
 ## 15 décembre 2026 — Galerie Mission Labyrinthe (Claude)
-- Nouvelle page `galerie/index.html` (lien direct : https://mzv2026.github.io/Site-internet/galerie/) : jeux publiés regroupés par classe avec filtres, lecteur Scratch intégré (même moteur que le jeu exemple, croix tactile sur téléphone), vote « une voix par navigateur » via la fonction Supabase `galerie-vote` (30 voix par heure au plus depuis une même connexion), résultats avec rangs quand l'enseignant les rend visibles, aperçu enseignant avec `?essai=<id>`.
+- Nouvelle page `galerie/index.html` (lien direct : https://mzv2026.github.io/Site-Internet-Technologie-Vauban/galerie/) : jeux publiés regroupés par classe avec filtres, lecteur Scratch intégré (même moteur que le jeu exemple, croix tactile sur téléphone), vote « une voix par navigateur » via la fonction Supabase `galerie-vote` (30 voix par heure au plus depuis une même connexion), résultats avec rangs quand l'enseignant les rend visibles, aperçu enseignant avec `?essai=<id>`.
 - Séquence « Mission Labyrinthe 2 » : activité 4 « La galerie : présenter son jeu et voter » (`activites/sequences.js`, version 10).
 - Vérifié avec un Supabase simulé (12 vérifications) ; dépend de la PR #31 du dépôt Projet-jeu-video-4e et de sa mise en service (script SQL + fonction).
 

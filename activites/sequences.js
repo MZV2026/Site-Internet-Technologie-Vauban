@@ -65,7 +65,7 @@ window.SEQUENCES = [
   notions: ["Cahier des charges, fonctions obligatoires et facultatives", "Synoptique des écrans", "Recensement des tâches et planification", "Réalisation graphique : écrans, labyrinthe, personnages", "Droits d'utilisation des images et des sons"],
   couleur: '#3b1d5e', couleur2: '#ffd400', fond: '#efe9f7', motif: 'pixels', icone: 'jeu',
   dossier: '4e/mission-labyrinthe/',
-  lienProjet: { titre: "Site du projet Mission Labyrinthe", href: 'https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/' },
+  lienProjet: { titre: "Site du projet Mission Labyrinthe", href: '../projet-jeu-video-4e/mission-labyrinthe/' },
   activites: [
     { titre: "Du cahier des charges au synoptique", dossier: 'activite-1-cahier-des-charges/',
       resume: "Jouer au jeu exemple, lire le cahier des charges, classer les exigences et construire le synoptique des écrans.",
@@ -74,19 +74,19 @@ window.SEQUENCES = [
         { titre: "Jeu exemple Scratch (jouer en ligne)", type: 'logiciel', href: '4e/mission-labyrinthe/activite-1-cahier-des-charges/jeu-exemple.html' },
         { titre: "Le cahier des charges en une image", type: 'image', href: '4e/mission-labyrinthe/activite-1-cahier-des-charges/cahier-des-charges-en-une-image.jpg' },
         { titre: "Cahier des charges détaillé", type: 'pdf', href: '4e/mission-labyrinthe/activite-1-cahier-des-charges/cahier-des-charges-jeu-labyrinthe.pdf' },
-        { titre: "Quiz du cahier des charges", type: 'quiz', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/Quiz_CDCF_labyrinthe_4e.html' }
+        { titre: "Quiz du cahier des charges", type: 'quiz', href: '../projet-jeu-video-4e/Quiz_CDCF_labyrinthe_4e.html' }
       ] },
     { titre: "Recenser les tâches et planifier", dossier: 'activite-2-taches-planning/',
       resume: "Lister les tâches du projet, les répartir dans le binôme et construire le planning.",
       fiche: { titre: "Fiche d'activité 2", type: 'fiche', href: '' },
       ressources: [
-        { titre: "Site Mission Labyrinthe (tâches et planning)", type: 'page', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/' }
+        { titre: "Site Mission Labyrinthe (tâches et planning)", type: 'page', href: '../projet-jeu-video-4e/mission-labyrinthe/' }
       ] },
     { titre: "Réaliser l'univers graphique du jeu", dossier: 'activite-3-realisation-graphique/',
       resume: "Créer les écrans du jeu et le labyrinthe, puis insérer les personnages et les éléments graphiques dans Scratch.",
       fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '' },
       ressources: [
-        { titre: "Générateur de labyrinthes", type: 'logiciel', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/generateur-labyrinthe/' },
+        { titre: "Générateur de labyrinthes", type: 'logiciel', href: '../projet-jeu-video-4e/generateur-labyrinthe/' },
         { titre: "Scratch (éditeur en ligne)", type: 'logiciel', href: 'https://scratch.mit.edu/projects/editor/' }
       ] }
   ]
@@ -99,33 +99,33 @@ window.SEQUENCES = [
   notions: ["Programmation événementielle (Scratch) : événements, conditions, variables", "Simulation, tests et validation", "Carte Arduino et joystick (capteur)", "Chaîne d'information : acquérir, traiter, communiquer"],
   couleur: '#123a5c', couleur2: '#ff9f1c', fond: '#e8f0f8', motif: 'circuit', icone: 'jeu',
   dossier: '4e/mission-labyrinthe-joystick/',
-  lienProjet: { titre: "Site du projet Mission Labyrinthe", href: 'https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/' },
+  lienProjet: { titre: "Site du projet Mission Labyrinthe", href: '../projet-jeu-video-4e/mission-labyrinthe/' },
   activites: [
     { titre: "Programmer et tester le jeu dans Scratch", dossier: 'activite-1-programmation-scratch/',
       resume: "Programmer la navigation, les déplacements, les collisions et le chronomètre, puis tester le jeu en simulation.",
       fiche: { titre: "Fiche d'activité 1", type: 'fiche', href: '' },
       ressources: [
         { titre: "Scratch (éditeur en ligne)", type: 'logiciel', href: 'https://scratch.mit.edu/projects/editor/' },
-        { titre: "Site Mission Labyrinthe (suivi et validation)", type: 'page', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/' }
+        { titre: "Site Mission Labyrinthe (suivi et validation)", type: 'page', href: '../projet-jeu-video-4e/mission-labyrinthe/' }
       ] },
     { titre: "Diriger le personnage avec un joystick", dossier: 'activite-2-joystick-arduino/',
       resume: "Câbler virtuellement la manette (joystick, bouton poussoir, Arduino et shield Grove) dans VAUBLOCKS, puis l'utiliser pour diriger le personnage du jeu.",
       fiche: { titre: "Fiche d'activité 2", type: 'fiche', href: '' },
       ressources: [
-        { titre: "VAUBLOCKS (maquette « Manette joystick »)", type: 'logiciel', href: 'https://mzv2026.github.io/Site-internet/vaublocks/' }
+        { titre: "VAUBLOCKS (maquette « Manette joystick »)", type: 'logiciel', href: '../vaublocks/' }
       ] },
     { titre: "La chaîne d'information du système", dossier: 'activite-3-chaine-information/',
       resume: "Identifier comment l'information circule du joystick jusqu'à l'écran : acquérir, traiter, communiquer.",
       fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '' },
       ressources: [
-        { titre: "VAUBLOCKS (câblage virtuel de la manette)", type: 'logiciel', href: 'https://mzv2026.github.io/Site-internet/vaublocks/' }
+        { titre: "VAUBLOCKS (câblage virtuel de la manette)", type: 'logiciel', href: '../vaublocks/' }
       ] },
     { titre: "La galerie : présenter son jeu et voter", dossier: 'activite-4-galerie/',
       resume: "Déposer son jeu dans la galerie, essayer les jeux des autres binômes et voter pour son préféré.",
       fiche: { titre: "Fiche d'activité 4", type: 'fiche', href: '' },
       ressources: [
         { titre: "Galerie Mission Labyrinthe (jouer et voter)", type: 'page', href: '../galerie/' },
-        { titre: "Site Mission Labyrinthe (déposer son jeu)", type: 'page', href: 'https://mzv2026.github.io/Projet-jeu-video-4e/mission-labyrinthe/' }
+        { titre: "Site Mission Labyrinthe (déposer son jeu)", type: 'page', href: '../projet-jeu-video-4e/mission-labyrinthe/' }
       ] }
   ]
 },

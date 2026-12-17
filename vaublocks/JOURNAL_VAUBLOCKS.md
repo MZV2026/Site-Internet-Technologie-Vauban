@@ -1,8 +1,8 @@
 # Journal de bord — VAUBLOCKS
 
-**Application :** https://mzv2026.github.io/Site-internet/vaublocks/  
-**Dépôt :** MZV2026/Site-internet (dossier `vaublocks/`)  
-**Tableau de suivi (commun au site) :** https://mzv2026.github.io/Site-internet/suivi-projet.html  
+**Application :** https://mzv2026.github.io/Site-Internet-Technologie-Vauban/vaublocks/  
+**Dépôt :** MZV2026/Site-Internet-Technologie-Vauban (dossier `vaublocks/`)  
+**Tableau de suivi (commun au site) :** https://mzv2026.github.io/Site-Internet-Technologie-Vauban/suivi-projet.html  
 **Journal du site internet :** [`JOURNAL_PROJET.md`](../JOURNAL_PROJET.md)
 
 Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno R3 + Grove Base Shield V2) : câblage graphique, modules Grove, blocs, génération du code, tests et charte graphique. Les entrées antérieures au 11 décembre 2026 ont été déplacées depuis le journal du site, sans modification.
