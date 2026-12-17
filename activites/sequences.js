@@ -147,7 +147,7 @@ window.SEQUENCES = [
   ]
 },
 {
-  // Grisée : fiche non déposée (dépôt public). Pour l'activer : déposer la fiche, renseigner son href, supprimer la ligne « disponible ».
+  // Grisée : la fiche élève est déposée, pas le corrigé (dépôt public). Pour l'activer : supprimer la ligne « disponible ».
   id: 'comprendre-ia', niveau: '4e', numero: '', discipline: 'Technologie',
   disponible: false,
   titre: "L'intelligence artificielle : comment une machine apprend-elle ?",
@@ -159,7 +159,7 @@ window.SEQUENCES = [
   activites: [
     { titre: "Comment une machine apprend-elle ?", dossier: 'activite-1-apprentissage/',
       resume: "Jouer le rôle de la machine, entraîner une IA à reconnaître des canettes et des bouteilles, puis chercher ses erreurs.",
-      fiche: { titre: "Fiche d'activité", type: 'fiche', href: '' },
+      fiche: { titre: "Fiche d'activité", type: 'fiche', href: '4e/comprendre-ia/activite-1-apprentissage/fiche-activite-1.pdf' },
       ressources: [
         { titre: "Vittascience IA : reconnaissance d'images", type: 'logiciel', href: 'https://fr.vittascience.com/ia/' }
       ] }
