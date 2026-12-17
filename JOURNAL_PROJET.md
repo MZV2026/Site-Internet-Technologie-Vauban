@@ -6,7 +6,7 @@
 
 Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connectés, Mes activités, Robotique et projets, Maquette Designer et Tutoriels. **VAUBLOCKS a son propre journal : [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md).**
 
-## Tâches restantes (mise à jour : 16 décembre 2026)
+## Tâches restantes (mise à jour : 17 décembre 2026)
 
 Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches restantes » et dans le journal [Mission Labyrinthe](https://github.com/MZV2026/Projet-jeu-video-4e/blob/main/JOURNAL_PROJET_MISSION_LABYRINTHE.md).
 
@@ -41,7 +41,7 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
-## 17 décembre 2026 — Support imprimé pour servomoteur standard FS5106R (Claude) — sur la branche de travail, pas encore en ligne
+## 17 décembre 2026 — Support imprimé pour servomoteur standard FS5106R (Claude) — mis en ligne le 17 décembre au matin avec l'accord de l'enseignant
 
 - **Données de l'enseignant** : fiche Feetech V1.0 puis plan coté de la spécification A/0 (29/07/2021) : corps 40,15 × 20,15 × 37,2 mm, pattes 54 mm, 4 trous Ø 4,5 à 49,5 × 10 mm, dessous des pattes à 25,9 mm et dessus à 28,55 mm de la base, cannelure 25 dents jusqu'à 42,85 mm, axe à 10,05 mm du bout du corps et au milieu de la largeur.
 - **Maquette Designer** : dessin du FS5106R corrigé d'après ce plan (corps 40,15, hauteur 37,2, pattes, cannelure) ; l'axe reste à 17 mm du bout des pattes (déjà correct). Le MG946R garde ses cotes, ses pattes et son axe restent à mesurer.

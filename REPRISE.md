@@ -26,7 +26,7 @@ Mise à jour : 16 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md` e
 0. Mis en ligne le 16 décembre au soir (accord de l'enseignant) : trous oblongs de la barrette HW-871, ce fichier et `maquette-designer/modeles/sources/`. **Mesures promises pour le 17 décembre** : barrette HW-871 (distance trou ↔ bord long, côté des capteurs) et FS5106R (axe, pattes).
 1. Diaporama PID de l'enseignant, à mettre à la place du PDF dans Tutoriels.
 2. Support réglable pour la barrette HW-871 : trous oblongs 20 × 4 mm, 65 mm entre centres (mesurés). Il manque la distance entre le milieu d'un trou et le bord long de la carte, et de quel côté sont les capteurs.
-3. Support imprimé pour servomoteur standard FS5106R : **fait le 17 décembre sur la branche** (`build5.py`, `stl/support-servo-standard.stl`), d'après le plan coté Feetech (spécification A/0) ; à montrer à l'enseignant avant la mise en ligne, puis à imprimer.
+3. Support imprimé pour servomoteur standard FS5106R : **fait et mis en ligne le 17 décembre** (`build5.py`, `stl/support-servo-standard.stl`), d'après le plan coté Feetech (spécification A/0) ; à imprimer et à essayer (vérifier l'entraxe 49,5 × 10 des pattes).
 4. Premiers essais d'impression : aucun modèle n'a encore été imprimé. Passer ensuite `etat` à `valide` dans `maquette-designer/modeles/modeles.js`.
 5. Mesures à faire : moteur G16, socle de la W420, entraxe des trous de la mBot N20, du DF9GMS (28 mm prévus) et de la barrette 3 capteurs (60,7 mm prévus).
 6. Essais sur carte : sens de rotation du train avant, milieu du joystick (450 prévu), ordre des broches et niveau « noir » de la barrette 3 capteurs.
