@@ -18,7 +18,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 6. **Organisation du site** (à décider) : tuile « Robotique et projets » (rubrique à créer ou à fusionner avec « Mes séquences en cours ») ; menu du haut (« Ressources », « À propos ») ; pages Ariane, ébullition et musée à ranger dans un dossier par activité, avec redirection.
 7. **Systèmes intelligents** : fiches des autres modules Grove (potentiomètre, joystick, PIR miniature, RFID…), page Actionneurs à compléter avec le matériel de la classe, illustrations à l'échelle.
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
-9. Rubrique **Tutoriels** : remplacer le PDF du suiveur de ligne PID par le diaporama de l'enseignant (à recevoir), autres tutoriels à ajouter.
+9. Rubrique **Tutoriels** : autres tutoriels à ajouter (suiveur de ligne PID : tutoriel et diaporama à jour depuis le 18 décembre).
 10. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; mesurer sur les pièces l'entraxe de la mBot N20 (15 mm ± 1) et le socle de la W420 (≈ 50 × 24 mm) avant de percer.
 11. **Modèles 3D à imprimer** : imprimer et essayer les quatre supports moteur (dont celui des servomoteurs), la patte en T, les deux cales et l'entretoise du driver moteur (mesurer avant la hauteur d'une fiche Grove branchée), puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
 12. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
@@ -40,6 +40,15 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 18 décembre 2026 (soir) — Tutoriels : suiveur de ligne PID mis à jour, diaporama ajouté (Claude, fil « Concours Robotique Francfort ») — mis en ligne à la demande de l'enseignant
+
+- **Demande de l'enseignant** : corriger le lien internet dans le diaporama et le PDF, remplacer le tutoriel de la rubrique, prévenir le fil du site.
+- **Lien corrigé** : VAUBLOCKS pointait vers l'ancienne adresse (`Site-internet`) ; il mène maintenant à `https://mzv2026.github.io/Site-Internet-Technologie-Vauban/vaublocks/`.
+- **Remplacé** : `tutoriels/electronique-robotique/suiveur-de-ligne-pid.pdf` (12 pages, même nom de fichier ; seul le lien change).
+- **Ajouté** : `tutoriels/electronique-robotique/suiveur-de-ligne-pid-diaporama.pdf` (12 diapositives) et son lien dans `tutoriels/index.html`. Le PowerPoint n'est pas déposé : il contient les notes de l'enseignant.
+- **Interprétation à confirmer** : ces documents remplacent le diaporama que l'on attendait de l'enseignant ; la tâche est donc retirée de la liste.
+- Réglages Vbase, Kp et Kd : valeurs de départ calculées, **jamais essayées sur un vrai robot**.
 
 ## 18 décembre 2026 — Actionneurs : animation interactive de l'alternateur (Claude) — mis en ligne le 18 décembre à la demande de l'enseignant
 
