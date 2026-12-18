@@ -90,7 +90,11 @@
       body>*:not(#printSheet){display:none!important}
       #printSheet{display:block!important;color:#000;font-family:Arial,sans-serif}
       #printSheet svg{display:block}
+      html,body{background:#fff!important}
+      #printSheet.fiche-a4{width:190mm}
     }
+    .projbar{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #eadfd4}
+    .fiche-a4{font-family:Arial,sans-serif;color:#000;font-size:8.5pt;line-height:1.25}.fiche-a4 h1{font-size:15pt;margin:0}.fiche-a4 .ss{font-size:8pt;color:#444;margin:1mm 0 3mm}.fiche-a4 .vue{border:0.3mm solid #999;border-radius:1.5mm;padding:1.5mm;margin:0 0 2.5mm;break-inside:avoid}.fiche-a4 .vue b{display:block;font-size:9pt;margin-bottom:1mm}.fiche-a4 .deux{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.fiche-a4 table{border-collapse:collapse;width:100%}.fiche-a4 td,.fiche-a4 th{border:0.2mm solid #999;padding:0.6mm 1.2mm;text-align:left;vertical-align:top}.fiche-a4 th{background:#eee}.fiche-a4 ol{margin:0;padding-left:5mm}.fiche-a4 ol li{margin:0 0 0.8mm}.fiche-a4 h2{font-size:10pt;margin:0 0 1.2mm}
   </style>
 </head>
 <body>
@@ -134,6 +138,7 @@
 
   <div class="md">
       <section class="box chassis">
+        <div class="btns projbar" role="group" aria-label="Fichier du projet"><button type="button" id="openBtn" title="Reprendre un projet enregistré sur cet ordinateur (fichier .json)">📂 Ouvrir mon projet</button><button type="button" id="save" title="Enregistrer tout le projet (châssis, perçages, composants) dans un fichier sur cet ordinateur">💾 Enregistrer mon projet</button><input type="file" id="openFile" accept=".json,application/json" hidden></div>
         <h2><span class="num">1</span>Châssis</h2>
         <div class="row one"><label class="f">Partir d'un gabarit<select id="tpl">
           <option value="">— choisir un gabarit —</option>
@@ -145,13 +150,13 @@
           <option value="voiture">Voiture à direction (train avant + servomoteurs FS5106R, roues Ø 70)</option>
           <option value="vide">Plaque vide 150 × 100 mm</option>
         </select></label></div>
-        <div class="row"><label class="f">Forme<select id="shape"><option value="rect">Rectangle</option><option value="rrect">Rectangle arrondi</option><option value="circle">Disque</option><option value="libre">Contour libre (points)</option></select></label>
+        <div class="row"><label class="f">Forme<select id="shape"><option value="rect">Rectangle</option><option value="rrect">Rectangle arrondi</option><option value="circle">Disque</option><option value="libre">Contour libre (modifiable)</option></select></label>
           <label class="f" id="fR">Rayon d'angle (mm)<input id="cR" type="number" min="0" max="100" step="1"></label></div>
         <div class="row"><label class="f" id="fL">Longueur (mm)<input id="cL" type="number" min="20" max="400" step="1"></label>
           <label class="f" id="fW">Largeur (mm)<input id="cW" type="number" min="20" max="400" step="1"></label></div>
         <div class="row"><label class="f">Épaisseur (mm)<input id="cT" type="number" min="1" max="20" step="0.5"></label>
           <label class="f">Nom du projet<input id="pname" type="text" maxlength="40"></label></div>
-        <div class="btns"><button type="button" id="tracer" aria-pressed="false">✎ Tracer le contour point par point</button><button type="button" id="addHole">+ Perçage</button><button type="button" id="addSlot">+ Découpe</button></div>
+        <div class="btns"><button type="button" id="modForme" title="Transformer ce châssis en contour modifiable : déplacer les points, arrondir un coin, courber un côté (par exemple l'avant)">✎ Modifier la forme de ce châssis</button><button type="button" id="tracer" aria-pressed="false">✎ Tracer le contour point par point</button><button type="button" id="addHole">+ Perçage</button><button type="button" id="addSlot">+ Découpe</button></div>
         <div class="row"><label class="f">Ø des perçages (mm)<select id="holeD"><option value="2.2">2,2 (vis M2)</option><option value="3.2" selected>3,2 (vis M3)</option><option value="4.2">4,2 (vis M4)</option><option value="6">6</option><option value="10">10 (passage de fils)</option></select></label>
           <label class="f">Découpe (L × l)<select id="slotD"><option value="69x28">69 × 28 (roue Ø 65)</option><option value="30x10" selected>30 × 10 (passage de fils)</option><option value="20x6">20 × 6 (collier)</option></select></label></div>
         <p class="hint">Glisse les perçages et les découpes sur le plan. Les fichiers sont refusés tant qu'une ouverture touche le bord ou une autre ouverture.</p>
@@ -214,7 +219,8 @@
           <button type="button" class="main" id="expPrint">Imprimer à l'échelle 1</button>
         </div>
         <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="engrave" checked> SVG : graver l'emplacement des composants (trait bleu)</label>
-        <div class="btns" style="margin-top:10px"><button type="button" id="save">Enregistrer le projet</button><button type="button" id="openBtn">Ouvrir un projet</button><input type="file" id="openFile" accept=".json,application/json" hidden></div>
+        <div class="btns" style="margin-top:10px"><button type="button" class="main" id="expFiche" title="Une page A4 : titre, vue de dessus, vue de côté, vue de face, liste des pièces et, si coché, mode d'emploi d'assemblage">📄 Imprimer la fiche de conception</button></div>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="ficheNotice" checked> Fiche : ajouter le mode d'emploi d'assemblage</label>
       </section>
     </div>
   </div>
@@ -223,7 +229,7 @@
 <footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
 <script src="../vaublocks/grove-modules.js?v=20261216e"></script>
 <script src="geometrie.js?v=20261216b"></script>
-<script src="designer.js?v=20261217b"></script>
+<script src="designer.js?v=20261218a"></script>
 <script>
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});

@@ -1,8 +1,10 @@
 # Reprendre le travail dans un autre fil
 
-Mise à jour : 16 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md` et `vaublocks/JOURNAL_VAUBLOCKS.md`.
+Mise à jour : 18 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md` et `vaublocks/JOURNAL_VAUBLOCKS.md`.
 
 ## Méthode
+
+- **Dépôt de référence : `MZV2026/Site-Internet-Technologie-Vauban` (branche `main`).** L'ancien dépôt `Site-internet` n'est plus le site de travail : ne rien y envoyer.
 
 - Site : https://mzv2026.github.io/Site-Internet-Technologie-Vauban/ (GitHub Pages, branche `main`, environ 1 à 2 minutes après l'envoi).
 - Branche de travail : `claude/maquette-supports-moteur`. Tester, montrer un aperçu, demander l'accord, puis envoyer sur `main`.
@@ -22,6 +24,8 @@ Mise à jour : 16 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md` e
 - Carte : Arduino Uno + Grove Base Shield ; commande de moteurs Grove I2C 108020103.
 
 ## En attente
+
+- Mis en ligne le 18 décembre (accord de l'enseignant) : Maquette Designer — « Modifier la forme de ce châssis », Enregistrer / Ouvrir mon projet en haut de la colonne Châssis, fiche de conception d'une page. Retours attendus : impressions de plusieurs supports lancées par l'enseignant (cotes à vérifier), mesures de la barrette HW-871.
 
 0. Mis en ligne le 16 décembre au soir (accord de l'enseignant) : trous oblongs de la barrette HW-871, ce fichier et `maquette-designer/modeles/sources/`. **Mesures promises pour le 17 décembre** : barrette HW-871 (distance trou ↔ bord long, côté des capteurs) et FS5106R (axe, pattes).
 1. Diaporama PID de l'enseignant, à mettre à la place du PDF dans Tutoriels.

@@ -675,7 +675,7 @@ function tracePose() {
   if (!t.pts.some(p => p.x === c.x && p.y === c.y)) t.pts.push({ x: c.x, y: c.y }); render(true);
 }
 function panneauContour(q) {
-  if (!q) return '<div class="info"><strong>Contour libre</strong><br>' + S.chassis.pts.length + ' points · ' + fmt(S.chassis.L) + ' × ' + fmt(S.chassis.W) + ' mm<br>Fais glisser un <strong>rond</strong> pour déplacer un point, un <strong>losange</strong> pour arrondir un côté. Touche-les pour entrer des valeurs.</div><div class="row one" style="margin-top:8px"><label class="f">Arrondir tous les coins (mm)<input type="number" min="0" max="200" step="1" data-ct="tous" placeholder="rayon"></label></div>';
+  if (!q) return '<div class="info"><strong>Contour libre</strong><br>' + S.chassis.pts.length + ' points · ' + fmt(S.chassis.L) + ' × ' + fmt(S.chassis.W) + ' mm<br>Fais glisser un <strong>rond</strong> pour déplacer un point, un <strong>losange</strong> pour arrondir un côté. Touche-les pour entrer des valeurs.<br><em>Arrondir l\'avant</em> : touche le losange du côté avant puis « Demi-cercle » ou une courbure ; ou touche un coin et donne un rayon.</div><div class="row one" style="margin-top:8px"><label class="f">Arrondir tous les coins (mm)<input type="number" min="0" max="200" step="1" data-ct="tous" placeholder="rayon"></label></div>';
   const g = G.cote(S.chassis.pts, q.i), av = G.cote(S.chassis.pts, (q.i + S.chassis.pts.length - 1) % S.chassis.pts.length), n = (k, v, t, x) => '<label class="f">' + t + '<input type="number" step="1" data-ct="' + k + '" value="' + R2(v) + '"' + (x || '') + '></label>';
   if (q.k === 'pt') return '<div class="info"><strong>Point ' + (q.i + 1) + ' du contour</strong></div><div class="row" style="margin-top:8px">' + n('x', q.p.x, 'X (mm)') + n('y', q.p.y, 'Y (mm)') + '</div><div class="row one">' + n('r', q.p.r, 'Arrondi du coin, rayon (mm)', ' min="0" max="200"') + '</div>' + (g.f || av.f ? '<p class="hint">L\'arrondi du coin ne s\'applique qu\'entre deux côtés droits.</p>' : '') + '<div class="btns"><button type="button" class="danger" data-cb="moins"' + (S.chassis.pts.length < 4 ? ' disabled' : '') + '>Retirer ce point</button></div>';
   return '<div class="info"><strong>Côté ' + (q.i + 1) + ' du contour</strong><br>' + fmt(g.c) + ' mm entre les deux points</div><div class="row one" style="margin-top:8px">' + n('f', g.f, 'Courbure, hauteur de l\'arc (mm) : + vers l\'extérieur, − vers l\'intérieur') + '</div><div class="btns"><button type="button" data-cb="plus">Ajouter un point au milieu</button>' + (g.f ? '<button type="button" data-cb="droit">Rendre droit</button>' : '') + '<button type="button" data-cb="demi">Demi-cercle</button></div>';
@@ -1087,12 +1087,73 @@ function printSheet() {
   if (W > 190) s += '<p style="font-size:9pt">Le gabarit dépasse la largeur d\'une feuille A4 en portrait : choisir l\'orientation paysage ou le format A3.</p>';
   $('printSheet').innerHTML = s; return s;
 }
+// ---------- fiche de conception : une page A4 (titre, 3 vues, liste des pièces, mode d'emploi facultatif) ----------
+function vueDessusSVG() {
+  const b = bbox(), m = 4, c = S.chassis;
+  const comp = cc => { const L = LIB[cc.type], dn = cc.face === 'dessous'; return '<g' + (dn ? ' opacity="0.55"' : '') + '><g transform="' + compTransform(cc) + '">' + L.draw(cc.mir) + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#fhatch)"/>' : '') + '</g></g>'; };
+  const ouv = S.slots.map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, Math.min(1.5, t.w / 2, t.h / 2), 4))).concat(S.holes.map(h => G.pathOf(G.circlePoly(h.x, h.y, h.d / 2, 32)))).join('');
+  let s = '<defs><pattern id="fhatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3" stroke="#fff" stroke-width="1.2" opacity="0.55"/></pattern></defs>';
+  s += S.comps.filter(cc => cc.face === 'dessous').map(comp).join('');
+  s += '<path fill-rule="evenodd" d="' + chassisPath() + ouv + '" fill="#efe3cf" fill-opacity="' + (S.comps.some(cc => cc.face === 'dessous') ? 0.8 : 1) + '" stroke="#6f5440" stroke-width="0.6"/>';
+  s += S.comps.filter(cc => cc.face !== 'dessous').map(comp).join('');
+  s += fixHoles().map(f => '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#c62828" stroke-width="0.4"/>').join('');
+  const H = chH(), yb = b.y1 + 6, xl = b.x0 - 6;
+  s += (c.shape === 'circle' ? cote(0, yb, c.L, yb, 'Ø ' + fmt(c.L) + ' mm') : cote(0, yb, c.L, yb, fmt(c.L) + ' mm') + cote(xl, 0, xl, H, fmt(c.W) + ' mm', true));
+  return { s, vb: [b.x0 - m - 8, b.y0 - m, b.x1 - b.x0 + 2 * m + 8, b.y1 - b.y0 + 2 * m + 10] };
+}
+function vueElevationSVG(sens) {
+  const avant = vueSens; vueSens = sens; elevation(); const v = $('vue'), r = { s: v.innerHTML.replace(/ data-id="[^"]*"/g, ''), vb: (v.getAttribute('viewBox') || '0 0 100 40').split(' ').map(Number), etat: $('vueEtat').textContent };
+  vueSens = avant; elevation(); return r;
+}
+function familleDe(cc) { const L = LIB[cc.type];
+  if (L.wheel) return 'roue'; if (L.avant) return 'direction'; if (/^folle|^caster/.test(cc.type) || L.haut) return 'folle';
+  if (L.cat === 'Motorisation') return 'moteur'; if (L.cat === 'Alimentation') return 'alim'; if (L.cat === 'Cartes') return 'carte'; return 'module'; }
+function inventaire() {
+  const m = new Map(); S.comps.forEach(cc => { const k = cc.type + '|' + (cc.face === 'dessous' ? 'dessous' : 'dessus'); m.set(k, (m.get(k) || 0) + 1); });
+  return [...m].map(([k, n]) => { const [t, f] = k.split('|'); return { t, f, n, nom: LIB[t].name, fam: familleDe({ type: t }) }; })
+    .sort((a, b) => ['moteur', 'direction', 'roue', 'folle', 'alim', 'carte', 'module'].indexOf(a.fam) - ['moteur', 'direction', 'roue', 'folle', 'alim', 'carte', 'module'].indexOf(b.fam));
+}
+function etapesAssemblage(etat) {
+  const c = S.chassis, inv = inventaire(), liste = fam => inv.filter(i => i.fam === fam).map(i => (i.n > 1 ? i.n + ' × ' : '') + i.nom + (i.f === 'dessous' ? ' (sous la plaque)' : '')).join(' ; ');
+  const nbP = S.holes.length + (S.fix ? fixHoles().length : 0), nbD = S.slots.length + (S.fix ? fixSlots().length : 0), cales = S.comps.filter(cc => cc.cale > 0);
+  const e = ['<strong>Préparer la plaque</strong> : ' + (c.shape === 'circle' ? 'disque Ø ' + fmt(c.L) : fmt(c.L) + ' × ' + fmt(chH())) + ' mm, épaisseur ' + fmt(c.t) + ' mm' + (nbP ? ', ' + nbP + ' perçage' + (nbP > 1 ? 's' : '') : '') + (nbD ? ', ' + nbD + ' découpe' + (nbD > 1 ? 's' : '') : '') + ' (fichier SVG ou STL, ou gabarit à l\'échelle 1).'];
+  const pas = [['moteur', 'Fixer les moteurs'], ['direction', 'Monter le train avant'], ['roue', 'Emmancher les roues sur les axes'], ['folle', 'Fixer les appuis (roues folles)'], ['alim', 'Fixer l\'alimentation'], ['carte', 'Fixer les cartes'], ['module', 'Fixer les modules et capteurs']];
+  pas.forEach(([f, t]) => { const l = liste(f); if (l) e.push('<strong>' + t + '</strong> : ' + l + (f === 'folle' && cales.length ? ' — avec ' + cales.map(cc => 'une cale de ' + fmt(cc.cale) + ' mm').join(', ') : '') + '.'); });
+  e.push('<strong>Câbler puis vérifier</strong> : fils rangés sans frotter les roues ; robot posé sur une table' + (etat ? ' — Maquette Designer indique : « ' + etat + ' »' : '') + '.');
+  return e;
+}
+function ficheConception(avecNotice) {
+  const d = vueDessusSVG(), cote_ = vueElevationSVG('cote'), face = vueElevationSVG('face'), inv = inventaire(), c = S.chassis;
+  const svg = (v, hmax) => '<svg xmlns="' + NS + '" viewBox="' + v.vb.join(' ') + '" style="width:100%;height:' + hmax + 'mm" preserveAspectRatio="xMidYMid meet" font-family="Arial">' + v.s + '</svg>';
+  const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }), notice = avecNotice ? etapesAssemblage(cote_.etat) : [];
+  const n = notice.length, hDessus = n > 7 ? 78 : 92, hEl = n > 7 ? 44 : 52;
+  let s = '<h1>' + (S.name || 'mon-robot').replace(/[<&]/g, '') + '</h1><p class="ss">Fiche de conception · VAUBAN Maquette Designer · ' + date + ' · plaque ' + (c.shape === 'circle' ? 'Ø ' + fmt(c.L) : fmt(c.L) + ' × ' + fmt(chH())) + ' × ' + fmt(c.t) + ' mm · échelle libre (gabarit à l\'échelle 1 : bouton « Imprimer à l\'échelle 1 »)</p>';
+  s += '<div class="vue"><b>Vue de dessus</b>' + svg(d, hDessus) + '<span style="font-size:7pt;color:#555">En transparence : pièces sous la plaque. En rouge : perçages de fixation.</span></div>';
+  s += '<div class="deux"><div class="vue"><b>Vue de côté</b>' + svg(cote_, hEl) + '</div><div class="vue"><b>Vue de face</b>' + svg(face, hEl) + '</div></div>';
+  const tab = '<h2>Liste des pièces</h2><table><tr><th>Qté</th><th>Pièce</th><th>Place</th></tr><tr><td>1</td><td>Plaque (châssis) ' + (c.shape === 'circle' ? 'Ø ' + fmt(c.L) : fmt(c.L) + ' × ' + fmt(chH())) + ' mm, ép. ' + fmt(c.t) + ' mm</td><td>—</td></tr>' + inv.map(i => '<tr><td>' + i.n + '</td><td>' + i.nom + '</td><td>' + i.f + '</td></tr>').join('') + '</table>';
+  s += avecNotice ? '<div class="deux"><div>' + tab + '</div><div><h2>Mode d\'emploi d\'assemblage</h2><ol>' + notice.map(t => '<li>' + t + '</li>').join('') + '</ol></div></div>' : tab;
+  const el = $('printSheet'); el.className = 'fiche-a4'; el.innerHTML = s; return s;
+}
+$('expFiche').addEventListener('click', () => { ficheConception($('ficheNotice').checked); window.print(); });
+window.addEventListener('afterprint', () => { $('printSheet').className = ''; });
 $('expSTL').addEventListener('click', exportSTL);
 $('expSVG').addEventListener('click', exportSVG);
 $('expPrint').addEventListener('click', () => { printSheet(); window.print(); });
-$('save').addEventListener('click', () => download(fileName('.json'), JSON.stringify({ format: 'vauban-maquette-designer', version: 1, ...S }, null, 1), 'application/json'));
+// enregistrer tout le projet sur l'ordinateur (fenêtre « Enregistrer sous » de Windows dans Chrome et Edge, sinon dossier Téléchargements)
+async function enregistrerProjet() {
+  const txt = JSON.stringify({ format: 'vauban-maquette-designer', version: 1, enregistre: new Date().toISOString(), ...S }, null, 1), nom = fileName('.json');
+  if (window.showSaveFilePicker) {
+    try { const h = await window.showSaveFilePicker({ suggestedName: nom, types: [{ description: 'Projet Maquette Designer', accept: { 'application/json': ['.json'] } }] }); const w = await h.createWritable(); await w.write(txt); await w.close(); annonce('Projet enregistré : ' + h.name); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  download(nom, txt, 'application/json'); annonce('Projet enregistré dans Téléchargements : ' + nom);
+}
+function annonce(t) { const el = $('checks'); if (!el) return; const li = document.createElement('li'); li.className = 'ok'; li.textContent = '💾 ' + t; el.prepend(li); }
+$('save').addEventListener('click', enregistrerProjet);
+// transformer le châssis actuel (gabarit, rectangle, disque) en contour modifiable
+$('modForme').addEventListener('click', () => { const c = S.chassis; snapshot(); if (c.shape !== 'libre') { c.pts = enPoints(c); c.shape = 'libre'; } sel = 'chassis'; recaler(); changed(); });
 $('openBtn').addEventListener('click', () => $('openFile').click());
-$('openFile').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; f.text().then(t => { try { load(JSON.parse(t)); } catch (e) { $('checks').innerHTML = '<li class="block">⛔ Fichier illisible : ce n\'est pas un projet Maquette Designer.</li>'; } }); ev.target.value = ''; });
+$('openFile').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; f.text().then(t => { try { load(JSON.parse(t)); annonce('Projet ouvert : ' + f.name); } catch (e) { $('checks').innerHTML = '<li class="block">⛔ Fichier illisible : ce n\'est pas un projet Maquette Designer.</li>'; } }); ev.target.value = ''; });
 function forme(c) { // contour lu dans un fichier
   const l = c.shape === 'libre' && Array.isArray(c.pts) ? c.pts.slice(0, 200).map(p => pt(+p.x, +p.y, Math.max(0, +p.r || 0), +p.f || 0)).filter(p => isFinite(p.x) && isFinite(p.y)) : [];
   return l.length > 2 ? { shape: 'libre', pts: l } : { shape: ['rect', 'rrect', 'circle'].includes(c.shape) ? c.shape : 'rect' };
@@ -1115,5 +1176,5 @@ try { const raw = localStorage.getItem('vauban-maquette-designer'); if (raw) sta
 S = TEMPLATES.deuxroues();
 if (start) { try { load(start); undo = []; } catch (e) { setState(TEMPLATES.deuxroues(), true); } } else setState(S, true);
 
-window.MD_TEST = { posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
+window.MD_TEST = { ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
 })();
