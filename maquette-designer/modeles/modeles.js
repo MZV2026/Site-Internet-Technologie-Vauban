@@ -226,5 +226,25 @@ window.MODELES = [
       ['Impression', 'à plat, sans supports']
     ],
     note: 'Pour une autre roue ou une autre roue folle, Maquette Designer calcule l\'épaisseur et crée la cale.'
+  },
+  {
+    id: 'entretoise-driver',
+    nom: 'Entretoise pour driver moteur sur shield Grove',
+    categorie: 'Fixation des cartes',
+    etat: 'a-tester',
+    usage: 'Fixe la commande de moteurs Grove I2C au-dessus du shield Grove de l\'Arduino Uno. Les cartes s\'empilent et libèrent de la place sur le châssis.',
+    stl: '../stl/entretoise-driver-moteur-grove.stl',
+    apercu: 'apercus/entretoise-driver.png',
+    fiche: [
+      ['Dimensions', '66,6 × 49,8 × 24,2 mm'],
+      ['Cartes', 'Grove Base Shield V2 et commande de moteurs Grove I2C 108020103'],
+      ['Sur le shield', '3 vis M2 × 8 autotaraudeuses et 3 rondelles M2, par-dessous'],
+      ['Sur le driver', '5 vis M2 × 8 autotaraudeuses'],
+      ['Place pour les câbles', '18 mm entre le shield et le cadre'],
+      ['Matière', '≈ 11 g en PETG plein'],
+      ['Impression', 'cadre à plat, colonnes vers le haut, comme dans le fichier, sans supports']
+    ],
+    note: 'Avant d\'imprimer, mesurer la hauteur d\'une fiche Grove branchée sur le shield, câble plié compris : elle doit rester sous 18 mm.',
+    docs: [['Plan d\'assemblage (PDF)', 'assemblage-entretoise-driver.pdf'], ['Fichier STEP (SolidWorks)', '../stl/entretoise-driver-moteur-grove.step']]
   }
 ];

@@ -6,7 +6,7 @@
 
 Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connectés, Mes activités, Robotique et projets, Maquette Designer et Tutoriels. **VAUBLOCKS a son propre journal : [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md).**
 
-## Tâches restantes (mise à jour : 17 décembre 2026)
+## Tâches restantes (mise à jour : 18 décembre 2026)
 
 Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches restantes » et dans le journal [Mission Labyrinthe](https://github.com/MZV2026/Site-Internet-Technologie-Vauban/blob/main/projet-jeu-video-4e/JOURNAL_PROJET_MISSION_LABYRINTHE.md).
 
@@ -20,7 +20,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
 9. Rubrique **Tutoriels** : remplacer le PDF du suiveur de ligne PID par le diaporama de l'enseignant (à recevoir), autres tutoriels à ajouter.
 10. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; mesurer sur les pièces l'entraxe de la mBot N20 (15 mm ± 1) et le socle de la W420 (≈ 50 × 24 mm) avant de percer.
-11. **Modèles 3D à imprimer** : imprimer et essayer les quatre supports moteur (dont celui des servomoteurs), la patte en T et les deux cales, puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
+11. **Modèles 3D à imprimer** : imprimer et essayer les quatre supports moteur (dont celui des servomoteurs), la patte en T, les deux cales et l'entretoise du driver moteur (mesurer avant la hauteur d'une fiche Grove branchée), puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
 12. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support imprimé pour servomoteur standard (FS5106R, MG946R) ; premier essai d'impression du train avant directeur ;
     - support réglable pour la barrette bleue 5 capteurs et la Maker Line (attend l'entraxe et le diamètre des trous ; fait pour la barrette 3 capteurs) ;
@@ -40,6 +40,13 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 18 décembre 2026 — Entretoise pour driver moteur sur shield Grove (Claude)
+
+- **Demande de l'enseignant** : empiler la commande de moteurs Grove I2C 108020103 sur le shield Grove de l'Arduino Uno, puis ajouter la pièce et son plan d'assemblage à la galerie 3D.
+- **Nouveau modèle** `stl/entretoise-driver-moteur-grove.stl` (et `.step` pour SolidWorks), script `modeles/sources/entretoise_driver.py` : cadre ouvert de 66,6 × 49,8 × 24,2 mm, 3 colonnes vissées sur le shield, 1 pied d'appui, 5 avant-trous pour le driver ; 8 vis M2 × 8 autotaraudeuses et 3 rondelles M2 ; ≈ 11 g de PETG.
+- **Documenté** : positions des trous d'après les fichiers Eagle de Seeed Studio. **Contrôlé par calcul** : maillage fermé, aucune collision avec les cartes. **Supposé** : fiche Grove branchée de 15 mm de haut au plus (18 mm libres), à mesurer. **Jamais imprimé.**
+- **Galerie 3D** : 12e fiche, nouvelle catégorie « Fixation des cartes » ; plan d'assemblage `modeles/assemblage-entretoise-driver.pdf` (2 pages : vue éclatée, montage, plan coté). `modeles.js?v=9`.
 
 ## 17 décembre 2026 — Réunion des deux dépôts (Claude)
 
