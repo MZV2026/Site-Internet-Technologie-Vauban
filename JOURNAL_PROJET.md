@@ -47,7 +47,7 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 - **Lien corrigé** : VAUBLOCKS pointait vers l'ancienne adresse (`Site-internet`) ; il mène maintenant à `https://mzv2026.github.io/Site-Internet-Technologie-Vauban/vaublocks/`.
 - **Remplacé** : `tutoriels/electronique-robotique/suiveur-de-ligne-pid.pdf` (12 pages, même nom de fichier ; seul le lien change).
 - **Ajouté** : `tutoriels/electronique-robotique/suiveur-de-ligne-pid-diaporama.pdf` (12 diapositives) et son lien dans `tutoriels/index.html`. Le PowerPoint n'est pas déposé : il contient les notes de l'enseignant.
-- **Interprétation à confirmer** : ces documents remplacent le diaporama que l'on attendait de l'enseignant ; la tâche est donc retirée de la liste.
+- **Confirmé par l'enseignant le 18 décembre** : ce diaporama est bien celui que l'on attendait de lui ; la tâche est retirée de la liste.
 - Réglages Vbase, Kp et Kd : valeurs de départ calculées, **jamais essayées sur un vrai robot**.
 
 ## 18 décembre 2026 — Actionneurs : animation interactive de l'alternateur (Claude) — mis en ligne le 18 décembre à la demande de l'enseignant
