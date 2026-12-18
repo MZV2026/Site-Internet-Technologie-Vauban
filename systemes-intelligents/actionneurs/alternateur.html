@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alternateur · VAUBAN Espace Technologie</title>
+<meta name="claude:search" content="Animation interactive du fonctionnement d'un alternateur pour la technologie au collège. Un aimant tourne au centre de bobines de cuivre fixes ; la tension induite est tracée en direct et une lampe s'allume. On règle la vitesse, le nombre de spires, le type de rotor et on passe en triphasé. Un bandeau suit en direct les phases d'attraction, de répulsion et de point mort entre l'aimant et la bobine. Explications par étapes, chaîne d'énergie et questions pour les élèves.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: atelier de techno, clair et concret, pour des élèves de collège
+   IDEA: une planche de banc d'essai : la machine au centre, l'oscilloscope et la lampe à côté
+   PICTURE: coupe d'alternateur animée (stator acier, bobines cuivre, rotor N rouge / S bleu)
+   COLOUR and TYPE: blanc + acier, cuivre dominant, rouge/bleu des pôles ; Barlow Semi Condensed + Barlow
+   LAYOUT: titre, banc d'essai (machine | oscillo + lampe), réglages, étapes, chaîne d'énergie, défis */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131517);--ink:light-dark(#16181b,#eef0f2);--soft:light-dark(#5a6068,#a9b0b8);--panel:light-dark(#eceef0,#1d2024);--line:light-dark(#d3d7db,#30353b);--steel:light-dark(#9aa3ab,#5d666f);--steel2:light-dark(#c9cfd4,#7d868f);--cu:light-dark(#c2621f,#e8894a);--n:#d7322b;--s:#2460c8;--field:light-dark(#7a3fbf,#c39bff);--pa:light-dark(#c2621f,#e8894a);--pb:light-dark(#1f8a5b,#4cc98d);--pc:light-dark(#2460c8,#6f9cff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:340px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sitebar{background:#f2ebe5;color:#4c4143;font:500 14px/1.4 "Fira Sans",Barlow,sans-serif;padding:10px max(5vw,16px)}
+.sitebar a{color:#005a82;text-decoration:none}.sitebar a:hover{text-decoration:underline}
+:root[data-theme=dark] .sitebar{background:#2a2526;color:#e9e1dc}:root[data-theme=dark] .sitebar a{color:#7cc4e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sitebar{background:#2a2526;color:#e9e1dc}:root:not([data-theme=light]) .sitebar a{color:#7cc4e6}}
+</style>
+<nav class="sitebar" aria-label="Fil d'Ariane"><a href="../../">VAUBAN · Espace Technologie</a> / <a href="../">Objets connectés</a> / <a href="./">Actionneurs</a> / Alternateur</nav>
+
+<style>
+.hero{padding-bottom:12px}.hero h1{font-size:clamp(32px,4.6vw,52px)}
+.hero p{max-width:68ch;color:var(--soft);margin:12px 0 0;font-size:17px}
+</style>
+<header class="band hero"><div class="wrap">
+<h1>Comment un alternateur transforme une rotation en électricité</h1>
+<p>Un aimant tourne au milieu de bobines de cuivre fixes. Le champ magnétique qui les traverse change sans arrêt : une tension apparaît à leurs bornes et la lampe s'allume. Fais varier les réglages et observe.</p>
+<p><strong>Lien avec les actionneurs :</strong> l'alternateur fait l'inverse d'un moteur électrique. Le moteur transforme l'énergie électrique en mouvement ; l'alternateur transforme le mouvement en énergie électrique. Ils sont construits avec les mêmes éléments : aimants et bobines de cuivre.</p>
+</div></header>
+
+<style>
+.lab{padding-top:16px}
+.bench{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.machine{background:var(--panel);border-radius:18px;height:clamp(340px,44vw,560px)}
+.side{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rd{background:var(--panel);border-radius:12px;padding:10px 14px}
+.rd span{display:block;font-size:13px;color:var(--soft)}
+.rd b{font:700 clamp(24px,3vw,32px)/1.1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}
+.rd.big{grid-column:1/-1;display:flex;align-items:center;gap:16px}
+.rd.big svg{width:72px;height:96px;flex:none}
+.scope{background:var(--panel);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
+.scope .fig{min-height:200px;flex:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 22px;margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:16px}
+.ctrl label{display:block;font-weight:600;font-size:15px}
+.ctrl output{font-weight:500;color:var(--cu);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--cu)}
+select,button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:100%;margin-top:4px}
+button{background:var(--cu);color:#fff;border:0;cursor:pointer}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--cu)}
+:focus-visible{outline:3px solid var(--field);outline-offset:2px}
+.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+@media(max-width:780px){.bench{grid-template-columns:minmax(0,1fr)}.machine{height:min(92vw,460px)}}
+</style>
+<section class="band lab"><div class="wrap">
+<div class="bench">
+  <div class="fig machine"><canvas id="alt" aria-label="Coupe animée d'un alternateur : rotor aimanté tournant entre des bobines de cuivre"></canvas></div>
+  <div class="side">
+    <div class="reads">
+      <div class="rd big">
+        <svg viewBox="0 0 80 110" aria-label="Lampe branchée sur la bobine">
+          <defs><radialGradient id="hg"><stop offset="0" stop-color="#ffd54a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/></radialGradient></defs>
+          <circle id="halo" cx="40" cy="38" r="40" fill="url(#hg)" opacity="0"/>
+          <path d="M40 6a29 29 0 0 0-17 52c4 3 6 7 6 11v6h22v-6c0-4 2-8 6-11A29 29 0 0 0 40 6z" fill="var(--bg)" stroke="var(--soft)" stroke-width="2"/>
+          <path id="bulb" d="M40 6a29 29 0 0 0-17 52c4 3 6 7 6 11v6h22v-6c0-4 2-8 6-11A29 29 0 0 0 40 6z" fill="#ffd54a" opacity="0"/>
+          <path d="M33 74V52l3-8 4 6 4-6 3 8v22" fill="none" stroke="var(--cu)" stroke-width="2"/>
+          <rect x="28" y="76" width="24" height="16" rx="3" fill="var(--steel)"/><path d="M28 81h24M28 87h24" stroke="var(--panel)" stroke-width="2"/>
+        </svg>
+        <div><span>Tension aux bornes de la bobine</span><b id="uNow">0,0 V</b></div>
+      </div>
+      <div class="rd"><span>Vitesse de rotation</span><b id="rSpeed">–</b></div>
+      <div class="rd"><span>Fréquence</span><b id="rFreq">–</b></div>
+      <div class="rd"><span>Tension maximale</span><b id="rUmax">–</b></div>
+      <div class="rd"><span>Tours de cuivre (spires)</span><b id="rTurns">–</b></div>
+    </div>
+    <div class="scope">
+      <div class="fig"><canvas id="graph" aria-label="Courbes de la tension produite et du champ magnétique dans la bobine"></canvas></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+.phw{margin-top:20px}
+.now{font-size:17px;margin:0 0 12px;padding:12px 16px;border-radius:12px;background:var(--panel);border-left:6px solid var(--cu);min-height:3.4em}
+.now b{font-family:"Barlow Semi Condensed",sans-serif;font-size:20px}
+.phs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ph{border:2px solid var(--line);border-radius:14px;padding:12px 14px;transition:border-color .2s,background .2s}
+.ph h3{font-size:19px;margin-bottom:2px}.ph .tag{font-weight:600;font-size:14px;margin-bottom:6px;display:block}
+.ph p{margin:0;font-size:15px;line-height:1.45}
+.ph.on{border-color:var(--cu);background:var(--panel)}
+.t-rep{color:var(--n)}.t-att{color:var(--s)}.t-nul{color:var(--soft)}.t-max{color:var(--cu)}
+@media(max-width:900px){.phs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.phs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="phw">
+  <p class="now" id="now" aria-live="polite"></p>
+  <div class="phs">
+    <div class="ph" data-k="app"><h3>Le pôle approche</h3><span class="tag t-rep">Répulsion</span><p>Le champ augmente dans la bobine. Le courant induit fait de la bobine un pôle <strong>de même nom</strong> que celui qui arrive : elle le repousse et freine son approche.</p></div>
+    <div class="ph" data-k="face"><h3>Face à face</h3><span class="tag t-nul">Point mort : tension nulle</span><p>Le champ est maximal mais <strong>ne varie plus</strong> un court instant : pas de tension, pas de courant, ni attraction ni répulsion.</p></div>
+    <div class="ph" data-k="dep"><h3>Le pôle s'éloigne</h3><span class="tag t-att">Attraction</span><p>Le champ diminue. Le courant change de sens : la bobine devient un pôle <strong>de nom contraire</strong>, elle attire l'aimant et le retient.</p></div>
+    <div class="ph" data-k="inv"><h3>Entre deux pôles</h3><span class="tag t-max">Tension maximale</span><p>Le champ s'inverse dans la bobine : il varie le plus vite. Le pôle qui part est attiré, celui qui arrive est repoussé.</p></div>
+  </div>
+  <p class="note">Ces phases concernent la bobine B1 (en haut). Sur la coupe, le bord de chaque bobine prend la couleur du pôle induit : rouge = N, bleu = S. Astuce : règle la vitesse sur 0,1 tr/s ou fige l'image pour lire chaque phase.</p>
+</div>
+
+<div class="ctrl">
+  <div><label for="speed">Vitesse : <output id="oSpeed"></output></label><input id="speed" type="range" min="0" max="2" step="0.05" value="0.5"></div>
+  <div><label for="turns">Nombre de spires : <output id="oTurns"></output></label><input id="turns" type="range" min="50" max="500" step="50" value="300"></div>
+  <div><label for="rotor">Rotor</label><select id="rotor"><option value="perm">Aimant permanent</option><option value="on">Électroaimant alimenté</option><option value="off">Électroaimant non alimenté</option></select></div>
+  <div><label class="chk"><input type="checkbox" id="lines" checked> Lignes de champ</label><label class="chk"><input type="checkbox" id="three"> 3 bobines (triphasé)</label></div>
+  <div><label for="play">Animation</label><button id="play" type="button">Figer l'image</button><button id="step" type="button" style="background:var(--panel);color:var(--ink);border:1px solid var(--line)">Avancer de 1/16 de tour</button></div>
+</div>
+<p class="note">Modèle simplifié (une paire de pôles, rotation ralentie pour être visible) : les valeurs de tension sont indicatives.</p>
+</div></section>
+
+<style>
+.steps h2,.chain h2{font-size:clamp(26px,3vw,36px);margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--panel);border-radius:16px;padding:18px}
+.card svg{width:56px;height:56px;display:block;margin-bottom:10px}
+.card h3{font-size:21px;margin-bottom:8px}.card p{margin:0}
+</style>
+<section class="band steps"><div class="wrap">
+<h2>Ce qui se passe, étape par étape</h2>
+<div class="cards">
+  <article class="card">
+    <svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="18" fill="none" stroke="var(--steel)" stroke-width="6"/><path d="M28 6a22 22 0 0 1 21 15" fill="none" stroke="var(--cu)" stroke-width="4"/><path d="M52 14l-3 9-8-5z" fill="var(--cu)"/><circle cx="28" cy="28" r="5" fill="var(--ink)"/></svg>
+    <h3>La rotation apporte l'énergie</h3>
+    <p>Le rotor est entraîné par une source extérieure : pédalier, turbine d'une centrale, pales d'éolienne, moteur de voiture. C'est l'<strong>énergie mécanique</strong> d'entrée.</p>
+  </article>
+  <article class="card">
+    <svg viewBox="0 0 56 56"><rect x="6" y="20" width="22" height="16" rx="3" fill="var(--s)"/><rect x="28" y="20" width="22" height="16" rx="3" fill="var(--n)"/><text x="17" y="33" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">S</text><text x="39" y="33" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">N</text><path d="M44 18C44 4 12 4 12 18M44 38c0 14-32 14-32 0" fill="none" stroke="var(--field)" stroke-width="2" stroke-dasharray="4 3"/></svg>
+    <h3>L'aimant crée un champ qui tourne</h3>
+    <p>Le rotor porte un <strong>aimant</strong> (ou un électroaimant alimenté par un petit courant). En tournant, ses pôles N et S passent l'un après l'autre devant chaque bobine.</p>
+  </article>
+  <article class="card">
+    <svg viewBox="0 0 56 56"><rect x="22" y="4" width="12" height="48" fill="var(--steel)"/><g stroke="var(--cu)" stroke-width="4" stroke-linecap="round"><path d="M16 14h24M16 21h24M16 28h24M16 35h24M16 42h24"/></g></svg>
+    <h3>Le cuivre « capte » la variation</h3>
+    <p>Les bobines du stator sont fixes, faites de <strong>fil de cuivre</strong> enroulé (très bon conducteur). Quand le champ qui les traverse varie, une tension apparaît : c'est l'<strong>induction électromagnétique</strong>. Pas de variation, pas de tension.</p>
+  </article>
+  <article class="card">
+    <svg viewBox="0 0 56 56"><path d="M4 28h48" stroke="var(--line)" stroke-width="2"/><path d="M4 28c6-26 12-26 18 0s12 26 18 0 8-18 12-14" fill="none" stroke="var(--cu)" stroke-width="3"/></svg>
+    <h3>Il en sort une tension alternative</h3>
+    <p>Le pôle N puis le pôle S passent devant la bobine : la tension change de sens à chaque demi-tour. C'est du <strong>courant alternatif</strong>. Plus on tourne vite, plus la tension et la fréquence augmentent.</p>
+  </article>
+</div>
+</div></section>
+
+<style>
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.3fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-bottom:12px}
+.box{border-radius:14px;padding:14px 16px;text-align:center;font-weight:600}
+.box small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.e1{background:var(--panel)}.e2{background:var(--cu);color:#fff}.e2 small{color:#fff;opacity:.85}.e3{background:var(--panel)}
+.arr{font:700 28px "Barlow Semi Condensed",sans-serif;color:var(--cu)}
+.loss{text-align:center;color:var(--soft);font-size:15px;margin:0 0 28px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.two h3{font-size:22px;margin-bottom:10px}
+.two ul,.two ol{margin:0;padding-left:1.2em}.two li{margin-bottom:8px}
+@media(max-width:600px){.flow{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg);justify-self:center}}
+</style>
+<section class="band chain"><div class="wrap">
+<h2>La chaîne d'énergie de l'alternateur</h2>
+<div class="flow">
+  <div class="box e1">Énergie mécanique<small>rotation de l'arbre</small></div>
+  <div class="arr" aria-hidden="true">→</div>
+  <div class="box e2">Alternateur<small>convertit : aimant (rotor) + bobines de cuivre (stator)</small></div>
+  <div class="arr" aria-hidden="true">→</div>
+  <div class="box e3">Énergie électrique<small>tension alternative</small></div>
+</div>
+<p class="loss">Une partie de l'énergie est perdue sous forme de chaleur (frottements, échauffement du cuivre).</p>
+<div class="two">
+  <div>
+    <h3>À retenir</h3>
+    <ul>
+      <li><strong>Rotor</strong> : partie qui tourne, porte l'aimant. <strong>Stator</strong> : partie fixe, porte les bobines.</li>
+      <li>La tension est maximale quand le champ dans la bobine <em>change le plus vite</em>, pas quand il est le plus fort (compare les deux courbes).</li>
+      <li>La bobine <strong>repousse</strong> le pôle qui arrive et <strong>attire</strong> celui qui part : elle s'oppose toujours au mouvement. C'est pour cela qu'on force davantage sur les pédales quand la dynamo allume la lampe.</li>
+      <li>Une centrale tourne à 3 000 tr/min avec une paire de pôles : on obtient les <strong>50 Hz</strong> du réseau.</li>
+      <li>On trouve des alternateurs dans les centrales, les barrages, les éoliennes, les voitures et la dynamo de vélo.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Défis pour les élèves</h3>
+    <ol>
+      <li>Mets la vitesse à 0. La lampe s'allume-t-elle ? Explique pourquoi.</li>
+      <li>Double la vitesse. Que deviennent la tension maximale et la fréquence ?</li>
+      <li>Choisis « électroaimant non alimenté ». Quel est le rôle de l'aimant ?</li>
+      <li>Passe de 100 à 400 spires. Quel est l'effet du nombre de tours de cuivre ?</li>
+      <li>Avance de 1/16 de tour en 1/16 de tour. Pour chaque position, note si la bobine B1 repousse, attire ou ne fait rien, et la valeur de la tension.</li>
+      <li>Active les 3 bobines. Que remarques-tu sur les trois courbes ?</li>
+    </ol>
+  </div>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('alt'),gv=$('graph');
+const st={speed:.5,turns:300,rotor:'perm',three:false,lines:true,run:true,theta:-Math.PI/2+.3,t:0,dot:[0,0,0]};
+const K=.0021,VMAX=14,WIN=4;
+let hist=[],last=performance.now();
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fr=(v,d=1)=>v.toFixed(d).replace('.',',');
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,r.width,r.height]}
+const phases=()=>{const b=-Math.PI/2,P=[{a:b,c:'--pa',n:'A'}];if(st.three)P.push({a:b+2*Math.PI/3,c:'--pb',n:'B'},{a:b+4*Math.PI/3,c:'--pc',n:'C'});return P};
+
+function drawAlt(e,B){
+  const[x,W,H]=fit(cv);x.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2,R=Math.min(W,H)*.42,ri=R*.8,rt=R*.43,tw=R*.2;
+  const steel=css('--steel'),steel2=css('--steel2'),cu=css('--cu'),ink=css('--ink');
+  x.save();x.translate(cx,cy);
+  // stator
+  const g=x.createRadialGradient(0,0,ri,0,0,R);g.addColorStop(0,steel2);g.addColorStop(1,steel);
+  x.beginPath();x.arc(0,0,R,0,Math.PI*2);x.arc(0,0,ri,0,Math.PI*2,true);x.fillStyle=g;x.fill();
+  x.lineWidth=1.5;x.strokeStyle=css('--line');x.stroke();
+  // coils
+  const P=phases(),maxE=Math.max(.001,2*Math.PI*2*500*K);
+  P.forEach((p,i)=>{
+    const col=css(p.c),k=Math.min(1,Math.abs(e[i])/12);
+    [p.a,p.a+Math.PI].forEach((ang,side)=>{
+      x.save();x.rotate(ang);
+      x.fillStyle=steel;x.fillRect(rt,-tw/2,ri-rt+2,tw);
+      x.beginPath();x.arc(0,0,rt,-.38,.38);x.arc(0,0,rt+R*.07,.38,-.38,true);x.closePath();x.fillStyle=steel2;x.fill();
+      // induced pole on the coil face
+      if(k>.02){const ce=Math.cos(st.theta-ang),se=Math.sin(st.theta-ang),near=ce>0?'N':'S',appr=-ce*se>0,f=appr?near:(near==='N'?'S':'N');
+        x.globalAlpha=Math.min(1,.25+k);x.fillStyle=css(f==='N'?'--n':'--s');x.fill();x.globalAlpha=1;
+        if(R>120){x.save();x.translate(rt+R*.035,0);x.rotate(-ang);x.fillStyle='#fff';x.font='700 '+Math.round(R*.06)+'px Barlow,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(f,0,1);x.restore()}}
+      const n=7,x0=rt+R*.1,x1=ri-R*.05,gap=(x1-x0)/(n-1),hh=tw/2+R*.05;
+      x.shadowColor='#ffb347';x.shadowBlur=22*k;x.strokeStyle=cu;x.lineWidth=gap*.78;x.lineCap='round';
+      for(let j=0;j<n;j++){const xx=x0+j*gap;x.beginPath();x.moveTo(xx,-hh);x.lineTo(xx,hh);x.stroke()}
+      x.shadowBlur=0;
+      // moving charges
+      if(k>.02){x.fillStyle='rgba(255,240,180,'+(.35+.65*k)+')';const L=2*hh,sg=side?-1:1;
+        for(let j=0;j<n;j++){const off=((st.dot[i]*sg*40+j*9)%L+L)%L;x.beginPath();x.arc(x0+j*gap,-hh+off,Math.max(1.5,gap*.16),0,7);x.fill()}}
+      // phase tag
+      x.translate((ri+R)/2,0);x.rotate(-ang);x.fillStyle=col;x.beginPath();x.arc(0,0,R*.075,0,7);x.fill();
+      x.fillStyle='#fff';x.font='700 '+Math.round(R*.085)+'px Barlow,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(st.three?p.n:(side?'B2':'B1'),0,1);
+      x.restore();
+    });
+  });
+  // rotor
+  x.save();x.rotate(st.theta);
+  const L=rt-R*.05,h=R*.24,fieldC=css('--field');
+  if(st.lines&&B){x.setLineDash([6,6]);x.lineDashOffset=-st.t*40*(st.speed>0?1:0)-st.t*8;x.strokeStyle=fieldC;x.lineWidth=1.6;x.globalAlpha=.85;
+    [.32,.55,.78,1].forEach(f=>{const b=h/2+f*(ri*.97-h/2);x.beginPath();x.ellipse(0,0,L,b,0,0,-Math.PI,true);x.stroke();x.beginPath();x.ellipse(0,0,L,b,0,0,Math.PI,false);x.stroke()});
+    x.setLineDash([]);x.globalAlpha=1}
+  const r=h*.25;
+  if(st.rotor==='perm'){
+    x.fillStyle=css('--s');x.beginPath();x.roundRect(-L,-h/2,L,h,[r,0,0,r]);x.fill();
+    x.fillStyle=css('--n');x.beginPath();x.roundRect(0,-h/2,L,h,[0,r,r,0]);x.fill();
+  }else{
+    x.fillStyle=steel2;x.beginPath();x.roundRect(-L,-h/2,2*L,h,r);x.fill();
+    if(B){x.fillStyle=css('--n');x.globalAlpha=.85;x.fillRect(L*.7,-h/2,L*.3,h);x.fillStyle=css('--s');x.fillRect(-L,-h/2,L*.3,h);x.globalAlpha=1}
+    x.strokeStyle=cu;x.lineWidth=L*.07;x.lineCap='round';for(let j=-4;j<=4;j++){const xx=j*L*.075;x.beginPath();x.moveTo(xx,-h/2-3);x.lineTo(xx,h/2+3);x.stroke()}
+  }
+  const sh=x.createLinearGradient(0,-h/2,0,h/2);sh.addColorStop(0,'rgba(255,255,255,.35)');sh.addColorStop(.5,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,0,.18)');
+  x.fillStyle=sh;x.beginPath();x.roundRect(-L,-h/2,2*L,h,r);x.fill();
+  if(B){x.fillStyle='#fff';x.font='700 '+Math.round(h*.55)+'px "Barlow Semi Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';
+    [[L*.8,'N'],[-L*.8,'S']].forEach(([px,t])=>{x.save();x.translate(px,0);x.rotate(-st.theta);x.fillText(t,0,1);x.restore()})}
+  x.fillStyle=ink;x.beginPath();x.arc(0,0,h*.2,0,7);x.fill();
+  x.restore();
+  // rotation arrow
+  const ra=R*1.09;x.strokeStyle=cu;x.lineWidth=3;x.beginPath();x.arc(0,0,ra,-2.75,-2.05);x.stroke();
+  const ea=-2.05;x.save();x.rotate(ea);x.translate(ra,0);x.fillStyle=cu;x.beginPath();x.moveTo(-7,-2);x.lineTo(7,-2);x.lineTo(0,10);x.closePath();x.fill();x.restore();
+  x.fillStyle=css('--soft');x.font='600 13px Barlow,sans-serif';x.textAlign='left';x.textBaseline='alphabetic';
+  x.fillText('Stator (fixe)',-W/2+12,-H/2+22);x.fillText('Rotor : '+(st.rotor==='perm'?'aimant':'électroaimant'),-W/2+12,-H/2+40);
+  x.restore();
+}
+
+function drawGraph(){
+  const[x,W,H]=fit(gv);x.clearRect(0,0,W,H);
+  const pl=W<380?34:44,pr=8,pt=8,pb=8,gw=W-pl-pr,gh=H-pt-pb,y0=pt+gh/2,sy=gh/2/VMAX;
+  x.strokeStyle=css('--line');x.lineWidth=1;
+  [-12,-6,0,6,12].forEach(v=>{const y=y0-v*sy;x.beginPath();x.moveTo(pl,y);x.lineTo(W-pr,y);x.stroke()});
+  x.fillStyle=css('--soft');x.font='12px Barlow,sans-serif';x.textAlign='right';x.textBaseline='middle';
+  [-12,0,12].forEach(v=>x.fillText((v>0?'+':v<0?'−':'')+Math.abs(v)+' V',pl-5,y0-v*sy));
+  if(!hist.length)return;
+  const t1=hist[hist.length-1].t,X=t=>pl+gw*(1-(t1-t)/WIN);
+  x.setLineDash([5,5]);x.strokeStyle=css('--field');x.lineWidth=2;x.beginPath();
+  hist.forEach((p,i)=>{const y=y0-p.fl*gh*.42;i?x.lineTo(X(p.t),y):x.moveTo(X(p.t),y)});x.stroke();x.setLineDash([]);
+  phases().forEach((p,k)=>{x.strokeStyle=css(p.c);x.lineWidth=2.6;x.beginPath();
+    hist.forEach((q,i)=>{const v=q.e[k]??0,y=y0-Math.max(-VMAX,Math.min(VMAX,v))*sy;i?x.lineTo(X(q.t),y):x.moveTo(X(q.t),y)});x.stroke()});
+}
+
+function legend(){
+  const L=phases().map(p=>`<span><i style="background:var(${p.c})"></i>Tension ${st.three?'bobine '+p.n:'(V)'}</span>`).join('');
+  $('legend').innerHTML=L+'<span><i style="background:repeating-linear-gradient(90deg,var(--field) 0 5px,transparent 5px 9px)"></i>Champ dans la bobine A (relatif)</span>';
+}
+
+function ui(e,B){
+  const w=2*Math.PI*st.speed,um=B*w*st.turns*K;
+  $('rSpeed').textContent=fr(st.speed,2)+' tr/s';$('rFreq').textContent=fr(st.speed,2)+' Hz';
+  $('rUmax').textContent=fr(um)+' V';$('rTurns').textContent=st.turns;
+  $('uNow').textContent=(e[0]<-.05?'−':'')+fr(Math.abs(e[0]))+' V';
+  const k=Math.min(1,Math.abs(e[0])/12);$('bulb').setAttribute('opacity',(k*.9).toFixed(3));$('halo').setAttribute('opacity',(k*k).toFixed(3));
+}
+
+let lastK='';
+function phaseInfo(B,w){
+  const rel=st.theta+Math.PI/2,c=Math.cos(rel),s=Math.sin(rel),P=c>0?'N':'S',O=P==='N'?'S':'N';
+  if(!B||w===0)return['','<b>Aucune variation du champ</b> : pas de tension, pas de courant dans la bobine B1, ni attraction ni répulsion.'];
+  if(Math.abs(c)>.94)return['face',`<b>Point mort</b> : le pôle ${P} est en face de la bobine B1. Champ maximal mais constant → tension nulle.`];
+  if(Math.abs(c)<.22){const arr=s>0?'S':'N',dep=arr==='N'?'S':'N';return['inv',`<b>Tension maximale</b> : le champ s'inverse dans B1. Le pôle ${dep} s'éloigne (attiré), le pôle ${arr} arrive (repoussé).`]}
+  return -c*s>0?['app',`<b class="t-rep">Répulsion</b> : le pôle ${P} s'approche de B1. La bobine devient un pôle ${P} et le repousse.`]
+               :['dep',`<b class="t-att">Attraction</b> : le pôle ${P} s'éloigne de B1. La bobine devient un pôle ${O} et le retient.`];
+}
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(st.run){st.theta+=2*Math.PI*st.speed*dt;st.t+=dt}
+  const w=2*Math.PI*st.speed,B=st.rotor==='off'?0:1,P=phases();
+  const[pk,ptxt]=phaseInfo(B,w);
+  if(pk+ptxt!==lastK){lastK=pk+ptxt;$('now').innerHTML=ptxt;document.querySelectorAll('.ph').forEach(el=>el.classList.toggle('on',el.dataset.k===pk))}
+  const e=P.map(p=>B*w*Math.sin(st.theta-p.a)*st.turns*K),fl=B*Math.cos(st.theta-P[0].a);
+  if(st.run){hist.push({t:st.t,e,fl});while(hist.length&&st.t-hist[0].t>WIN)hist.shift()}
+  e.forEach((v,i)=>st.dot[i]+=v*dt*.4);
+  drawAlt(e,B);drawGraph();ui(e,B);
+  requestAnimationFrame(frame);
+}
+
+function sync(){
+  st.speed=+$('speed').value;st.turns=+$('turns').value;st.rotor=$('rotor').value;st.lines=$('lines').checked;
+  const t3=$('three').checked;if(t3!==st.three){st.three=t3;hist=[]}
+  $('oSpeed').textContent=fr(st.speed,2)+' tr/s ('+Math.round(st.speed*60)+' tr/min)';$('oTurns').textContent=st.turns;legend();
+}
+['speed','turns','rotor','lines','three'].forEach(id=>$(id).addEventListener('input',sync));
+$('play').addEventListener('click',()=>{st.run=!st.run;$('play').textContent=st.run?"Figer l'image":'Reprendre'});
+$('step').addEventListener('click',()=>{st.run=false;$('play').textContent='Reprendre';st.theta+=Math.PI/8;const B=st.rotor==='off'?0:1,w=2*Math.PI*st.speed,P=phases();st.t+=1/(16*Math.max(st.speed,.05));hist.push({t:st.t,e:P.map(p=>B*w*Math.sin(st.theta-p.a)*st.turns*K),fl:B*Math.cos(st.theta-P[0].a)});while(hist.length&&st.t-hist[0].t>WIN)hist.shift()});
+sync();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -41,6 +41,13 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 18 décembre 2026 — Actionneurs : animation interactive de l'alternateur (Claude) — mis en ligne le 18 décembre à la demande de l'enseignant
+
+- **Demande de l'enseignant** : ajouter dans la rubrique Actionneurs l'animation de l'alternateur réalisée le 8 décembre (création du champ par rotation, rôle des aimants et du cuivre, production d'électricité, phases d'attraction et de répulsion).
+- **Nouveau fichier** `systemes-intelligents/actionneurs/alternateur.html` : page autonome (coupe animée rotor/stator, oscilloscope tension + champ, lampe, réglages vitesse / spires / type de rotor / triphasé, figer l'image et avancer de 1/16 de tour, bandeau des 4 phases, étapes, chaîne d'énergie, défis élèves). Ajouts pour le site : fil d'Ariane aux couleurs VAUBAN et paragraphe « Lien avec les actionneurs » (l'alternateur fait l'inverse d'un moteur).
+- **Modifié** `systemes-intelligents/actionneurs/index.html` : carte « Animation interactive : l'alternateur » sous les panneaux existants, avec lien vers la page.
+- Testé : script sans erreur de syntaxe (node --check). Modèle simplifié (une paire de pôles, rotation ralentie, tensions indicatives), indiqué sur la page.
+
 ## 18 décembre 2026 — Maquette Designer : modifier un châssis, enregistrer son projet, fiche de conception (Claude) — mis en ligne le 18 décembre avec l'accord de l'enseignant
 
 - **Demandes de l'enseignant** : modifier un châssis existant (par exemple arrondir l'avant d'un gabarit) ; enregistrer toute la conception sur l'ordinateur pour la reprendre à la séance suivante sans identification ; imprimer une fiche d'une page avec titre, les 3 vues nommées, l'inventaire des pièces et, au choix, un mode d'emploi d'assemblage.
