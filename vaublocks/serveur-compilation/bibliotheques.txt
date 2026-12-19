@@ -1,0 +1,6 @@
+# Bibliothèques Arduino installées sur le serveur (une par ligne, noms du gestionnaire de bibliothèques).
+# Les ajouter ici quand VAUBLOCKS génère du code qui en a besoin, puis reconstruire l'image.
+Servo
+Grove Ultrasonic Ranger
+Grove 4-Digit Display
+Grove - Motor Driver TB6612FNG

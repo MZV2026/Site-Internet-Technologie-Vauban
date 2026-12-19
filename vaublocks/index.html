@@ -11,6 +11,7 @@
 <script src="grove-modules.js?v=20261216e"></script>
 <script src="vaublocks-scene.js?v=20261215a"></script>
 <script src="vaublocks-pont.js?v=20261215a"></script>
+<script src="vaublocks-televerser.js?v=20261219a"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
 /* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
@@ -90,6 +91,13 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 #status.vb-flash{animation:vbFlash 1.2s ease}@keyframes vbFlash{0%{background:#fff3c4;color:#5a4300}100%{background:transparent}}
 #status{border-radius:8px;padding:3px 8px}
 @media (prefers-reduced-motion:reduce){button,.vb-ripple,#status.vb-flash{animation:none!important;transition:none!important}}
+
+/* téléversement */
+.uploadbar{padding:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}.uploadbar #upload{align-self:flex-start;font-size:15px;padding:11px 16px}
+.upbar{height:8px;border-radius:4px;background:#eee6dd;overflow:hidden}#upFill{height:100%;width:0;background:#008e96;transition:width .25s}.uploadbar.ok #upFill{background:#2e9e4f}.uploadbar.err #upFill{background:#c62828}
+#upMsg{margin:0;font-size:12.5px;color:var(--muted)}.uploadbar.ok #upMsg{color:#1d6b35;font-weight:600}.uploadbar.err #upMsg{color:#b71c1c;font-weight:600}
+#upErr{margin:0;max-height:160px;overflow:auto;background:#fdecea;color:#7f1d1d;border-radius:8px;padding:8px;font:11px/1.4 Consolas,monospace;white-space:pre-wrap}
+.prof-lab{display:flex;flex-direction:column;gap:4px;font-size:12px;margin:6px 0}.prof-lab input{padding:6px 8px;border:1px solid #d8d1ca;border-radius:6px;font-size:12.5px}.prof-chk{display:flex;gap:6px;align-items:center;font-size:12px;margin:4px 0}
 @media(max-width:900px){.layout,body.mode-scene .layout{grid-template-columns:1fr}#blocklyDiv{height:540px}.status{margin-left:0}}
 </style>
 </head>
@@ -135,19 +143,20 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 <div class="side">
 <section class="panel only-scene" id="scenePanel"><h2><b class="num" aria-hidden="true">3</b>Scène<button type="button" id="scFull" class="sc-fullbtn" title="Scène en grand écran" aria-label="Scène en grand écran" aria-pressed="false">⛶</button></h2><div class="stage-bar"><button class="primary" id="scFlag" disabled title="Démarrer les scripts « quand 🚩 est cliqué »">🚩 Drapeau vert</button><button id="scStop" disabled title="Tout arrêter">⏹ Stop</button><span class="sc-xy" id="scXY">480 × 360</span><span class="sc-io"><button id="scOpen" title="Ouvrir un projet de scène (.vaub) ou un projet Scratch (.sb3)">📂 Ouvrir</button><button id="scSave" title="Enregistrer le projet de scène (.vaub)">💾 Enregistrer</button></span></div><div class="stage" id="stage"><p class="stage-empty">Chargement de la scène…</p></div><div id="scPupitre" class="pupitre"></div></section>
 <section class="panel only-scene" id="spritesPanel"><h2><b class="num" aria-hidden="true">1</b>Lutins, arrière-plans et sons</h2><div id="spritesBody"></div></section>
-<section class="panel only-carte" id="codePanel"><h2><b class="num" aria-hidden="true">3</b>Code à téléverser sur la carte</h2><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button class="primary" id="generate">Générer le code</button><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div><div class="modebar"><strong>Mode d'exécution :</strong><button disabled title="Fonctionnalité en cours de développement">LIVE — direct USB (à développer)</button><button disabled title="Fonctionnalité en cours de développement">UPLOAD — téléverser (à développer)</button><span class="hint">Les deux modes sont prévus ; aucun n'est encore opérationnel.</span></div></section>
+<section class="panel only-carte" id="codePanel"><h2><b class="num" aria-hidden="true">3</b>Code à téléverser sur la carte</h2><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button class="primary" id="generate">Générer le code</button><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div><div class="uploadbar"><button type="button" class="primary" id="upload" title="Compiler le programme et l’envoyer sur la carte branchée en USB (Chrome ou Edge)">⬆ Téléverser sur la carte</button><div class="upbar" aria-hidden="true"><div id="upFill"></div></div><p id="upMsg" aria-live="polite">Branche la carte en USB puis clique sur « Téléverser ».</p><pre id="upErr" hidden></pre></div></section>
 <section class="panel" id="aide"><h2>💡 À savoir</h2><div class="tips">
 <div class="tip only-scene t-capt"><span class="tip-ico" aria-hidden="true">🕹️</span><div><b>Piloter un lutin avec la carte</b><ol class="tip-steps"><li>Coche <kbd>🔌 Avec la carte</kbd> (Maquette, par exemple la manette joystick, ou Libre), puis branche les modules sur le schéma.</li><li>Les blocs <strong>Capteurs Grove</strong> (bleus) apparaissent : « position X de Joystick », « Bouton est appuyé »…</li><li>Sans carte, essaie avec le <strong>pupitre virtuel</strong> sous la scène. Avec la carte : <kbd>🔌 Connecter la carte</kbd> (Chrome ou Edge).</li></ol><p class="tip-small">Avant la première connexion, téléverser une fois sur la carte le <a href="pont/vaublocks_pont.ino" download>programme pont VAUBLOCKS</a> avec l’IDE Arduino (aucune bibliothèque à installer).</p></div></div>
 <div class="tip only-scene t-steps"><span class="tip-ico" aria-hidden="true">🎭</span><div><b>Mode Scène</b><p>Comme dans Scratch : chaque lutin a ses propres scripts. Clique sur un lutin (sous la scène) pour voir et modifier les siens.</p><ol class="tip-steps"><li>Commence un script par un bloc <strong>Événements</strong> (par exemple « quand 🚩 est cliqué »).</li><li>Clique sur <kbd>🚩 Drapeau vert</kbd> pour tout lancer, sur <kbd>⏹ Stop</kbd> pour tout arrêter.</li><li>Un clic sur un groupe de blocs le lance tout seul.</li></ol><p class="tip-small">Sur la scène, x va de -240 à 240 et y de -180 à 180 (centre : 0, 0). Pense à <kbd>💾 Enregistrer</kbd> ton projet.</p></div></div>
 <div class="tip only-carte t-steps"><span class="tip-ico" aria-hidden="true">🏁</span><div><b>Exemple : robot suiveur de ligne</b><p>Montage et programme complets avec un correcteur PD : barrette 5 capteurs, contrôleur de 2 moteurs et bouton de départ.</p><button type="button" id="exPID">Ouvrir l'exemple</button><p class="tip-small">Règle ensuite <strong>Vbase</strong>, <strong>Kp</strong> et <strong>Kd</strong> sur la piste.</p></div></div>
 <div class="tip only-carte t-steps"><span class="tip-ico" aria-hidden="true">🏎️</span><div><b>Exemple : train avant directeur</b><p>Le joystick braque les deux roues avant, comme sur une voiture radiocommandée.</p><button type="button" id="exDir">Ouvrir l'exemple</button><p class="tip-small"><a href="../maquette-designer/modeles/#train-avant-df9gms">Pièces à imprimer et notice</a>. Les servomoteurs standards (MG946R, FS5106R) demandent leur propre alimentation de 5 à 6 V, avec la masse reliée à la carte.</p></div></div>
-<div class="tip only-carte t-steps"><span class="tip-ico" aria-hidden="true">🚀</span><div><b>Tester mon programme</b><ol class="tip-steps"><li>Clique sur <kbd>Générer le code</kbd>.</li><li><kbd>Copier</kbd> ou <kbd>Télécharger .ino</kbd>.</li><li>Ouvre le logiciel <strong>Arduino IDE</strong>, colle le code et téléverse-le sur la carte.</li></ol></div></div>
+<div class="tip only-carte t-steps"><span class="tip-ico" aria-hidden="true">🚀</span><div><b>Tester mon programme</b><ol class="tip-steps"><li>Branche la carte en USB.</li><li>Clique sur <kbd>⬆ Téléverser sur la carte</kbd> (Chrome ou Edge). La première fois, choisis le port de la carte dans la fenêtre qui s'ouvre.</li><li>Attends « ✓ Programme téléversé » : la carte exécute ton programme.</li></ol><p class="tip-small">Si le téléversement n'est pas disponible : <kbd>Télécharger .ino</kbd>, puis ouvre le fichier avec <strong>Arduino IDE</strong> et téléverse-le.</p></div></div>
 <div class="tip only-carte t-capt"><span class="tip-ico" aria-hidden="true">📏</span><div><b>Des nombres de 0 à 1023</b><p>Le capteur de luminosité et le potentiomètre donnent un nombre entre <strong>0</strong> et <strong>1023</strong>. Ce ne sont ni des lux, ni des degrés : à toi de mesurer pour savoir ce que « sombre » veut dire !</p></div></div>
 <div class="tip only-carte t-capt"><span class="tip-ico" aria-hidden="true">🌡️</span><div><b>La température en °C</b><p>Le capteur de température donne directement des degrés Celsius (formule du fabricant).</p></div></div>
 <div class="tip only-carte t-ctl"><span class="tip-ico" aria-hidden="true">🎚️</span><div><b>C'est toi qui règles</b><p>Les seuils (exemple : « si luminosité &lt; 300 ») sont des nombres que tu choisis dans les blocs. Essaie, observe, ajuste.</p></div></div>
 <div class="tip only-carte t-log"><span class="tip-ico" aria-hidden="true">📚</span><div><b>Bibliothèques à installer</b><p>Certains modules ont besoin d'une bibliothèque dans Arduino IDE (menu <em>Outils › Gérer les bibliothèques</em>) :</p><ul class="tip-libs"><li>Télémètre à ultrasons : <span>Grove Ultrasonic Ranger</span></li><li>Afficheur 4 digits : <span>Grove 4-Digit Display</span></li><li>Contrôleur de moteurs : <span>Grove Motor Driver TB6612FNG</span></li></ul><p class="tip-small">Le code te le rappelle en haut, dans un commentaire.</p></div></div>
-<div class="tip only-carte t-soon"><span class="tip-ico" aria-hidden="true">🚧</span><div><b>Bientôt</b><p>Envoyer le programme sur la carte directement depuis VAUBLOCKS (modes <strong>LIVE</strong> et <strong>UPLOAD</strong>). Pour l'instant, on passe par Arduino IDE.</p></div></div>
-<details class="tip-prof only-carte"><summary>Pour le professeur</summary><p>Le code est généré localement dans le navigateur. Le mode LIVE nécessitera un firmware de communication préinstallé sur la carte ; le mode UPLOAD, une compilation et un téléversement depuis la page.</p></details>
+<div class="tip only-carte t-soon"><span class="tip-ico" aria-hidden="true">🚧</span><div><b>Bientôt</b><p>Mode <strong>LIVE</strong> : voir les capteurs bouger en direct pendant que le programme tourne. Déjà possible dans le mode Scène « avec la carte ».</p></div></div>
+<details class="tip-prof only-carte"><summary>Pour le professeur</summary><p>Le code est généré dans le navigateur. Le bouton « Téléverser » l'envoie au <strong>serveur de compilation VAUBLOCKS</strong> (arduino-cli), puis transmet le programme compilé à la carte par USB (Web Serial). Installation du serveur : <a href="serveur-compilation/LISEZMOI.md">note pour le service informatique</a>.</p>
+<label class="prof-lab">Adresse du serveur de compilation<input type="url" id="srvUrl" placeholder="https://compilation.mon-etablissement.lu"></label><label class="prof-chk"><input type="checkbox" id="nanoOld"> Arduino Nano à ancien chargeur (« Old Bootloader »)</label><p><button type="button" id="srvTest">Tester le serveur</button> <span id="srvEtat"></span></p><p class="tip-small">Réglage gardé sur ce poste. Pour tous les postes : constante <code>VB_SERVEUR</code> dans <code>vaublocks/index.html</code>.</p></details>
 </div></section>
 </div></div>
 </main>
@@ -807,6 +816,28 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   b._vbT=setTimeout(()=>{b.classList.remove('vb-done');b.innerHTML=b.dataset.label;},1400);},60);});
 const st=$('status');if(st&&window.MutationObserver)new MutationObserver(()=>{st.classList.remove('vb-flash');void st.offsetWidth;st.classList.add('vb-flash');}).observe(st,{childList:true,characterData:true,subtree:true});
 })();
+
+// --- téléversement transparent : serveur de compilation VAUBLOCKS puis envoi par USB (vaublocks-televerser.js) ---
+// Adresse du serveur pour tous les postes : la renseigner ici une fois installé (voir serveur-compilation/LISEZMOI.md).
+const VB_SERVEUR='';
+const lsGet=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}},lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+const serveurCompil=()=>lsGet('vb-serveur')||VB_SERVEUR;
+function upEtat(txt,frac,cls){const bar=document.querySelector('.uploadbar');if(!bar)return;$('upMsg').textContent=txt;if(frac!==undefined)$('upFill').style.width=Math.round(frac*100)+'%';bar.classList.toggle('ok',cls==='ok');bar.classList.toggle('err',cls==='err');}
+let upEnCours=false;
+$('upload').onclick=async()=>{if(upEnCours)return;$('upErr').hidden=true;
+ const srv=serveurCompil();if(!srv){upEtat('Le serveur de compilation n’est pas encore installé : utilise « Télécharger .ino » puis Arduino IDE (voir l’aide).',0,'err');return;}
+ if(!window.VBTeleverser){upEtat('Module de téléversement non chargé : recharge la page.',0,'err');return;}
+ const code=generate(true),carte=board==='nano'?($('nanoOld').checked?'nano_old':'nano'):'uno';upEnCours=true;$('upload').disabled=true;
+ try{const r=await VBTeleverser.televerser({serveur:srv,code,carte,etapes:(t,f)=>upEtat(t,f,f>=1?'ok':'')});
+  $('status').textContent='Programme téléversé sur la carte ('+r.octets+' octets'+(r.max?' sur '+r.max:'')+').';}
+ catch(e){if(e&&e.name==='NotFoundError'){upEtat('Aucun port choisi : clique de nouveau sur « Téléverser » et choisis la carte.',0,'err');}
+  else if(e&&e.compilation){upEtat('Le programme contient une erreur : il n’a pas été envoyé. Détail ci-dessous.',0,'err');$('upErr').textContent=e.message;$('upErr').hidden=false;}
+  else upEtat('Téléversement impossible : '+(e&&e.message||e),0,'err');}
+ finally{upEnCours=false;$('upload').disabled=false;}};
+$('srvUrl').value=lsGet('vb-serveur');$('srvUrl').addEventListener('change',e=>{lsSet('vb-serveur',e.target.value.trim());});
+$('nanoOld').checked=lsGet('vb-nano-old')==='1';$('nanoOld').addEventListener('change',e=>lsSet('vb-nano-old',e.target.checked?'1':''));
+$('srvTest').onclick=async()=>{const s=serveurCompil();if(!s){$('srvEtat').textContent='aucune adresse';return;}$('srvEtat').textContent='…';
+ try{const d=await (await fetch(s.replace(/\/+$/,'')+'/etat')).json();$('srvEtat').textContent=d.ok?'✓ serveur joignable (version '+d.version+')':'réponse inattendue';}catch(e){$('srvEtat').textContent='✗ injoignable (adresse, HTTPS ou autorisation CORS ?)';}};
 // --- modes de travail : Scène (animations et jeux) ou carte (Maquettes / Libre) ---
 // chaque famille garde son propre programme : passer de la carte à la scène puis revenir ne perd rien
 // le programme de la scène (un par lutin) est géré par vaublocks-scene.js

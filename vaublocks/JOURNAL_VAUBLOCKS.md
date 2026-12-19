@@ -17,7 +17,7 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 6. **Modules suivants** : écran LCD, interrupteur, touche tactile ; bloc « répéter … fois ».
    **Suiveur de ligne PID** : à essayer sur le robot (sens des sorties de la barrette, ordre des capteurs, réglage de Kp et Kd, distance d'arrêt).
 7. **Mode Scène** : voir la liste « ce qui n'est pas encore pris en charge » ci-dessous.
-8. **Modes UPLOAD puis LIVE**, après la validation matérielle.
+8. **Téléversement transparent (UPLOAD)** — **développé le 19 décembre** (bouton « ⬆ Téléverser sur la carte ») ; **reste : faire installer le serveur de compilation** par le service informatique (`vaublocks/serveur-compilation/LISEZMOI.md`), renseigner son adresse (`VB_SERVEUR`), puis essai sur carte. **Mode LIVE** (capteurs en direct pendant le programme) : déjà possible dans le mode Scène « avec la carte ».
 9. **Mode avancé** (idée de l'enseignant, 19 décembre) : programmer sans passer par l'affectation des entrées / sorties ni le câblage graphique ; le **port se choisit directement dans chaque bloc** (ex. « allumer DEL sur [D4 ▾] », « luminosité sur [A0 ▾] »). À concevoir : liste des ports proposés selon le type de module (analogique, numérique, I²C), contrôle des conflits de broches dans le code, passage d'un mode à l'autre sans perdre le programme.
 
 ## Règles de mise à jour (communes au site)
@@ -71,6 +71,16 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 # Journal — du plus récent au plus ancien
 
 
+
+
+## 19 décembre 2026 — Téléversement transparent : serveur de compilation et bouton « Téléverser »
+
+- **Choix de l'enseignant** : piste « serveur de compilation » (rien à installer sur les postes ; serveur à faire héberger par le service informatique), pour que l'élève n'ait plus à passer par l'IDE Arduino, comme dans mBlock 5.
+- **Serveur** `vaublocks/serveur-compilation/` : `serveur.py` (Python, bibliothèque standard seulement) qui compile avec **arduino-cli** et renvoie le `.hex` (`POST /compiler`, `GET /etat`) ; cartes `uno`, `nano`, `nano_old` ; limites (taille, 90 s, 2 compilations simultanées, 20 par minute et par IP), origines autorisées (CORS), dossier temporaire effacé, n'exécute jamais le code ; `Dockerfile` (arduino-cli, carte AVR, bibliothèques de `bibliotheques.txt`, compilation de préchauffage) ; `LISEZMOI.md` pour le service informatique (Docker ou installation directe, HTTPS obligatoire, réglages, sécurité, mise à jour). Noms des bibliothèques Seeed **à confirmer** à la première construction (le Dockerfile signale celles qui manquent).
+- **Page** `vaublocks/vaublocks-televerser.js` : lecture du `.hex`, envoi à la carte par Web Serial avec le protocole du chargeur d'amorçage (STK500 v1 : redémarrage DTR, synchronisation, signature, écriture par pages de 128 octets, **relecture et vérification**, fin) ; 115 200 bauds (Uno, Nano), 57 600 (Nano à ancien chargeur) ; le port autorisé la première fois est réutilisé ensuite **sans fenêtre** ; le programme pont du mode Scène est déconnecté s'il est ouvert.
+- **Interface** (panneau 3) : bouton « ⬆ Téléverser sur la carte » à la place des boutons LIVE / UPLOAD inactifs, barre de progression et messages (compilation, recherche de la carte, envoi en %, « ✓ Programme téléversé ») ; erreurs de compilation affichées sous le bouton ; sans serveur configuré, renvoi vers « Télécharger .ino » + Arduino IDE. Aide « Tester mon programme » réécrite ; carte « Bientôt » limitée au mode LIVE.
+- **Réglage professeur** (« Pour le professeur ») : adresse du serveur (gardée sur le poste), case « Nano à ancien chargeur », bouton « Tester le serveur » ; pour tous les postes : constante `VB_SERVEUR` en tête du script (vide tant que le serveur n'existe pas).
+- Tests : serveur avec un faux arduino-cli (`faux-arduino-cli-pour-tests.sh`) : état, compilation, erreur, origine refusée, carte inconnue, limite par minute ; navigateur `tests/test-televerser.py` (serveur simulé + **faux chargeur optiboot**) : mémoire de la carte identique au programme compilé, 115 200 bauds, redémarrage DTR, 2e téléversement sans fenêtre, erreur de compilation affichée ; tous les autres tests conformes (générateur 39/39). **Non testé avec le vrai serveur ni sur une vraie carte.**
 
 ## 19 décembre 2026 — Boutons animés ; téléversement transparent à décider
 
