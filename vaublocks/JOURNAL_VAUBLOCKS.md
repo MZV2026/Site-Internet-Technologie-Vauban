@@ -77,6 +77,21 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 19 décembre 2026 (midi) — Retours de l'enseignant : moniteur en fenêtre, éditeur de blocs
+
+- **Moniteur** :
+  - en grand, il passait sous la liste des catégories de blocs. Il devient une **fenêtre déplaçable** (barre de titre) et **redimensionnable** (coin en bas à droite), au premier plan. Il peut aussi passer en **plein écran** (vrai plein écran, Échap pour sortir) ; « ✕ Ranger » le remet sous le bouton Téléverser. La position de la fenêtre est mémorisée ;
+  - « pics extrêmes » sur la courbe : c'était le bruit normal du capteur (± 1, par exemple 756 ↔ 757), grossi par l'échelle automatique. L'écart affiché vaut maintenant au moins 10 % de la valeur (et au moins 10 pour des entiers), donc une mesure stable donne une courbe plate ;
+  - le bouton « Fermer le moniteur » ne faisait qu'arrêter la lecture : il s'appelle maintenant « ▶ Lire la carte » / « ■ Arrêter la lecture ».
+- **Éditeur de blocs** :
+  - clic droit sur un bloc → **Copier** ; clic droit sur le fond → **Coller** (Ctrl+C / Ctrl+V marchent aussi) ;
+  - « Entrées en ligne / Entrées externes » (choix de Blockly : les cases d'un bloc sur une ligne, ou empilées à droite) renommé « Disposition : cases sur une ligne / cases empilées à droite » ;
+  - **Ctrl + molette** pour zoomer (la molette seule fait défiler), zoom de 50 % à 180 % ;
+  - **sauvegarde automatique** dans le navigateur, toutes les 2 s et en quittant la page : montage, câblage, carte et programme (modes Maquettes et Libre) et projet de scène sont retrouvés après une actualisation. Un projet de scène trop lourd pour le navigateur est signalé ;
+  - bloc **attendre** : « attendre 1 secondes » par défaut, unité au choix (secondes / millisecondes). Les anciens programmes et les exemples gardent leurs millisecondes (conversion au chargement).
+- Tests : générateur 40/40 (cas 40 « attendre »), nouveau `tests/test-editeur.py` (bloc attendre, zoom, menus Copier / Coller, sauvegarde puis actualisation avec un ancien « attendre 500 ms »), `test-moniteur.py` complété (fenêtre déplacée et au premier plan, plein écran, rangement), non-régression téléversement, scène, sons, sb3, câblage. Le menu Copier / Coller est vérifié avec un Blockly simulé : à confirmer avec le vrai Blockly.
+
 ## 19 décembre 2026 — Moniteur série et traceur de courbes intégrés
 
 - **Essai 2 réussi** (après le correctif de robustesse) : capteur de luminosité sur A0 → lumière de la salle **350**, main posée **8**, éclairé **755**.

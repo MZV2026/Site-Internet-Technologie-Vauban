@@ -42,7 +42,17 @@ with sync_playwright() as p:
     with pg.expect_download() as d: pg.click('#monCSV')
     csv = pathlib.Path(d.value.path()).read_text(encoding='utf-8-sig').splitlines()
     res["CSV : en-tête / nb lignes"] = [csv[0], len(csv)]
-    pg.click('#monAgrandir'); pg.wait_for_timeout(300); pg.screenshot(path='moniteur-grand.png'); pg.click('#monAgrandir')
+    pg.click('#monFenetre2'); pg.wait_for_timeout(300)
+    r0 = pg.evaluate("(()=>{const r=document.getElementById('moniteur').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
+    pg.mouse.move(r0[0]+150, r0[1]+12); pg.mouse.down(); pg.mouse.move(r0[0]-450, r0[1]+200, steps=8); pg.mouse.up(); pg.wait_for_timeout(200)
+    r1 = pg.evaluate("(()=>{const r=document.getElementById('moniteur').getBoundingClientRect();return [r.left,r.top]})()")
+    top = pg.evaluate("(()=>{const r=document.getElementById('moniteur').getBoundingClientRect();const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return document.getElementById('moniteur').contains(e)})()")
+    res["fenêtre : déplacée de / au premier plan"] = [[round(r1[0]-r0[0]), round(r1[1]-r0[1])], top]
+    pg.screenshot(path='moniteur-fenetre.png')
+    pg.click('#monPlein'); pg.wait_for_timeout(400); pg.screenshot(path='moniteur-plein.png')
+    res["plein écran : occupe la page"] = pg.evaluate("(()=>{const r=document.getElementById('moniteur').getBoundingClientRect();return r.width>=1390&&r.height>=990})()")
+    pg.click('#monRanger'); pg.wait_for_timeout(200)
+    res["rangé dans le panneau"] = pg.evaluate("!!document.querySelector('#codePanel #moniteur')")
     pg.evaluate("window.__log=[]")
     pg.click('#upload'); pg.wait_for_function("document.querySelector('.uploadbar').classList.contains('ok')||document.querySelector('.uploadbar').classList.contains('err')", timeout=20000)
     pg.wait_for_timeout(1000)

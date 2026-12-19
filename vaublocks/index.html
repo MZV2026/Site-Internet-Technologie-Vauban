@@ -10,10 +10,10 @@
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
 <script src="grove-modules.js?v=20261216e"></script>
-<script src="vaublocks-scene.js?v=20261215a"></script>
+<script src="vaublocks-scene.js?v=20261219a"></script>
 <script src="vaublocks-pont.js?v=20261219a"></script>
 <script src="vaublocks-televerser.js?v=20261219c"></script>
-<script src="vaublocks-moniteur.js?v=20261219a"></script>
+<script src="vaublocks-moniteur.js?v=20261219b"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
 /* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
@@ -107,8 +107,14 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 .mongraphe{display:flex;flex-direction:column;gap:6px}.mongraphe[hidden]{display:none}.moncv{position:relative;height:210px}#monCourbe{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;display:block}
 .monlegende{display:flex;flex-wrap:wrap;gap:5px}.monleg{font-size:12px;padding:3px 9px;display:inline-flex;align-items:center;gap:5px}.monleg i{width:12px;height:4px;border-radius:2px;display:inline-block}.monleg.off{opacity:.45;text-decoration:line-through}
 .monopts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px;color:var(--muted)}.monopts button{padding:5px 9px;font-size:12px}
-.moniteur.grand{position:fixed;inset:4vh 4vw;z-index:60;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(40,25,20,.35),0 0 0 100vmax rgba(40,25,20,.35);padding:16px}
-.moniteur.grand .montexte{flex:1;height:auto;min-height:0}.moniteur.grand .mongraphe{flex:1;min-height:0}.moniteur.grand .moncv{flex:1;height:auto;min-height:160px}
+.montitre{display:none}
+.moniteur.fenetre,.moniteur.plein{position:fixed;z-index:9000;background:#fff;border:1px solid #d8ccc1;box-shadow:0 18px 50px rgba(40,25,20,.35);padding:0 14px 12px}
+.moniteur.fenetre{border-radius:14px;resize:both;overflow:hidden;min-width:380px;min-height:300px;max-width:98vw;max-height:96vh}
+.moniteur.plein{inset:0;border-radius:0;border:0;padding:0 24px 16px}
+.moniteur.fenetre .montitre,.moniteur.plein .montitre{display:flex;align-items:baseline;gap:10px;margin:0 -14px;padding:8px 14px;background:#f6f0ea;border-bottom:1px solid var(--line);border-radius:14px 14px 0 0;cursor:move;user-select:none;touch-action:none}
+.moniteur.plein .montitre{cursor:default;margin:0 -24px;border-radius:0}.montitre span{font-size:11.5px;color:var(--muted)}.moniteur.plein .montitre span{display:none}
+.moniteur.fenetre .montexte,.moniteur.plein .montexte{flex:1;height:auto;min-height:0}.moniteur.fenetre .mongraphe,.moniteur.plein .mongraphe{flex:1;min-height:0}.moniteur.fenetre .moncv,.moniteur.plein .moncv{flex:1;height:auto;min-height:120px}
+.monfen{display:inline-flex;gap:6px;margin-left:auto}
 #upErr{margin:0;max-height:160px;overflow:auto;background:#fdecea;color:#7f1d1d;border-radius:8px;padding:8px;font:11px/1.4 Consolas,monospace;white-space:pre-wrap}
 .prof-lab{display:flex;flex-direction:column;gap:4px;font-size:12px;margin:6px 0}.prof-lab input{padding:6px 8px;border:1px solid #d8d1ca;border-radius:6px;font-size:12.5px}.prof-chk{display:flex;gap:6px;align-items:center;font-size:12px;margin:4px 0}
 @media(max-width:900px){.layout,body.mode-scene .layout{grid-template-columns:1fr}#blocklyDiv{height:540px}.status{margin-left:0}}
@@ -156,7 +162,7 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 <div class="side">
 <section class="panel only-scene" id="scenePanel"><h2><b class="num" aria-hidden="true">3</b>Scène<button type="button" id="scFull" class="sc-fullbtn" title="Scène en grand écran" aria-label="Scène en grand écran" aria-pressed="false">⛶</button></h2><div class="stage-bar"><button class="primary" id="scFlag" disabled title="Démarrer les scripts « quand 🚩 est cliqué »">🚩 Drapeau vert</button><button id="scStop" disabled title="Tout arrêter">⏹ Stop</button><span class="sc-xy" id="scXY">480 × 360</span><span class="sc-io"><button id="scOpen" title="Ouvrir un projet de scène (.vaub) ou un projet Scratch (.sb3)">📂 Ouvrir</button><button id="scSave" title="Enregistrer le projet de scène (.vaub)">💾 Enregistrer</button></span></div><div class="stage" id="stage"><p class="stage-empty">Chargement de la scène…</p></div><div id="scPupitre" class="pupitre"></div></section>
 <section class="panel only-scene" id="spritesPanel"><h2><b class="num" aria-hidden="true">1</b>Lutins, arrière-plans et sons</h2><div id="spritesBody"></div></section>
-<section class="panel only-carte" id="codePanel"><h2><b class="num" aria-hidden="true">3</b>Code à téléverser sur la carte</h2><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div><div class="uploadbar"><button type="button" class="primary" id="upload" title="Compiler le programme et l’envoyer sur la carte branchée en USB (Chrome ou Edge)">⬆ Téléverser sur la carte</button><div class="upbar" aria-hidden="true"><div id="upFill"></div></div><p id="upMsg" aria-live="polite">Branche la carte en USB puis clique sur « Téléverser ».</p><pre id="upErr" hidden></pre></div><div id="moniteur" class="moniteur"><div class="monbar"><button type="button" id="monOuvrir" title="Afficher ce que la carte envoie (bloc « afficher sur le moniteur série »)">▶ Ouvrir le moniteur</button><span class="monvues" role="group" aria-label="Affichage"><button type="button" data-vue="texte">🗒 Texte</button><button type="button" data-vue="courbe">📈 Courbe</button></span><button type="button" id="monAgrandir" title="Afficher le moniteur en grand">⛶ Agrandir</button></div><p id="monEtat" class="monetat" aria-live="polite">Moniteur fermé</p><pre id="monTexte" class="montexte"></pre><div id="monGraphe" class="mongraphe" hidden><div id="monLegende" class="monlegende"></div><div class="moncv"><canvas id="monCourbe"></canvas></div><div class="monopts"><label>Durée affichée <select id="monFenetre"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">tout</option></select></label><label title="Échelle fixe adaptée aux capteurs analogiques (0 à 1023)"><input type="checkbox" id="mon1023"> échelle 0–1023</label><button type="button" id="monCSV" title="Enregistrer toutes les mesures (s’ouvre dans un tableur)">⬇ Mesures .csv</button></div></div><div class="monbar bas"><button type="button" id="monPause">⏸ Pause</button><button type="button" id="monEffacer">Effacer</button><label class="monbaud">Vitesse <select id="monBaud"><option>9600</option><option>19200</option><option>57600</option><option>115200</option></select> bauds</label></div></div></section>
+<section class="panel only-carte" id="codePanel"><h2><b class="num" aria-hidden="true">3</b>Code à téléverser sur la carte</h2><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div><div class="uploadbar"><button type="button" class="primary" id="upload" title="Compiler le programme et l’envoyer sur la carte branchée en USB (Chrome ou Edge)">⬆ Téléverser sur la carte</button><div class="upbar" aria-hidden="true"><div id="upFill"></div></div><p id="upMsg" aria-live="polite">Branche la carte en USB puis clique sur « Téléverser ».</p><pre id="upErr" hidden></pre></div><div id="moniteur" class="moniteur"><div class="montitre" id="monTitre" title="Glisser pour déplacer la fenêtre"><b>Moniteur série</b><span>⠿ glisser pour déplacer · coin en bas à droite pour redimensionner</span></div><div class="monbar"><button type="button" id="monOuvrir" title="Lire ce que la carte envoie (bloc « afficher sur le moniteur série »)">▶ Lire la carte</button><span class="monvues" role="group" aria-label="Affichage"><button type="button" data-vue="texte">🗒 Texte</button><button type="button" data-vue="courbe">📈 Courbe</button></span><span class="monfen"><button type="button" id="monFenetre2" title="Sortir le moniteur dans une fenêtre déplaçable et redimensionnable">⧉ Fenêtre</button><button type="button" id="monPlein" title="Moniteur en plein écran (Échap pour sortir)">⛶ Plein écran</button><button type="button" id="monRanger" title="Remettre le moniteur sous le bouton Téléverser" hidden>✕ Ranger</button></span></div><p id="monEtat" class="monetat" aria-live="polite">Moniteur fermé</p><pre id="monTexte" class="montexte"></pre><div id="monGraphe" class="mongraphe" hidden><div id="monLegende" class="monlegende"></div><div class="moncv"><canvas id="monCourbe"></canvas></div><div class="monopts"><label>Durée affichée <select id="monFenetre"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">tout</option></select></label><label title="Échelle fixe adaptée aux capteurs analogiques (0 à 1023)"><input type="checkbox" id="mon1023"> échelle 0–1023</label><button type="button" id="monCSV" title="Enregistrer toutes les mesures (s’ouvre dans un tableur)">⬇ Mesures .csv</button></div></div><div class="monbar bas"><button type="button" id="monPause">⏸ Pause</button><button type="button" id="monEffacer">Effacer</button><label class="monbaud">Vitesse <select id="monBaud"><option>9600</option><option>19200</option><option>57600</option><option>115200</option></select> bauds</label></div></div></section>
 <section class="panel" id="aide"><h2>💡 À savoir</h2><div class="tips">
 <div class="tip only-scene t-capt"><span class="tip-ico" aria-hidden="true">🕹️</span><div><b>Piloter un lutin avec la carte</b><ol class="tip-steps"><li>Coche <kbd>🔌 Avec la carte</kbd> (Maquette, par exemple la manette joystick, ou Libre), puis branche les modules sur le schéma.</li><li>Les blocs <strong>Capteurs Grove</strong> (bleus) apparaissent : « position X de Joystick », « Bouton est appuyé »…</li><li>Sans carte, essaie avec le <strong>pupitre virtuel</strong> sous la scène. Avec la carte : <kbd>🔌 Connecter la carte</kbd> (Chrome ou Edge).</li></ol><p class="tip-small">Avant la première connexion, téléverser une fois sur la carte le <a href="pont/vaublocks_pont.ino" download>programme pont VAUBLOCKS</a> avec l’IDE Arduino (aucune bibliothèque à installer).</p></div></div>
 <div class="tip only-scene t-steps"><span class="tip-ico" aria-hidden="true">🎭</span><div><b>Mode Scène</b><p>Comme dans Scratch : chaque lutin a ses propres scripts. Clique sur un lutin (sous la scène) pour voir et modifier les siens.</p><ol class="tip-steps"><li>Commence un script par un bloc <strong>Événements</strong> (par exemple « quand 🚩 est cliqué »).</li><li>Clique sur <kbd>🚩 Drapeau vert</kbd> pour tout lancer, sur <kbd>⏹ Stop</kbd> pour tout arrêter.</li><li>Un clic sur un groupe de blocs le lance tout seul.</li></ol><p class="tip-small">Sur la scène, x va de -240 à 240 et y de -180 à 180 (centre : 0, 0). Pense à <kbd>💾 Enregistrer</kbd> ton projet.</p></div></div>
@@ -186,6 +192,8 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 'use strict';const $=id=>document.getElementById(id);
 if(!window.Blockly){$('status').textContent='Blockly ne se charge pas : vérifie la connexion Internet.';return;}
 Blockly.setLocale(Blockly.Msg);
+// libellés plus clairs que « Entrées en ligne / Entrées externes » (disposition des cases d'un bloc)
+Object.assign(Blockly.Msg,{INLINE_INPUTS:'Disposition : cases sur une ligne',EXTERNAL_INPUTS:'Disposition : cases empilées à droite',DUPLICATE_BLOCK:'Dupliquer'});
 // thème Blockly de la charte B « VAUBAN modernisé » (couleurs du site adoucies, police Fira Sans)
 // blocs des modules Grove : même bleu que les modules du schéma de câblage (#1565c0) ; le turquoise et le terracotta passent aux autres catégories
 const VB_COL={start:['#008e96','#33a5ac','#006a70'],capteur:['#1565c0','#3d83d1','#0d47a1'],actionneur:['#1565c0','#3d83d1','#0d47a1'],logic:['#e53157','#ec6683','#b8203f'],math:['#e53157','#ec6683','#b8203f'],loop:['#c99a2a','#ddb859','#9f7816'],variable:['#982a58','#b05a7c','#741d42'],
@@ -199,7 +207,7 @@ fontStyle:{family:"'Fira Sans', Arial, sans-serif",weight:'600',size:12}});
 Blockly.defineBlocksWithJsonArray([
 {type:'vb_setup',message0:'Au démarrage de la carte',message1:'faire %1',args1:[{type:'input_statement',name:'DO'}],style:'start_blocks',tooltip:'Instructions exécutées une seule fois au démarrage.',hat:'cap'},
 {type:'vb_loop',message0:'Répéter indéfiniment %1',args0:[{type:'input_statement',name:'DO'}],style:'start_blocks',tooltip:'Instructions répétées en continu.',hat:'cap'},
-{type:'vb_delay',message0:'attendre %1 ms',args0:[{type:'field_number',name:'MS',value:100,min:0,max:60000,precision:10}],previousStatement:null,nextStatement:null,style:'loop_blocks'},
+{type:'vb_delay',message0:'attendre %1 %2',args0:[{type:'field_number',name:'MS',value:1,min:0,max:60000,precision:0.01},{type:'field_dropdown',name:'UNIT',options:[['secondes','s'],['millisecondes','ms']]}],previousStatement:null,nextStatement:null,style:'loop_blocks'},
 {type:'vb_wait_until',message0:'attendre jusqu’à ce que %1',args0:[{type:'input_value',name:'COND',check:'Boolean'}],previousStatement:null,nextStatement:null,style:'loop_blocks',tooltip:'Le programme s’arrête ici tant que la condition n’est pas vraie (par exemple : attendre que le bouton soit appuyé).'},
 {type:'vb_timer',message0:'chronomètre (en secondes)',output:'Number',style:'loop_blocks',tooltip:'Temps écoulé en secondes depuis le démarrage de la carte ou la dernière remise à zéro.'},
 {type:'vb_timer_reset',message0:'remettre le chronomètre à zéro',previousStatement:null,nextStatement:null,style:'loop_blocks'},
@@ -325,8 +333,21 @@ this.setStyle(TYPES[type].cat==='Capteurs Grove'?'capteur_blocks':'actionneur_bl
 // aimantation : les groupes de blocs se calent sur la grille (pas de 40 px, points visibles) ; bouton « ranger » = alignement en colonne
 // zoom stable : pas de zoom à la molette ni au pavé tactile (la molette fait défiler) ; commandes du zoom en boutons nets (voir #wsTools)
 const ZOOM0=.9;
-const ws=Blockly.inject('blocklyDiv',{toolbox:$('toolbox'),trashcan:false,renderer:'zelos',theme:vaublocksTheme,grid:{spacing:40,length:4,colour:'#e3d8cc',snap:true},zoom:{controls:false,wheel:false,startScale:ZOOM0,maxScale:1.2,minScale:.7,scaleSpeed:1.1},move:{scrollbars:true,drag:true,wheel:true}});
+const ws=Blockly.inject('blocklyDiv',{toolbox:$('toolbox'),trashcan:false,renderer:'zelos',theme:vaublocksTheme,grid:{spacing:40,length:4,colour:'#e3d8cc',snap:true},zoom:{controls:false,wheel:true,startScale:ZOOM0,maxScale:1.8,minScale:.5,scaleSpeed:1.1},move:{scrollbars:true,drag:true,wheel:true}});
 const wsZoom=d=>{if(ws.zoomCenter)ws.zoomCenter(d);};
+// clic droit : « Copier » sur un bloc, « Coller » sur le fond (Ctrl+C / Ctrl+V marchent aussi)
+(function(){const R=Blockly.ContextMenuRegistry;if(!R||!R.registry)return;const reg=R.registry;let presse=null;
+ const copier=b=>{try{if(Blockly.clipboard&&Blockly.clipboard.copy){Blockly.clipboard.copy(b);presse=null;return;}}catch(e){}
+  presse=Blockly.serialization.blocks.save(b,{addCoordinates:true,addNextBlocks:false});};
+ const coller=w=>{try{if(!presse&&Blockly.clipboard&&Blockly.clipboard.paste){if(Blockly.clipboard.paste())return true;}}catch(e){}
+  if(!presse)return false;const j=JSON.parse(JSON.stringify(presse));j.x=(j.x||0)+30;j.y=(j.y||0)+30;presse.x=j.x;presse.y=j.y;delete j.id;
+  const nb=Blockly.serialization.blocks.append(j,w);if(nb&&nb.select)nb.select();return true;};
+ const ok=id=>{try{return !reg.getItem(id);}catch(e){return true;}};
+ if(ok('vbCopier'))reg.register({id:'vbCopier',scopeType:R.ScopeType.BLOCK,weight:0,displayText:'Copier',preconditionFn:s=>s.block&&s.block.isDeletable()&&!s.block.isInFlyout?'enabled':'hidden',
+  callback:s=>{copier(s.block);$('status').textContent='Bloc copié : clic droit sur le fond puis « Coller » (ou Ctrl+V).';}});
+ if(ok('vbColler'))reg.register({id:'vbColler',scopeType:R.ScopeType.WORKSPACE,weight:0,displayText:'Coller',preconditionFn:()=>presse||(Blockly.clipboard&&Blockly.clipboard.getLastCopiedData&&Blockly.clipboard.getLastCopiedData())?'enabled':'disabled',
+  callback:s=>{coller(s.workspace||ws);}});
+})();
 document.getElementById('wsTools').addEventListener('click',e=>{const b=e.target.closest('[data-ws]');if(!b)return;const a=b.dataset.ws;
 if(a==='in')wsZoom(1);if(a==='out')wsZoom(-1);if(a==='reset'){ws.setScale(ZOOM0);ws.scrollCenter();}if(a==='center')ws.scrollCenter();if(a==='tidy'){ws.cleanUp();ws.scrollCenter();}if(a==='full')wsFull();});
 // plein écran : l'espace de programmation recouvre la page (Échap ou le bouton pour revenir)
@@ -443,7 +464,7 @@ if(b.type==='vb_wait_until'){const c=stmt(b,'COND');if(!c){warn('Un bloc « atte
 if(b.type==='vb_timer_reset'){needs.timer=true;return ind+'chronoDebut = millis();  // chronomètre à zéro\n';}
 if(b.type==='vb_stop')return ind+'while (true) {  // fin du programme\n'+ind+'}\n';
 if(b.type==='vb_serial'){needs.mon=true;const txt=String(b.getFieldValue('TXT')||'').replace(/\\/g,'\\\\').replace(/"/g,'\\"'),v=stmt(b,'V');if(!v)return ind+'Serial.println("'+txt+'");\n';return (txt?ind+'Serial.print("'+txt+' ");\n':'')+ind+'Serial.println('+valCode(v)+');\n';}
-if(b.type==='vb_delay')return ind+'delay('+Math.max(0,Number(b.getFieldValue('MS'))||0)+');\n';
+if(b.type==='vb_delay'){const v=Math.max(0,Number(b.getFieldValue('MS'))||0),s=(b.getFieldValue('UNIT')||'ms')==='s';return ind+'delay('+Math.round(s?v*1000:v)+');'+(s?'  // '+String(v).replace('.',',')+' s':'')+'\n';}
 if(b.type==='controls_if'){
 let s='',n=0;
 while(b.getInput('IF'+n)){s+=(n===0?ind+'if (':' else if (')+cond(stmt(b,'IF'+n))+') {\n'+chain(stmt(b,'DO'+n),ind+'  ')+ind+'}';n++;}
@@ -860,7 +881,9 @@ $('srvTest').onclick=async()=>{const s=serveurCompil();if(!s){$('srvEtat').textC
 // le programme de la scène (un par lutin) est géré par vaublocks-scene.js
 const progs={carte:null},famOfMode=m=>m==='scene'?'scene':'carte';let carteMode='libre';
 function saveWs(){try{return Blockly.serialization?Blockly.serialization.workspaces.save(ws):null;}catch(e){return null;}}
-function loadWs(st){ws.clear();try{if(st&&Blockly.serialization)Blockly.serialization.workspaces.load(st,ws);}catch(e){}}
+function migrerBlocs(o){if(!o||typeof o!=='object')return o;if(Array.isArray(o)){o.forEach(migrerBlocs);return o;}
+ if(o.type==='vb_delay'){o.fields=o.fields||{};if(!o.fields.UNIT)o.fields.UNIT='ms';}for(const k in o)if(o[k]&&typeof o[k]==='object')migrerBlocs(o[k]);return o;}
+function loadWs(st){ws.clear();try{if(st&&Blockly.serialization)Blockly.serialization.workspaces.load(migrerBlocs(st),ws);}catch(e){}}
 function setMode(m){const prev=montageMode,pf=famOfMode(prev),nf=famOfMode(m);if(m===prev)return;
 if(pf!==nf){if(pf==='scene'){if(window.VBScene)VBScene.leave();}else progs.carte=saveWs();}
 montageMode=m;document.body.classList.toggle('mode-scene',m==='scene');picked=null;openFam=null;
@@ -910,6 +933,22 @@ $('projOpen').addEventListener('click',()=>{const hasBlocks=ws.getAllBlocks&&ws.
 [['exPID','suiveur-pid.vaublocks','20261215b'],['exDir','direction-joystick.vaublocks','20261216a']].forEach(([id,f,ver])=>$(id).addEventListener('click',()=>{const hasBlocks=ws.getAllBlocks&&ws.getAllBlocks(false).length;if((hasBlocks||INSTS.length)&&!confirm('Ouvrir l’exemple remplacera le montage et le programme actuels. Continuer ?'))return;
  fetch('exemples/'+f+'?v='+ver).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{projLoad(d,f);$('montage').scrollIntoView({behavior:'smooth',block:'center'});}).catch(()=>alert('L’exemple n’a pas pu être chargé : vérifie la connexion Internet.'));}));
 $('projFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{try{projLoad(JSON.parse(t),f.name);}catch(err){alert('Ce fichier n’est pas un programme VAUBLOCKS valide.');}});});
+// --- sauvegarde automatique dans le navigateur : on retrouve montage, câblage et programme après une actualisation ---
+const AUTO={carte:'vb-auto-carte',scene:'vb-auto-scene',mode:'vb-auto-mode'},autoDer={};
+function autoEcrire(k,txt){if(autoDer[k]===txt)return;try{localStorage.setItem(k,txt);autoDer[k]=txt;}catch(e){if(k===AUTO.scene&&!autoDer.plein){autoDer.plein=1;$('status').textContent='Projet de scène trop lourd pour la sauvegarde automatique : pense à « Enregistrer ».';}}}
+function autoSauver(){if(!autoPret)return;try{autoEcrire(AUTO.mode,montageMode);
+ if(montageMode==='scene'){const d=window.VBScene&&VBScene.data&&VBScene.data();if(d)autoEcrire(AUTO.scene,JSON.stringify(d));}
+ else{const d=projData();delete d.date;autoEcrire(AUTO.carte,JSON.stringify(d));}}catch(e){}}
+let autoPret=false;
+function autoRestaurer(){let restaure=false;
+ try{const c=JSON.parse(localStorage.getItem(AUTO.carte)||'null');if(c&&((c.modules&&c.modules.length)||(c.blocs&&c.blocs.blocks&&c.blocs.blocks.blocks&&c.blocs.blocks.blocks.length))){projLoad(c,'');restaure=true;}}catch(e){}
+ try{if(localStorage.getItem(AUTO.mode)==='scene'&&window.VBScene){const r=document.querySelector('.modesel input[value="scene"]');if(r)r.checked=true;setMode('scene');
+   const d=JSON.parse(localStorage.getItem(AUTO.scene)||'null');if(d&&VBScene.load){VBScene.load(d);restaure=true;}}}catch(e){}
+ autoPret=true;autoSauver();
+ if(restaure){$('status').textContent='Ton travail a été retrouvé tel que tu l’avais laissé.';wiringMsg('Travail précédent retrouvé (sauvegarde automatique du navigateur). « Nouveau programme » pour repartir de zéro.');}}
+setInterval(autoSauver,2000);window.addEventListener('pagehide',autoSauver);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoSauver();});
+{const sm=setMode;setMode=function(m){autoSauver();sm(m);autoSauver();};}
+setTimeout(autoRestaurer,0);
 window.VB_TEST={insts:()=>INSTS,refreshAll,addInst,projData,projLoad,setBoard,board:()=>board,conn:()=>CONN,famOf:t=>CATALOGUE.findIndex(([f,items])=>items.some(x=>x[1]===t))};  // accès pour les tests automatiques
 // --- fin câblage graphique ---
 ws.addChangeListener(e=>{if(montageMode==='scene'){if(window.VBScene)VBScene.onWsEvent(e);}else if(!e.isUiEvent)generate(false);});

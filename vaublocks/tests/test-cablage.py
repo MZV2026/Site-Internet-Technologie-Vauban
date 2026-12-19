@@ -24,6 +24,7 @@ def add(pg, t):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     pg = b.new_page(viewport={"width": 1280, "height": 1100})
+    pg.add_init_script("try{['vb-auto-carte','vb-auto-scene','vb-auto-mode'].forEach(k=>localStorage.removeItem(k));}catch(e){}")  # chaque montage repart de zéro (pas de sauvegarde automatique)
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
     def route(r):

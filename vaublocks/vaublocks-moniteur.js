@@ -39,8 +39,8 @@ async function fermer(){if(!M.port){M.ouvert=false;etat();return;}M.ouvert=false
 
 // --- affichage
 let rafPrevu=false;function aDessiner(){if(rafPrevu)return;rafPrevu=true;requestAnimationFrame(()=>{rafPrevu=false;dessiner();});}
-function etat(msg){const b=$('monOuvrir');if(!b)return;b.textContent=M.ouvert?'■ Fermer le moniteur':'▶ Ouvrir le moniteur';b.classList.toggle('on',M.ouvert);
- $('monEtat').textContent=msg||(M.ouvert?'Connecté à la carte ('+($('monBaud').value)+' bauds)':'Moniteur fermé');$('moniteur').classList.toggle('actif',M.ouvert);}
+function etat(msg){const b=$('monOuvrir');if(!b)return;b.textContent=M.ouvert?'■ Arrêter la lecture':'▶ Lire la carte';b.classList.toggle('on',M.ouvert);
+ $('monEtat').textContent=msg||(M.ouvert?'Lecture en cours ('+($('monBaud').value)+' bauds)':'Lecture arrêtée');$('moniteur').classList.toggle('actif',M.ouvert);}
 function dessiner(){const box=$('moniteur');if(!box)return;
  if(M.vue==='texte'){const pre=$('monTexte');const bas=pre.scrollHeight-pre.scrollTop-pre.clientHeight<30;pre.textContent=M.lignes.join('\n')||(M.ouvert?'(en attente de données…)':'Ouvre le moniteur pour voir ce que la carte envoie.');if(bas)pre.scrollTop=pre.scrollHeight;return;}
  const cv=$('monCourbe'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
@@ -57,7 +57,8 @@ function dessiner(){const box=$('moniteur');if(!box)return;
  const L=46,R=18,T=10,B=24,pw=W-L-R,ph=H-T-B;
  g.fillStyle='#fff';g.fillRect(L,T,pw,ph);
  if(!ser.length||!isFinite(yMin)){g.fillStyle='#8a7b72';g.textAlign='center';g.fillText(M.ouvert?'En attente de valeurs… (bloc « afficher sur le moniteur série »)':'Ouvre le moniteur pour tracer les valeurs envoyées par la carte.',L+pw/2,T+ph/2);return;}
- if(yMax-yMin<1e-9){yMin-=1;yMax+=1;}const pas=joli((yMax-yMin)/5);yMin=Math.floor(yMin/pas)*pas;yMax=Math.ceil(yMax/pas)*pas;
+ {const entiers=ser.every(s=>s.pts.every(p=>Number.isInteger(p[1]))),mini=Math.max(0.1*Math.max(Math.abs(yMin),Math.abs(yMax)),entiers?10:0.5);
+  if(yMax-yMin<mini){const c=(yMax+yMin)/2;yMin=c-mini/2;yMax=c+mini/2;if(yMin<0&&Math.min(...ser.map(s=>Math.min(...s.pts.map(p=>p[1]))))>=0){yMax-=yMin;yMin=0;}}}const pas=joli((yMax-yMin)/5);yMin=Math.floor(yMin/pas)*pas;yMax=Math.ceil(yMax/pas)*pas;
  const X=t=>L+(t-tMin)/(tHaut-tMin)*pw,Y=v=>T+ph-(v-yMin)/(yMax-yMin)*ph;
  g.strokeStyle='#eee6dd';g.fillStyle='#8a7b72';g.lineWidth=1;g.textAlign='right';g.textBaseline='middle';
  for(let v=yMin;v<=yMax+pas/2;v+=pas){const y=Math.round(Y(v))+.5;g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.fillText(fmt(v),L-5,y);}
@@ -77,6 +78,17 @@ function exporterCSV(){const noms=[...M.series.keys()];if(!noms.length)return;co
 function vue(v){M.vue=v;$('monTexte').hidden=v!=='texte';$('monGraphe').hidden=v!=='courbe';
  document.querySelectorAll('#moniteur [data-vue]').forEach(b=>b.classList.toggle('sel',b.dataset.vue===v));aDessiner();}
 
+let place=null;
+function disposition(d){const box=$('moniteur');
+ if(document.fullscreenElement&&d!=='plein'){try{document.exitFullscreen();}catch(e){}}
+ if(d!=='dock'&&!place){place=document.createComment('moniteur');box.parentNode.insertBefore(place,box);document.body.appendChild(box);}
+ if(d==='dock'&&place){place.parentNode.insertBefore(box,place);place.remove();place=null;}
+ box.classList.toggle('fenetre',d==='fenetre');box.classList.toggle('plein',d==='plein');box.style.cssText='';
+ if(d==='fenetre'){let pos=null;try{pos=JSON.parse(localStorage.getItem('vb-mon-pos')||'null');}catch(e){}
+  const w=Math.min(760,innerWidth-40),h=Math.min(480,innerHeight-60);box.style.width=w+'px';box.style.height=h+'px';
+  box.style.left=(pos?pos[0]:Math.max(10,innerWidth-w-30)+'px');box.style.top=(pos?pos[1]:'70px');}
+ if(d==='plein'&&box.requestFullscreen){box.requestFullscreen().catch(()=>{});}
+ $('monFenetre2').hidden=d==='fenetre';$('monPlein').hidden=d==='plein';$('monRanger').hidden=d==='dock';aDessiner();}
 function attacher(){const box=$('moniteur');if(!box)return;
  $('monOuvrir').onclick=async()=>{if(M.ouvert){await fermer();return;}
   if(!navigator.serial){etat('Moniteur possible seulement dans Chrome ou Edge sur ordinateur');return;}
@@ -87,12 +99,19 @@ function attacher(){const box=$('moniteur');if(!box)return;
  $('monPause').onclick=()=>{M.pause=!M.pause;$('monPause').textContent=M.pause?'▶ Reprendre':'⏸ Pause';$('monPause').classList.toggle('on',M.pause);};
  $('monFenetre').onchange=e=>{M.fenetre=+e.target.value;aDessiner();};$('mon1023').onchange=aDessiner;
  $('monCSV').onclick=exporterCSV;
- $('monAgrandir').onclick=()=>{const g=box.classList.toggle('grand');$('monAgrandir').textContent=g?'✕ Réduire':'⛶ Agrandir';aDessiner();};
+ $('monFenetre2').onclick=()=>disposition('fenetre');$('monPlein').onclick=()=>disposition('plein');$('monRanger').onclick=()=>disposition('dock');
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&box.classList.contains('plein'))disposition('dock');});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('plein')&&!document.fullscreenElement)disposition('dock');});
+ // déplacer la fenêtre par sa barre de titre
+ $('monTitre').addEventListener('pointerdown',e=>{if(!box.classList.contains('fenetre'))return;const r=box.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;$('monTitre').setPointerCapture(e.pointerId);
+  const bouge=ev=>{box.style.left=Math.min(innerWidth-80,Math.max(0,ev.clientX-dx))+'px';box.style.top=Math.min(innerHeight-40,Math.max(0,ev.clientY-dy))+'px';};
+  const fin=()=>{$('monTitre').removeEventListener('pointermove',bouge);$('monTitre').removeEventListener('pointerup',fin);try{localStorage.setItem('vb-mon-pos',JSON.stringify([box.style.left,box.style.top]));}catch(x){}};
+  $('monTitre').addEventListener('pointermove',bouge);$('monTitre').addEventListener('pointerup',fin);e.preventDefault();});
  $('monBaud').onchange=async()=>{if(M.ouvert){const p=M.port;await fermer();try{await ouvrir(p);}catch(e){etat('Réouverture impossible');}}};
  if(window.ResizeObserver)new ResizeObserver(aDessiner).observe($('monGraphe'));
  vue('texte');etat();}
 
-window.VBMoniteur={ouvrir,fermer,ouvert:()=>M.ouvert,port:()=>M.port,analyser,attacher,vue,
+window.VBMoniteur={ouvrir,fermer,ouvert:()=>M.ouvert,port:()=>M.port,analyser,attacher,vue,disposition,
  ecouter:f=>M.ecoute.push(f),series:()=>[...M.series.values()].map(s=>({nom:s.nom,n:s.pts.length,derniere:s.pts.length?s.pts[s.pts.length-1][1]:null}))};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attacher);else attacher();
 })();

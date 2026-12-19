@@ -109,7 +109,9 @@ const cases = [
   ['38. Servomoteurs standards : mêmes blocs que les petits', [{ uid: 'S', type: 'servostd', port: 'D5', label: 'Servomoteur standard 180°' }, { uid: 'C', type: 'cservostd', port: 'D6', label: 'Servomoteur standard à rotation continue' }], () => [loop(seq(B('vb_servo_angle', { f: { INST: 'S' }, i: { ANGLE: num(45) } }), B('vb_cservo_run', { f: { INST: 'C', DIR: 'CW' }, i: { SPEED: num(50) } })))],
    ['Servo servo_5;', 'servo_5.write(45);', 'Servo rotation_6;', 'rotation_6.write(45);'], ['ATTENTION']],
   ['39. Moniteur série : texte + valeur, texte seul', base(), () => [setup(B('vb_serial', { f: { TXT: 'Essai "1"' } })), loop(seq(B('vb_serial', { f: { TXT: 'Luminosité :' }, i: { V: light() } }), B('vb_serial', { f: { TXT: '' }, i: { V: num(5) } }), wait(500)))],
-   ['Serial.begin(9600);', 'Serial.println("Essai \\"1\\"");', 'Serial.print("Luminosité : ");', 'Serial.println(analogRead(A0));', 'Serial.println(5);'], ['ATTENTION', 'afficherBadge', 'Serial.print(" ");']]
+   ['Serial.begin(9600);', 'Serial.println("Essai \\"1\\"");', 'Serial.print("Luminosité : ");', 'Serial.println(analogRead(A0));', 'Serial.println(5);'], ['ATTENTION', 'afficherBadge', 'Serial.print(" ");']],
+  ['40. Attendre : secondes (par défaut), millisecondes, anciens programmes', base(), () => [loop(seq(B('vb_delay', { f: { MS: 1.5, UNIT: 's' } }), B('vb_delay', { f: { MS: 250, UNIT: 'ms' } }), B('vb_delay', { f: { MS: 0.25, UNIT: 's' } }), wait(40)))],
+   ['delay(1500);  // 1,5 s', 'delay(250);\n', 'delay(250);  // 0,25 s', 'delay(40);'], ['delay(1.5)', 'delay(0.25)']]
 ];
 let ok = 0;
 for (const [name, insts, t, must, mustNot] of cases) {

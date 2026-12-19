@@ -642,12 +642,14 @@ function wavFromPcm(p){const x=p.samples,n=x.length,b=new ArrayBuffer(44+n*2),v=
 for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return toDataURL(new Uint8Array(b),'audio/wav');}
 
 // ---------- enregistrer / ouvrir ----------
-function exportProject(){saveCurrent();const data={format:'vaublocks-scene',version:1,current:cur,colors:project.colors||[],values,backdrop:project.backdrop,messages:project.messages,vars:project.vars,
-backdrops:project.backdrops.map(c=>({name:c.name,src:c.src})),sprites:project.sprites.map(s=>({id:s.id,name:s.name,x:s.x,y:s.y,dir:s.dir,size:s.size,visible:s.visible,rot:s.rot,costume:s.costume,blocks:s.blocks,volume:s.volume,sounds:(s.sounds||[]).map(x=>x.id?{name:x.name,id:x.id}:{name:x.name,src:x.src}),costumes:s.costumes.map(c=>({name:c.name,src:c.src,w:c.w,h:c.h,res:c.res,rx:c.rx,ry:c.ry,hasCenter:c.hasCenter}))}))};
+function projectData(){saveCurrent();return {format:'vaublocks-scene',version:1,current:cur,colors:project.colors||[],values,backdrop:project.backdrop,messages:project.messages,vars:project.vars,
+backdrops:project.backdrops.map(c=>({name:c.name,src:c.src})),sprites:project.sprites.map(s=>({id:s.id,name:s.name,x:s.x,y:s.y,dir:s.dir,size:s.size,visible:s.visible,rot:s.rot,costume:s.costume,blocks:s.blocks,volume:s.volume,sounds:(s.sounds||[]).map(x=>x.id?{name:x.name,id:x.id}:{name:x.name,src:x.src}),costumes:s.costumes.map(c=>({name:c.name,src:c.src,w:c.w,h:c.h,res:c.res,rx:c.rx,ry:c.ry,hasCenter:c.hasCenter}))}))};}
+function exportProject(){const data=projectData();
 const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(curSprite().name||'projet')+'-scene.vaub';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);statusFn('Projet enregistré dans tes téléchargements (fichier .vaub).');}
-function importProject(file){if(/\.sb3$/i.test(file.name)){statusFn('Ouverture du projet Scratch…');file.arrayBuffer().then(b=>importSb3(b,file.name)).catch(e=>{console.error(e);statusFn('Impossible d’ouvrir ce fichier Scratch : '+(e.message||e));});return;}const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(d.format!=='vaublocks-scene')throw new Error('format');stopAll();
+function importProject(file){if(/\.sb3$/i.test(file.name)){statusFn('Ouverture du projet Scratch…');file.arrayBuffer().then(b=>importSb3(b,file.name)).catch(e=>{console.error(e);statusFn('Impossible d’ouvrir ce fichier Scratch : '+(e.message||e));});return;}const rd=new FileReader();rd.onload=()=>{try{loadData(JSON.parse(rd.result));statusFn('Projet « '+file.name+' » ouvert.');}catch(e){statusFn('Ce fichier n’est pas un projet de scène VAUBLOCKS (.vaub).');}};rd.readAsText(file);}
+function loadData(d){if(!d||d.format!=='vaublocks-scene')throw new Error('format');stopAll();
 project={sprites:d.sprites.map(s=>Object.assign({volume:100,sounds:[]},s,{costumes:s.costumes.map(c=>Object.assign(mkCostume(c.name,c.src,c.w,c.h),{res:c.res,rx:c.rx,ry:c.ry,hasCenter:c.hasCenter}))})),backdrops:d.backdrops.map(c=>mkCostume(c.name,c.src,W,H)),backdrop:d.backdrop||0,vars:d.vars||[],messages:d.messages&&d.messages.length?d.messages:['message1'],colors:d.colors||[]};
-cur=spr(d.current)?d.current:project.sprites[0].id;values=d.values||{};loadAll();loadCurrent();renderPanel();render();statusFn('Projet « '+file.name+' » ouvert.');}catch(e){statusFn('Ce fichier n’est pas un projet de scène VAUBLOCKS (.vaub).');}};rd.readAsText(file);}
+cur=spr(d.current)?d.current:project.sprites[0].id;values=d.values||{};loadAll();if(active)loadCurrent();renderPanel();render();}
 
 // ---------- styles du mode Scène ----------
 const CSS=`
@@ -700,6 +702,8 @@ bindStage();loadAll();renderPanel();render();return this;},
 toolbox,
 setGrove(g){grove=g;},
 enter(){active=true;loadCurrent();renderPanel();render();ensureLoop();setTimeout(()=>{if(ac())project.sprites.forEach(sp=>(sp.sounds||[]).forEach(bufferOf));},300);},
+data(){return active?projectData():null;},
+load(d){loadData(d);},
 leave(){saveCurrent();stopAll();active=false;keys.clear();},
 reset(){stopAll();project=defaultProject();cur=project.sprites[0].id;values={};loadAll();loadCurrent();renderPanel();render();},
 // un clic sur un groupe de blocs l'exécute (un 2e clic l'arrête), comme dans Scratch
