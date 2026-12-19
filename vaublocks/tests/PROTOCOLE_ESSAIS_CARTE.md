@@ -38,15 +38,15 @@ Remarques : ……………………………………………………
 
 **Montage** : capteur de luminosité sur **A0**.
 **Blocs** : `Répéter indéfiniment` → `afficher sur le moniteur série [Luminosité :] (luminosité de Capteur de luminosité)` · `attendre 200 ms` (bloc « afficher sur le moniteur série » dans la catégorie **Contrôle**).
-**Attendu** : une valeur entre 0 et 1023 s'affiche 5 fois par seconde dans le moniteur série.
+**Attendu** : une valeur entre 0 et 1023 s'affiche 5 fois par seconde dans le moniteur de VAUBLOCKS (sous « Téléverser », il s'ouvre tout seul ; vue 📈 Courbe pour la tracer).
 
 | Situation | Valeur lue |
 |---|---|
-| Lumière de la salle | |
-| Main posée au-dessus du capteur | |
-| Lampe de téléphone sur le capteur | |
+| Lumière de la salle | 350 (19 déc.) |
+| Main posée au-dessus du capteur | 8 |
+| Lampe de téléphone sur le capteur | 755 |
 
-- [ ] Les valeurs changent dans le bon sens (plus de lumière = nombre plus grand)
+- [x] Les valeurs changent dans le bon sens (plus de lumière = nombre plus grand)
 
 ---
 

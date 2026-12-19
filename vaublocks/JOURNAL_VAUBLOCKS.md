@@ -76,6 +76,18 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 19 décembre 2026 — Moniteur série et traceur de courbes intégrés
+
+- **Essai 2 réussi** (après le correctif de robustesse) : capteur de luminosité sur A0 → lumière de la salle **350**, main posée **8**, éclairé **755**.
+- **Moniteur intégré** (`vaublocks-moniteur.js`, demandé par l'enseignant) sous le bouton « Téléverser » :
+  - 🗒 **Texte** (comme le moniteur de l'IDE, 400 dernières lignes) et 📈 **Courbe** (comme le traceur série) ;
+  - lignes comprises : « Luminosité : 350 », « a=1, b=2 », « 512 » ou « 12 34 » (une courbe par valeur, virgule décimale acceptée) ;
+  - légende avec la valeur actuelle (clic = masquer / afficher), durée affichée 10 s → tout, échelle fixe 0–1023, ⛶ plein écran, ⏸ pause, effacer, vitesse 9600 → 115200 bauds ;
+  - ⬇ **Mesures .csv** (séparateur « ; », virgule décimale : s'ouvre directement dans un tableur).
+- **Automatique** : le moniteur se ferme pendant le téléversement et se rouvre ensuite ; il s'ouvre tout seul après le téléversement d'un programme qui utilise le moniteur série (vue Courbe si le programme envoie des valeurs). Le pupitre du mode Scène ferme le moniteur avant de prendre le port.
+- Test : `tests/test-moniteur.py` (carte simulée qui envoie des mesures, lecture des lignes, courbe, CSV, plein écran, téléversement moniteur ouvert → fermeture puis réouverture à 9600 bauds). Non-régression : générateur 39/39, téléversement, scène, scène avec la carte.
+
 ## 19 décembre 2026 — Téléversement plus robuste (« pas de réponse de la carte »)
 
 - **Essai de l'enseignant** (essai 2, programme qui écrit au moniteur série) : « Téléversement impossible : pas de réponse de la carte ». Le message apparaît après une synchronisation réussie : une réponse du chargeur d'amorçage s'est perdue ou est arrivée en retard (cas connu quand le programme précédent écrit sur la liaison série au moment du redémarrage), ce qui décale ou interrompt les échanges.

@@ -18,7 +18,7 @@ version:()=>P.version,
 a:P.a,d:P.d,
 onChange(f){P.listeners.add(f);},
 async connect(){if(!navigator.serial)throw new Error('Web Serial indisponible : utilise Chrome ou Edge sur ordinateur.');
-const port=await navigator.serial.requestPort();await port.open({baudRate:115200});P.port=port;P.writer=port.writable.getWriter();P.ok=true;P.version='';emit();
+const port=await navigator.serial.requestPort();if(window.VBMoniteur&&VBMoniteur.ouvert())await VBMoniteur.fermer();await port.open({baudRate:115200});P.port=port;P.writer=port.writable.getWriter();P.ok=true;P.version='';emit();
 port.addEventListener('disconnect',()=>{P.ok=false;P.writer=null;emit();});
 readLoop().then(()=>{P.ok=false;emit();});setTimeout(()=>send('?'),1800);},
 async disconnect(){P.ok=false;try{await send('R');}catch(e){}try{if(P.reader)await P.reader.cancel();}catch(e){}try{if(P.writer){P.writer.releaseLock();P.writer=null;}}catch(e){}try{if(P.port)await P.port.close();}catch(e){}P.port=null;emit();},
