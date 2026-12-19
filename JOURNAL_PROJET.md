@@ -24,7 +24,6 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 12. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support imprimé pour servomoteur standard (FS5106R, MG946R) ; premier essai d'impression du train avant directeur ;
     - support réglable pour la barrette bleue 5 capteurs et la Maker Line (attend l'entraxe et le diamètre des trous ; fait pour la barrette 3 capteurs) ;
-13. **Maquette Designer — logo** : créer un logo en anneau, dans le même style que le nouveau logo VAUBLOCKS (idée de l'enseignant, 19 décembre).
 
 ## Règles de mise à jour
 
@@ -41,6 +40,12 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo et bandeau, audit et générateur, câblage graphique, modules Grove, blocs, éditeur, charte) sont dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Ce journal garde le suivi global du site, Maquette Designer, les bilans et l'accueil.
 
 # Journal — du plus récent au plus ancien
+
+## 19 décembre 2026 — Maquette Designer : logo en anneau
+
+- **Validé par l'enseignant** : anneau du même style que VAUBLOCKS, cube 3D au centre, pièces roue / moteur (symbole électrique M) / impression 3D, « Designer » sur une plaque percée, accroche « Dessine. Assemble. Imprime. ». Planche : https://claude.ai/artifact/4yNy7GQRSnuJyCP8cLq5vK
+- `maquette-designer/index.html` : le logo (`maquette-designer-logo.svg`) remplace le titre et le trait bleu ; icône d'onglet (`favicon.svg`, `favicon.png`, `apple-touch-icon.png`). Autres versions dans `maquette-designer/logo/`.
+- Vérifié par capture d'écran, en largeur ordinateur et en fenêtre étroite. Tâche n° 13 terminée.
 
 ## 18 décembre 2026 (soir) — Tutoriels : suiveur de ligne PID mis à jour, diaporama ajouté (Claude, fil « Concours Robotique Francfort ») — mis en ligne à la demande de l'enseignant
 
