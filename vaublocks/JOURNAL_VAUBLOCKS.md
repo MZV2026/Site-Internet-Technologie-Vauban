@@ -18,6 +18,7 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
    **Suiveur de ligne PID** : à essayer sur le robot (sens des sorties de la barrette, ordre des capteurs, réglage de Kp et Kd, distance d'arrêt).
 7. **Mode Scène** : voir la liste « ce qui n'est pas encore pris en charge » ci-dessous.
 8. **Modes UPLOAD puis LIVE**, après la validation matérielle.
+9. **Mode avancé** (idée de l'enseignant, 19 décembre) : programmer sans passer par l'affectation des entrées / sorties ni le câblage graphique ; le **port se choisit directement dans chaque bloc** (ex. « allumer DEL sur [D4 ▾] », « luminosité sur [A0 ▾] »). À concevoir : liste des ports proposés selon le type de module (analogique, numérique, I²C), contrôle des conflits de broches dans le code, passage d'un mode à l'autre sans perdre le programme.
 
 ## Règles de mise à jour (communes au site)
 
