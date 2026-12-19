@@ -71,6 +71,13 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 # Journal — du plus récent au plus ancien
 
 
+
+## 19 décembre 2026 — Boutons animés ; téléversement transparent à décider
+
+- **Retour de l'enseignant** après l'essai 1 (DEL : fonctionne) : on ne sait pas si un clic sur un bouton a été pris en compte ; le passage par l'IDE Arduino doit devenir transparent pour les élèves (comme dans mBlock 5).
+- **Retour visuel des boutons** (toute l'application, modes carte et Scène) : enfoncement au clic, onde qui part du point cliqué, survol légèrement éclairci, contour visible au clavier ; « Générer le code », « Copier » et « Télécharger .ino » passent 1,4 s au vert avec « ✓ Code généré / Copié / Téléchargé » ; la barre d'état s'illumine à chaque nouveau message. Animations coupées si le système demande moins d'animations. Testé dans Chrome (Blockly simulé), aucune erreur ; générateur 39/39.
+- **Téléversement transparent** : pistes présentées à l'enseignant (serveur de compilation + téléversement depuis le navigateur, petit logiciel installé sur les postes, ou carte programmée une fois qui exécute les programmes envoyés) ; choix attendu.
+
 ## 19 décembre 2026 — Essais sur la carte Uno : protocole et bloc « moniteur série »
 
 - **Demande de l'enseignant** : s'attaquer à la tâche restante n° 3, la programmation avec la carte Uno.

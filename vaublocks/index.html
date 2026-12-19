@@ -78,6 +78,18 @@ body.mode-scene.scene-carte .config-wide.only-carte{display:block!important}body
 .pup-press{padding:6px 12px;font-size:12px;background:#fff;border:1px solid #9db6d8}.pup-press.on{background:#1565c0;color:#fff}.pup-chk{display:inline-flex;gap:5px;align-items:center;margin:0;font-size:12.5px;color:var(--ink)}
 .pup-led{width:26px;height:26px;border-radius:50%;background:#d9d2ca;display:grid;place-items:center;font-size:13px;transition:background .1s}.pup-led.on{background:#ff5a4e;box-shadow:0 0 12px #ff8a80}.pup-buzzer.on,.pup-relay.on{background:#f6c90e;box-shadow:0 0 12px #f6d65e}
 .pup-later small{color:var(--muted)}
+
+/* retour visuel des boutons : enfoncement, onde au clic, confirmation « ✓ » sur les actions principales */
+button{position:relative;overflow:hidden;transition:transform .08s ease,box-shadow .15s ease,background-color .15s ease,filter .15s ease}
+button:not(:disabled):hover{filter:brightness(1.05)}button:not(:disabled):active{transform:scale(.95)}
+button:focus-visible{outline:2px solid #008e96;outline-offset:2px}
+.vb-ripple{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.55);transform:scale(0);animation:vbRipple .5s ease-out forwards}
+button:not(.primary) .vb-ripple{background:rgba(0,142,150,.25)}
+@keyframes vbRipple{to{transform:scale(1);opacity:0}}
+button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 0 3px #cdeed6}
+#status.vb-flash{animation:vbFlash 1.2s ease}@keyframes vbFlash{0%{background:#fff3c4;color:#5a4300}100%{background:transparent}}
+#status{border-radius:8px;padding:3px 8px}
+@media (prefers-reduced-motion:reduce){button,.vb-ripple,#status.vb-flash{animation:none!important;transition:none!important}}
 @media(max-width:900px){.layout,body.mode-scene .layout{grid-template-columns:1fr}#blocklyDiv{height:540px}.status{margin-left:0}}
 </style>
 </head>
@@ -784,6 +796,17 @@ document.addEventListener('click',e=>{if(openFam!==null&&!e.target.closest('.cat
 $('montage').addEventListener('change',e=>{
 if(e.target.id==='maquetteSel'){maquetteId=e.target.value;INSTS=[];const m=MAQUETTES.find(x=>x.id===maquetteId),missing=[];if(m)m.items.forEach(([t,name])=>{if(t&&TYPES[t])addInst(t);else missing.push(name);});wiringMsg(m?'Maquette « '+m.name+' » : branche chaque module.'+(missing.length?' Pas encore disponible dans VAUBLOCKS : '+missing.join(', ')+'.':''):'');picked=null;refreshAll();}
 });
+
+// --- retour visuel des boutons : onde au clic, confirmation « ✓ » sur les actions principales, barre d'état qui s'illumine ---
+(function(){
+const DONE={generate:'✓ Code généré',copy:'✓ Copié',download:'✓ Téléchargé'};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');
+ s.className='vb-ripple';s.style.width=s.style.height=d+'px';s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';b.appendChild(s);setTimeout(()=>s.remove(),550);},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!DONE[b.id])return;
+ setTimeout(()=>{if(b.id==='copy'&&/impossible|non disponible/i.test(($('status')||{}).textContent||''))return;if(!b.dataset.label){b.querySelectorAll('.vb-ripple').forEach(x=>x.remove());b.dataset.label=b.innerHTML;}b.classList.add('vb-done');b.innerHTML=DONE[b.id];clearTimeout(b._vbT);
+  b._vbT=setTimeout(()=>{b.classList.remove('vb-done');b.innerHTML=b.dataset.label;},1400);},60);});
+const st=$('status');if(st&&window.MutationObserver)new MutationObserver(()=>{st.classList.remove('vb-flash');void st.offsetWidth;st.classList.add('vb-flash');}).observe(st,{childList:true,characterData:true,subtree:true});
+})();
 // --- modes de travail : Scène (animations et jeux) ou carte (Maquettes / Libre) ---
 // chaque famille garde son propre programme : passer de la carte à la scène puis revenir ne perd rien
 // le programme de la scène (un par lutin) est géré par vaublocks-scene.js
