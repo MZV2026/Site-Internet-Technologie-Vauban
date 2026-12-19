@@ -17,7 +17,7 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 6. **Modules suivants** : écran LCD, interrupteur, touche tactile ; bloc « répéter … fois ».
    **Suiveur de ligne PID** : à essayer sur le robot (sens des sorties de la barrette, ordre des capteurs, réglage de Kp et Kd, distance d'arrêt).
 7. **Mode Scène** : voir la liste « ce qui n'est pas encore pris en charge » ci-dessous.
-8. **Téléversement transparent (UPLOAD)** — **développé le 19 décembre** (bouton « ⬆ Téléverser sur la carte ») ; **reste : faire installer le serveur de compilation** par le service informatique (`vaublocks/serveur-compilation/LISEZMOI.md`), renseigner son adresse (`VB_SERVEUR`), puis essai sur carte. **Mode LIVE** (capteurs en direct pendant le programme) : déjà possible dans le mode Scène « avec la carte ».
+8. **Téléversement transparent (UPLOAD)** — **développé et essayé avec succès sur une vraie Uno le 19 décembre** (serveur lancé sur le PC de l'enseignant) ; **reste : faire installer le serveur de compilation au lycée (pas avant mi-janvier)** par le service informatique (`vaublocks/serveur-compilation/LISEZMOI.md`), renseigner son adresse (`VB_SERVEUR`), puis essai sur carte. **Mode LIVE** (capteurs en direct pendant le programme) : déjà possible dans le mode Scène « avec la carte ».
 9. **Mode avancé** (idée de l'enseignant, 19 décembre) : programmer sans passer par l'affectation des entrées / sorties ni le câblage graphique ; le **port se choisit directement dans chaque bloc** (ex. « allumer DEL sur [D4 ▾] », « luminosité sur [A0 ▾] »). À concevoir : liste des ports proposés selon le type de module (analogique, numérique, I²C), contrôle des conflits de broches dans le code, passage d'un mode à l'autre sans perdre le programme.
 
 ## Règles de mise à jour (communes au site)
@@ -73,6 +73,12 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+
+## 19 décembre 2026 — Téléversement transparent : essai réussi sur une vraie carte
+
+- **Essai de l'enseignant** : serveur de compilation lancé sur son PC (`tester-sur-mon-pc.bat`), Arduino Uno en USB, bouton « ⬆ Téléverser sur la carte » dans Chrome : **le programme est compilé et téléversé, la carte l'exécute**, sans passer par l'IDE Arduino. Un ou deux messages d'erreur au début, disparus ensuite (détail demandé à l'enseignant).
+- Reste : installation du serveur au lycée (mi-janvier), puis `VB_SERVEUR` à renseigner pour tous les postes.
 
 ## 19 décembre 2026 — Correctif du téléversement ; bouton « Générer le code » retiré
 
