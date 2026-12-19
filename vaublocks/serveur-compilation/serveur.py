@@ -90,6 +90,9 @@ class Gestion(BaseHTTPRequestHandler):
             self.send_header("Vary", "Origin")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            # page publique (https) qui appelle un serveur sur le poste (http://localhost) : autorisation « réseau local » de Chrome
+            if self.headers.get("Access-Control-Request-Private-Network") == "true":
+                self.send_header("Access-Control-Allow-Private-Network", "true")
 
     def repondre(self, code, data):
         corps = json.dumps(data, ensure_ascii=False).encode("utf-8")

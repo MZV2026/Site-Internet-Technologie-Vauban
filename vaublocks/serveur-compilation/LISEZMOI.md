@@ -12,6 +12,16 @@ Pour que le téléversement soit transparent pour l'élève (un seul bouton « T
 
 `GET /etat` répond `{"ok": true, ...}` : c'est le test de fonctionnement.
 
+## Essayer avant l'installation (sur le PC de l'enseignant)
+
+En attendant le serveur de l'établissement, le serveur peut tourner sur un seul PC, pour essayer le bouton « Téléverser » avec une carte branchée sur ce PC :
+
+1. Avoir l'**IDE Arduino 2** (son arduino-cli, ses cartes et ses bibliothèques sont réutilisés) et **Python 3** (Microsoft Store « Python 3.12 » ou python.org).
+2. Télécharger [`tester-sur-mon-pc.bat`](https://mzv2026.github.io/Site-Internet-Technologie-Vauban/vaublocks/serveur-compilation/tester-sur-mon-pc.bat) et l'ouvrir (double-clic) : il retrouve arduino-cli, installe si besoin la carte AVR et les bibliothèques Grove, télécharge `serveur.py` et lance le serveur. Laisser la fenêtre ouverte.
+3. Dans VAUBLOCKS (Chrome ou Edge), « Pour le professeur » › adresse du serveur : `http://localhost:8080`, puis « Tester le serveur ». Si Chrome demande l'accès au réseau local, accepter.
+
+Ce réglage ne vaut que pour ce PC.
+
 ## Installation avec Docker (recommandée)
 
 ```sh

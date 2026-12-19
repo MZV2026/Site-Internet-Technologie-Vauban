@@ -73,6 +73,13 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+## 19 décembre 2026 — Essayer le téléversement avant l'installation au lycée
+
+- **Contrainte de l'enseignant** : le serveur ne pourra pas être installé au lycée avant mi-janvier ; il veut essayer avant.
+- **Essai sur le PC de l'enseignant** : `vaublocks/serveur-compilation/tester-sur-mon-pc.bat` (double-clic) retrouve l'arduino-cli de l'IDE Arduino 2 (mêmes cartes et bibliothèques), installe si besoin la carte AVR et les bibliothèques Grove, télécharge `serveur.py` depuis le site et le lance ; dans VAUBLOCKS, adresse `http://localhost:8080`. Le serveur répond maintenant à l'autorisation « réseau local » de Chrome (`Access-Control-Allow-Private-Network`), nécessaire quand une page publique en HTTPS appelle `localhost` (testé avec curl). Mode d'emploi ajouté en tête de `LISEZMOI.md`.
+- Téléversement mis en ligne sur `main` (bouton actif ; sans serveur, il renvoie vers « Télécharger .ino » + Arduino IDE).
+- Liens à jour : section « Accès au projet » de `suivi-projet.html` et fiche « Liens et sites » du Project Claude.
+
 ## 19 décembre 2026 — Téléversement transparent : serveur de compilation et bouton « Téléverser »
 
 - **Choix de l'enseignant** : piste « serveur de compilation » (rien à installer sur les postes ; serveur à faire héberger par le service informatique), pour que l'élève n'ait plus à passer par l'IDE Arduino, comme dans mBlock 5.
