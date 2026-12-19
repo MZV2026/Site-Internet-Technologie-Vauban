@@ -75,6 +75,14 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+## 19 décembre 2026 — Nouveau logo « anneau » et icône d'onglet
+
+- **Choix de l'enseignant** : logo en anneau (moitié brune, trois pièces emboîtées lecture / engrenage / robot, `</>` au centre), redessiné en vectoriel à partir de l'ancien. Planche : https://claude.ai/artifact/4yNy7GQRSnuJyCP8cLq5vK
+- En-tête de `vaublocks/index.html` : `vaublocks-logo.svg` (une copie PNG est à côté). Icône d'onglet ajoutée : `favicon.svg`, `favicon.png`, `apple-touch-icon.png`.
+- `conception/visuals/` : version complète avec le bandeau, version pour fond sombre, ancien logo conservé (`vaublocks-logo-ancien.png`).
+- Vérifié par capture d'écran, en largeur ordinateur et en fenêtre étroite.
+- À venir : un logo en anneau du même style pour Maquette Designer.
+
 ## 19 décembre 2026 — Téléversement transparent : essai réussi sur une vraie carte
 
 - **Essai de l'enseignant** : serveur de compilation lancé sur son PC (`tester-sur-mon-pc.bat`), Arduino Uno en USB, bouton « ⬆ Téléverser sur la carte » dans Chrome : **le programme est compilé et téléversé, la carte l'exécute**, sans passer par l'IDE Arduino. Un ou deux messages d'erreur au début, disparus ensuite (détail demandé à l'enseignant).
