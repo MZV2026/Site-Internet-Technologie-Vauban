@@ -75,6 +75,16 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 19 décembre 2026 — Téléversement plus robuste (« pas de réponse de la carte »)
+
+- **Essai de l'enseignant** (essai 2, programme qui écrit au moniteur série) : « Téléversement impossible : pas de réponse de la carte ». Le message apparaît après une synchronisation réussie : une réponse du chargeur d'amorçage s'est perdue ou est arrivée en retard (cas connu quand le programme précédent écrit sur la liaison série au moment du redémarrage), ce qui décale ou interrompt les échanges.
+- **Correctifs** (`vaublocks-televerser.js?v=20261219c`) :
+  - après la première synchronisation, attente puis vidage des réponses en retard et **deux synchronisations de contrôle** (comme avrdude) ;
+  - **reprise automatique** : jusqu'à 3 tentatives complètes (nouvelle ouverture, nouveau redémarrage) ; la barre indique « (essai 2) » ;
+  - messages d'erreur précis : carte qui ne répond pas (câble, choix Uno / Nano, moniteur série ou pupitre ouverts), carte déjà utilisée par un autre logiciel, ou étape interrompue après 3 essais (redémarrage, synchronisation, signature, écriture, vérification).
+- Test du navigateur complété : carte simulée « capricieuse » (réponse de synchronisation en retard + une réponse perdue pendant l'écriture) → reprise automatique, mémoire correcte ; second téléversement sans fenêtre vérifié jusqu'au bout. La carte simulée recrée ses flux à chaque ouverture, comme la vraie liaison.
+
 ## 19 décembre 2026 — Nouveau logo « anneau » et icône d'onglet
 
 - **Choix de l'enseignant** : logo en anneau (moitié brune, trois pièces emboîtées lecture / engrenage / robot, `</>` au centre), redessiné en vectoriel à partir de l'ancien. Planche : https://claude.ai/artifact/4yNy7GQRSnuJyCP8cLq5vK

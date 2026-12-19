@@ -27,24 +27,37 @@ async function cmd(w,r,octets,nRep,ms){await w.write(new Uint8Array(octets));con
  if(rep[0]!==0x14||rep[rep.length-1]!==0x10)throw new Error('réponse inattendue de la carte');return rep.slice(1,1+(nRep||0));}
 
 // envoi d'une image mémoire à la carte (chargeur optiboot / ATmegaBOOT)
-async function flasher(port,image,carte,progres){const baud=BAUDS[carte]||115200;await port.open({baudRate:baud});
- const w=port.writable.getWriter(),r=lecteur(port);
+// Une tentative = ouverture, redémarrage, synchronisation, écriture, relecture. En cas de raté (réponse perdue,
+// programme précédent qui écrit sur la liaison série…), on recommence depuis le redémarrage, jusqu'à 3 fois.
+async function tentative(port,image,carte,progres){const baud=BAUDS[carte]||115200;await port.open({baudRate:baud});
+ const w=port.writable.getWriter(),r=lecteur(port);let etape='redémarrage';
  try{
   // redémarrage de la carte (DTR) : le chargeur d'amorçage écoute pendant environ une seconde
-  await port.setSignals({dataTerminalReady:false,requestToSend:false});await sleep(250);await port.setSignals({dataTerminalReady:true,requestToSend:true});await sleep(60);
-  let ok=false;for(let k=0;k<12&&!ok;k++){r.vider();try{await cmd(w,r,[0x30,0x20],0,250);ok=true;}catch(e){await sleep(30);}}
-  if(!ok)throw new Error('la carte ne répond pas : vérifie le câble, le choix de la carte (Uno / Nano) et ferme le moniteur série de l’IDE');
-  const sig=await cmd(w,r,[0x75,0x20],3);if(sig[0]!==0x1e)throw new Error('carte non reconnue');
-  await cmd(w,r,[0x50,0x20]);
+  await port.setSignals({dataTerminalReady:false,requestToSend:false});await sleep(250);await port.setSignals({dataTerminalReady:true,requestToSend:true});await sleep(50);
+  etape='synchronisation';let ok=false;
+  for(let k=0;k<15&&!ok;k++){r.vider();try{await cmd(w,r,[0x30,0x20],0,200);ok=true;}catch(e){await sleep(20);}}
+  if(!ok){const err=new Error('la carte ne répond pas');err.sync=true;throw err;}
+  // deux synchronisations de plus, après avoir vidé les réponses en retard : les échanges restent bien alignés
+  await sleep(40);r.vider();await cmd(w,r,[0x30,0x20],0,300);await cmd(w,r,[0x30,0x20],0,300);
+  etape='lecture de la signature';const sig=await cmd(w,r,[0x75,0x20],3);if(sig[0]!==0x1e)throw new Error('carte non reconnue');
+  etape='écriture';await cmd(w,r,[0x50,0x20]);
   for(let a=0;a<image.length;a+=PAGE){const page=image.subarray(a,Math.min(a+PAGE,image.length)),mot=a>>1;
    await cmd(w,r,[0x55,mot&0xff,(mot>>8)&0xff,0x20]);await cmd(w,r,[0x64,(page.length>>8)&0xff,page.length&0xff,0x46,...page,0x20],0,2000);
    if(progres)progres(Math.min(1,(a+page.length)/image.length)*0.9);}
-  // vérification : on relit la mémoire et on compare
+  etape='vérification';
   for(let a=0;a<image.length;a+=PAGE){const n=Math.min(PAGE,image.length-a),mot=a>>1;await cmd(w,r,[0x55,mot&0xff,(mot>>8)&0xff,0x20]);
-   const lu=await cmd(w,r,[0x74,(n>>8)&0xff,n&0xff,0x46,0x20],n,2000);for(let i=0;i<n;i++)if(lu[i]!==image[a+i])throw new Error('vérification ratée à l’adresse '+(a+i));
+   const lu=await cmd(w,r,[0x74,(n>>8)&0xff,n&0xff,0x46,0x20],n,2000);for(let i=0;i<n;i++)if(lu[i]!==image[a+i])throw new Error('mémoire différente à l’adresse '+(a+i));
    if(progres)progres(0.9+0.1*Math.min(1,(a+n)/image.length));}
-  await cmd(w,r,[0x51,0x20]);
- }finally{await r.fermer();try{w.releaseLock();}catch(e){}try{await port.close();}catch(e){}}}
+  etape='fin';await cmd(w,r,[0x51,0x20]);
+ }catch(e){e.etape=etape;throw e;}
+ finally{await r.fermer();try{w.releaseLock();}catch(e){}try{await port.close();}catch(e){}}}
+async function flasher(port,image,carte,progres,essai){let derniere=null;
+ for(let k=1;k<=3;k++){try{if(k>1&&essai)essai(k);await tentative(port,image,carte,progres);return k;}
+  catch(e){derniere=e;if(/open|déjà|already|in use|Failed to open/i.test(e.message||''))break;await sleep(400);}}
+ const e=derniere||new Error('échec');
+ if(e.sync)throw new Error('la carte ne répond pas. Vérifie : câble USB branché, bonne carte choisie (Uno / Nano), moniteur série de l’IDE Arduino et pupitre du mode Scène fermés.');
+ if(/open|already|in use|Failed to open/i.test(e.message||''))throw new Error('la carte est déjà utilisée par un autre logiciel : ferme le moniteur série de l’IDE Arduino (ou l’IDE) puis réessaie.');
+ throw new Error('échange interrompu pendant l’étape « '+(e.etape||'?')+' » ('+e.message+') après 3 essais. Débranche puis rebranche le câble USB et réessaie.');}
 
 // port de la carte : réutilise celui déjà autorisé (aucune fenêtre après la première fois).
 // À appeler directement dans le clic : le navigateur n'ouvre la fenêtre de choix que pendant un geste de l'élève.
@@ -63,6 +76,6 @@ window.VBTeleverser={lireHex,flasher,choisirPort,compiler,
   const image=lireHex(d.hex);e('Programme compilé ('+image.length+' octets). Recherche de la carte…',0.25);
   if(window.VBPont&&VBPont.connected())await VBPont.disconnect();
   if(!port)port=await choisirPort();e('Envoi du programme à la carte…',0.3);
-  await flasher(port,image,carte,f=>e('Envoi du programme à la carte… '+Math.round(f*100)+' %',0.3+0.7*f));
+  let essai=1;await flasher(port,image,carte,f=>e('Envoi du programme à la carte… '+Math.round(f*100)+' %'+(essai>1?' (essai '+essai+')':''),0.3+0.7*f),k=>{essai=k;});
   e('✓ Programme téléversé : la carte l’exécute.',1);return {octets:image.length,max:d.max};}};
 })();
