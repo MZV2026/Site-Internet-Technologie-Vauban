@@ -1,0 +1,29 @@
+{
+  "name": "Maquette Designer",
+  "short_name": "Maquette Designer",
+  "description": "Dessiner un châssis de robot à l'échelle, y placer les composants et l'exporter.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2ebe5",
+  "theme_color": "#4a3633",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icone-512-pleine.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

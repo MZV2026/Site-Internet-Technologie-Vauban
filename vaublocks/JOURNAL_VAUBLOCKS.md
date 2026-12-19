@@ -70,6 +70,12 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 # Journal — du plus récent au plus ancien
 
+## 19 décembre 2026 — Installation depuis Chrome ou Edge
+
+- **Accord de l'enseignant** : VAUBLOCKS peut s'installer depuis le menu du navigateur ; raccourci avec l'anneau en couleurs, ouverture dans une fenêtre à part. Fichiers : `vaublocks/manifest.webmanifest`, `icone-192.png`, `icone-512.png`, `icone-512-pleine.png` ; icône Windows `vaublocks/conception/visuals/vaublocks.ico`.
+- Manifeste sans champ `id` : avec `./`, les deux outils auraient eu le même identifiant.
+- Contrôlé avec Chrome (aucune erreur d'installation). Reste à essayer sur un poste du lycée.
+
 
 
 

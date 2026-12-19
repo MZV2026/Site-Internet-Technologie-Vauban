@@ -41,6 +41,12 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 19 décembre 2026 — Installation depuis Chrome ou Edge
+
+- **Accord de l'enseignant** : Maquette Designer (comme VAUBLOCKS) peut s'installer depuis le menu du navigateur ; raccourci avec l'anneau en couleurs, ouverture dans une fenêtre à part. Fichiers : `maquette-designer/manifest.webmanifest`, `icone-192.png`, `icone-512.png`, `icone-512-pleine.png` ; icône Windows `maquette-designer/logo/maquette-designer.ico`.
+- Manifeste sans champ `id` : avec `./`, les deux outils auraient eu le même identifiant.
+- Contrôlé avec Chrome (aucune erreur d'installation). Reste à essayer sur un poste du lycée.
+
 ## 19 décembre 2026 — Maquette Designer : logo en anneau
 
 - **Validé par l'enseignant** : anneau du même style que VAUBLOCKS, cube 3D au centre, pièces roue / moteur (symbole électrique M) / impression 3D, « Designer » sur une plaque percée, accroche « Dessine. Assemble. Imprime. ». Planche : https://claude.ai/artifact/4yNy7GQRSnuJyCP8cLq5vK
