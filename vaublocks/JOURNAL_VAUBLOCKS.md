@@ -11,7 +11,7 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 
 1. **Maquette « Manette joystick »** : essai dans l'interface réelle (vrai Blockly) avec la manette en main.
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **à essayer avec la vraie manette** (sens et plage des axes du joystick).
-3. **Essai sur carte Arduino** : protocole matériel (luminosité + DEL), puis un module par famille, le lecteur RFID avec un vrai badge (numéro lu = numéro imprimé ?) et le contrôleur de moteurs avec la LiPo.
+3. **Essai sur carte Arduino** — **en cours (19 décembre)** : protocole écrit dans `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md` (14 essais : chaîne complète, capteurs au moniteur série, joystick, connecteur A3, entrées tout-ou-rien, servomoteurs, température, ultrasons, afficheur, RFID, moteurs + LiPo, suiveurs de ligne et train avant, mode Scène avec la carte). Résultats attendus de l'enseignant.
 4. **En attente de l'enseignant** : liste des maquettes (mode Maquettes) et photos.
 5. **micro:bit V2 + BitMaker V2** : environnement MakeCode à construire (reporté par l'enseignant).
 6. **Modules suivants** : écran LCD, interrupteur, touche tactile ; bloc « répéter … fois ».
@@ -68,6 +68,15 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules autres que joystick, bouton, potentiomètre, luminosité, température, détecteurs PIR, DEL, buzzer et relais (télémètre, servomoteurs, moteurs, afficheur, RFID, suiveurs de ligne…). **Non testé sur une vraie carte.**
 
 # Journal — du plus récent au plus ancien
+
+
+## 19 décembre 2026 — Essais sur la carte Uno : protocole et bloc « moniteur série »
+
+- **Demande de l'enseignant** : s'attaquer à la tâche restante n° 3, la programmation avec la carte Uno.
+- **Protocole** `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md` : préparation de l'IDE, puis 14 essais avec montage, blocs, résultat attendu et cases à remplir ; tableau final des valeurs à renvoyer (luminosité, joystick, servomoteurs, ultrasons, RFID, moteurs, suiveurs de ligne).
+- **Nouveau bloc « afficher sur le moniteur série [texte] (valeur) »** (catégorie Contrôle) : nécessaire pour lire les capteurs sur la carte. Code : `Serial.begin(9600)` ajouté au démarrage, `Serial.print("texte ")` puis `Serial.println(valeur)` ; sans valeur, le texte seul ; guillemets du texte protégés. Partage `Serial.begin` avec le bloc RFID sans dupliquer la fonction `afficherBadge`.
+- Tests : générateur 39/39 (nouveau cas 39). Non testé sur carte : c'est l'objet du protocole.
+- **À régler après les essais** : centre du joystick (450 relevé à l'essai dans REPRISE.md, 512 supposé dans le pupitre virtuel du mode Scène), sens des axes.
 
 ## 16 décembre 2026 — Servomoteurs standards et train avant directeur
 

@@ -1,0 +1,193 @@
+# VAUBLOCKS — Protocole d'essais sur la carte Arduino Uno
+
+*Tâche restante n° 3 du journal VAUBLOCKS. Version du 19 décembre 2026.*
+
+But : vérifier, sur le vrai matériel, que les programmes construits avec les blocs VAUBLOCKS se compilent, se téléversent et font ce qu'on attend, module par module. Chaque essai donne aussi des **mesures** qui servent à régler VAUBLOCKS (plages des capteurs, sens des axes, points d'arrêt).
+
+Pour chaque essai : construire le montage dans VAUBLOCKS (mode 🔧 Libre ou 🧩 Maquettes), assembler les blocs indiqués, **Générer le code**, puis **Télécharger .ino** (ou Copier) et téléverser avec l'IDE Arduino. Noter le résultat dans les cases.
+
+---
+
+## 0. Préparation (une seule fois)
+
+- [ ] IDE Arduino 2.x installé sur le poste ; carte **Arduino Uno** choisie (*Outils › Type de carte*), port COM repéré (*Outils › Port*).
+- [ ] Grove Base Shield V2.1 enfiché sur l'Uno, **sélecteur d'alimentation sur 5 V**.
+- [ ] Moniteur série de l'IDE réglé sur **9600 bauds** (essais 2 et suivants).
+- [ ] Bibliothèques (*Outils › Gérer les bibliothèques*), seulement pour les essais concernés : **Grove Ultrasonic Ranger** (essai 9), **Grove 4-Digit Display** (essai 10), **Grove Motor Driver TB6612FNG** (essai 12).
+
+Si le téléversement échoue tout de suite : vérifier le câble USB (câble de données, pas seulement de charge), le port COM et le pilote (clones à puce CH340).
+
+---
+
+## Essai 1 — Chaîne complète : la DEL clignote
+
+**Montage** : DEL sur **D4**.
+**Blocs** : `Répéter indéfiniment` → `allumer DEL` · `attendre 500 ms` · `éteindre DEL` · `attendre 500 ms`.
+**Attendu** : la DEL clignote une fois par seconde.
+
+- [ ] Code généré sans « ATTENTION » en tête
+- [ ] Compilation sans erreur dans l'IDE
+- [ ] Téléversement réussi
+- [ ] La DEL clignote au bon rythme
+
+Remarques : ……………………………………………………
+
+---
+
+## Essai 2 — Lire un capteur : luminosité au moniteur série
+
+**Montage** : capteur de luminosité sur **A0**.
+**Blocs** : `Répéter indéfiniment` → `afficher sur le moniteur série [Luminosité :] (luminosité de Capteur de luminosité)` · `attendre 200 ms` (bloc « afficher sur le moniteur série » dans la catégorie **Contrôle**).
+**Attendu** : une valeur entre 0 et 1023 s'affiche 5 fois par seconde dans le moniteur série.
+
+| Situation | Valeur lue |
+|---|---|
+| Lumière de la salle | |
+| Main posée au-dessus du capteur | |
+| Lampe de téléphone sur le capteur | |
+
+- [ ] Les valeurs changent dans le bon sens (plus de lumière = nombre plus grand)
+
+---
+
+## Essai 3 — Capteur + actionneur : allumer quand il fait sombre
+
+**Montage** : luminosité sur **A0**, DEL sur **D4**.
+**Blocs** : `Répéter indéfiniment` → `si (luminosité de …) < [seuil] alors allumer DEL sinon éteindre DEL`. Seuil = milieu entre « salle » et « main » de l'essai 2.
+**Attendu** : la DEL s'allume quand on cache le capteur, s'éteint sinon.
+
+- [ ] Conforme   Seuil choisi : ……
+
+---
+
+## Essai 4 — Joystick (deux broches) : centre, extrêmes et sens des axes
+
+*Indispensable pour la manette de Mission Labyrinthe et le pupitre du mode Scène.*
+
+**Montage** : joystick sur **A0** (il utilise A0 pour X et A1 pour Y).
+**Blocs** : `Répéter indéfiniment` → `afficher … [X :] (position X de Joystick)` · `afficher … [Y :] (position Y de Joystick)` · `attendre 300 ms`.
+
+| Position | X | Y |
+|---|---|---|
+| Au repos (centre) | | |
+| Poussé à fond à droite | | |
+| Poussé à fond à gauche | | |
+| Poussé à fond vers le haut | | |
+| Poussé à fond vers le bas | | |
+| Enfoncé (clic) | | |
+
+- [ ] X augmente vers la droite ? ……   - [ ] Y augmente vers le haut ? ……
+- [ ] Le clic donne-t-il 1023 sur X ? ……
+
+---
+
+## Essai 5 — Connecteur A3 et alimentation des connecteurs
+
+**Montage** : capteur de luminosité sur **A3** (ce connecteur porte A3 et A4).
+**Blocs** : comme l'essai 2.
+
+- [ ] La valeur varie comme sur A0
+- [ ] (Multimètre, facultatif) tension entre GND et VCC d'un connecteur Grove : …… V (attendu ≈ 5 V)
+
+---
+
+## Essai 6 — Entrées tout-ou-rien : bouton, détecteur de présence
+
+**Montage** : bouton sur **D2**, détecteur PIR sur **D3**, DEL sur **D4**, buzzer sur **D5**.
+**Blocs** : `si (Bouton est appuyé) alors allumer DEL sinon éteindre DEL` ; `si (PIR détecte un mouvement) alors faire sonner Buzzer sinon arrêter le son`.
+
+- [ ] Bouton → DEL   - [ ] PIR → buzzer (durée de détection après le dernier mouvement : …… s)
+
+---
+
+## Essai 7 — Servomoteurs
+
+**Montage** : servomoteur 180° (DF9GMS) sur **D5** ; puis servomoteur à rotation continue (FS90R) sur **D6** (adaptateur JR ↔ Grove).
+**Blocs** : 180° : `orienter à 0°` · `attendre 1000` · `orienter à 90°` · `attendre 1000` · `orienter à 180°` · `attendre 1000`. Rotation continue : `faire tourner sens horaire à 50 %` · `attendre 2000` · `arrêter` · `attendre 2000`.
+
+- [ ] 180° : les trois positions sont atteintes, sans grognement en butée
+- [ ] Rotation continue : le sens « horaire » est-il bien horaire ? ……
+- [ ] À l'arrêt, le servomoteur reste-t-il immobile (pas de lente rotation) ? ……
+
+---
+
+## Essai 8 — Température
+
+**Montage** : capteur de température sur **A1**.
+**Blocs** : `afficher … [T :] (température en °C de …)` · `attendre 1000`.
+
+- [ ] Valeur affichée : …… °C ; thermomètre de la salle : …… °C (écart attendu < 2 °C)
+
+---
+
+## Essai 9 — Télémètre à ultrasons (bibliothèque)
+
+**Montage** : télémètre sur **D7**.
+**Blocs** : `afficher … [Distance :] (distance en cm mesurée par …)` · `attendre 300`.
+
+| Distance réelle (règle) | 10 cm | 30 cm | 100 cm |
+|---|---|---|---|
+| Valeur lue | | | |
+
+---
+
+## Essai 10 — Afficheur 4 digits (bibliothèque)
+
+**Montage** : afficheur sur **D2**.
+**Blocs** : `afficher sur Afficheur le nombre (chronomètre)` · `attendre 200` ; puis essayer « à gauche / à droite » et « deux nombres ».
+
+- [ ] Nombres lisibles, pas de chiffre fantôme   - [ ] Luminosité faible / forte : visible
+
+---
+
+## Essai 11 — Lecteur RFID 125 kHz et badges
+
+**Montage** : lecteur RFID sur **D2**.
+**Blocs** : `afficher sur le moniteur série le numéro du badge lu par …`.
+
+| Badge | Numéro imprimé sur le badge | Numéro affiché |
+|---|---|---|
+| 1 | | |
+| 2 | | |
+
+- [ ] Les numéros affichés correspondent aux numéros imprimés (sinon, recopier les deux)
+
+---
+
+## Essai 12 — Contrôleur de moteurs I²C et LiPo 2S
+
+⚠ **Robot sur cales, roues en l'air.** Brancher la LiPo en dernier, la débrancher en premier. Ne jamais laisser la LiPo branchée sans surveillance.
+
+**Montage** : ensemble « Contrôleur + 2 moteurs » sur **I2C**, LiPo 2S sur le bornier Power In.
+**Blocs** : `faire tourner le moteur A en avant à 50 %` · `attendre 2000` · `freiner` · `attendre 1000` · même chose pour le moteur B, puis « les deux moteurs » à 100 %.
+
+- [ ] Ordre des fils du bornier VM / GND conforme au dessin ? ……
+- [ ] « En avant » : sens réel du moteur A …… et du moteur B ……
+- [ ] « Freiner » arrête net, « arrêter » laisse en roue libre
+
+---
+
+## Essai 13 — Suiveurs de ligne et train avant (robot)
+
+- [ ] **Barrette 3 capteurs** : ordre des capteurs (n° 1 à gauche ?) …… ; valeur sur le noir : …… (1 attendu)
+- [ ] **Barrette 5 capteurs HW-871** : ordre des capteurs …… ; valeur sur le noir : ……
+- [ ] **Train avant directeur** : « tourner les roues de +20° » braque à droite ou à gauche ? ……
+
+---
+
+## Essai 14 — Mode Scène « avec la carte » (programme pont)
+
+1. Téléverser **une fois** `vaublocks/pont/vaublocks_pont.ino` (lien dans l'aide du mode Scène).
+2. VAUBLOCKS dans **Chrome ou Edge** › 🎭 Scène › 🔌 Avec la carte : **Maquette** › *Manette joystick* ; brancher joystick et bouton comme sur la vraie manette.
+3. **🔌 Connecter la carte** sous la scène, choisir le port.
+
+- [ ] « Carte connectée » s'affiche et les valeurs du joystick bougent au pupitre
+- [ ] Un script « si position X de Joystick > 600 alors ajouter 5 à x » déplace le lutin dans le bon sens
+- [ ] Le bouton de la manette est vu (« Bouton est appuyé »)
+- [ ] ⏹ Stop éteint une DEL allumée par la scène
+
+---
+
+## Ce qu'il faut me renvoyer
+
+Les valeurs des essais **2, 4, 7, 9, 11, 12 et 13** (une photo des cases remplies suffit), et toute erreur de compilation recopiée telle quelle. Avec elles, je règle VAUBLOCKS : plages du joystick et du pupitre virtuel, sens des moteurs et du train avant, niveau « noir » des barrettes, correspondance des badges RFID.

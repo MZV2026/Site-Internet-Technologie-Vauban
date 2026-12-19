@@ -107,7 +107,9 @@ const cases = [
   ['37. Train avant directeur : angle fixe, joystick, tout droit', [{ uid: 'T', type: 'train', port: 'D3', label: 'Train avant directeur' }, { uid: 'J', type: 'joy', port: 'A0', label: 'Joystick' }], () => [setup(B('vb_train_mid', { f: { INST: 'T' } })), loop(seq(B('vb_train_turn', { f: { INST: 'T', DIR: 'R' }, i: { ANGLE: num(20) } }), B('vb_train_turn', { f: { INST: 'T', DIR: 'L' }, i: { ANGLE: num(80) } }), B('vb_train_turn', { f: { INST: 'T', DIR: 'R' }, i: { ANGLE: calc('DIVIDE', calc('MINUS', B('vb_joy_x', { f: { INST: 'J' } }), num(450)), num(8)) } })))],
    ['Servo direction_3;', 'direction_3.attach(3);', 'direction_3.write(90);  // roues droites', 'direction_3.write(70);', 'direction_3.write(120);', 'direction_3.write(90 - constrain('], ['ATTENTION', 'rotation_', 'pinMode(3']],
   ['38. Servomoteurs standards : mêmes blocs que les petits', [{ uid: 'S', type: 'servostd', port: 'D5', label: 'Servomoteur standard 180°' }, { uid: 'C', type: 'cservostd', port: 'D6', label: 'Servomoteur standard à rotation continue' }], () => [loop(seq(B('vb_servo_angle', { f: { INST: 'S' }, i: { ANGLE: num(45) } }), B('vb_cservo_run', { f: { INST: 'C', DIR: 'CW' }, i: { SPEED: num(50) } })))],
-   ['Servo servo_5;', 'servo_5.write(45);', 'Servo rotation_6;', 'rotation_6.write(45);'], ['ATTENTION']]
+   ['Servo servo_5;', 'servo_5.write(45);', 'Servo rotation_6;', 'rotation_6.write(45);'], ['ATTENTION']],
+  ['39. Moniteur série : texte + valeur, texte seul', base(), () => [setup(B('vb_serial', { f: { TXT: 'Essai "1"' } })), loop(seq(B('vb_serial', { f: { TXT: 'Luminosité :' }, i: { V: light() } }), B('vb_serial', { f: { TXT: '' }, i: { V: num(5) } }), wait(500)))],
+   ['Serial.begin(9600);', 'Serial.println("Essai \\"1\\"");', 'Serial.print("Luminosité : ");', 'Serial.println(analogRead(A0));', 'Serial.println(5);'], ['ATTENTION', 'afficherBadge', 'Serial.print(" ");']]
 ];
 let ok = 0;
 for (const [name, insts, t, must, mustNot] of cases) {
