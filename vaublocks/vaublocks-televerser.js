@@ -46,7 +46,8 @@ async function flasher(port,image,carte,progres){const baud=BAUDS[carte]||115200
   await cmd(w,r,[0x51,0x20]);
  }finally{await r.fermer();try{w.releaseLock();}catch(e){}try{await port.close();}catch(e){}}}
 
-// port de la carte : réutilise celui déjà autorisé (aucune fenêtre après la première fois)
+// port de la carte : réutilise celui déjà autorisé (aucune fenêtre après la première fois).
+// À appeler directement dans le clic : le navigateur n'ouvre la fenêtre de choix que pendant un geste de l'élève.
 async function choisirPort(){if(!navigator.serial)throw new Error('téléversement possible seulement dans Chrome ou Edge sur ordinateur');
  const ports=await navigator.serial.getPorts();if(ports.length===1)return ports[0];return navigator.serial.requestPort();}
 
@@ -57,11 +58,11 @@ async function compiler(serveur,code,carte){const url=serveur.replace(/\/+$/,'')
 
 window.VBTeleverser={lireHex,flasher,choisirPort,compiler,
  // enchaîne tout : compilation → port → envoi ; etapes(texte, fraction) pour l'affichage
- async televerser({serveur,code,carte,etapes}){const e=etapes||(()=>{});
+ async televerser({serveur,code,carte,etapes,port}){const e=etapes||(()=>{});
   e('Compilation du programme…',0.05);const d=await compiler(serveur,code,carte);
   const image=lireHex(d.hex);e('Programme compilé ('+image.length+' octets). Recherche de la carte…',0.25);
   if(window.VBPont&&VBPont.connected())await VBPont.disconnect();
-  const port=await choisirPort();e('Envoi du programme à la carte…',0.3);
+  if(!port)port=await choisirPort();e('Envoi du programme à la carte…',0.3);
   await flasher(port,image,carte,f=>e('Envoi du programme à la carte… '+Math.round(f*100)+' %',0.3+0.7*f));
   e('✓ Programme téléversé : la carte l’exécute.',1);return {octets:image.length,max:d.max};}};
 })();

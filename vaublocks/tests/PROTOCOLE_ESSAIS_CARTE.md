@@ -4,7 +4,7 @@
 
 But : vérifier, sur le vrai matériel, que les programmes construits avec les blocs VAUBLOCKS se compilent, se téléversent et font ce qu'on attend, module par module. Chaque essai donne aussi des **mesures** qui servent à régler VAUBLOCKS (plages des capteurs, sens des axes, points d'arrêt).
 
-Pour chaque essai : construire le montage dans VAUBLOCKS (mode 🔧 Libre ou 🧩 Maquettes), assembler les blocs indiqués, **Générer le code**, puis **Télécharger .ino** (ou Copier) et téléverser avec l'IDE Arduino. Noter le résultat dans les cases.
+Pour chaque essai : construire le montage dans VAUBLOCKS (mode 🔧 Libre ou 🧩 Maquettes), assembler les blocs indiqués (le code se met à jour tout seul dans le panneau 3), puis **⬆ Téléverser sur la carte** (serveur de compilation lancé sur le poste) ou, à défaut, **Télécharger .ino** et téléverser avec l'IDE Arduino. Noter le résultat dans les cases.
 
 ---
 

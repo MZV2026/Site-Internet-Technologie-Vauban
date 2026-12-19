@@ -73,6 +73,13 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 19 décembre 2026 — Correctif du téléversement ; bouton « Générer le code » retiré
+
+- **Essai de l'enseignant** (serveur lancé sur son PC) : « Failed to execute 'requestPort' on 'Serial': Must be handling a user gesture ». Cause : la fenêtre de choix du port était demandée après la compilation, alors que le navigateur ne l'autorise que pendant le clic. **Correctif** : le port est choisi dès le clic sur « Téléverser », avant la compilation (`VBTeleverser.choisirPort()` puis `televerser({…, port})`). La compilation par le serveur local a donc bien fonctionné jusque-là. Script `vaublocks-televerser.js?v=20261219b`.
+- **Bouton « Générer le code » retiré** (remarque de l'enseignant : inutile) : le code se met déjà à jour tout seul à chaque changement de bloc ou de câblage, et « Téléverser », « Copier » et « Télécharger .ino » le régénèrent avant usage. Protocole d'essais ajusté.
+- Tests : téléversement (carte et serveur simulés), Scène, Scène avec la carte, câblage, générateur 39/39 : conformes.
+
 ## 19 décembre 2026 — Essayer le téléversement avant l'installation au lycée
 
 - **Contrainte de l'enseignant** : le serveur ne pourra pas être installé au lycée avant mi-janvier ; il veut essayer avant.

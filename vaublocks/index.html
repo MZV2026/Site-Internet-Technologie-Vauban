@@ -11,7 +11,7 @@
 <script src="grove-modules.js?v=20261216e"></script>
 <script src="vaublocks-scene.js?v=20261215a"></script>
 <script src="vaublocks-pont.js?v=20261215a"></script>
-<script src="vaublocks-televerser.js?v=20261219a"></script>
+<script src="vaublocks-televerser.js?v=20261219b"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
 /* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
@@ -143,7 +143,7 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 <div class="side">
 <section class="panel only-scene" id="scenePanel"><h2><b class="num" aria-hidden="true">3</b>Scène<button type="button" id="scFull" class="sc-fullbtn" title="Scène en grand écran" aria-label="Scène en grand écran" aria-pressed="false">⛶</button></h2><div class="stage-bar"><button class="primary" id="scFlag" disabled title="Démarrer les scripts « quand 🚩 est cliqué »">🚩 Drapeau vert</button><button id="scStop" disabled title="Tout arrêter">⏹ Stop</button><span class="sc-xy" id="scXY">480 × 360</span><span class="sc-io"><button id="scOpen" title="Ouvrir un projet de scène (.vaub) ou un projet Scratch (.sb3)">📂 Ouvrir</button><button id="scSave" title="Enregistrer le projet de scène (.vaub)">💾 Enregistrer</button></span></div><div class="stage" id="stage"><p class="stage-empty">Chargement de la scène…</p></div><div id="scPupitre" class="pupitre"></div></section>
 <section class="panel only-scene" id="spritesPanel"><h2><b class="num" aria-hidden="true">1</b>Lutins, arrière-plans et sons</h2><div id="spritesBody"></div></section>
-<section class="panel only-carte" id="codePanel"><h2><b class="num" aria-hidden="true">3</b>Code à téléverser sur la carte</h2><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button class="primary" id="generate">Générer le code</button><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div><div class="uploadbar"><button type="button" class="primary" id="upload" title="Compiler le programme et l’envoyer sur la carte branchée en USB (Chrome ou Edge)">⬆ Téléverser sur la carte</button><div class="upbar" aria-hidden="true"><div id="upFill"></div></div><p id="upMsg" aria-live="polite">Branche la carte en USB puis clique sur « Téléverser ».</p><pre id="upErr" hidden></pre></div></section>
+<section class="panel only-carte" id="codePanel"><h2><b class="num" aria-hidden="true">3</b>Code à téléverser sur la carte</h2><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div><div class="uploadbar"><button type="button" class="primary" id="upload" title="Compiler le programme et l’envoyer sur la carte branchée en USB (Chrome ou Edge)">⬆ Téléverser sur la carte</button><div class="upbar" aria-hidden="true"><div id="upFill"></div></div><p id="upMsg" aria-live="polite">Branche la carte en USB puis clique sur « Téléverser ».</p><pre id="upErr" hidden></pre></div></section>
 <section class="panel" id="aide"><h2>💡 À savoir</h2><div class="tips">
 <div class="tip only-scene t-capt"><span class="tip-ico" aria-hidden="true">🕹️</span><div><b>Piloter un lutin avec la carte</b><ol class="tip-steps"><li>Coche <kbd>🔌 Avec la carte</kbd> (Maquette, par exemple la manette joystick, ou Libre), puis branche les modules sur le schéma.</li><li>Les blocs <strong>Capteurs Grove</strong> (bleus) apparaissent : « position X de Joystick », « Bouton est appuyé »…</li><li>Sans carte, essaie avec le <strong>pupitre virtuel</strong> sous la scène. Avec la carte : <kbd>🔌 Connecter la carte</kbd> (Chrome ou Edge).</li></ol><p class="tip-small">Avant la première connexion, téléverser une fois sur la carte le <a href="pont/vaublocks_pont.ino" download>programme pont VAUBLOCKS</a> avec l’IDE Arduino (aucune bibliothèque à installer).</p></div></div>
 <div class="tip only-scene t-steps"><span class="tip-ico" aria-hidden="true">🎭</span><div><b>Mode Scène</b><p>Comme dans Scratch : chaque lutin a ses propres scripts. Clique sur un lutin (sous la scène) pour voir et modifier les siens.</p><ol class="tip-steps"><li>Commence un script par un bloc <strong>Événements</strong> (par exemple « quand 🚩 est cliqué »).</li><li>Clique sur <kbd>🚩 Drapeau vert</kbd> pour tout lancer, sur <kbd>⏹ Stop</kbd> pour tout arrêter.</li><li>Un clic sur un groupe de blocs le lance tout seul.</li></ol><p class="tip-small">Sur la scène, x va de -240 à 240 et y de -180 à 180 (centre : 0, 0). Pense à <kbd>💾 Enregistrer</kbd> ton projet.</p></div></div>
@@ -808,7 +808,7 @@ if(e.target.id==='maquetteSel'){maquetteId=e.target.value;INSTS=[];const m=MAQUE
 
 // --- retour visuel des boutons : onde au clic, confirmation « ✓ » sur les actions principales, barre d'état qui s'illumine ---
 (function(){
-const DONE={generate:'✓ Code généré',copy:'✓ Copié',download:'✓ Téléchargé'};
+const DONE={copy:'✓ Copié',download:'✓ Téléchargé'};
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');
  s.className='vb-ripple';s.style.width=s.style.height=d+'px';s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';b.appendChild(s);setTimeout(()=>s.remove(),550);},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!DONE[b.id])return;
@@ -827,8 +827,9 @@ let upEnCours=false;
 $('upload').onclick=async()=>{if(upEnCours)return;$('upErr').hidden=true;
  const srv=serveurCompil();if(!srv){upEtat('Le serveur de compilation n’est pas encore installé : utilise « Télécharger .ino » puis Arduino IDE (voir l’aide).',0,'err');return;}
  if(!window.VBTeleverser){upEtat('Module de téléversement non chargé : recharge la page.',0,'err');return;}
+ let port;try{port=await VBTeleverser.choisirPort();}catch(e){upEtat(e&&e.name==='NotFoundError'?'Aucun port choisi : clique de nouveau sur « Téléverser » et choisis la carte.':'Téléversement impossible : '+(e&&e.message||e),0,'err');return;}
  const code=generate(true),carte=board==='nano'?($('nanoOld').checked?'nano_old':'nano'):'uno';upEnCours=true;$('upload').disabled=true;
- try{const r=await VBTeleverser.televerser({serveur:srv,code,carte,etapes:(t,f)=>upEtat(t,f,f>=1?'ok':'')});
+ try{const r=await VBTeleverser.televerser({serveur:srv,code,carte,port,etapes:(t,f)=>upEtat(t,f,f>=1?'ok':'')});
   $('status').textContent='Programme téléversé sur la carte ('+r.octets+' octets'+(r.max?' sur '+r.max:'')+').';}
  catch(e){if(e&&e.name==='NotFoundError'){upEtat('Aucun port choisi : clique de nouveau sur « Téléverser » et choisis la carte.',0,'err');}
   else if(e&&e.compilation){upEtat('Le programme contient une erreur : il n’a pas été envoyé. Détail ci-dessous.',0,'err');$('upErr').textContent=e.message;$('upErr').hidden=false;}
@@ -965,9 +966,9 @@ document.addEventListener('input',e=>{const el=e.target;if(!el.closest||!el.clos
 document.addEventListener('click',async e=>{if(e.target.id==='pupConn'){try{await VBPont.connect();$('status').textContent='Carte connectée : bouge le joystick !';}catch(err){if(err&&err.name!=='NotFoundError')$('status').textContent='Connexion impossible : '+(err.message||err);}drawPupitre();}
  if(e.target.id==='pupDisc'){await VBPont.disconnect();drawPupitre();}});
 if(window.VBPont)VBPont.onChange(()=>{drawPupitre();if(VBPont.version())$('status').textContent='Carte connectée ('+VBPont.version()+')';});
-$('generate').onclick=()=>generate(true);
+
 $('reset').onclick=()=>{if(montageMode==='scene'){if(confirm('Recommencer un nouveau projet de scène ? Les lutins, arrière-plans et scripts actuels seront effacés (pense à enregistrer avant).')&&window.VBScene)VBScene.reset();return;}if(confirm('Effacer le programme ?')){ws.clear();generate(false);}};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('status').textContent='Code copié.';}catch(e){$('status').textContent='Copie non disponible dans ce contexte.';}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(generate(false));$('status').textContent='Code copié.';}catch(e){$('status').textContent='Copie non disponible dans ce contexte.';}};
 $('download').onclick=()=>{const blob=new Blob([generate(true)],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vaublocks-prototype.ino';a.click();URL.revokeObjectURL(a.href);};
 generate(false);$('status').textContent='Prêt · Blockly chargé';
 })();
