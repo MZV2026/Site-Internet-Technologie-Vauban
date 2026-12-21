@@ -41,6 +41,13 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+## 21 décembre 2026 — Maquette Designer devient VauMaker
+
+- **Choix de l'enseignant** : nom VauMaker, pour former une suite avec VauBlocks. Logo : « Vau » en brun, « Maker » sur la plaque percée, même anneau (cube au centre), accroche « Dessine. Assemble. Imprime. ». Planche : https://claude.ai/artifact/4yNy7GQRSnuJyCP8cLq5vK
+- Renommé partout où les élèves le voient : titre, logo (`maquette-designer/vaumaker-logo.svg`, affiché à la hauteur de l'ancien), tuile de l'accueil, fils d'Ariane, fiche de conception, en-têtes STL et SVG exportés, manifeste d'installation. Autres versions du logo : `maquette-designer/logo/vaumaker-*`.
+- **Inchangé** : l'adresse `maquette-designer/` (liens diffusés, raccourcis, outils installés) et le format des projets enregistrés.
+- Test `maquette-designer/tests/test-designer.py` : mêmes résultats qu'avant le changement. Avec un logo plus haut, il échouait (zone de dessin décalée) : garder la hauteur de 88 px.
+
 ## 19 décembre 2026 — Installation depuis Chrome ou Edge
 
 - **Accord de l'enseignant** : Maquette Designer (comme VAUBLOCKS) peut s'installer depuis le menu du navigateur ; raccourci avec l'anneau en couleurs, ouverture dans une fenêtre à part. Fichiers : `maquette-designer/manifest.webmanifest`, `icone-192.png`, `icone-512.png`, `icone-512-pleine.png` ; icône Windows `maquette-designer/logo/maquette-designer.ico`.

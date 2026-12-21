@@ -1,5 +1,5 @@
 // VAUBAN · modules Grove partagés : caractéristiques (TYPES) et dessins vue de dessus à l'échelle 1 unité = 1 mm (DRAW).
-// Utilisé par VAUBLOCKS (vaublocks/index.html) et par Maquette Designer (maquette-designer/index.html).
+// Utilisé par VAUBLOCKS (vaublocks/index.html) et par VauMaker (maquette-designer/index.html).
 // wiki : fiche du fabricant (wiki Seeed Studio, vérifiée le 21/12/2026) ; les ensembles (blocksOf) reprennent celle du module de base.
 // Dimensions : fiche Gotronic d'abord, sinon wiki Seeed Studio (voir vaublocks/conception/RESSOURCES.md).
 const TYPES={
@@ -192,7 +192,7 @@ return g;}
 // contrôleur I²C + batterie LiPo 2S + deux moteurs (vue de dessus, 1 unité = 1 mm)
 // moteurs : TT jaune à réducteur (cotes usuelles 70 × 22,5 × 18,8, axe double 37,5) ; FIT0564 (Gotronic : 49 × 12 × 15,5 mm, axe Ø 3 × 10 mm à méplat) ;
 // WT751 (Gotronic : Ø 25 × 54 mm, axe Ø 4 × 10 mm à méplat). LiPo 2S 7,4 V 1000 mAh (réf. VPLP009F : 67,5 × 34,6 × 12,7 mm, prise JST-RCY, équilibrage XH).
-// batterie LiPo 2S 1000 mAh 25C (réf. VPLP009F, 67,5 × 34,6 mm) vue de dessus, sans les fils ; miroir : côté des fils à droite. Utilisée aussi par Maquette Designer.
+// batterie LiPo 2S 1000 mAh 25C (réf. VPLP009F, 67,5 × 34,6 mm) vue de dessus, sans les fils ; miroir : côté des fils à droite. Utilisée aussi par VauMaker.
 function lipoBleueCorps(miroir){const T=x=>miroir?67.5-x:x;
 let g='<defs><linearGradient id="mdNoir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0c0d"/><stop offset=".14" stop-color="#4a4c50"/><stop offset=".4" stop-color="#222326"/><stop offset="1" stop-color="#08080a"/></linearGradient><linearGradient id="mdBleu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fc6f2"/><stop offset=".5" stop-color="#2a93d8"/><stop offset="1" stop-color="#0d5fae"/></linearGradient></defs>';
 g+='<g'+(miroir?' transform="translate(67.5 0) scale(-1 1)"':'')+'><rect width="67.5" height="34.6" rx="2.6" fill="url(#mdNoir)" stroke="#000" stroke-width="0.4"/><path d="M0.4 6Q8.5 7 9 17.3Q8.5 27.6 0.4 28.6z" fill="#aeb9b8" stroke="#6f7a79" stroke-width="0.3"/>';

@@ -51,7 +51,7 @@ window.MODELES = [
       ['Dimensions', '26 × 32,5 × 5 mm'],
       ['Moteur', 'motoréducteur TT 1:48, axe double'],
       ['Châssis', '3 mm d\'épaisseur'],
-      ['Découpe', 'fente de 12,5 × 5,4 mm contre le moteur, faite par Maquette Designer'],
+      ['Découpe', 'fente de 12,5 × 5,4 mm contre le moteur, faite par VauMaker'],
       ['Visserie', '2 vis M3 × 25 et 2 écrous M3, logés dans la patte'],
       ['Matière', '≈ 3 g en PETG plein'],
       ['Impression', 'à plat, logements d\'écrou vers le haut, sans supports']
@@ -162,7 +162,7 @@ window.MODELES = [
       ['Matière', '≈ 83 g en PETG plein, moins avec un remplissage partiel'],
       ['Impression', 'plateau de 136 × 155 mm, comme dans le fichier, sans supports']
     ],
-    note: 'Avant d\'imprimer, mesurer l\'entraxe des trous du servomoteur (28 mm prévus) et son corps (22,5 × 12,5 mm au maximum). Hauteur prévue sous le châssis : 45 mm ; Maquette Designer calcule la cale si elle est différente.',
+    note: 'Avant d\'imprimer, mesurer l\'entraxe des trous du servomoteur (28 mm prévus) et son corps (22,5 × 12,5 mm au maximum). Hauteur prévue sous le châssis : 45 mm ; VauMaker calcule la cale si elle est différente.',
     docs: [['Notice d\'assemblage (PDF)', 'assemblage-train-avant.pdf']]
   },
   {
@@ -207,7 +207,7 @@ window.MODELES = [
       ['Visserie', '2 vis M3 : longueur à choisir selon le socle de la roue folle (M3 × 16 pour commencer)'],
       ['Impression', 'à plat, sans supports']
     ],
-    note: 'Pour une autre roue ou une autre roue folle, Maquette Designer calcule l\'épaisseur et crée la cale.'
+    note: 'Pour une autre roue ou une autre roue folle, VauMaker calcule l\'épaisseur et crée la cale.'
   },
   {
     id: 'cale-suiveur',
@@ -225,7 +225,7 @@ window.MODELES = [
       ['Visserie', '2 vis M3 : longueur à choisir selon le socle de la roue folle (M3 × 16 pour commencer)'],
       ['Impression', 'à plat, sans supports']
     ],
-    note: 'Pour une autre roue ou une autre roue folle, Maquette Designer calcule l\'épaisseur et crée la cale.'
+    note: 'Pour une autre roue ou une autre roue folle, VauMaker calcule l\'épaisseur et crée la cale.'
   },
   {
     id: 'entretoise-driver',

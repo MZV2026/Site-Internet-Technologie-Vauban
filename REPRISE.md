@@ -8,7 +8,7 @@ Mise à jour : 18 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md` e
 
 - Site : https://mzv2026.github.io/Site-Internet-Technologie-Vauban/ (GitHub Pages, branche `main`, environ 1 à 2 minutes après l'envoi).
 - Branche de travail : `claude/maquette-supports-moteur`. Tester, montrer un aperçu, demander l'accord, puis envoyer sur `main`.
-- Changer le numéro `?v=` d'un fichier JavaScript modifié. `vaublocks/grove-modules.js` sert aussi à Maquette Designer : changer le numéro dans les deux pages.
+- Changer le numéro `?v=` d'un fichier JavaScript modifié. `vaublocks/grove-modules.js` sert aussi à VauMaker (ex-Maquette Designer, dossier `maquette-designer/`) : changer le numéro dans les deux pages.
 - Mettre à jour les journaux et `suivi-projet.html`.
 - Tests : `maquette-designer/tests/` et `vaublocks/tests/` (mode d'emploi en tête de chaque fichier).
 - Pas de logo ni de marque reproduits ; pas de bibliothèque externe, sauf Blockly.

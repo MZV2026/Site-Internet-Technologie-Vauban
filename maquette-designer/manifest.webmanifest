@@ -1,6 +1,6 @@
 {
-  "name": "Maquette Designer",
-  "short_name": "Maquette Designer",
+  "name": "VauMaker",
+  "short_name": "VauMaker",
   "description": "Dessiner un châssis de robot à l'échelle, y placer les composants et l'exporter.",
   "lang": "fr",
   "start_url": "./",

@@ -1,4 +1,4 @@
-// VAUBAN · Maquette Designer — éditeur du châssis (unités : mm, 1 unité SVG = 1 mm)
+// VAUBAN · VauMaker — éditeur du châssis (unités : mm, 1 unité SVG = 1 mm)
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -1076,7 +1076,7 @@ function exportSTL() { const st = plate(); if (G.checkPlate(st).length) return n
 function exportSVG() { const st = plate(); if (G.checkPlate(st).length) return null; const txt = G.cutSVG(st, $('engrave').checked ? engraveRects() : []); download(fileName('.svg'), txt, 'image/svg+xml'); return txt; }
 function printSheet() {
   const c = S.chassis, H = chH(), m = 12, W = c.L + 2 * m, Ht = H + 2 * m + 22;
-  let s = '<p style="margin:0 0 4mm;font-size:11pt"><strong>' + (S.name || 'mon-robot') + '</strong> · gabarit à l\'échelle 1 · VAUBAN Maquette Designer<br><span style="font-size:9pt">Imprimer à 100 % (« taille réelle », sans ajustement à la page). Vérifier la règle de 50 mm avant de tracer ou de percer.</span></p>';
+  let s = '<p style="margin:0 0 4mm;font-size:11pt"><strong>' + (S.name || 'mon-robot') + '</strong> · gabarit à l\'échelle 1 · VAUBAN VauMaker<br><span style="font-size:9pt">Imprimer à 100 % (« taille réelle », sans ajustement à la page). Vérifier la règle de 50 mm avant de tracer ou de percer.</span></p>';
   s += '<svg xmlns="' + NS + '" width="' + W + 'mm" height="' + Ht + 'mm" viewBox="' + (-m) + ' ' + (-m) + ' ' + W + ' ' + Ht + '" font-family="Arial">';
   s += '<path d="' + chassisPath() + '" fill="none" stroke="#000" stroke-width="0.35"/>';
   S.slots.concat(fixSlots()).forEach(t => { s += '<rect x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="none" stroke="#000" stroke-width="0.3"/>'; });
@@ -1119,7 +1119,7 @@ function etapesAssemblage(etat) {
   const e = ['<strong>Préparer la plaque</strong> : ' + (c.shape === 'circle' ? 'disque Ø ' + fmt(c.L) : fmt(c.L) + ' × ' + fmt(chH())) + ' mm, épaisseur ' + fmt(c.t) + ' mm' + (nbP ? ', ' + nbP + ' perçage' + (nbP > 1 ? 's' : '') : '') + (nbD ? ', ' + nbD + ' découpe' + (nbD > 1 ? 's' : '') : '') + ' (fichier SVG ou STL, ou gabarit à l\'échelle 1).'];
   const pas = [['moteur', 'Fixer les moteurs'], ['direction', 'Monter le train avant'], ['roue', 'Emmancher les roues sur les axes'], ['folle', 'Fixer les appuis (roues folles)'], ['alim', 'Fixer l\'alimentation'], ['carte', 'Fixer les cartes'], ['module', 'Fixer les modules et capteurs']];
   pas.forEach(([f, t]) => { const l = liste(f); if (l) e.push('<strong>' + t + '</strong> : ' + l + (f === 'folle' && cales.length ? ' — avec ' + cales.map(cc => 'une cale de ' + fmt(cc.cale) + ' mm').join(', ') : '') + '.'); });
-  e.push('<strong>Câbler puis vérifier</strong> : fils rangés sans frotter les roues ; robot posé sur une table' + (etat ? ' — Maquette Designer indique : « ' + etat + ' »' : '') + '.');
+  e.push('<strong>Câbler puis vérifier</strong> : fils rangés sans frotter les roues ; robot posé sur une table' + (etat ? ' — VauMaker indique : « ' + etat + ' »' : '') + '.');
   return e;
 }
 function ficheConception(avecNotice) {
@@ -1127,7 +1127,7 @@ function ficheConception(avecNotice) {
   const svg = (v, hmax) => '<svg xmlns="' + NS + '" viewBox="' + v.vb.join(' ') + '" style="width:100%;height:' + hmax + 'mm" preserveAspectRatio="xMidYMid meet" font-family="Arial">' + v.s + '</svg>';
   const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }), notice = avecNotice ? etapesAssemblage(cote_.etat) : [];
   const n = notice.length, hDessus = n > 7 ? 78 : 92, hEl = n > 7 ? 44 : 52;
-  let s = '<h1>' + (S.name || 'mon-robot').replace(/[<&]/g, '') + '</h1><p class="ss">Fiche de conception · VAUBAN Maquette Designer · ' + date + ' · plaque ' + (c.shape === 'circle' ? 'Ø ' + fmt(c.L) : fmt(c.L) + ' × ' + fmt(chH())) + ' × ' + fmt(c.t) + ' mm · échelle libre (gabarit à l\'échelle 1 : bouton « Imprimer à l\'échelle 1 »)</p>';
+  let s = '<h1>' + (S.name || 'mon-robot').replace(/[<&]/g, '') + '</h1><p class="ss">Fiche de conception · VAUBAN VauMaker · ' + date + ' · plaque ' + (c.shape === 'circle' ? 'Ø ' + fmt(c.L) : fmt(c.L) + ' × ' + fmt(chH())) + ' × ' + fmt(c.t) + ' mm · échelle libre (gabarit à l\'échelle 1 : bouton « Imprimer à l\'échelle 1 »)</p>';
   s += '<div class="vue"><b>Vue de dessus</b>' + svg(d, hDessus) + '<span style="font-size:7pt;color:#555">En transparence : pièces sous la plaque. En rouge : perçages de fixation.</span></div>';
   s += '<div class="deux"><div class="vue"><b>Vue de côté</b>' + svg(cote_, hEl) + '</div><div class="vue"><b>Vue de face</b>' + svg(face, hEl) + '</div></div>';
   const tab = '<h2>Liste des pièces</h2><table><tr><th>Qté</th><th>Pièce</th><th>Place</th></tr><tr><td>1</td><td>Plaque (châssis) ' + (c.shape === 'circle' ? 'Ø ' + fmt(c.L) : fmt(c.L) + ' × ' + fmt(chH())) + ' mm, ép. ' + fmt(c.t) + ' mm</td><td>—</td></tr>' + inv.map(i => '<tr><td>' + i.n + '</td><td>' + i.nom + '</td><td>' + i.f + '</td></tr>').join('') + '</table>';
@@ -1143,7 +1143,7 @@ $('expPrint').addEventListener('click', () => { printSheet(); window.print(); })
 async function enregistrerProjet() {
   const txt = JSON.stringify({ format: 'vauban-maquette-designer', version: 1, enregistre: new Date().toISOString(), ...S }, null, 1), nom = fileName('.json');
   if (window.showSaveFilePicker) {
-    try { const h = await window.showSaveFilePicker({ suggestedName: nom, types: [{ description: 'Projet Maquette Designer', accept: { 'application/json': ['.json'] } }] }); const w = await h.createWritable(); await w.write(txt); await w.close(); annonce('Projet enregistré : ' + h.name); return; }
+    try { const h = await window.showSaveFilePicker({ suggestedName: nom, types: [{ description: 'Projet VauMaker', accept: { 'application/json': ['.json'] } }] }); const w = await h.createWritable(); await w.write(txt); await w.close(); annonce('Projet enregistré : ' + h.name); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }
   }
   download(nom, txt, 'application/json'); annonce('Projet enregistré dans Téléchargements : ' + nom);
@@ -1153,7 +1153,7 @@ $('save').addEventListener('click', enregistrerProjet);
 // transformer le châssis actuel (gabarit, rectangle, disque) en contour modifiable
 $('modForme').addEventListener('click', () => { const c = S.chassis; snapshot(); if (c.shape !== 'libre') { c.pts = enPoints(c); c.shape = 'libre'; } sel = 'chassis'; recaler(); changed(); });
 $('openBtn').addEventListener('click', () => $('openFile').click());
-$('openFile').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; f.text().then(t => { try { load(JSON.parse(t)); annonce('Projet ouvert : ' + f.name); } catch (e) { $('checks').innerHTML = '<li class="block">⛔ Fichier illisible : ce n\'est pas un projet Maquette Designer.</li>'; } }); ev.target.value = ''; });
+$('openFile').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; f.text().then(t => { try { load(JSON.parse(t)); annonce('Projet ouvert : ' + f.name); } catch (e) { $('checks').innerHTML = '<li class="block">⛔ Fichier illisible : ce n\'est pas un projet VauMaker.</li>'; } }); ev.target.value = ''; });
 function forme(c) { // contour lu dans un fichier
   const l = c.shape === 'libre' && Array.isArray(c.pts) ? c.pts.slice(0, 200).map(p => pt(+p.x, +p.y, Math.max(0, +p.r || 0), +p.f || 0)).filter(p => isFinite(p.x) && isFinite(p.y)) : [];
   return l.length > 2 ? { shape: 'libre', pts: l } : { shape: ['rect', 'rrect', 'circle'].includes(c.shape) ? c.shape : 'rect' };

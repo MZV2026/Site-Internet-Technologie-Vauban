@@ -1,4 +1,4 @@
-// VAUBAN · Maquette Designer — géométrie du châssis (unités : mm)
+// VAUBAN · VauMaker — géométrie du châssis (unités : mm)
 // Contour et perçages sous forme de polygones, vérifications, triangulation (méthode des oreilles avec ponts vers les trous),
 // exports STL binaire (plaque extrudée) et SVG (découpe laser).
 (function (global) {
@@ -176,7 +176,7 @@
   }
   function stlBinary(tris, name) {
     const buf = new ArrayBuffer(84 + tris.length * 50), dv = new DataView(buf);
-    const head = ('VAUBAN Maquette Designer ' + (name || 'chassis')).slice(0, 79);
+    const head = ('VAUBAN VauMaker ' + (name || 'chassis')).slice(0, 79);
     for (let i = 0; i < head.length; i++) dv.setUint8(i, head.charCodeAt(i) & 127);
     dv.setUint32(80, tris.length, true);
     let o = 84;
@@ -198,7 +198,7 @@
   function cutSVG(state, engrave) {
     const c = state.chassis, W = c.L, H = c.shape === 'circle' ? c.L : c.W;
     let s = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + W + 'mm" height="' + H + 'mm" viewBox="0 0 ' + W + ' ' + H + '">\n';
-    s += '<!-- VAUBAN Maquette Designer : rouge = découpe, bleu = gravure (emplacements des composants). Unités : mm, échelle 1. -->\n';
+    s += '<!-- VAUBAN VauMaker : rouge = découpe, bleu = gravure (emplacements des composants). Unités : mm, échelle 1. -->\n';
     s += '<g id="decoupe" fill="none" stroke="#ff0000" stroke-width="0.1">\n';
     if (c.shape === 'circle') s += '<circle cx="' + W / 2 + '" cy="' + W / 2 + '" r="' + W / 2 + '"/>\n';
     else if (c.shape === 'libre') s += '<path d="' + pathOf(outlinePoly(c)) + '"/>\n';
