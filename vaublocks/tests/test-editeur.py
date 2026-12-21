@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 STUB = open(pathlib.Path(__file__).with_name('test-scene.py')).read().split('STUB = """')[1].split('"""')[0]
 STUB = STUB.replace("serialization:{workspaces:{save(){return window.__live;},load(){}}},",
   "serialization:{workspaces:{save(){return window.__live;},load(st){window.__loaded=JSON.parse(JSON.stringify(st));}},blocks:{save:b=>({type:b.type}),append:(j,w)=>{window.__pasted=j;return null;}}},"
-  "ContextMenuRegistry:{ScopeType:{BLOCK:'block',WORKSPACE:'workspace'},registry:{items:{},register(i){this.items[i.id]=i;},getItem(id){return this.items[id]||null;}}},")
+  "ContextMenuRegistry:{ScopeType:{BLOCK:'block',WORKSPACE:'workspace'},registry:{items:{blockHelp:{id:'blockHelp',displayText:'Aide',weight:5}},register(i){this.items[i.id]=i;},unregister(id){delete this.items[id];},getItem(id){return this.items[id]||null;}}},")
 STUB = STUB.replace("getTopBlocks:()=>[],", "getTopBlocks:()=>window.__top||[],getBlocksBoundingBox:()=>({left:10,top:20,right:190,bottom:60}),scale:0.9,scroll(x,y){window.__scroll=[x,y];},getParentSvg:()=>document.querySelector('#blocklyDiv svg'),getCanvas:()=>window.__cv,")
 STUB = STUB.replace("defineBlocksWithJsonArray(a){window.__defs=a;}","defineBlocksWithJsonArray(a){window.__defs=(window.__defs||[]).concat(a);}")
 STUB = STUB.replace("inject(){", "inject(d,o){window.__opts=o;const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('class','blocklySvg');svg.setAttribute('width','600');svg.setAttribute('height','300');(typeof d==='string'?document.getElementById(d):d).appendChild(svg);const cv=document.createElementNS(NS,'g');cv.setAttribute('transform','translate(50,40)');cv.innerHTML='<g class=\\'blocklyDraggable\\' transform=\\'translate(10,20)\\'><path d=\\'M0 0h180v40H0z\\' fill=\\'#cc9a2a\\'/><text x=\\'10\\' y=\\'26\\' class=\\'blocklyText\\'>attendre 1 secondes</text></g>';svg.appendChild(cv);window.__cv=cv;")
@@ -68,6 +68,10 @@ with sync_playwright() as p:
     res["programme vide avec contrôleur : arrêt moteurs"] = 'dcMotorStop(MOTOR_CHB)' in pg.evaluate("VB_TEST.codeVide()")
     pg.evaluate("VB_TEST.loadWs({blocks:{blocks:[{type:'vb_joy_y',fields:{INST:'m1'}}]}})")
     res["ancien bloc joystick Y converti"] = pg.evaluate("window.__loaded.blocks.blocks[0]")
+    res["aide Blockly retirée / aide VAUBLOCKS en dernier"] = pg.evaluate("(()=>{const it=Object.values(Blockly.ContextMenuRegistry.registry.items).filter(i=>i.scopeType==='block'||!i.scopeType);return [!Blockly.ContextMenuRegistry.registry.items.blockHelp,it.sort((a,b)=>a.weight-b.weight).pop().id]})()")
+    pg.evaluate("VB_TEST.loadWs({blocks:{blocks:[{type:'vb_between',inputs:{V:{block:{type:'math_number',fields:{NUM:5}}},MIN:{block:{type:'math_number',fields:{NUM:1}}},MAX:{block:{type:'math_number',fields:{NUM:9}}}}}]}})")
+    b0 = pg.evaluate("window.__loaded.blocks.blocks[0]")
+    res["ancien « compris entre » converti"] = [b0["fields"], {k: v["block"]["fields"]["NUM"] for k, v in b0["inputs"].items()}]
     res["erreurs JS"] = err
     print(json.dumps(res, ensure_ascii=False, indent=1))
     b.close()

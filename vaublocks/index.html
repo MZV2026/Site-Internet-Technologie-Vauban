@@ -217,7 +217,7 @@ Blockly.defineBlocksWithJsonArray([
 {type:'vb_timer_reset',message0:'remettre le chronomètre à zéro',previousStatement:null,nextStatement:null,style:'loop_blocks'},
 {type:'vb_serial',message0:'afficher sur le moniteur série %1 %2',args0:[{type:'field_input',name:'TXT',text:'valeur :'},{type:'input_value',name:'V'}],inputsInline:true,previousStatement:null,nextStatement:null,style:'loop_blocks',tooltip:'Écrit le texte puis la valeur dans le moniteur série de l’IDE Arduino (9600 bauds). Pratique pour connaître les nombres donnés par un capteur. Laisse la valeur vide pour n’écrire que le texte.'},
 {type:'vb_case',message0:'%1',args0:[{type:'field_input',name:'NUM',text:''}],output:'Number',style:'math_blocks',tooltip:'Tape un nombre (exemple : 500 ou 2,5). Tu peux aussi y glisser un bloc arrondi.'},
-{type:'vb_between',message0:'%1 est compris entre %2 et %3',args0:[{type:'input_value',name:'V',check:'Number'},{type:'input_value',name:'MIN',check:'Number'},{type:'input_value',name:'MAX',check:'Number'}],inputsInline:true,output:'Boolean',style:'logic_blocks',tooltip:'Vrai quand la valeur est entre les deux bornes (bornes comprises). L’ordre des bornes n’a pas d’importance.'},
+{type:'vb_between',message0:'%1 %2 %3 %4 %5',args0:[{type:'input_value',name:'A',check:'Number'},{type:'field_dropdown',name:'OP1',options:[['<','LT'],['≤','LTE'],['>','GT'],['≥','GTE']]},{type:'input_value',name:'B',check:'Number'},{type:'field_dropdown',name:'OP2',options:[['<','LT'],['≤','LTE'],['>','GT'],['≥','GTE']]},{type:'input_value',name:'C',check:'Number'}],inputsInline:true,output:'Boolean',style:'logic_blocks',tooltip:'Encadrement : vrai quand les deux comparaisons sont vraies en même temps. Exemple : 200 < luminosité < 600.'},
 {type:'vb_stop',message0:'arrêter le programme',previousStatement:null,style:'loop_blocks',tooltip:'Le programme ne fait plus rien jusqu’au prochain redémarrage de la carte. Pense à arrêter les moteurs juste avant.'}
 ]);
 // --- modules Grove : catalogue, blocs et instances ---
@@ -341,7 +341,12 @@ this.setStyle(TYPES[type].cat==='Capteurs Grove'?'capteur_blocks':'actionneur_bl
 // aimantation : les groupes de blocs se calent sur la grille (pas de 40 px, points visibles) ; bouton « ranger » = alignement en colonne
 // zoom stable : pas de zoom à la molette ni au pavé tactile (la molette fait défiler) ; commandes du zoom en boutons nets (voir #wsTools)
 const ZOOM0=.9;
-const ws=Blockly.inject('blocklyDiv',{toolbox:$('toolbox'),trashcan:false,renderer:'zelos',theme:vaublocksTheme,grid:{spacing:40,length:4,colour:'#e3d8cc',snap:true},zoom:{controls:false,wheel:true,startScale:ZOOM0,maxScale:1.8,minScale:.5,scaleSpeed:1.1},move:{scrollbars:true,drag:true,wheel:true}});
+// zone de défilement : Blockly ajoute une hauteur d'écran vide au-dessus et à gauche des blocs ; on la retire
+// (le haut de l'ascenseur = le haut du programme). Inspiré du greffon Blockly « fixed-edges ».
+const VbMetrics=Blockly.MetricsManager?class extends Blockly.MetricsManager{getScrollMetrics(enCoord,vue,contenu){const m=super.getScrollMetrics(enCoord,vue,contenu);
+ try{const c=contenu||this.getContentMetrics(enCoord);if(!c||!(c.height>0))return m;const pad=12/(enCoord?(this.workspace_.scale||1):1),bas=m.top+m.height,droite=m.left+m.width;
+  const top=Math.max(m.top,c.top-pad),left=Math.max(m.left,c.left-pad);return {top,left,height:bas-top,width:droite-left};}catch(e){return m;}}}:null;
+const ws=Blockly.inject('blocklyDiv',{...(VbMetrics?{plugins:{metricsManager:VbMetrics}}:{}),toolbox:$('toolbox'),trashcan:false,renderer:'zelos',theme:vaublocksTheme,grid:{spacing:40,length:4,colour:'#e3d8cc',snap:true},zoom:{controls:false,wheel:true,startScale:ZOOM0,maxScale:1.8,minScale:.5,scaleSpeed:1.1},move:{scrollbars:true,drag:true,wheel:true}});
 const wsZoom=d=>{if(ws.zoomCenter)ws.zoomCenter(d);};
 // clic droit : « Copier » sur un bloc, « Coller » sur le fond (Ctrl+C / Ctrl+V marchent aussi)
 (function(){const R=Blockly.ContextMenuRegistry;if(!R||!R.registry)return;const reg=R.registry;let presse=null;
@@ -406,7 +411,7 @@ vb_loop:'Ce qui est placé ici se répète <b>sans fin</b> tant que la carte est
 vb_delay:'Met le programme en pause pendant la durée choisie, en <b>secondes</b> ou en <b>millisecondes</b> (1 s = 1000 ms). Pendant la pause, la carte ne lit plus ses capteurs.<br><i>Exemple : allumer la DEL, attendre 1 seconde, l’éteindre, attendre 1 seconde → clignotement.</i>',
 vb_wait_until:'Le programme reste bloqué sur ce bloc <b>tant que la condition est fausse</b>, puis continue dès qu’elle devient vraie.<br><i>Exemple : attendre jusqu’à ce que le bouton soit appuyé, puis démarrer les moteurs.</i>',
 vb_timer:'Donne le temps écoulé, en secondes, depuis le démarrage de la carte ou depuis la dernière remise à zéro. Pratique pour mesurer une durée sans bloquer le programme.',
-vb_between:'<b>Vrai</b> quand la valeur est entre les deux bornes, bornes comprises (peu importe l’ordre des bornes).<br><i>Exemple : si la température est comprise entre 18 et 22 alors allumer la DEL verte.</i>',
+vb_between:'<b>Encadrement</b> : vrai quand les <b>deux</b> comparaisons sont vraies en même temps. Choisis les signes : &lt; (plus petit que), ≤ (plus petit ou égal), &gt; (plus grand que), ≥ (plus grand ou égal). La pointe du signe montre toujours le plus petit nombre.<br><i>Exemple : 18 ≤ température ≤ 22 → vrai pour 18, 20 ou 22, faux pour 25.</i>',
 vb_servo_speed:'Amène le bras du servomoteur à l’angle choisi, degré par degré, à la vitesse choisie : 100 % = le plus vite possible, 50 % ≈ 1 seconde pour faire 180°, 10 % ≈ 5 secondes. Le programme attend la fin du mouvement avant de passer au bloc suivant.',
 vb_joy_axe:'Donne la position du joystick sur l’axe choisi : <b>X</b> (gauche-droite) ou <b>Y</b> (haut-bas), d’environ 200 à 700, vers 512 au repos (la valeur exacte au repos dépend du joystick : regarde-la dans le moniteur). Le port affiché change avec l’axe : X sur la 1re broche du connecteur, Y sur la 2e.',
 vb_timer_reset:'Remet le chronomètre à 0 : il recommence à compter à partir de maintenant.',
@@ -435,7 +440,8 @@ async function aideBloc(b){const d=$('aideBloc');if(!d)return;let tip='';try{tip
 
 (function(){const R=Blockly.ContextMenuRegistry;if(!R||!R.registry)return;const reg=R.registry,ok=id=>{try{return !reg.getItem(id);}catch(e){return true;}};
  const surFond=s=>s.block&&!s.block.isInFlyout?'enabled':'hidden';
- if(ok('vbAide'))reg.register({id:'vbAide',scopeType:R.ScopeType.BLOCK,weight:-10,displayText:'❓ Aide sur ce bloc',preconditionFn:s=>s.block?'enabled':'hidden',callback:s=>aideBloc(s.block)});
+ try{if(reg.getItem('blockHelp'))reg.unregister('blockHelp');}catch(e){}
+ if(ok('vbAide'))reg.register({id:'vbAide',scopeType:R.ScopeType.BLOCK,weight:1000,displayText:'❓ Aide sur ce bloc',preconditionFn:s=>s.block?'enabled':'hidden',callback:s=>aideBloc(s.block)});
  if(ok('vbImgBloc'))reg.register({id:'vbImgBloc',scopeType:R.ScopeType.BLOCK,weight:20,displayText:'Enregistrer ce bloc en image',preconditionFn:surFond,callback:s=>enregistrerImage(s.block)});
  if(ok('vbCopieImgBloc'))reg.register({id:'vbCopieImgBloc',scopeType:R.ScopeType.BLOCK,weight:21,displayText:'Copier ce bloc comme image',preconditionFn:surFond,callback:s=>copierImage(s.block)});
  const prog=()=>ws.getTopBlocks(false).length?'enabled':'disabled';
@@ -506,7 +512,7 @@ if(b.type==='vb_timer'){needs.timer=true;return '((millis() - chronoDebut) / 100
 if(['vb_line5_pos','vb_line5_count','vb_line5_read'].includes(b.type)){const i=pinOf(b);if(!i)return '0';needs.line5=i;
 if(b.type==='vb_line5_read')return '(digitalRead('+digitalPin(pinsOf(i)[+b.getFieldValue('N')-1])+') == NOIR)';
 needs[b.type]=true;return (b.type==='vb_line5_pos'?'positionLigne(':'nombreNoirs(')+digitalPin(i.port)+')';}
-if(b.type==='vb_between'){needs.between=true;return 'estEntre('+valCode(stmt(b,'V'))+', '+valCode(stmt(b,'MIN'))+', '+valCode(stmt(b,'MAX'))+')';}
+if(b.type==='vb_between'){const o=k=>({LT:'<',LTE:'<=',GT:'>',GTE:'>='}[b.getFieldValue(k)]||'<'),m=valCode(stmt(b,'B'));return '('+valCode(stmt(b,'A'))+' '+o('OP1')+' '+m+' && '+m+' '+o('OP2')+' '+valCode(stmt(b,'C'))+')';}
 if(b.type==='logic_compare')return '('+valCode(stmt(b,'A'))+' '+OPS[b.getFieldValue('OP')]+' '+valCode(stmt(b,'B'))+')';
 if(['vb_light_read','vb_pot_read'].includes(b.type)){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
 if(b.type==='vb_temp_read'){const i=pinOf(b);if(!i)return '0';needs.tempHelper=true;return 'lireTemperature('+i.port+')';}
@@ -527,7 +533,7 @@ warn('Le bloc « '+b.type+' » n\'est pas encore traduit en code.');return '0';
 }
 function cond(b){
 if(!b){warn('Un bloc « si » n\'a pas de condition : sa partie « faire » ne s\'exécutera jamais.');return 'false';}
-const c=valCode(b);return (b.type==='logic_compare'||b.type==='logic_operation'||/^\((digitalRead|analogRead|badgePresent)/.test(c))&&c.startsWith('(')&&c.endsWith(')')?c.slice(1,-1):c;
+const c=valCode(b);return (b.type==='logic_compare'||b.type==='logic_operation'||b.type==='vb_between'||/^\((digitalRead|analogRead|badgePresent)/.test(c))&&c.startsWith('(')&&c.endsWith(')')?c.slice(1,-1):c;
 }
 function chain(b,ind){let s='';while(b){s+=codeBlock(b,ind);b=b.getNextBlock();}return s;}
 function codeBlock(b,ind){
@@ -614,7 +620,6 @@ if(servos.length){head+='#include <Servo.h>  // bibliothèque Servo (fournie ave
 const vars=Object.values(varInfo).filter(v=>v.used);
 if(vars.length){glob+='// variables\n';vars.forEach(v=>{const t=v.kinds.has('float')?'float':v.kinds.has('long')?'unsigned long':v.kinds.size===1&&v.kinds.has('bool')?'bool':v.kinds.size?'int':'int';glob+=t+' '+v.c+' = '+(t==='bool'?'false':'0')+';'+(v.c!==v.name?'  // « '+v.name+' »':'')+'\n';if(!v.set)warn('La variable « '+v.name+' » est utilisée mais ne reçoit jamais de valeur : elle vaut 0.');});}
 if(needs.timer)glob+='unsigned long chronoDebut = 0;  // départ du chronomètre (en millisecondes)\n';
-if(needs.between)glob+='\n// vrai si v est entre a et b (bornes comprises, dans n\'importe quel ordre)\nbool estEntre(float v, float a, float b) {\n  return (v >= a && v <= b) || (v >= b && v <= a);\n}\n';
 if(needs.servoVers)glob+='\n// amène le servomoteur à l\'angle voulu à la vitesse choisie : 1 % (très lent) à 100 % (le plus vite possible)\n// mouvement continu : position recalculée toutes les 2 ms en microsecondes, pour que le servomoteur reçoive le même petit pas à chaque impulsion (toutes les 20 ms)\nvoid servoVers(Servo &s, int cible, int vitesse) {\n  cible = constrain(cible, 0, 180);\n  vitesse = constrain(vitesse, 1, 100);\n  int us1 = map(cible, 0, 180, 544, 2400);  // mêmes limites que la bibliothèque Servo\n  int us0 = s.readMicroseconds();\n  if (vitesse >= 100 || us0 == us1) {\n    s.write(cible);\n    return;\n  }\n  unsigned long duree = (unsigned long)abs(us1 - us0) * 180UL / 1856UL * 300UL / vitesse;  // ms : 50 % ≈ 1 s pour 180°\n  unsigned long t0 = millis();\n  for (;;) {\n    unsigned long t = millis() - t0;\n    if (t >= duree) break;\n    float k = (float)t / duree;\n    k = k * k * (3 - 2 * k);  // accélère puis ralentit\n    s.writeMicroseconds(us0 + (int)((us1 - us0) * k));\n    delay(2);\n  }\n  s.write(cible);\n}\n';
 if(needs.line5){const l=pinsOf(needs.line5).map(digitalPin);glob+='\n// '+needs.line5.label+' : capteur 1 (à gauche) sur D'+l[0]+' ... capteur 5 (à droite) sur D'+l[4]+'\nconst int NOIR = LOW;  // valeur donnée par la barrette sur le noir ; mettre HIGH si ta barrette fait l\'inverse\n';
 if(needs.vb_line5_count)glob+='\n// nombre de capteurs qui voient du noir (0 à 5)\nint nombreNoirs(int broche1) {\n  int nb = 0;\n  for (int i = 0; i < 5; i++) {\n    if (digitalRead(broche1 + i) == NOIR) nb++;\n  }\n  return nb;\n}\n';
@@ -922,7 +927,7 @@ function refreshToolbox(){
 if(montageMode==='scene'){if(window.VBScene){const tb=VBScene.toolbox();if(sceneBoard)tb.contents.splice(tb.contents.length-1,0,...sceneGroveCats());ws.updateToolbox(tb);}return;}
 const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
 ['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];[...new Set(present.filter(t=>TYPES[t].cat===cat).map(blocksTypeOf))].forEach(t=>(GROVE_BLOCKS[t]||[]).filter(b=>!(b[4]&&b[4].cache)).forEach(b=>bl.push(b[4]&&b[4].input?{kind:'block',type:b[0],inputs:Object.assign({[b[4].input]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow}}}},b[4].input2?{[b[4].input2]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow2}}}}:{})}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:cat==='Capteurs Grove'?'capteur_category':'actionneur_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
-ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','vb_between','logic_operation','logic_negate','logic_boolean','math_number'].map(type=>type==='logic_compare'?{kind:'block',type,inputs:{A:caseVide(),B:caseVide()}}:type==='vb_between'?{kind:'block',type,inputs:{V:caseVide(),MIN:caseVide(),MAX:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Calculs',categorystyle:'math_category',contents:[{kind:'block',type:'math_number'}].concat(['ADD','MINUS','MULTIPLY','DIVIDE'].map(OP=>({kind:'block',type:'math_arithmetic',fields:{OP},inputs:{A:caseVide(),B:caseVide()}})),[{kind:'block',type:'math_constrain',inputs:{VALUE:caseVide(),LOW:caseVide(),HIGH:caseVide()}}])},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:['vb_delay','vb_wait_until','vb_timer','vb_timer_reset','vb_serial','vb_stop'].map(type=>type==='vb_serial'?{kind:'block',type,inputs:{V:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
+ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','vb_between','logic_operation','logic_negate','logic_boolean','math_number'].map(type=>type==='logic_compare'?{kind:'block',type,inputs:{A:caseVide(),B:caseVide()}}:type==='vb_between'?{kind:'block',type,inputs:{A:caseVide(),B:caseVide(),C:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Calculs',categorystyle:'math_category',contents:[{kind:'block',type:'math_number'}].concat(['ADD','MINUS','MULTIPLY','DIVIDE'].map(OP=>({kind:'block',type:'math_arithmetic',fields:{OP},inputs:{A:caseVide(),B:caseVide()}})),[{kind:'block',type:'math_constrain',inputs:{VALUE:caseVide(),LOW:caseVide(),HIGH:caseVide()}}])},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:['vb_delay','vb_wait_until','vb_timer','vb_timer_reset','vb_serial','vb_stop'].map(type=>type==='vb_serial'?{kind:'block',type,inputs:{V:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
 }
 function refreshAll(){relabel();{const tr=$('toutRetirer');if(tr)tr.hidden=montageKind()!=='libre';}if(montageKind()==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();if(montageMode!=='scene')generate(false);else if(sceneBoard)drawPupitre();}
 $('wiring').addEventListener('click',wiringClick);
@@ -1002,6 +1007,7 @@ const progs={carte:null},famOfMode=m=>m==='scene'?'scene':'carte';let carteMode=
 function saveWs(){try{return Blockly.serialization?Blockly.serialization.workspaces.save(ws):null;}catch(e){return null;}}
 function migrerBlocs(o){if(!o||typeof o!=='object')return o;if(Array.isArray(o)){o.forEach(migrerBlocs);return o;}
  if(o.type==='vb_delay'){o.fields=o.fields||{};if(!o.fields.UNIT)o.fields.UNIT='ms';}
+ if(o.type==='vb_between'&&o.inputs&&('V' in o.inputs||'MIN' in o.inputs||'MAX' in o.inputs)){const n={};if(o.inputs.MIN)n.A=o.inputs.MIN;if(o.inputs.V)n.B=o.inputs.V;if(o.inputs.MAX)n.C=o.inputs.MAX;o.inputs=n;o.fields=Object.assign({},o.fields||{},{OP1:'LTE',OP2:'LTE'});}
  if(o.type==='vb_joy_x'||o.type==='vb_joy_y'){o.fields=Object.assign({},o.fields||{},{AXE:o.type==='vb_joy_y'?'Y':'X'});o.type='vb_joy_axe';}for(const k in o)if(o[k]&&typeof o[k]==='object')migrerBlocs(o[k]);return o;}
 function loadWs(st){ws.clear();try{if(st&&Blockly.serialization)Blockly.serialization.workspaces.load(migrerBlocs(st),ws);}catch(e){}}
 function setMode(m){const prev=montageMode,pf=famOfMode(prev),nf=famOfMode(m);if(m===prev)return;

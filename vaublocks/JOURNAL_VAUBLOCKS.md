@@ -74,6 +74,15 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 21 décembre 2026 (12 h 30) — Encadrement avec signes au choix, ascenseur, menu d'aide
+
+- **Encadrement** à la place de « … est compris entre … et … » : « case [< ▾] case [< ▾] case », chaque signe au choix (<, ≤, >, ≥) pour faire travailler les signes aux élèves. Code : `(a < b && b <= c)`. Les blocs « compris entre » déjà enregistrés deviennent « min ≤ valeur ≤ max ». La fonction `estEntre` n'est plus utilisée.
+- **Ascenseur de l'espace de travail** : Blockly laisse une hauteur d'écran vide au-dessus (et à gauche) des blocs, donc même avec le programme remonté, l'ascenseur n'était pas en haut et on pouvait « descendre » sans fin. Un gestionnaire de dimensions (inspiré du greffon Blockly « fixed-edges ») retire cette zone vide : le haut de l'ascenseur correspond au haut du programme.
+- **Menu du clic droit** : l'« Aide » de Blockly (lien vers une page anglaise) est retirée ; « ❓ Aide sur ce bloc » passe en dernier.
+- **Servomoteur avec vitesse** : saccadé même à 50 % → la cause n'est pas la résolution. Code généré relu (rien d'anormal). Diagnostic demandé à l'enseignant : essai « balayage » classique (bloc orienter sans vitesse + attendre 15 ms + ajouter 1) et description du programme utilisé.
+- Tests : générateur 44/44 (cas 41 encadrement), conversion des anciens blocs, ordre du menu ; non-régression. Le gestionnaire de dimensions dépend du vrai Blockly : à vérifier dans la page.
+
 ## 21 décembre 2026 (midi bis) — Calculs en case blanche ; servomoteur, suite
 
 - **Calculs** : les blocs +, −, ×, ÷ et « contraindre » arrivent aussi avec des cases blanches vides (au lieu de 1, 50, 0, 100).
