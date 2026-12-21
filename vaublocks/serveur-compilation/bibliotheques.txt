@@ -4,3 +4,5 @@ Servo
 Grove Ultrasonic Ranger
 Grove 4-Digit Display
 Grove - Motor Driver TB6612FNG
+Grove - LCD RGB Backlight
+Grove Temperature And Humidity Sensor

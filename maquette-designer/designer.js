@@ -235,8 +235,8 @@ LIB.ligne5 = { name: 'Barrette 5 capteurs de ligne (HW-871)', cat: 'Modules Grov
 const AVEC_SUPPORT = { g_servo: 'supservo', g_cservo: 'supcservo', cservostd: 'supcservostd' };
 const BANQUES = { libG: ['Cartes', 'Alimentation', 'Modules Grove'], libD: ['Motorisation'] }; // électronique à gauche, mécanique à droite
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
-const FN = [['Lumière', ['g_light']], ['Température', ['g_temp']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']], ['Suivi de ligne', ['g_line', 'ligne3', 'ligne5']],
-  ['Appui et contact', ['g_button']], ['Réglage et direction', ['g_pot', 'g_joy']], ['Signal lumineux', ['g_led']], ['Affichage', ['g_disp4']], ['Signal sonore', ['g_buzzer']], ['Commutation', ['g_relay']], ['Commande de moteurs', ['g_mdrv']],
+const FN = [['Lumière', ['g_light']], ['Température et humidité', ['g_temp', 'g_dht']], ['Eau, sol et son', ['g_moist', 'g_water', 'g_sound']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']], ['Suivi de ligne', ['g_line', 'ligne3', 'ligne5']],
+  ['Appui et contact', ['g_button', 'g_switch', 'g_microsw', 'g_touch']], ['Réglage et direction', ['g_pot', 'g_joy']], ['Signal lumineux', ['g_led', 'g_ledbar']], ['Affichage', ['g_disp4', 'g_lcd']], ['Signal sonore', ['g_buzzer']], ['Commutation', ['g_relay']], ['Commande de moteurs', ['g_mdrv']],
   ['Moteurs', ['tt', 'g_servo', 'g_cservo', 'servostd', 'cservostd']], ['Moteurs avec support imprimé', ['supfit', 'supg16', 'supwt', 'supservo', 'supcservo', 'supcservostd']], ['Roues', ['wheel28', 'wheel32', 'wheel42', 'wheel43', 'wheel60', 'wheel64', 'wheel', 'wheel69', 'wheel70', 'wheel80']], ['Direction', ['train9', 'trainmg']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
 const fnOf = k => FN.findIndex(([, l]) => l.includes(k));
 

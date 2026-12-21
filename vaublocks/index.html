@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261221a"></script>
+<script src="grove-modules.js?v=20261221b"></script>
 <script src="vaublocks-scene.js?v=20261219a"></script>
 <script src="vaublocks-pont.js?v=20261219a"></script>
 <script src="vaublocks-televerser.js?v=20261219c"></script>
@@ -225,19 +225,19 @@ Blockly.defineBlocksWithJsonArray([
 // TYPES (caractéristiques des modules) : voir grove-modules.js
 // catalogue de conception (28 composants) et modules ajoutés depuis (barrettes 3 et 5 capteurs), avec le type VAUBLOCKS quand il est disponible
 const CATALOGUE=[
-['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur suiveur de ligne','line'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Capteur IR réfléchissant'],['Capteur température/humidité DHT11'],['Capteur humidité du sol (résistif)'],['Capteur humidité du sol (capacitif)'],['Capteur de niveau d’eau']]],
-['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur'],['Microrupteur'],['Touche tactile'],['Joystick','joy']]],
-['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD'],['Afficheur 4 digits','disp4']]],
+['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur suiveur de ligne','line'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Capteur IR réfléchissant'],['Capteur de température et d’humidité (DHT22)','dht'],['Capteur humidité du sol (résistif)'],['Capteur d’humidité du sol (capacitif)','moist'],['Capteur de présence d’eau','water'],['Capteur de son','sound']]],
+['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur','switch'],['Microrupteur','microsw'],['Touche tactile','touch'],['Joystick','joy']]],
+['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD 2 × 16 (rétroéclairage couleur)','lcd'],['Afficheur 4 digits','disp4'],['Bargraphe 10 DEL','ledbar']]],
 ['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Servomoteur standard 180° (MG946R)','servostd'],['Servomoteur standard à rotation continue (FS5106R)','cservostd'],['Train avant directeur','train'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
 ['communication / identification',[['Lecteur RFID 125 kHz','rfid'],['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
 ];
 // chaque famille est rangée par fonction (ordre des groupes = ordre d'affichage) ; dans un groupe, ordre alphabétique
 const FONCTIONS=[
-['Lumière',['Capteur de luminosité']],['Température et humidité de l’air',['Capteur de température','Capteur température/humidité DHT11']],
+['Lumière',['Capteur de luminosité']],['Température et humidité de l’air',['Capteur de température','Capteur de température et d’humidité (DHT22)']],
 ['Présence et mouvement',['Détecteur PIR','Détecteur PIR miniature']],['Distance et obstacles',['Télémètre à ultrasons','Capteur IR réfléchissant']],
-['Suivi de ligne',['Capteur suiveur de ligne','Barrette suiveuse 3 capteurs','Barrette suiveuse 5 capteurs']],['Eau et sol',['Capteur humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de niveau d’eau']],
+['Suivi de ligne',['Capteur suiveur de ligne','Barrette suiveuse 3 capteurs','Barrette suiveuse 5 capteurs']],['Eau et sol',['Capteur d’humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de présence d’eau']],['Son',['Capteur de son']],
 ['Appui et contact',['Bouton','Interrupteur','Microrupteur','Touche tactile']],['Réglage et direction',['Potentiomètre','Joystick']],
-['Signal lumineux',['DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD','Afficheur 4 digits']],
+['Signal lumineux',['DEL','Bargraphe 10 DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD 2 × 16 (rétroéclairage couleur)','Afficheur 4 digits']],
 ['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Servomoteur standard 180° (MG946R)','Servomoteur standard à rotation continue (FS5106R)','Train avant directeur','Contrôleur de 2 moteurs (I²C)','Contrôleur + 2 moteurs TT','Contrôleur + 2 motoréducteurs FIT0564','Contrôleur + 2 motoréducteurs WT751']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
 ['Identification (RFID)',['Lecteur RFID 125 kHz']],['Sans fil (radio)',['Module Bluetooth']],['Infrarouge',['Émetteur infrarouge','Récepteur infrarouge']]];
 function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?FONCTIONS.indexOf(f):-1;}
@@ -304,6 +304,21 @@ servo:[['vb_servo_angle','∠ orienter','stmt','Place le bras du servomoteur à 
 ['vb_servo_speed','∠ orienter','stmt','Amène le bras du servomoteur à l’angle choisi (0 à 180°) à la vitesse choisie : 100 % = le plus vite possible, 50 % ≈ 1 seconde pour 180°, 10 % ≈ 5 secondes pour 180°. Le programme attend que le mouvement soit fini.',{input:'ANGLE',label:'à',input2:'SPEED',label2:'° à la vitesse',suffix:'%',shadow:90,shadow2:50}]],
 train:[['vb_train_turn','↔ tourner les roues de','stmt','Braque les deux roues avant. L\'angle est celui du servomoteur, limité à 30° pour ne pas forcer : avec le DF9GMS les roues tournent d\'environ 20° au maximum, avec le MG946R de 30°. Un nombre négatif braque de l\'autre côté. Si les roues partent du mauvais côté, échange droite et gauche.',{dir:[['à droite','R'],['à gauche','L']],input:'ANGLE',label:'de',suffix:'°',shadow:20}],['vb_train_mid','↔ mettre tout droit','stmt','Remet les roues avant droites (servomoteur au milieu : 90°).']],
 cservo:[['vb_cservo_run','↻ faire tourner','stmt','Fait tourner le servomoteur sans arrêt, dans le sens choisi, à la vitesse choisie (0 à 100 %).',{dir:true,input:'SPEED',label:'à',suffix:'% de vitesse',shadow:50}],['vb_cservo_stop','↻ arrêter','stmt','Arrête la rotation du servomoteur.']],
+microsw:[['vb_micro_pressed','est enfoncé :','Boolean','Vrai quand le levier du microrupteur est enfoncé (fin de course, porte fermée, obstacle touché…).']],
+switch:[['vb_switch_on','est sur MARCHE :','Boolean','Vrai quand le curseur de l’interrupteur est du côté marche (sortie au niveau haut). Il reste dans sa position : pas besoin de garder le doigt dessus.']],
+touch:[['vb_touch','est touchée :','Boolean','Vrai quand un doigt touche (ou frôle) la pastille. Fonctionne aussi à travers une fine plaque de plastique ou de carton.']],
+water:[['vb_water_detect','détecte de l’eau :','Boolean','Vrai quand de l’eau relie les pistes du capteur (fuite, niveau atteint, pluie).']],
+moist:[['vb_moist_read','humidité du sol (valeur brute) de','Number','Valeur de 0 à 1023 qui BAISSE quand la terre est plus humide. Mesure d’abord la valeur dans la terre sèche et dans la terre arrosée (moniteur série) pour choisir ton seuil.']],
+sound:[['vb_sound_level','niveau sonore de','Number','Niveau sonore de 0 à 1023 (moyenne de 32 mesures, comme dans l’exemple du fabricant). Plus il y a de bruit, plus la valeur est grande.']],
+dht:[['vb_dht_temp','température en °C de','Number','Température de l’air mesurée par le DHT22 (−40 à 80 °C, à ±0,5 °C). Une nouvelle mesure toutes les 2 secondes au maximum.'],['vb_dht_hum','humidité de l’air en % de','Number','Humidité relative de l’air (0 à 100 %, à ±2 %). Une nouvelle mesure toutes les 2 secondes au maximum.']],
+lcd:[['vb_lcd_text','🖥 écrire sur','stmt','Écrit un texte sur une ligne de l’écran (16 caractères au maximum ; les accents sont remplacés par la lettre simple, l’écran ne les connaît pas).',{drops:[['LINE',[['ligne 1','0'],['ligne 2','1']]]],txt:'Bonjour !'}],
+['vb_lcd_value','🖥 écrire sur','stmt','Écrit un texte suivi d’une valeur (mesure, variable, calcul) sur une ligne de l’écran. Exemple : « Temp : » + la température.',{drops:[['LINE',[['ligne 1','0'],['ligne 2','1']]]],txt:'Valeur :',input:'V',label:''}],
+['vb_lcd_color','🖥 couleur de l’écran','stmt','Change la couleur du rétroéclairage.',{drops:[['COLOR',[['blanc','255, 255, 255'],['rouge','255, 0, 0'],['vert','0, 255, 0'],['bleu','0, 0, 255'],['jaune','255, 170, 0'],['orange','255, 70, 0'],['violet','150, 0, 255'],['turquoise','0, 200, 200'],['éteint','0, 0, 0']]]]}],
+['vb_lcd_clear','🖥 effacer l’écran','stmt','Efface les deux lignes de l’écran.',{}]],
+ledbar:[['vb_bar_level','📶 allumer sur','stmt','Allume les premières DEL du bargraphe (0 = toutes éteintes, 10 = toutes allumées).',{input:'N',label:'le nombre de DEL',suffix:'(0 à 10)'}],
+['vb_bar_gauge','📶 jauge sur','stmt','Transforme une mesure en nombre de DEL allumées : par exemple la luminosité (0 à 1023) donne 0 à 10 DEL.',{input:'V',label:'avec la valeur',input2:'MAX',label2:'sur une échelle de 0 à',shadow2:1023}],
+['vb_bar_led','📶','stmt','Allume ou éteint une seule DEL du bargraphe (numéro 1 à 10).',{drops:[['STATE',[['allumer','1'],['éteindre','0']]]],input:'N',label:'la DEL n°'}],
+['vb_bar_off','📶 éteindre','stmt','Éteint toutes les DEL du bargraphe.',{}]],
 disp4:[['vb_disp_num','🔢 afficher sur','stmt','Affiche un nombre entier de 0 à 9999 (les nombres à virgule sont tronqués).',{input:'NUM',label:'le nombre',suffix:'',shadow:1234}],
 ['vb_disp_pos','🔢 afficher sur','stmt','Affiche un nombre seulement sur les chiffres choisis, sans toucher aux autres. À gauche ou à droite : de 0 à 99 (pratique pour un tableau de score, une équipe de chaque côté) ; un seul chiffre : de 0 à 9. Les chiffres sont numérotés de 1 à 4 de gauche à droite.',{pos:[['à gauche (chiffres 1-2)','L'],['à droite (chiffres 3-4)','R'],['sur le chiffre 1','1'],['sur le chiffre 2','2'],['sur le chiffre 3','3'],['sur le chiffre 4','4']],input:'NUM',label:'le nombre',suffix:'',shadow:0}],
 ['vb_disp_two','🔢 afficher sur','stmt','Affiche deux nombres de 0 à 99 séparés par deux points, par exemple des minutes et des secondes (12:34).',{input:'L',label:'',suffix:'',shadow:12,input2:'R',label2:':',shadow2:34}],
@@ -323,6 +338,7 @@ Object.keys(GROVE_BLOCKS).forEach(type=>GROVE_BLOCKS[type].forEach(([bt,text,out
 Blockly.Blocks[bt]={init(){
 const before=out==='Boolean';
 if(x&&out==='stmt'){const d=this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT');
+(x.drops||[]).forEach(([n,o])=>d.appendField(new Blockly.FieldDropdown(o),n));if(x.txt!==undefined)d.appendField(new Blockly.FieldTextInput(x.txt),'TXT');
 if(x.level)d.appendField(new Blockly.FieldDropdown(x.level),'LEVEL');
 if(x.pos)d.appendField(new Blockly.FieldDropdown(x.pos),'POS');
 if(x.motor)d.appendField(new Blockly.FieldDropdown([['le moteur A','A'],['le moteur B','B'],['les deux moteurs','AB']]),'MOTOR');
@@ -414,6 +430,8 @@ vb_timer:'Donne le temps écoulé, en secondes, depuis le démarrage de la carte
 vb_between:'<b>Encadrement</b> : vrai quand les <b>deux</b> comparaisons sont vraies en même temps. Choisis les signes : &lt; (plus petit que), ≤ (plus petit ou égal), &gt; (plus grand que), ≥ (plus grand ou égal). La pointe du signe montre toujours le plus petit nombre.<br><i>Exemple : 18 ≤ température ≤ 22 → vrai pour 18, 20 ou 22, faux pour 25.</i>',
 vb_servo_speed:'Amène le bras du servomoteur à l’angle choisi, degré par degré, à la vitesse choisie : 100 % = le plus vite possible, 50 % ≈ 1 seconde pour faire 180°, 10 % ≈ 5 secondes. Le programme attend la fin du mouvement avant de passer au bloc suivant.',
 vb_joy_axe:'Donne la position du joystick sur l’axe choisi : <b>X</b> (gauche-droite) ou <b>Y</b> (haut-bas), d’environ 200 à 700, vers 512 au repos (la valeur exacte au repos dépend du joystick : regarde-la dans le moniteur). Le port affiché change avec l’axe : X sur la 1re broche du connecteur, Y sur la 2e.',
+vb_lcd_value:'Écrit un texte puis une valeur sur la ligne choisie de l’écran ; la fin de la ligne est effacée. L’écran affiche 16 caractères par ligne, sans accents (é devient e).<br><i>Exemple : ligne 1 « Temp : » + température en °C → « Temp : 21.50 ».</i>',
+vb_bar_gauge:'Transforme une mesure en jauge : la valeur est ramenée à 0 à 10 DEL allumées. Choisis l’échelle selon le capteur : 1023 pour la luminosité ou un potentiomètre, 100 pour une humidité en %.',
 vb_timer_reset:'Remet le chronomètre à 0 : il recommence à compter à partir de maintenant.',
 vb_serial:'Envoie un texte et une valeur à l’ordinateur par le câble USB. Ils s’affichent dans le <b>moniteur</b> de VAUBLOCKS (sous le bouton Téléverser), en texte ou en courbe.<br><i>Exemple : « Luminosité : » + la luminosité du capteur.</i>',
 vb_stop:'Arrête définitivement le programme : la carte ne fait plus rien jusqu’au prochain redémarrage. Pense à arrêter les moteurs juste avant.',
@@ -476,8 +494,8 @@ function varOf(b){const id=b.getFieldValue('VAR'),map=ws.getVariableMap?ws.getVa
 if(!varInfo[id]){let c=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'');if(!c)c='variable';if(/^[0-9]/.test(c))c='v_'+c;if(C_RESERVED.has(c))c+='_var';
 const taken=Object.values(varInfo).map(x=>x.c);let u=c,n=2;while(taken.includes(u))u=c+'_'+n++;varInfo[id]={name,c:u,kinds:new Set(),set:false,used:false};}
 varInfo[id].used=true;return varInfo[id];}
-const BOOL_BLOCKS=['vb_between','logic_compare','logic_boolean','logic_operation','logic_negate','vb_line_black','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in'];
-function kindOf(b){if(!b)return 'int';if(BOOL_BLOCKS.includes(b.type))return 'bool';if(b.type==='vb_temp_read'||b.type==='vb_timer')return 'float';if(b.type==='vb_rfid_num')return 'long';
+const BOOL_BLOCKS=['vb_between','logic_compare','logic_boolean','logic_operation','logic_negate','vb_line_black','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_micro_pressed','vb_switch_on','vb_touch','vb_water_detect','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in'];
+function kindOf(b){if(!b)return 'int';if(BOOL_BLOCKS.includes(b.type))return 'bool';if(b.type==='vb_temp_read'||b.type==='vb_timer'||b.type==='vb_dht_temp'||b.type==='vb_dht_hum')return 'float';if(b.type==='vb_rfid_num')return 'long';
 // calculs : une division ou une puissance donne un nombre à virgule, sinon le résultat suit les nombres utilisés
 if(b.type==='math_arithmetic'||b.type==='math_constrain'){if(['DIVIDE','POWER'].includes(b.getFieldValue('OP')))return 'float';
 const k=(b.type==='math_arithmetic'?['A','B']:['VALUE','LOW','HIGH']).map(n=>kindOf(stmt(b,n)));return k.includes('float')?'float':k.includes('long')?'long':'int';}
@@ -487,6 +505,7 @@ if(b.type==='variables_get'){const k=varOf(b).kinds;return k.has('float')?'float
 // numéro de badge tapé par l'élève : 0012345678 (10 chiffres) ou 188,57934 (format « 2 nombres ») ; zéros de tête retirés (sinon C++ lit de l'octal)
 function badgeNum(t){t=String(t||'').trim();let m=t.match(/^(\d{1,3})\s*[,.]\s*(\d{1,5})$/);if(m)return String(+m[1]*65536+(+m[2]))+'UL';if(/^\d{1,10}$/.test(t)&&+t<=4294967295)return String(+t)+'UL';return null;}
 function isNum(v){return /^-?\d+(\.\d+)?$/.test(v);}
+function texteLCD(t){return String(t||'').replace(/°/g,'\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[«»“”]/g,'"').replace(/[^\x01\x20-\x7e]/g,'').replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\u0001/g,'\\337').slice(0,40);}
 function pinOf(b){const i=instOf(b.getFieldValue('INST'));if(!i){warn('Un bloc utilise un module qui n\'est pas (ou plus) dans le montage.');return null;}if(!i.port){warn('Le module « '+i.label+' » est utilisé dans le programme mais n\'est branché sur aucun connecteur.');return null;}needs[i.uid]=i;return i;}
 const OPS_CALC={ADD:'+',MINUS:'-',MULTIPLY:'*',DIVIDE:'/'};
 function numCode(b){if(!b){warn('Un calcul est incomplet : une case vide a été remplacée par 0.');return '0';}return valCode(b);}
@@ -519,6 +538,11 @@ if(b.type==='vb_temp_read'){const i=pinOf(b);if(!i)return '0';needs.tempHelper=t
 if(['vb_line3_pos','vb_line3_count','vb_line3_read'].includes(b.type)){const i=pinOf(b);if(!i)return '0';needs.line3=i;
 if(b.type==='vb_line3_read')return '(digitalRead('+digitalPin(pinsOf(i)[+b.getFieldValue('N')-1])+') == NOIR3)';
 needs[b.type]=true;return (b.type==='vb_line3_pos'?'positionLigne3(':'nombreNoirs3(')+digitalPin(i.port)+')';}
+if(['vb_micro_pressed','vb_switch_on','vb_touch'].includes(b.type)){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == HIGH)':'false';}
+if(b.type==='vb_water_detect'){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == LOW)':'false';}
+if(b.type==='vb_moist_read'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
+if(b.type==='vb_sound_level'){const i=pinOf(b);if(!i)return '0';needs.son=true;return 'niveauSonore('+i.port+')';}
+if(b.type==='vb_dht_temp'||b.type==='vb_dht_hum'){const i=pinOf(b);return i?'capteurTH_'+digitalPin(i.port)+(b.type==='vb_dht_temp'?'.readTemperature()':'.readHumidity()'):'0';}
 if(['vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_line_black'].includes(b.type)){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == HIGH)':'false';}
 if(b.type==='vb_joy_axe'){const i=pinOf(b);return i?'analogRead('+(b.getFieldValue('AXE')==='Y'?nextPin(i.port):i.port)+')':'0';}
 if(b.type==='vb_joy_x'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
@@ -539,6 +563,18 @@ function chain(b,ind){let s='';while(b){s+=codeBlock(b,ind);b=b.getNextBlock();}
 function codeBlock(b,ind){
 if(b.type==='vb_rfid_print'){const i=pinOf(b);if(!i)return ind+'// lecteur RFID non branché\n';needs.rfid=true;needs.serial=true;return ind+'afficherBadge(rfid_'+digitalPin(i.port)+');\n';}
 if(['vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off'].includes(b.type)){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(/_on$/.test(b.type)?'HIGH':'LOW')+');\n':ind+'// module non branché\n';}
+if(['vb_lcd_text','vb_lcd_value','vb_lcd_color','vb_lcd_clear'].includes(b.type)){const i=pinOf(b);if(!i)return ind+'// écran non branché\n';
+ if(b.type==='vb_lcd_clear')return ind+'ecran.clear();\n';
+ if(b.type==='vb_lcd_color')return ind+'ecran.setRGB('+(b.getFieldValue('COLOR')||'255, 255, 255')+');\n';
+ needs.lcdLigne=true;const t=texteLCD(b.getFieldValue('TXT')),l=b.getFieldValue('LINE')||'0';
+ if(b.type==='vb_lcd_text')return ind+'ecrireLigne('+l+', String("'+t+'"));\n';
+ const v=stmt(b,'V');return ind+'ecrireLigne('+l+', String("'+t+(t&&!/ $/.test(t)?' ':'')+'") + String('+(v?valCode(v):'0')+'));\n';}
+if(['vb_bar_level','vb_bar_gauge','vb_bar_led','vb_bar_off'].includes(b.type)){const i=pinOf(b);if(!i)return ind+'// bargraphe non branché\n';const n=digitalPin(i.port),e='bargraphe_'+n,aff=ind+'barAfficher('+n+', '+(+n+1)+', '+e+');\n';
+ if(b.type==='vb_bar_off')return ind+e+' = 0;\n'+aff;
+ if(b.type!=='vb_bar_led')needs.barNiveau=true;
+ if(b.type==='vb_bar_level')return ind+e+' = barNiveau('+valCode(stmt(b,'N'))+');\n'+aff;
+ if(b.type==='vb_bar_gauge')return ind+e+' = barNiveau((float)('+valCode(stmt(b,'V'))+') * 10.0 / ('+valCode(stmt(b,'MAX'))+'));\n'+aff;
+ const k='(constrain('+valCode(stmt(b,'N'))+', 1, 10) - 1)';return ind+e+(b.getFieldValue('STATE')==='0'?' &= ~(1u << '+k+');\n':' |= (1u << '+k+');\n')+aff;}
 if(['vb_disp_num','vb_disp_pos','vb_disp_two','vb_disp_clear','vb_disp_bright'].includes(b.type)){const i=pinOf(b);if(!i)return ind+'// afficheur non branché\n';const a='afficheur_'+digitalPin(i.port);
 if(b.type==='vb_disp_num'){needs.dispNum=true;return ind+'afficherNombre('+a+', '+valCode(stmt(b,'NUM'))+');\n';}
 if(b.type==='vb_disp_pos'){needs.dispPos=true;const v=b.getFieldValue('POS')||'L',d=v==='L'?[0,2]:v==='R'?[2,2]:[+v-1,1];return ind+'afficherPosition('+a+', '+d[0]+', '+d[1]+', '+valCode(stmt(b,'NUM'))+');  // '+(d[1]===2?'chiffres '+(d[0]+1)+'-'+(d[0]+2):'chiffre '+(d[0]+1))+'\n';}
@@ -599,6 +635,16 @@ const plugged=INSTS.filter(i=>i.port);
 let head='',glob='',init='';
 const ultras=plugged.filter(i=>i.type==='ultra'&&needs[i.uid]);
 if(ultras.length){head+='#include "Ultrasonic.h"  // bibliothèque Grove Ultrasonic Ranger (Seeed) à installer\n';ultras.forEach(i=>{glob+='Ultrasonic telemetre_'+digitalPin(i.port)+'('+digitalPin(i.port)+');  // '+i.label+'\n';});}
+const dhts=plugged.filter(i=>i.type==='dht'&&needs[i.uid]);
+if(dhts.length){head+='#include "DHT.h"  // bibliothèque Seeed « Grove Temperature And Humidity Sensor » à installer\n';dhts.forEach(i=>{const n=digitalPin(i.port);glob+='DHT capteurTH_'+n+'('+n+', DHT22);  // '+i.label+'\n';init+='  capteurTH_'+n+'.begin();\n';});}
+const lcds=plugged.filter(i=>i.type==='lcd'&&needs[i.uid]);
+if(lcds.length){head+='#include <Wire.h>\n#include "rgb_lcd.h"  // bibliothèque Seeed « Grove - LCD RGB Backlight » à installer\n';glob+='rgb_lcd ecran;  // '+lcds[0].label+' (I2C)\n';init+='  ecran.begin(16, 2);\n  ecran.setRGB(255, 255, 255);\n';if(lcds.length>1)warn('Un seul écran LCD peut être utilisé (adresse I2C fixe).');}
+if(needs.lcdLigne)glob+='\n// écrit un texte sur une ligne de l\'écran (0 = ligne 1, 1 = ligne 2) et efface la fin de la ligne\nvoid ecrireLigne(int ligne, String texte) {\n  ecran.setCursor(0, ligne);\n  ecran.print(texte.substring(0, 16));\n  for (int i = texte.length(); i < 16; i++) ecran.print(\' \');\n}\n';
+const bars=plugged.filter(i=>i.type==='ledbar'&&needs[i.uid]);
+if(bars.length){glob+='\n// bargraphe 10 DEL (circuit MY9221) piloté directement, sans bibliothèque à installer\n// (même protocole que la bibliothèque Seeed Grove LED Bar : 16 bits par DEL, puis verrouillage)\nvoid barEnvoyer(int d, int h, unsigned int v) {\n  for (int i = 0; i < 16; i++) {\n    digitalWrite(d, (v & 0x8000) ? HIGH : LOW);\n    digitalWrite(h, digitalRead(h) ? LOW : HIGH);\n    v <<= 1;\n  }\n}\n// etat : un bit par DEL (bit 0 = DEL n° 1)\nvoid barAfficher(int d, int h, unsigned int etat) {\n  barEnvoyer(d, h, 0);\n  for (int i = 0; i < 10; i++) barEnvoyer(d, h, (etat >> i) & 1 ? 0xFF : 0);\n  barEnvoyer(d, h, 0);\n  barEnvoyer(d, h, 0);\n  digitalWrite(d, LOW);\n  delayMicroseconds(10);\n  for (int i = 0; i < 4; i++) {\n    digitalWrite(d, HIGH);\n    digitalWrite(d, LOW);\n  }\n}\n';
+ bars.forEach(i=>{const n=digitalPin(i.port);glob+='unsigned int bargraphe_'+n+' = 0;  // '+i.label+' : données = D'+n+', horloge = D'+(+n+1)+'\n';init+='  pinMode('+n+', OUTPUT);  // '+i.label+' : données\n  pinMode('+(+n+1)+', OUTPUT);  // '+i.label+' : horloge\n  barAfficher('+n+', '+(+n+1)+', 0);\n';});}
+if(needs.barNiveau)glob+='\n// nombre de DEL allumées (0 à 10) → état du bargraphe\nunsigned int barNiveau(float n) {\n  int k = constrain((int)(n + 0.5), 0, 10);\n  return (1u << k) - 1;\n}\n';
+if(needs.son)glob+='\n// niveau sonore : moyenne de 32 mesures (comme l\'exemple du fabricant)\nint niveauSonore(int broche) {\n  long somme = 0;\n  for (int i = 0; i < 32; i++) somme += analogRead(broche);\n  return somme / 32;\n}\n';
 const disps=plugged.filter(i=>i.type==='disp4'&&needs[i.uid]);
 if(disps.length){head+='#include "TM1637.h"  // bibliothèque Seeed « Grove 4-Digit Display » à installer\n';disps.forEach(i=>{const n=digitalPin(i.port);glob+='TM1637 afficheur_'+n+'('+n+', '+(+n+1)+');  // '+i.label+' : CLK = D'+n+', DIO = D'+(+n+1)+'\n';init+='  afficheur_'+n+'.init();\n  afficheur_'+n+'.set(BRIGHT_TYPICAL);\n';});
 if(needs.dispNum)glob+='\n// affiche un nombre entier de 0 à 9999, sans zéros inutiles à gauche\nvoid afficherNombre(TM1637 &a, long n) {\n  n = constrain(n, 0, 9999);\n  a.point(false);\n  for (int i = 3; i >= 0; i--) {\n    if (n == 0 && i < 3) a.display(i, 0x7f);  // position éteinte\n    else a.display(i, n % 10);\n    n = n / 10;\n  }\n}\n';
@@ -926,7 +972,7 @@ const ombre=n=>({shadow:{type:'math_number',fields:{NUM:n}}}),caseVide=()=>({sha
 function refreshToolbox(){
 if(montageMode==='scene'){if(window.VBScene){const tb=VBScene.toolbox();if(sceneBoard)tb.contents.splice(tb.contents.length-1,0,...sceneGroveCats());ws.updateToolbox(tb);}return;}
 const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
-['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];[...new Set(present.filter(t=>TYPES[t].cat===cat).map(blocksTypeOf))].forEach(t=>(GROVE_BLOCKS[t]||[]).filter(b=>!(b[4]&&b[4].cache)).forEach(b=>bl.push(b[4]&&b[4].input?{kind:'block',type:b[0],inputs:Object.assign({[b[4].input]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow}}}},b[4].input2?{[b[4].input2]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow2}}}}:{})}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:cat==='Capteurs Grove'?'capteur_category':'actionneur_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
+['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];[...new Set(present.filter(t=>TYPES[t].cat===cat).map(blocksTypeOf))].forEach(t=>(GROVE_BLOCKS[t]||[]).filter(b=>!(b[4]&&b[4].cache)).forEach(b=>bl.push(b[4]&&b[4].input?{kind:'block',type:b[0],inputs:Object.assign({[b[4].input]:{shadow:b[4].shadow===undefined?{type:'vb_case',fields:{NUM:''}}:{type:'math_number',fields:{NUM:b[4].shadow}}}},b[4].input2?{[b[4].input2]:{shadow:b[4].shadow2===undefined?{type:'vb_case',fields:{NUM:''}}:{type:'math_number',fields:{NUM:b[4].shadow2}}}}:{})}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:cat==='Capteurs Grove'?'capteur_category':'actionneur_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
 ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','vb_between','logic_operation','logic_negate','logic_boolean','math_number'].map(type=>type==='logic_compare'?{kind:'block',type,inputs:{A:caseVide(),B:caseVide()}}:type==='vb_between'?{kind:'block',type,inputs:{A:caseVide(),B:caseVide(),C:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Calculs',categorystyle:'math_category',contents:[{kind:'block',type:'math_number'}].concat(['ADD','MINUS','MULTIPLY','DIVIDE'].map(OP=>({kind:'block',type:'math_arithmetic',fields:{OP},inputs:{A:caseVide(),B:caseVide()}})),[{kind:'block',type:'math_constrain',inputs:{VALUE:caseVide(),LOW:caseVide(),HIGH:caseVide()}}])},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:['vb_delay','vb_wait_until','vb_timer','vb_timer_reset','vb_serial','vb_stop'].map(type=>type==='vb_serial'?{kind:'block',type,inputs:{V:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
 }
 function refreshAll(){relabel();{const tr=$('toutRetirer');if(tr)tr.hidden=montageKind()!=='libre';}if(montageKind()==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();if(montageMode!=='scene')generate(false);else if(sceneBoard)drawPupitre();}

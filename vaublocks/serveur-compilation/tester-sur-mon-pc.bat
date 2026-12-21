@@ -36,7 +36,7 @@ if not exist serveur.py ( echo [!] serveur.py introuvable. & pause & exit /b 1 )
 
 rem 4. carte Arduino AVR et bibliotheques Grove (sans effet si elles sont deja installees)
 "%CLI%" core install arduino:avr
-for %%L in ("Servo" "Grove Ultrasonic Ranger" "Grove 4-Digit Display" "Grove - Motor Driver TB6612FNG") do "%CLI%" lib install %%L
+for %%L in ("Servo" "Grove Ultrasonic Ranger" "Grove 4-Digit Display" "Grove - Motor Driver TB6612FNG" "Grove - LCD RGB Backlight" "Grove Temperature And Humidity Sensor") do "%CLI%" lib install %%L
 
 rem 5. lancement (laisser cette fenetre ouverte pendant les essais ; la fermer arrete le serveur)
 set "VB_ARDUINO_CLI=%CLI%"

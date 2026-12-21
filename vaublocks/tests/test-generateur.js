@@ -12,7 +12,8 @@ function B(type, opt = {}) {
   return b;
 }
 const seq = (...bs) => { for (let i = 0; i < bs.length - 1; i++) bs[i].next = bs[i + 1]; return bs[0]; };
-const TYPES = { servostd: { kind: 'D', dir: 'out', servo: true }, cservostd: { kind: 'D', dir: 'out', servo: true }, train: { kind: 'D', dir: 'out', servo: true }, joy: { kind: 'A', dir: 'in', pins: 2 }, line3: { kind: 'D', dir: 'in', pins: 3, cables: [0, 2] }, rfid: { kind: 'D', dir: 'in', pins: 2, noPinMode: true }, light: { kind: 'A', dir: 'in' }, temp: { kind: 'A', dir: 'in' }, button: { kind: 'D', dir: 'in' }, pir: { kind: 'D', dir: 'in' }, ultra: { kind: 'D', dir: 'in' }, led: { kind: 'D', dir: 'out' }, joy: { kind: 'A', dir: 'in', pins: 2 }, buzzer: { kind: 'D', dir: 'out' }, relay: { kind: 'D', dir: 'out' }, servo: { kind: 'D', dir: 'out', servo: true }, cservo: { kind: 'D', dir: 'out', servo: true }, mdrv: { kind: 'I', dir: 'out' }, disp4: { kind: 'D', dir: 'out', pins: 2, noPinMode: true }, line: { kind: 'D', dir: 'in' }, line5: { kind: 'D', dir: 'in', pins: 5, cables: [0, 2, 4] }, relayp: { kind: 'D', dir: 'out' } };
+// caractéristiques réelles des modules (fichier partagé grove-modules.js)
+const TYPES = (() => { eval(fs.readFileSync(require('path').join(__dirname, '..', 'grove-modules.js'), 'utf8') + ';globalThis.__TYPES = TYPES;'); return globalThis.__TYPES; })();
 let INSTS = [];
 const dom = { code: {}, status: {} };
 let tops = [];
@@ -119,7 +120,22 @@ const cases = [
   ['43. Joystick : un seul bloc, axe X ou Y', [{ uid: 'J', type: 'joy', port: 'A2', label: 'Joystick' }, { uid: 'D', type: 'led', port: 'D4', label: 'DEL' }], () => [loop(B('controls_if', { i: { IF0: cmp('GT', B('vb_joy_axe', { f: { INST: 'J', AXE: 'X' } }), num(600)), DO0: on(), IF1: cmp('LT', B('vb_joy_axe', { f: { INST: 'J', AXE: 'Y' } }), num(400)), DO1: off() } }))],
    ['if (analogRead(A2) > 600) {', '} else if (analogRead(A3) < 400) {'], ['ATTENTION']],
   ['44. Case blanche : remplie (virgule acceptée) ou vide', base(), () => [loop(B('controls_if', { i: { IF0: cmp('LT', light(), B('vb_case', { f: { NUM: '2,5' } })), DO0: on(), IF1: cmp('GT', light(), B('vb_case', { f: { NUM: '' } })), DO1: off() } }))],
-   ['if (analogRead(A0) < 2.5) {', '} else if (analogRead(A0) > 0) {', 'ATTENTION : Une case est restée vide : elle compte pour 0.'], []]
+   ['if (analogRead(A0) < 2.5) {', '} else if (analogRead(A0) > 0) {', 'ATTENTION : Une case est restée vide : elle compte pour 0.'], []],
+  ['45. Microrupteur, interrupteur, touche tactile, présence d\'eau', [{ uid: 'M', type: 'microsw', port: 'D2', label: 'Microrupteur' }, { uid: 'I', type: 'switch', port: 'D3', label: 'Interrupteur' }, { uid: 'T', type: 'touch', port: 'D5', label: 'Touche tactile' }, { uid: 'W', type: 'water', port: 'D6', label: 'Eau' }, { uid: 'D', type: 'led', port: 'D4', label: 'DEL' }],
+   () => [loop(B('controls_if', { i: { IF0: B('vb_micro_pressed', { f: { INST: 'M' } }), DO0: on(), IF1: B('vb_switch_on', { f: { INST: 'I' } }), DO1: on(), IF2: B('vb_touch', { f: { INST: 'T' } }), DO2: on(), IF3: B('vb_water_detect', { f: { INST: 'W' } }), DO3: off() } }))],
+   ['pinMode(2, INPUT);  // Microrupteur', 'if (digitalRead(2) == HIGH) {', '} else if (digitalRead(3) == HIGH) {', '} else if (digitalRead(5) == HIGH) {', '} else if (digitalRead(6) == LOW) {'], ['ATTENTION']],
+  ['46. Humidité du sol et niveau sonore', [{ uid: 'H', type: 'moist', port: 'A1', label: 'Humidité du sol' }, { uid: 'S', type: 'sound', port: 'A2', label: 'Son' }, { uid: 'D', type: 'led', port: 'D4', label: 'DEL' }],
+   () => [loop(B('controls_if', { i: { IF0: cmp('LT', B('vb_moist_read', { f: { INST: 'H' } }), num(400)), DO0: on(), IF1: cmp('GT', B('vb_sound_level', { f: { INST: 'S' } }), num(600)), DO1: off() } }))],
+   ['if (analogRead(A1) < 400) {', '} else if (niveauSonore(A2) > 600) {', 'int niveauSonore(int broche) {', 'return somme / 32;'], ['ATTENTION']],
+  ['47. DHT22 : température et humidité', [{ uid: 'H', type: 'dht', port: 'D7', label: 'Capteur DHT22' }, { uid: 'D', type: 'led', port: 'D4', label: 'DEL' }],
+   () => [loop(B('controls_if', { i: { IF0: cmp('GT', B('vb_dht_temp', { f: { INST: 'H' } }), num(25)), DO0: on(), IF1: cmp('GT', B('vb_dht_hum', { f: { INST: 'H' } }), num(70)), DO1: off() } }))],
+   ['#include "DHT.h"', 'DHT capteurTH_7(7, DHT22);', 'capteurTH_7.begin();', 'if (capteurTH_7.readTemperature() > 25) {', '} else if (capteurTH_7.readHumidity() > 70) {'], ['ATTENTION', 'pinMode(7']],
+  ['48. Écran LCD : texte, valeur, couleur, effacer (accents et ° convertis)', [{ uid: 'E', type: 'lcd', port: 'I2C1', label: 'Écran LCD' }, { uid: 'L', type: 'light', port: 'A0', label: 'Luminosité' }],
+   () => [setup(seq(B('vb_lcd_color', { f: { INST: 'E', COLOR: '0, 0, 255' } }), B('vb_lcd_text', { f: { INST: 'E', LINE: '0', TXT: 'Thé à 20° "chaud"' } }))), loop(seq(B('vb_lcd_value', { f: { INST: 'E', LINE: '1', TXT: 'Lumière :' }, i: { V: light() } }), B('vb_lcd_clear', { f: { INST: 'E' } })))],
+   ['#include "rgb_lcd.h"', 'rgb_lcd ecran;', 'ecran.begin(16, 2);', 'ecran.setRGB(0, 0, 255);', 'ecrireLigne(0, String("The a 20\\337 \\"chaud\\""));', 'ecrireLigne(1, String("Lumiere : ") + String(analogRead(A0)));', 'ecran.clear();', 'void ecrireLigne(int ligne, String texte) {'], ['ATTENTION']],
+  ['49. Bargraphe : nombre de DEL, jauge, une DEL, éteindre', [{ uid: 'G', type: 'ledbar', port: 'D5', label: 'Bargraphe' }, { uid: 'L', type: 'light', port: 'A0', label: 'Luminosité' }],
+   () => [loop(seq(B('vb_bar_level', { f: { INST: 'G' }, i: { N: num(7) } }), B('vb_bar_gauge', { f: { INST: 'G' }, i: { V: light(), MAX: num(1023) } }), B('vb_bar_led', { f: { INST: 'G', STATE: '0' }, i: { N: num(3) } }), B('vb_bar_off', { f: { INST: 'G' } })))],
+   ['unsigned int bargraphe_5 = 0;', 'pinMode(5, OUTPUT);', 'pinMode(6, OUTPUT);', 'barAfficher(5, 6, 0);', 'bargraphe_5 = barNiveau(7);\n  barAfficher(5, 6, bargraphe_5);', 'bargraphe_5 = barNiveau((float)(analogRead(A0)) * 10.0 / (1023));', 'bargraphe_5 &= ~(1u << (constrain(3, 1, 10) - 1));', 'bargraphe_5 = 0;', 'void barAfficher(int d, int h, unsigned int etat) {', 'unsigned int barNiveau(float n) {'], ['ATTENTION', 'Grove_LED_Bar', 'INPUT']]
 ];
 let ok = 0;
 for (const [name, insts, t, must, mustNot] of cases) {

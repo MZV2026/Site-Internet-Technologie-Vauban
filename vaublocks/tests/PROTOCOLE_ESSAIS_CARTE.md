@@ -188,6 +188,22 @@ Remarques : ……………………………………………………
 
 ---
 
+## Essais 15 à 23 — Modules ajoutés le 21 décembre 2026
+
+Pour chacun : ajouter le module en mode Libre, le brancher, écrire le petit programme, téléverser, regarder le moniteur (bloc « afficher sur le moniteur série ») si besoin.
+
+| Essai | Module (port conseillé) | Programme | À vérifier / à relever |
+|---|---|---|---|
+| 15 | Microrupteur (D2) + DEL (D4) | si « est enfoncé » alors allumer la DEL sinon l'éteindre | la DEL s'allume bien quand le levier est **enfoncé** (sinon : sortie inversée, me le dire) |
+| 16 | Interrupteur (D3) + DEL | si « est sur MARCHE » alors allumer la DEL | quel côté du curseur allume la DEL : ___ |
+| 17 | Touche tactile (D4) + DEL | si « est touchée » alors allumer la DEL | marche à travers 1 à 2 mm de plastique ou de carton ? |
+| 18 | Capteur de présence d'eau (D5) + DEL | si « détecte de l'eau » alors allumer la DEL | une goutte d'eau sur les pistes suffit ? |
+| 19 | Humidité du sol (A0) | afficher la valeur brute toutes les 500 ms | dans l'air : ___ · terre sèche : ___ · terre arrosée : ___ · verre d'eau : ___ |
+| 20 | Capteur de son (A1) | afficher le niveau sonore toutes les 100 ms (vue Courbe) | silence : ___ · voix : ___ · clap : ___ |
+| 21 | Température et humidité DHT22 (D6) | afficher température et humidité toutes les 2 s | valeurs plausibles ? souffler dessus fait monter l'humidité ? (bibliothèque Seeed à installer sur le serveur) |
+| 22 | Écran LCD (I2C) | couleur bleu ; ligne 1 « Bonjour » ; ligne 2 « Lumière : » + luminosité | accents remplacés (é → e), ° affiché, fin de ligne effacée quand la valeur raccourcit ; version de l'écran (V4 ou V5, imprimé sur la carte) : ___ |
+| 23 | Bargraphe 10 DEL (D7, utilise D7 et D8) | jauge avec la luminosité sur 0 à 1023 ; puis allumer la DEL n° 1 seule | la jauge monte bien ; **de quel côté** est la DEL n° 1 (rouge ou verte) : ___ (piloté sans bibliothèque : à confirmer) |
+
 ## Ce qu'il faut me renvoyer
 
 Les valeurs des essais **2, 4, 7, 9, 11, 12 et 13** (une photo des cases remplies suffit), et toute erreur de compilation recopiée telle quelle. Avec elles, je règle VAUBLOCKS : plages du joystick et du pupitre virtuel, sens des moteurs et du train avant, niveau « noir » des barrettes, correspondance des badges RFID.

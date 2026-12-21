@@ -39,7 +39,7 @@ Linux avec Python 3.9 ou plus récent :
 ```sh
 curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | BINDIR=/usr/local/bin sh
 arduino-cli core update-index && arduino-cli core install arduino:avr
-arduino-cli lib install "Servo" "Grove Ultrasonic Ranger" "Grove 4-Digit Display" "Grove - Motor Driver TB6612FNG"
+arduino-cli lib install "Servo" "Grove Ultrasonic Ranger" "Grove 4-Digit Display" "Grove - Motor Driver TB6612FNG" "Grove - LCD RGB Backlight" "Grove Temperature And Humidity Sensor"
 VB_ORIGINES=https://mzv2026.github.io python3 serveur.py
 ```
 

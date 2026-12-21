@@ -76,6 +76,25 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 21 décembre 2026 (soir) — Neuf nouveaux modules Grove
+
+Liste de l'enseignant ; caractéristiques prises sur les fiches Seeed (wiki, page produit) et Gotronic.
+- **Microrupteur** (102020143, 40 × 20 mm) : « est enfoncé » (niveau haut supposé, comme le bouton : à confirmer, essai 15).
+- **Interrupteur** (Switch(P), 101020004, 20 × 20) : « est sur MARCHE » (niveau haut).
+- **Touche tactile** (TTP223, 101020037, 20 × 20 supposé) : « est touchée » (niveau haut quand un doigt touche).
+- **Capteur de présence d'eau** (101020018, 20 × 20) : « détecte de l'eau » (niveau **bas** quand l'eau relie les pistes, d'après le wiki).
+- **Humidité du sol capacitif** (anticorrosion, 101020614, 92,1 × 23,5 mm) : valeur brute 0–1023, qui **baisse** quand la terre est humide.
+- **Capteur de son** (LM358, 101020023, 40 × 20 d'après Gotronic ; Seeed indique 24 × 20) : « niveau sonore » = moyenne de 32 mesures (fonction `niveauSonore`, comme l'exemple du fabricant).
+- **Température et humidité DHT22** (Pro, 101020019, 40 × 20) : 2 blocs (°C, %), bibliothèque Seeed « Grove Temperature And Humidity Sensor » (`DHT.h`).
+- **Écran LCD 2 × 16 RGB** (104030001, 84 × 45 mm, I2C) : écrire un texte sur la ligne 1 ou 2, écrire un texte + une valeur, couleur du rétroéclairage (9 couleurs), effacer. Les accents sont remplacés (l'écran ne les connaît pas), « ° » devient le caractère 223 de l'écran, la fin de ligne est effacée (`ecrireLigne`). Bibliothèque « Grove - LCD RGB Backlight » (`rgb_lcd.h`). Un seul écran possible (adresse fixe).
+- **Bargraphe 10 DEL** (MY9221, 104020006, 40 × 20, 2 broches) : nombre de DEL (0–10), jauge (valeur sur une échelle), allumer / éteindre une DEL, tout éteindre. **Piloté sans bibliothèque** (`barAfficher`, même protocole que la bibliothèque Seeed) : la seule version de « Grove LED Bar » dans le gestionnaire de bibliothèques date de 2018 et son constructeur peut différer de la version GitHub. Côté de la DEL n° 1 à vérifier (essai 23).
+- Catalogue : les entrées « à venir » Interrupteur, Microrupteur, Touche tactile, Écran LCD, DHT11, humidité du sol capacitif, niveau d'eau sont devenues disponibles (DHT22 à la place du DHT11, présence d'eau à la place du niveau d'eau) ; nouveau groupe « Son ». Fiches du fabricant (ⓘ) pour les 9.
+- Partagé avec VauMaker : les 9 modules apparaissent dans la bibliothèque de pièces (groupes Température et humidité ; Eau, sol et son ; Appui et contact ; Signal lumineux ; Affichage).
+- Serveur de compilation : `bibliotheques.txt`, `tester-sur-mon-pc.bat` et LISEZMOI complétés avec les 2 nouvelles bibliothèques (à réinstaller : relancer `tester-sur-mon-pc.bat`).
+- Constructeur de blocs Grove : listes déroulantes (`drops`) et champ texte (`txt`) génériques ; cases blanches vides par défaut pour les valeurs sans valeur prévue.
+- Tests : générateur 49/49 (cas 45 à 49, le test lit maintenant les vraies caractéristiques de `grove-modules.js`), simulation C++ du bargraphe (208 bits envoyés = 13 × 16), montage des 9 modules dans le navigateur, non-régression VAUBLOCKS et VauMaker. Protocole : essais 15 à 23.
+
 ## 21 décembre 2026 (soir) — Servomoteur : diagnostic
 
 - Essai « balayage » (exemple Sweep : bloc orienter sans vitesse, +1° toutes les 15 ms) : **saccadé aussi** avec le petit servomoteur → la saccade vient du servomoteur (ou de son alimentation), pas du bloc vitesse. À refaire avec un servomoteur de meilleure qualité (l'enseignant n'en a pas sous la main). Bloc « orienter … à la vitesse … » conservé tel quel.
