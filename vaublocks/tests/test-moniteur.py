@@ -10,7 +10,7 @@ function fakePort(){let ctrl=null,buf=[],timer=null,isOpen=false,baud=0,k=0;cons
   if(c===0x64||c===0x74){if(buf.length<4)return;const n=(buf[1]<<8)|buf[2];need=c===0x64?5+n:5;}if(!need){buf.shift();continue;}if(buf.length<need)return;const m=buf.splice(0,need);
   if(c===0x75)send([0x14,0x1e,0x95,0x0f,0x10]);else if(c===0x74){const n=(m[1]<<8)|m[2];send([0x14,...new Uint8Array(n).fill(255),0x10]);}else send([0x14,0x10]);}};
  return {async open(o){if(isOpen)throw new Error('Failed to open serial port: already open');isOpen=true;baud=o.baudRate;window.__log.push('open '+baud);this._r=null;this._w=null;buf=[];
-   if(baud===9600){const enc=new TextEncoder();timer=setInterval(()=>{k++;const v=Math.round(400+300*Math.sin(k/6));send(enc.encode('Luminosité : '+v+'\\r\\n'));if(k%5===0)send(enc.encode('Temp\\u00e9rature : 21,5\\r\\n'));},40);}},
+   if(baud===9600){const enc=new TextEncoder();send(enc.encode('ur : 3'));timer=setInterval(()=>{k++;if(window.__logique){send(enc.encode('Bouton : '+(k%20<10?1:0)+'\\r\\n'));return;}const v=Math.round(400+300*Math.sin(k/6));send(enc.encode('Luminosité : '+v+'\\r\\n'));if(k%5===0)send(enc.encode('Temp\\u00e9rature : 21,5\\r\\n'));},40);}},
   async close(){if(!isOpen)throw new Error('not open');isOpen=false;clearInterval(timer);window.__log.push('close');try{ctrl&&ctrl.close();}catch(e){}},async setSignals(s){},
   get readable(){return this._r||(this._r=new ReadableStream({start(c){ctrl=c;},cancel(){ctrl=null;}}));},
   get writable(){return this._w||(this._w=new WritableStream({write(ch){for(const b of ch)buf.push(b);handle();}}));},addEventListener(){}};}
@@ -21,11 +21,12 @@ pp = pathlib.Path(sys.argv[1]).resolve()
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": 1400, "height": 1000}, accept_downloads=True); pg = ctx.new_page(); err = []
-    pg.on("pageerror", lambda e: err.append(str(e)))
+    pg.on("pageerror", lambda e: err.append(str(e))); bodies = []
     pg.add_init_script(FAKE)
     def route(r):
         u = r.request.url
         if "blockly.min.js" in u: return r.fulfill(body=STUB, content_type="text/javascript")
+        if "compilation.test" in u and r.request.method == "POST": bodies.append(r.request.post_data or '')
         if "compilation.test" in u: return r.fulfill(json={"ok": True, "hex": HEX, "taille": 16, "max": 32256}, headers={"Access-Control-Allow-Origin": "*"})
         if any(h in u for h in ["unpkg", "googleapis", "gstatic"]): return r.fulfill(body="")
         r.continue_()
@@ -61,6 +62,17 @@ with sync_playwright() as p:
     res["moniteur rouvert après"] = pg.evaluate("VBMoniteur.ouvert()")
     pg.click('#monOuvrir'); pg.wait_for_timeout(200)
     res["fermeture"] = [pg.evaluate("VBMoniteur.ouvert()"), pg.inner_text('#monEtat')]
+    res["séries après réouverture (pas de ligne coupée « ur »)"] = pg.evaluate("VBMoniteur.series().map(s=>s.nom)")
+    # colonne de droite : on peut descendre jusqu'au moniteur
+    res["colonne de droite défilante"] = pg.evaluate("(()=>{const s=document.querySelector('.layout>.side');return getComputedStyle(s).overflowY+' '+(s.scrollHeight>s.clientHeight)})()")
+    # capteur logique : échelle 0 / 1
+    pg.evaluate("window.__logique=1"); pg.click('#monOuvrir'); pg.click('[data-vue=courbe]'); pg.wait_for_timeout(1800)
+    res["capteur logique : séries"] = pg.evaluate("VBMoniteur.series().map(s=>s.nom)")
+    pg.locator('#monGraphe').screenshot(path='moniteur-logique.png')
+    # vider la carte
+    pg.evaluate("window.__logique=0"); n0 = len(bodies)
+    pg.click('#vider'); pg.wait_for_function("document.querySelector('.uploadbar').classList.contains('ok')||document.querySelector('.uploadbar').classList.contains('err')", timeout=20000); pg.wait_for_timeout(500)
+    res["vider : message / programme envoyé vide / moniteur"] = [pg.inner_text('#upMsg'), len(bodies) > n0 and 'carte vide' in bodies[-1] and 'void loop() {\n}' in json.loads(bodies[-1])['code'], pg.evaluate("VBMoniteur.ouvert()")]
     res["erreurs JS"] = err
     print(json.dumps(res, ensure_ascii=False, indent=1))
     b.close()

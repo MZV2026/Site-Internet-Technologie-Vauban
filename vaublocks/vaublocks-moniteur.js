@@ -13,7 +13,7 @@ function analyser(ligne){const out=[];const re=/([A-Za-zÀ-ÿ_][^:=;,\t]*?)\s*[:
  if(!out.length){const nb=ligne.match(/-?\d+(?:\.\d+)?/g);if(nb&&/^[\s\d.,;\t-]+$/.test(ligne))nb.forEach((v,i)=>out.push([nb.length>1?'valeur '+(i+1):'valeur',parseFloat(v)]));}
  return out;}
 function serie(nom){let s=M.series.get(nom);if(!s){s={nom,pts:[],coul:COULEURS[M.series.size%COULEURS.length]};M.series.set(nom,s);}return s;}
-function recevoir(ligne){ligne=ligne.replace(/\r$/,'');if(M.pause)return;const t=(performance.now()-M.t0)/1000;
+function recevoir(ligne){ligne=ligne.replace(/\r$/,'');if(M.premiere){M.premiere=false;if(performance.now()-M.t0<2500)return;}if(M.pause)return;const t=(performance.now()-M.t0)/1000;
  M.lignes.push(ligne);if(M.lignes.length>MAX_LIGNES)M.lignes.splice(0,M.lignes.length-MAX_LIGNES);
  for(const [nom,v] of analyser(ligne)){if(!isFinite(v))continue;const s=serie(nom);s.pts.push([t,v]);if(s.pts.length>MAX_POINTS)s.pts.splice(0,s.pts.length-MAX_POINTS);}
  M.ecoute.forEach(f=>{try{f(ligne);}catch(e){}});aDessiner();}
@@ -22,15 +22,15 @@ function recevoir(ligne){ligne=ligne.replace(/\r$/,'');if(M.pause)return;const t
 async function ouvrir(port,baud){if(M.ouvert)await fermer();
  if(window.VBPont&&VBPont.connected&&VBPont.connected())await VBPont.disconnect();
  baud=baud||+($('monBaud')&&$('monBaud').value)||9600;
- await port.open({baudRate:baud});M.port=port;M.ouvert=true;M.reste='';M.t0=performance.now();
- M.series.forEach(s=>s.pts=[]);etat();boucle();}
+ await port.open({baudRate:baud});M.port=port;M.ouvert=true;M.reste='';M.t0=performance.now();M.premiere=true;
+ M.series.clear();M.lignes=[];etat();aDessiner();boucle();}
 async function boucle(){const dec=new TextDecoder();
  while(M.ouvert&&M.port&&M.port.readable){M.lecteur=M.port.readable.getReader();
   try{for(;;){const {value,done}=await M.lecteur.read();if(done)break;
     const txt=M.reste+dec.decode(value,{stream:true});const parts=txt.split('\n');M.reste=parts.pop();parts.forEach(recevoir);
     if(M.reste.length>2000){recevoir(M.reste);M.reste='';}}}
-  catch(e){if(M.ouvert){M.ouvert=false;etat('Liaison coupée (carte débranchée ?)');}}
-  finally{try{M.lecteur.releaseLock();}catch(e){}M.lecteur=null;}}
+  catch(e){if(M.ouvert&&!/Break|Framing|Parity|BufferOverrun/.test(e&&e.name||'')){M.ouvert=false;try{await M.port.close();}catch(x){}M.port=null;etat('Liaison coupée : carte débranchée ? Clique sur « Lire la carte » pour reprendre.');}}
+  finally{try{M.lecteur&&M.lecteur.releaseLock();}catch(e){}M.lecteur=null;}}
 }
 async function fermer(){if(!M.port){M.ouvert=false;etat();return;}M.ouvert=false;
  try{if(M.lecteur)await M.lecteur.cancel();}catch(e){}
@@ -42,7 +42,7 @@ let rafPrevu=false;function aDessiner(){if(rafPrevu)return;rafPrevu=true;request
 function etat(msg){const b=$('monOuvrir');if(!b)return;b.textContent=M.ouvert?'■ Arrêter la lecture':'▶ Lire la carte';b.classList.toggle('on',M.ouvert);
  $('monEtat').textContent=msg||(M.ouvert?'Lecture en cours ('+($('monBaud').value)+' bauds)':'Lecture arrêtée');$('moniteur').classList.toggle('actif',M.ouvert);}
 function dessiner(){const box=$('moniteur');if(!box)return;
- if(M.vue==='texte'){const pre=$('monTexte');const bas=pre.scrollHeight-pre.scrollTop-pre.clientHeight<30;pre.textContent=M.lignes.join('\n')||(M.ouvert?'(en attente de données…)':'Ouvre le moniteur pour voir ce que la carte envoie.');if(bas)pre.scrollTop=pre.scrollHeight;return;}
+ if(M.vue==='texte'){const pre=$('monTexte');const bas=pre.scrollHeight-pre.scrollTop-pre.clientHeight<30;pre.textContent=M.lignes.join('\n')||(M.ouvert?'(en attente de données…)':'Clique sur « Lire la carte » pour voir ce que la carte envoie.');if(bas)pre.scrollTop=pre.scrollHeight;return;}
  const cv=$('monCourbe'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.font='11px system-ui,sans-serif';
@@ -50,23 +50,25 @@ function dessiner(){const box=$('moniteur');if(!box)return;
  let tMax=0;M.series.forEach(s=>{if(s.pts.length)tMax=Math.max(tMax,s.pts[s.pts.length-1][0]);});
  const fen=M.fenetre,tMin=fen?Math.max(0,tMax-fen):0,tHaut=fen?Math.max(tMin+fen,tMax):Math.max(tMax,1);
  let yMin=Infinity,yMax=-Infinity;
- if($('mon1023').checked){yMin=0;yMax=1023;}else ser.forEach(s=>s.pts.forEach(([t,v])=>{if(t>=tMin){if(v<yMin)yMin=v;if(v>yMax)yMax=v;}}));
+ const logique=ser.length&&ser.every(s=>s.pts.every(p=>p[1]===0||p[1]===1));
+ if($('mon1023').checked){yMin=0;yMax=1023;}else if(logique){yMin=0;yMax=1;}else ser.forEach(s=>s.pts.forEach(([t,v])=>{if(t>=tMin){if(v<yMin)yMin=v;if(v>yMax)yMax=v;}}));
  const leg=$('monLegende');leg.innerHTML='';
  M.series.forEach(s=>{const d=s.pts[s.pts.length-1],b=document.createElement('button');b.type='button';b.className='monleg'+(s.cache?' off':'');b.title='Afficher / masquer cette courbe';
   b.innerHTML='<i style="background:'+s.coul+'"></i>'+s.nom.replace(/[<&]/g,c=>c==='<'?'&lt;':'&amp;')+' : <b>'+(d?fmt(d[1]):'–')+'</b>';b.onclick=()=>{s.cache=!s.cache;aDessiner();};leg.appendChild(b);});
- const L=46,R=18,T=10,B=24,pw=W-L-R,ph=H-T-B;
+ const L=logiqueAxe(ser)?54:46,R=18,T=10,B=24,pw=W-L-R,ph=H-T-B;
  g.fillStyle='#fff';g.fillRect(L,T,pw,ph);
- if(!ser.length||!isFinite(yMin)){g.fillStyle='#8a7b72';g.textAlign='center';g.fillText(M.ouvert?'En attente de valeurs… (bloc « afficher sur le moniteur série »)':'Ouvre le moniteur pour tracer les valeurs envoyées par la carte.',L+pw/2,T+ph/2);return;}
- {const entiers=ser.every(s=>s.pts.every(p=>Number.isInteger(p[1]))),mini=Math.max(0.1*Math.max(Math.abs(yMin),Math.abs(yMax)),entiers?10:0.5);
-  if(yMax-yMin<mini){const c=(yMax+yMin)/2;yMin=c-mini/2;yMax=c+mini/2;if(yMin<0&&Math.min(...ser.map(s=>Math.min(...s.pts.map(p=>p[1]))))>=0){yMax-=yMin;yMin=0;}}}const pas=joli((yMax-yMin)/5);yMin=Math.floor(yMin/pas)*pas;yMax=Math.ceil(yMax/pas)*pas;
+ if(!ser.length||!isFinite(yMin)){g.fillStyle='#8a7b72';g.textAlign='center';g.fillText(M.ouvert?'En attente de valeurs… (bloc « afficher sur le moniteur série »)':'Clique sur « Lire la carte » pour tracer les valeurs envoyées par la carte.',L+pw/2,T+ph/2);return;}
+ if(!logique&&!$('mon1023').checked){const entiers=ser.every(s=>s.pts.every(p=>Number.isInteger(p[1]))),mini=Math.max(0.1*Math.max(Math.abs(yMin),Math.abs(yMax)),entiers?10:0.5);
+  if(yMax-yMin<mini){const c=(yMax+yMin)/2;yMin=c-mini/2;yMax=c+mini/2;if(yMin<0&&Math.min(...ser.map(s=>Math.min(...s.pts.map(p=>p[1]))))>=0){yMax-=yMin;yMin=0;}}}let pas;if(logique){pas=1;yMin=-0.15;yMax=1.15;}else{pas=joli((yMax-yMin)/5);yMin=Math.floor(yMin/pas)*pas;yMax=Math.ceil(yMax/pas)*pas;}
  const X=t=>L+(t-tMin)/(tHaut-tMin)*pw,Y=v=>T+ph-(v-yMin)/(yMax-yMin)*ph;
  g.strokeStyle='#eee6dd';g.fillStyle='#8a7b72';g.lineWidth=1;g.textAlign='right';g.textBaseline='middle';
- for(let v=yMin;v<=yMax+pas/2;v+=pas){const y=Math.round(Y(v))+.5;g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.fillText(fmt(v),L-5,y);}
+ for(let v=logique?0:yMin;v<=(logique?1:yMax)+pas/2;v+=pas){const y=Math.round(Y(v))+.5;g.beginPath();g.moveTo(L,y);g.lineTo(L+pw,y);g.stroke();g.fillText(logique?(v?'1 vrai':'0 faux'):fmt(v),L-5,y);}
  const pt=joli((tHaut-tMin)/6);g.textAlign='center';g.textBaseline='top';
  for(let t=Math.ceil(tMin/pt)*pt;t<=tHaut+1e-9;t+=pt){const x=Math.round(X(t))+.5;g.beginPath();g.moveTo(x,T);g.lineTo(x,T+ph);g.stroke();g.fillText(fmt(t)+' s',x,T+ph+5);}
  g.save();g.beginPath();g.rect(L,T,pw,ph);g.clip();g.lineWidth=2;g.lineJoin='round';
- ser.forEach(s=>{g.strokeStyle=s.coul;g.beginPath();let first=true;for(const [t,v] of s.pts){if(t<tMin)continue;const x=X(t),y=Y(v);if(first){g.moveTo(x,y);first=false;}else g.lineTo(x,y);}g.stroke();});
+ ser.forEach(s=>{g.strokeStyle=s.coul;g.beginPath();let first=true,py=0;for(const [t,v] of s.pts){if(t<tMin)continue;const x=X(t),y=Y(v);if(first){g.moveTo(x,y);first=false;}else{if(logique)g.lineTo(x,py);g.lineTo(x,y);}py=y;}g.stroke();});
  g.restore();g.strokeStyle='#d8ccc1';g.strokeRect(L+.5,T+.5,pw-1,ph-1);}
+function logiqueAxe(ser){return ser.length&&!$('mon1023').checked&&ser.every(s=>s.pts.every(p=>p[1]===0||p[1]===1));}
 function joli(x){if(!(x>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p;}
 function fmt(v){return Math.abs(v)>=100||Number.isInteger(v)?String(Math.round(v*100)/100):String(+v.toFixed(2));}
 

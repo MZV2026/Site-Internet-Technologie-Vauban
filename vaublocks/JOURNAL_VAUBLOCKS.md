@@ -70,6 +70,25 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 # Journal — du plus récent au plus ancien
 
+
+## 21 décembre 2026 — Retours de l'enseignant : moniteur, carte vide, image et aide des blocs, montage
+
+- **Moniteur** :
+  - il n'était plus accessible sous le bouton Téléverser : la colonne de droite (code, téléversement, moniteur, À savoir) **défile** maintenant ;
+  - **capteurs logiques** : quand toutes les valeurs valent 0 ou 1, l'axe va de « 0 faux » à « 1 vrai » et la courbe est tracée en créneaux ;
+  - séries fantômes (« valeurvaleur ») : c'était la ligne coupée par le redémarrage de la carte. La première ligne reçue juste après l'ouverture est ignorée, et chaque lecture repart de zéro (plus d'anciennes courbes d'un autre programme) ;
+  - « Liaison coupée » à tort : les erreurs passagères de la liaison (bruit au redémarrage de la carte) n'arrêtent plus la lecture.
+- **🧹 Vider la carte** (à côté de Téléverser) : envoie un programme vide qui met toutes les broches au repos. Si le montage contient le contrôleur de moteurs I²C, il arrête aussi les deux moteurs : ce contrôleur garde sa dernière consigne même quand la carte redémarre.
+- **Image des blocs** : clic droit sur un bloc → « Enregistrer / Copier ce bloc comme image » ; clic droit sur le fond → « Enregistrer / Copier le programme comme image » ; bouton 📷 dans la barre d'outils de l'espace de travail. Le PNG est en double résolution, sur fond blanc, avec la police Fira Sans intégrée (si Google Fonts répond). La copie se colle directement (Ctrl+V) dans un compte rendu ou un diaporama.
+- **❓ Aide sur ce bloc** (clic droit) : image du bloc, explication avec un exemple (blocs de base, logique, calculs, variables), explication du bloc Grove et lien vers la fiche du fabricant.
+- **Blocs en haut à gauche** : après un chargement, une actualisation, « Ranger », « 1:1 » ou le plein écran, le programme est placé en haut à gauche, à côté de la liste des catégories (au lieu d'être centré plus bas).
+- **Montage** :
+  - bouton **🗑 Carte vierge** (mode Libre) au-dessus de l'affectation des ports : retire tous les modules après confirmation ;
+  - **touche Suppr** : clic sur un module du schéma puis Suppr → le module est retiré (mode Libre) ;
+  - **fiche du fabricant** : lien « Fiche du fabricant ↗ » dans l'aperçu du catalogue et ⓘ dans l'affectation des ports, pour les 15 modules Seeed (wiki Seeed Studio, liens vérifiés le 21/12 ; page produit pour le PIR miniature, qui n'a pas de page wiki). Champ `wiki` dans `grove-modules.js` ; les ensembles (contrôleur + moteurs, relais + pompe) reprennent la fiche du module de base ;
+  - aperçu du catalogue **toujours à droite** de la liste (largeur fixe, dessin réduit si besoin) ; le menu se décale vers la gauche s'il dépasse de la fenêtre.
+- Tests : `test-editeur.py` (menus, image PNG, aide, position de la vue, aperçu à droite, liens, Suppr, carte vierge, programme vide avec ou sans moteurs), `test-moniteur.py` (ligne coupée, colonne défilante, échelle logique, Vider la carte), non-régression : générateur 40/40, téléversement, scène, scène avec la carte, sons, sb3, câblage, Maquette Designer. Menus du clic droit, image et aide sont vérifiés avec un Blockly simulé : à confirmer avec le vrai Blockly.
+
 ## 19 décembre 2026 — Installation depuis Chrome ou Edge
 
 - **Accord de l'enseignant** : VAUBLOCKS peut s'installer depuis le menu du navigateur ; raccourci avec l'anneau en couleurs, ouverture dans une fenêtre à part. Fichiers : `vaublocks/manifest.webmanifest`, `icone-192.png`, `icone-512.png`, `icone-512-pleine.png` ; icône Windows `vaublocks/conception/visuals/vaublocks.ico`.

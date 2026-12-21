@@ -1,24 +1,25 @@
 // VAUBAN · modules Grove partagés : caractéristiques (TYPES) et dessins vue de dessus à l'échelle 1 unité = 1 mm (DRAW).
 // Utilisé par VAUBLOCKS (vaublocks/index.html) et par Maquette Designer (maquette-designer/index.html).
+// wiki : fiche du fabricant (wiki Seeed Studio, vérifiée le 21/12/2026) ; les ensembles (blocksOf) reprennent celle du module de base.
 // Dimensions : fiche Gotronic d'abord, sinon wiki Seeed Studio (voir vaublocks/conception/RESSOURCES.md).
 const TYPES={
-light:{name:'Capteur de luminosité',ref:'101020132',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
-temp:{name:'Capteur de température',ref:'101020015',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
-pot:{name:'Potentiomètre',ref:'101020017',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
-button:{name:'Bouton',ref:'101020003',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
-pir:{name:'Détecteur PIR',ref:'101020020',kind:'D',w:40,h:20,dir:'in',cat:'Capteurs Grove'},
-pirmini:{name:'Détecteur PIR miniature',ref:'101020353',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
-line:{name:'Capteur suiveur de ligne',ref:'101020172',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
+light:{name:'Capteur de luminosité',wiki:'https://wiki.seeedstudio.com/Grove-Light_Sensor/',ref:'101020132',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
+temp:{name:'Capteur de température',wiki:'https://wiki.seeedstudio.com/Grove-Temperature_Sensor_V1.2/',ref:'101020015',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
+pot:{name:'Potentiomètre',wiki:'https://wiki.seeedstudio.com/Grove-Rotary_Angle_Sensor/',ref:'101020017',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
+button:{name:'Bouton',wiki:'https://wiki.seeedstudio.com/Grove-Button/',ref:'101020003',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
+pir:{name:'Détecteur PIR',wiki:'https://wiki.seeedstudio.com/Grove-PIR_Motion_Sensor/',ref:'101020020',kind:'D',w:40,h:20,dir:'in',cat:'Capteurs Grove'},
+pirmini:{name:'Détecteur PIR miniature',wiki:'https://www.seeedstudio.com/Grove-mini-PIR-motion-sensor-p-2930.html',ref:'101020353',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
+line:{name:'Capteur suiveur de ligne',wiki:'https://wiki.seeedstudio.com/Grove-Line_Finder/',ref:'101020172',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 // barrette HW-871 (Funduino) : 5 capteurs TCRT5000, carte 97 × 26 mm, 5 sorties numériques OUT1 à OUT5 ; noir = niveau bas
 // pas de prise Grove : 3 câbles Grove → Dupont sur Dn, Dn+2 et Dn+4 (cables), fiches dessinées à gauche aux hauteurs plugs
 line5:{name:'Barrette suiveuse 5 capteurs',ref:'HW-871 (Funduino)',kind:'D',w:127,h:40,dir:'in',cat:'Capteurs Grove',pins:5,cables:[0,2,4],plugs:[7,20,33],plugY:20,noLib:true},
 // barrette 3 capteurs TCRT5000 (carte 69 × 28 mm, broches L, C, R, GND, VCC) : 2 câbles Grove → Dupont sur Dn (L, C, alimentation) et Dn+2 (R)
 line3:{name:'Barrette suiveuse 3 capteurs',ref:'3 × TCRT5000 (hors Grove)',kind:'D',w:103,h:46,dir:'in',cat:'Capteurs Grove',pins:3,cables:[0,2],plugs:[14,32],plugY:23,noLib:true},
-ultra:{name:'Télémètre à ultrasons',ref:'101020010',kind:'D',w:43,h:23,dir:'in',cat:'Capteurs Grove',bottom:true,check:true},
-led:{name:'DEL',ref:'104030005',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
-joy:{name:'Joystick',ref:'101020028',kind:'A',w:40,h:27.5,dir:'in',cat:'Capteurs Grove',pins:2},
-buzzer:{name:'Buzzer',ref:'107020000',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
-relay:{name:'Relais',ref:'103020005',kind:'D',w:42,h:20,dir:'out',cat:'Actionneurs Grove'},
+ultra:{name:'Télémètre à ultrasons',wiki:'https://wiki.seeedstudio.com/Grove-Ultrasonic_Ranger/',ref:'101020010',kind:'D',w:43,h:23,dir:'in',cat:'Capteurs Grove',bottom:true,check:true},
+led:{name:'DEL',wiki:'https://wiki.seeedstudio.com/Grove-LED_Socket_Kit/',ref:'104030005',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
+joy:{name:'Joystick',wiki:'https://wiki.seeedstudio.com/Grove-Thumb_Joystick/',ref:'101020028',kind:'A',w:40,h:27.5,dir:'in',cat:'Capteurs Grove',pins:2},
+buzzer:{name:'Buzzer',wiki:'https://wiki.seeedstudio.com/Grove-Buzzer/',ref:'107020000',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
+relay:{name:'Relais',wiki:'https://wiki.seeedstudio.com/Grove-Relay/',ref:'103020005',kind:'D',w:42,h:20,dir:'out',cat:'Actionneurs Grove'},
 servo:{name:'Servomoteur 180°',ref:'DF9GMS (DFRobot SER0006)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
 cservo:{name:'Servomoteur à rotation continue',ref:'FS90R (Feetech)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
 // servomoteurs standards (corps 41 × 20 mm, pattes 54 mm) : mêmes blocs que les petits servomoteurs
@@ -27,9 +28,9 @@ cservostd:{name:'Servomoteur standard à rotation continue',ref:'FS5106R (Gotron
 // train avant directeur imprimé en 3D (maquette-designer/modeles) : un seul servomoteur commande les deux roues avant ; avant du robot vers le haut
 train:{name:'Train avant directeur',ref:'pièces imprimées + servomoteur 180°',kind:'D',w:180,h:114,plugY:105,dir:'out',cat:'Actionneurs Grove',servo:true,noLib:true,flat:true},
 // afficheur 4 digits (TM1637) : 42 × 24 × 14 mm (wiki Seeed), CLK = Dn (fil jaune), DIO = Dn+1 (fil blanc)
-disp4:{name:'Afficheur 4 digits',ref:'104030003',kind:'D',w:42,h:24,dir:'out',cat:'Actionneurs Grove',pins:2,noPinMode:true,flat:true},  // flat : toujours affiché à l'horizontale (lisible), câble par la gauche
+disp4:{name:'Afficheur 4 digits',wiki:'https://wiki.seeedstudio.com/Grove-4-Digit_Display/',ref:'104030003',kind:'D',w:42,h:24,dir:'out',cat:'Actionneurs Grove',pins:2,noPinMode:true,flat:true},  // flat : toujours affiché à l'horizontale (lisible), câble par la gauche
 // commande I2C de 2 moteurs CC (TB6612FNG) : 60 × 40 mm (Gotronic), adresse I2C 0x14
-mdrv:{name:'Contrôleur de 2 moteurs (I²C)',ref:'108020103',kind:'I',w:60,h:40,dir:'out',cat:'Actionneurs Grove'},
+mdrv:{name:'Contrôleur de 2 moteurs (I²C)',wiki:'https://wiki.seeedstudio.com/Grove-I2C_Motor_Driver-TB6612FNG/',ref:'108020103',kind:'I',w:60,h:40,dir:'out',cat:'Actionneurs Grove'},
 // relais qui commande une pompe PM3V alimentée par 2 piles AA (3 V) : le dessin montre tout le circuit de puissance
 relayp:{name:'Relais + pompe PM3V',ref:'103020005 + PM3V',kind:'D',w:116,h:72,dir:'out',cat:'Actionneurs Grove',blocksOf:'relay',noLib:true},
 // contrôleur I²C + LiPo 2S sur le bornier Power In + deux moteurs CC sur les borniers A et B ; trois modèles de moteurs (choix de l'enseignant)
@@ -38,7 +39,7 @@ mdrvm:{name:'Contrôleur + 2 moteurs TT',ref:'108020103 + 2 moteurs TT',kind:'I'
 mdrvf:{name:'Contrôleur + 2 motoréducteurs FIT0564',ref:'108020103 + 2 × FIT0564',kind:'I',w:129,h:82,plugY:62,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true,flat:true},
 mdrvw:{name:'Contrôleur + 2 motoréducteurs WT751',ref:'108020103 + 2 × WT751',kind:'I',w:144,h:89,plugY:62,dir:'out',cat:'Actionneurs Grove',blocksOf:'mdrv',noLib:true,flat:true},
 // lecteur RFID 125 kHz : carte 40 × 20 × 15 mm et antenne 43 × 33 × 3 mm (Gotronic) ; liaison série (UART, 9600 bauds) : 2 broches
-rfid:{name:'Lecteur RFID 125 kHz',ref:'113020002',kind:'D',w:89,h:33,dir:'in',cat:'Capteurs Grove',pins:2,noPinMode:true}
+rfid:{name:'Lecteur RFID 125 kHz',wiki:'https://wiki.seeedstudio.com/Grove-125KHz_RFID_Reader/',ref:'113020002',kind:'D',w:89,h:33,dir:'in',cat:'Capteurs Grove',pins:2,noPinMode:true}
 };
 // servomoteurs (vue de dessus, cotes Gotronic) : prise JR + câble adaptateur Grove au bout du cordon ; corps DF9GMS 22 × 12,5 mm, FS90R 23 × 12 mm, pattes de fixation (32 mm)
 // charte : servomoteur 180° = corps bleu, palonnier à un bras et graduations ; rotation continue = corps noir, roue et flèche circulaire orange
