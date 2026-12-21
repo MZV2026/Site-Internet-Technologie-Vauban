@@ -75,6 +75,11 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 21 décembre 2026 (soir) — Servomoteur : diagnostic
+
+- Essai « balayage » (exemple Sweep : bloc orienter sans vitesse, +1° toutes les 15 ms) : **saccadé aussi** avec le petit servomoteur → la saccade vient du servomoteur (ou de son alimentation), pas du bloc vitesse. À refaire avec un servomoteur de meilleure qualité (l'enseignant n'en a pas sous la main). Bloc « orienter … à la vitesse … » conservé tel quel.
+
 ## 21 décembre 2026 (12 h 30) — Encadrement avec signes au choix, ascenseur, menu d'aide
 
 - **Encadrement** à la place de « … est compris entre … et … » : « case [< ▾] case [< ▾] case », chaque signe au choix (<, ≤, >, ≥) pour faire travailler les signes aux élèves. Code : `(a < b && b <= c)`. Les blocs « compris entre » déjà enregistrés deviennent « min ≤ valeur ≤ max ». La fonction `estEntre` n'est plus utilisée.
