@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261221c"></script>
+<script src="grove-modules.js?v=20261221d"></script>
 <script src="vaublocks-scene.js?v=20261219a"></script>
 <script src="vaublocks-pont.js?v=20261219a"></script>
 <script src="vaublocks-televerser.js?v=20261219c"></script>
@@ -228,7 +228,7 @@ const CATALOGUE=[
 ['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur suiveur de ligne','line'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Capteur IR réfléchissant'],['Capteur de température et d’humidité (DHT22)','dht'],['Capteur humidité du sol (résistif)'],['Capteur d’humidité du sol (capacitif)','moist'],['Capteur de présence d’eau','water'],['Capteur de son','sound']]],
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur','switch'],['Microrupteur','microsw'],['Touche tactile','touch'],['Joystick','joy']]],
 ['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD 2 × 16 (rétroéclairage couleur)','lcd'],['Afficheur 4 digits','disp4'],['Bargraphe 10 DEL','ledbar']]],
-['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Servomoteur standard 180° (MG946R)','servostd'],['Servomoteur standard à rotation continue (FS5106R)','cservostd'],['Train avant directeur','train'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
+['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Servomoteur standard 180° (MG946R)','servostd'],['Servomoteur standard à rotation continue (FS5106R)','cservostd'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
 ['communication / identification',[['Lecteur RFID 125 kHz','rfid'],['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
 ];
 // chaque famille est rangée par fonction (ordre des groupes = ordre d'affichage) ; dans un groupe, ordre alphabétique
@@ -238,7 +238,7 @@ const FONCTIONS=[
 ['Suivi de ligne',['Capteur suiveur de ligne','Barrette suiveuse 3 capteurs','Barrette suiveuse 5 capteurs']],['Eau et sol',['Capteur d’humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de présence d’eau']],['Son',['Capteur de son']],
 ['Appui et contact',['Bouton','Interrupteur','Microrupteur','Touche tactile']],['Réglage et direction',['Potentiomètre','Joystick']],
 ['Signal lumineux',['DEL','Bargraphe 10 DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD 2 × 16 (rétroéclairage couleur)','Afficheur 4 digits']],
-['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Servomoteur standard 180° (MG946R)','Servomoteur standard à rotation continue (FS5106R)','Train avant directeur','Contrôleur de 2 moteurs (I²C)','Contrôleur + 2 moteurs TT','Contrôleur + 2 motoréducteurs FIT0564','Contrôleur + 2 motoréducteurs WT751']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
+['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Servomoteur standard 180° (MG946R)','Servomoteur standard à rotation continue (FS5106R)','Contrôleur de 2 moteurs (I²C)','Contrôleur + 2 moteurs TT','Contrôleur + 2 motoréducteurs FIT0564','Contrôleur + 2 motoréducteurs WT751']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
 ['Identification (RFID)',['Lecteur RFID 125 kHz']],['Sans fil (radio)',['Module Bluetooth']],['Infrarouge',['Émetteur infrarouge','Récepteur infrarouge']]];
 function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?FONCTIONS.indexOf(f):-1;}
 // mode maquettes : liste définitive à fournir par l'enseignant

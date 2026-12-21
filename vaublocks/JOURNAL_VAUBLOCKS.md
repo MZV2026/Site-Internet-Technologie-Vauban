@@ -78,6 +78,15 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 21 décembre 2026 (22 h 30) — Dessins des suiveurs de ligne, eau et son ; train avant
+
+- **Train avant directeur** retiré du catalogue des actionneurs (mode Libre) : il reste disponible dans la maquette « Train avant directeur : servomoteur + joystick » (et pour les anciens projets).
+- **Capteur suiveur de ligne Grove** : émetteur et récepteur infrarouges tournés de 90° (l'un au-dessus de l'autre).
+- **Barrette 3 capteurs** (photo de l'enseignant) : broches au bas de la carte, de gauche à droite **VCC, L, C, R, GND** (avant : L, C, R, −, +) ; LED L, C, R ; potentiomètre à gauche des broches, comparateur à droite ; fils Dupont rebranchés dans ce nouvel ordre (le code ne change pas : L = Dn, C = Dn+1, R = Dn+2).
+- **Barrette 5 capteurs** (photos fournisseur) : carte **96,5 × 20,3 mm** ; 7 broches **au milieu du bord arrière**. Sur la photo prise côté capteurs : OUT5, OUT4, OUT3, OUT2, OUT1, 5V, GND ; vue de dessus (capteurs tournés vers le sol, comme dans VAUBLOCKS) l'ordre est inversé : GND, 5V, OUT1 … OUT5, ce qui place le capteur 1 à gauche comme dans les blocs. Fils Dupont redessinés sous la carte sans croisement. Le code ne change pas (OUT1 = Dn … OUT5 = Dn+4).
+- **Présence d'eau** : pistes droites parallèles (photo). **Capteur de son** : 20 × 20 mm (mesure de l'enseignant).
+
 ## 21 décembre 2026 (22 h) — Nouveaux modules : retours de l'enseignant
 
 - Microrupteur : niveau haut quand il est enfoncé, validé. Interrupteur : MARCHE = curseur à **gauche** (dessin et aide du bloc corrigés). Bargraphe : la DEL n° 1 est **à droite, côté vert**, et le pilotage sans bibliothèque fonctionne ; dessin refait (rouge à gauche, jaune, 8 vertes, n° 1 à droite) et aides des blocs précisées. Écran LCD : version **V4** (rétroéclairage à l'adresse 0x62, gérée par la bibliothèque).
