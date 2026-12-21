@@ -27,7 +27,7 @@ with sync_playwright() as p:
     pg.select_option('#port_' + joy, 'A0'); pg.select_option('#port_' + btn, 'D2')
     cats = pg.evaluate("window.__toolbox.contents.map(c=>c.name)"); tb = json.dumps(pg.evaluate("window.__toolbox"))
     res["catégories de la scène"] = cats
-    res["blocs Grove proposés"] = [x for x in ["vb_joy_x", "vb_joy_y", "vb_joy_pressed", "vb_button_pressed"] if x in tb]
+    res["blocs Grove proposés"] = [x for x in ["vb_joy_axe", "vb_joy_x", "vb_joy_y", "vb_joy_pressed", "vb_button_pressed"] if x in tb]
     res["pupitre : joystick et bouton"] = [pg.locator('.joy-pad').count(), pg.locator('[data-press]').count()]
     # programme du lutin : drapeau → répéter indéfiniment { si X du joystick > 600 alors ajouter 5 à x ; si bouton appuyé alors dire « Hop » }
     N = lambda v: {"shadow": {"type": "math_number", "fields": {"NUM": v}}}

@@ -216,6 +216,7 @@ Blockly.defineBlocksWithJsonArray([
 {type:'vb_timer',message0:'chronomètre (en secondes)',output:'Number',style:'loop_blocks',tooltip:'Temps écoulé en secondes depuis le démarrage de la carte ou la dernière remise à zéro.'},
 {type:'vb_timer_reset',message0:'remettre le chronomètre à zéro',previousStatement:null,nextStatement:null,style:'loop_blocks'},
 {type:'vb_serial',message0:'afficher sur le moniteur série %1 %2',args0:[{type:'field_input',name:'TXT',text:'valeur :'},{type:'input_value',name:'V'}],inputsInline:true,previousStatement:null,nextStatement:null,style:'loop_blocks',tooltip:'Écrit le texte puis la valeur dans le moniteur série de l’IDE Arduino (9600 bauds). Pratique pour connaître les nombres donnés par un capteur. Laisse la valeur vide pour n’écrire que le texte.'},
+{type:'vb_between',message0:'%1 est compris entre %2 et %3',args0:[{type:'input_value',name:'V',check:'Number'},{type:'input_value',name:'MIN',check:'Number'},{type:'input_value',name:'MAX',check:'Number'}],inputsInline:true,output:'Boolean',style:'logic_blocks',tooltip:'Vrai quand la valeur est entre les deux bornes (bornes comprises). L’ordre des bornes n’a pas d’importance.'},
 {type:'vb_stop',message0:'arrêter le programme',previousStatement:null,style:'loop_blocks',tooltip:'Le programme ne fait plus rien jusqu’au prochain redémarrage de la carte. Pense à arrêter les moteurs juste avant.'}
 ]);
 // --- modules Grove : catalogue, blocs et instances ---
@@ -298,7 +299,8 @@ ultra:[['vb_ultra_cm','distance en cm mesurée par','Number','Distance de l’ob
 led:[['vb_led_on','allumer','stmt','Allume la DEL.'],['vb_led_off','éteindre','stmt','Éteint la DEL.']],
 buzzer:[['vb_buzzer_on','faire sonner','stmt','Fait sonner le buzzer (buzzer actif : un son fixe).'],['vb_buzzer_off','arrêter le son de','stmt','Arrête le buzzer.']],
 relay:[['vb_relay_on','activer','stmt','Ferme le contact du relais (le voyant s’allume).'],['vb_relay_off','désactiver','stmt','Ouvre le contact du relais.']],
-servo:[['vb_servo_angle','∠ orienter','stmt','Place le bras du servomoteur à un angle compris entre 0 et 180°.',{input:'ANGLE',label:'à',suffix:'°',shadow:90}]],
+servo:[['vb_servo_angle','∠ orienter','stmt','Place le bras du servomoteur à un angle compris entre 0 et 180°, le plus vite possible.',{input:'ANGLE',label:'à',suffix:'°',shadow:90}],
+['vb_servo_speed','∠ orienter','stmt','Amène le bras du servomoteur à l’angle choisi (0 à 180°) à la vitesse choisie : 100 % = le plus vite possible, 50 % ≈ 1 seconde pour 180°, 10 % ≈ 5 secondes pour 180°. Le programme attend que le mouvement soit fini.',{input:'ANGLE',label:'à',input2:'SPEED',label2:'° à la vitesse',suffix:'%',shadow:90,shadow2:50}]],
 train:[['vb_train_turn','↔ tourner les roues de','stmt','Braque les deux roues avant. L\'angle est celui du servomoteur, limité à 30° pour ne pas forcer : avec le DF9GMS les roues tournent d\'environ 20° au maximum, avec le MG946R de 30°. Un nombre négatif braque de l\'autre côté. Si les roues partent du mauvais côté, échange droite et gauche.',{dir:[['à droite','R'],['à gauche','L']],input:'ANGLE',label:'de',suffix:'°',shadow:20}],['vb_train_mid','↔ mettre tout droit','stmt','Remet les roues avant droites (servomoteur au milieu : 90°).']],
 cservo:[['vb_cservo_run','↻ faire tourner','stmt','Fait tourner le servomoteur sans arrêt, dans le sens choisi, à la vitesse choisie (0 à 100 %).',{dir:true,input:'SPEED',label:'à',suffix:'% de vitesse',shadow:50}],['vb_cservo_stop','↻ arrêter','stmt','Arrête la rotation du servomoteur.']],
 disp4:[['vb_disp_num','🔢 afficher sur','stmt','Affiche un nombre entier de 0 à 9999 (les nombres à virgule sont tronqués).',{input:'NUM',label:'le nombre',suffix:'',shadow:1234}],
@@ -314,7 +316,7 @@ rfid:[['vb_rfid_present','lit un badge :','Boolean','Vrai pendant 1 seconde apr�
 ['vb_rfid_is','lit le badge n°','Boolean','Vrai quand le badge présenté porte ce numéro. Tape le numéro imprimé sur le badge (exemple : 0012345678 ou 188,57934). Pour le trouver, utilise le bloc « afficher sur le moniteur série ».',{field:'BADGE',def:'0012345678'}],
 ['vb_rfid_in','lit un badge de la liste','Boolean','Vrai quand le badge présenté fait partie de la liste. Sépare les numéros par un point-virgule (exemple : 0012345678 ; 0087654321).',{field:'LISTE',def:'0012345678 ; 0087654321'}],
 ['vb_rfid_print','🏷 afficher sur le moniteur série le numéro du badge lu par','stmt','Écrit le numéro de chaque nouveau badge dans le moniteur série de l\'IDE Arduino (9600 bauds) : pratique pour connaître le numéro de ses badges.']],
-joy:[['vb_joy_x','position X de','Number','Position horizontale du joystick, lue sur la 1re broche du connecteur (joystick sur A0 : X sur A0). Environ 200 à 700 ; 1023 quand on appuie.'],['vb_joy_y','position Y de','Number','Position verticale du joystick, lue sur la 2e broche du connecteur (joystick sur A0 : Y sur A1). Environ 200 à 700.'],['vb_joy_pressed','bouton appuyé :','Boolean','Vrai quand on appuie sur le joystick (la position X passe à 1023).']]
+joy:[['vb_joy_axe','position','Number','Position du joystick sur l’axe choisi : X (horizontal, 1re broche du connecteur, joystick sur A0 → A0) ou Y (vertical, 2e broche → A1). Environ 200 à 700 ; X passe à 1023 quand on appuie.',{axe:true}],['vb_joy_x','position X de','Number','Position horizontale du joystick, lue sur la 1re broche du connecteur (joystick sur A0 : X sur A0). Environ 200 à 700 ; 1023 quand on appuie.',{cache:true}],['vb_joy_y','position Y de','Number','Position verticale du joystick, lue sur la 2e broche du connecteur (joystick sur A0 : Y sur A1). Environ 200 à 700.',{cache:true}],['vb_joy_pressed','bouton appuyé :','Boolean','Vrai quand on appuie sur le joystick (la position X passe à 1023).']]
 };
 Object.keys(GROVE_BLOCKS).forEach(type=>GROVE_BLOCKS[type].forEach(([bt,text,out,tip,x])=>{
 Blockly.Blocks[bt]={init(){
@@ -326,7 +328,8 @@ if(x.motor)d.appendField(new Blockly.FieldDropdown([['le moteur A','A'],['le mot
 if(x.dir)d.appendField(new Blockly.FieldDropdown(Array.isArray(x.dir)?x.dir:[['dans le sens horaire','CW'],['dans le sens anti-horaire','CCW']]),'DIR');
 if(x.input){this.appendValueInput(x.input).setCheck('Number').appendField(x.label);if(x.input2)this.appendValueInput(x.input2).setCheck('Number').appendField(x.label2);if(x.suffix)this.appendDummyInput().appendField(x.suffix);this.setInputsInline(true);}
 this.setPreviousStatement(true);this.setNextStatement(true);this.setStyle(TYPES[type].cat==='Capteurs Grove'?'capteur_blocks':'actionneur_blocks');this.setTooltip(tip);return;}
-if(before)this.appendDummyInput().appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT').appendField(text);
+if(x&&x.axe)this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown([['X','X'],['Y','Y']]),'AXE').appendField('de').appendField(new Blockly.FieldDropdown(instOptions(type,0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT');
+else if(before)this.appendDummyInput().appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT').appendField(text);
 else this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT');
 if(x&&x.field)this.appendDummyInput().appendField(new Blockly.FieldTextInput(x.def||''),x.field);
 if(x&&x.num)this.appendDummyInput().appendField('capteur').appendField(new Blockly.FieldDropdown(x.num),'N');
@@ -352,6 +355,11 @@ const wsZoom=d=>{if(ws.zoomCenter)ws.zoomCenter(d);};
  if(ok('vbColler'))reg.register({id:'vbColler',scopeType:R.ScopeType.WORKSPACE,weight:0,displayText:'Coller',preconditionFn:()=>presse||(Blockly.clipboard&&Blockly.clipboard.getLastCopiedData&&Blockly.clipboard.getLastCopiedData())?'enabled':'disabled',
   callback:s=>{coller(s.workspace||ws);}});
 })();
+// --- case vide d'un bloc qui attend un nombre : bulle blanche « 0 » (comme les blocs Grove) ---
+ws.addChangeListener(e=>{if(montageMode==='scene'||!Blockly.Events||e.type!==Blockly.Events.BLOCK_CREATE||!e.ids)return;
+ e.ids.forEach(id=>{const b=ws.getBlockById(id);if(!b||b.isShadow()||b.isInFlyout)return;
+  b.inputList.forEach(inp=>{const c=inp.connection;if(!c||c.type!==1||c.targetBlock())return;const ch=c.getCheck&&c.getCheck();if(ch&&!ch.includes('Number'))return;
+   try{if(c.getShadowState&&c.getShadowState())return;c.setShadowState({type:'math_number',fields:{NUM:0}});}catch(x){}});});});
 // --- vue : le programme commence en haut à gauche, à côté de la liste des catégories (et non au milieu de l'espace) ---
 function vueHaut(){try{if(!ws.getTopBlocks(false).length)return;const bb=ws.getBlocksBoundingBox(),k=ws.scale||1;
  if(!bb||!isFinite(bb.top))return;if(ws.scroll)ws.scroll(24-bb.left*k,24-bb.top*k);else ws.scrollCenter();}catch(e){try{ws.scrollCenter();}catch(x){}}}
@@ -394,6 +402,9 @@ vb_loop:'Ce qui est placé ici se répète <b>sans fin</b> tant que la carte est
 vb_delay:'Met le programme en pause pendant la durée choisie, en <b>secondes</b> ou en <b>millisecondes</b> (1 s = 1000 ms). Pendant la pause, la carte ne lit plus ses capteurs.<br><i>Exemple : allumer la DEL, attendre 1 seconde, l’éteindre, attendre 1 seconde → clignotement.</i>',
 vb_wait_until:'Le programme reste bloqué sur ce bloc <b>tant que la condition est fausse</b>, puis continue dès qu’elle devient vraie.<br><i>Exemple : attendre jusqu’à ce que le bouton soit appuyé, puis démarrer les moteurs.</i>',
 vb_timer:'Donne le temps écoulé, en secondes, depuis le démarrage de la carte ou depuis la dernière remise à zéro. Pratique pour mesurer une durée sans bloquer le programme.',
+vb_between:'<b>Vrai</b> quand la valeur est entre les deux bornes, bornes comprises (peu importe l’ordre des bornes).<br><i>Exemple : si la température est comprise entre 18 et 22 alors allumer la DEL verte.</i>',
+vb_servo_speed:'Amène le bras du servomoteur à l’angle choisi, degré par degré, à la vitesse choisie : 100 % = le plus vite possible, 50 % ≈ 1 seconde pour faire 180°, 10 % ≈ 5 secondes. Le programme attend la fin du mouvement avant de passer au bloc suivant.',
+vb_joy_axe:'Donne la position du joystick sur l’axe choisi : <b>X</b> (gauche-droite) ou <b>Y</b> (haut-bas), d’environ 200 à 700, vers 512 au repos (la valeur exacte au repos dépend du joystick : regarde-la dans le moniteur). Le port affiché change avec l’axe : X sur la 1re broche du connecteur, Y sur la 2e.',
 vb_timer_reset:'Remet le chronomètre à 0 : il recommence à compter à partir de maintenant.',
 vb_serial:'Envoie un texte et une valeur à l’ordinateur par le câble USB. Ils s’affichent dans le <b>moniteur</b> de VAUBLOCKS (sous le bouton Téléverser), en texte ou en courbe.<br><i>Exemple : « Luminosité : » + la luminosité du capteur.</i>',
 vb_stop:'Arrête définitivement le programme : la carte ne fait plus rien jusqu’au prochain redémarrage. Pense à arrêter les moteurs juste avant.',
@@ -437,7 +448,7 @@ window.VB_WSFULL=wsFull;
 if(window.ResizeObserver)new ResizeObserver(()=>{if(Blockly.svgResize)Blockly.svgResize(ws);}).observe($('blocklyDiv'));
 const stmt=(b,n)=>b&&b.getInputTargetBlock(n);
 // met à jour, dans chaque bloc bleu, le nom du module et la broche affichée dès que le câblage change
-function portText(b,i){if(!i)return '';if(!i.port)return '(non branché)';if(TYPES[i.type].cables){const l=pinsOf(i);return '('+l[0]+' à '+l[l.length-1]+')';}return '('+(TYPES[i.type].kind==='I'?i.port:pinsOf(i)[PIN_OF_BLOCK[b.type]||0])+')';}
+function portText(b,i){if(!i)return '';if(!i.port)return '(non branché)';if(TYPES[i.type].cables){const l=pinsOf(i);return '('+l[0]+' à '+l[l.length-1]+')';}return '('+(TYPES[i.type].kind==='I'?i.port:pinsOf(i)[b.type==='vb_joy_axe'?(b.getFieldValue('AXE')==='Y'?1:0):(PIN_OF_BLOCK[b.type]||0)])+')';}
 function syncLabels(){if(!ws)return;ws.getAllBlocks(false).forEach(b=>{const f=b.getField&&b.getField('INST');if(!f)return;let v=f.getValue();
 if(v&&!instOf(v)){const first=INSTS.find(i=>(GROVE_BLOCKS[blocksTypeOf(i.type)]||[]).some(x=>x[0]===b.type));if(first){f.setValue(first.uid);v=first.uid;}}
 const i=instOf(v),pf=b.getField('PORT'),t=portText(b,i);if(pf&&pf.getValue()!==t)pf.setValue(t);
@@ -455,7 +466,7 @@ function varOf(b){const id=b.getFieldValue('VAR'),map=ws.getVariableMap?ws.getVa
 if(!varInfo[id]){let c=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'');if(!c)c='variable';if(/^[0-9]/.test(c))c='v_'+c;if(C_RESERVED.has(c))c+='_var';
 const taken=Object.values(varInfo).map(x=>x.c);let u=c,n=2;while(taken.includes(u))u=c+'_'+n++;varInfo[id]={name,c:u,kinds:new Set(),set:false,used:false};}
 varInfo[id].used=true;return varInfo[id];}
-const BOOL_BLOCKS=['logic_compare','logic_boolean','logic_operation','logic_negate','vb_line_black','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in'];
+const BOOL_BLOCKS=['vb_between','logic_compare','logic_boolean','logic_operation','logic_negate','vb_line_black','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in'];
 function kindOf(b){if(!b)return 'int';if(BOOL_BLOCKS.includes(b.type))return 'bool';if(b.type==='vb_temp_read'||b.type==='vb_timer')return 'float';if(b.type==='vb_rfid_num')return 'long';
 // calculs : une division ou une puissance donne un nombre à virgule, sinon le résultat suit les nombres utilisés
 if(b.type==='math_arithmetic'||b.type==='math_constrain'){if(['DIVIDE','POWER'].includes(b.getFieldValue('OP')))return 'float';
@@ -489,6 +500,7 @@ if(b.type==='vb_timer'){needs.timer=true;return '((millis() - chronoDebut) / 100
 if(['vb_line5_pos','vb_line5_count','vb_line5_read'].includes(b.type)){const i=pinOf(b);if(!i)return '0';needs.line5=i;
 if(b.type==='vb_line5_read')return '(digitalRead('+digitalPin(pinsOf(i)[+b.getFieldValue('N')-1])+') == NOIR)';
 needs[b.type]=true;return (b.type==='vb_line5_pos'?'positionLigne(':'nombreNoirs(')+digitalPin(i.port)+')';}
+if(b.type==='vb_between'){needs.between=true;return 'estEntre('+valCode(stmt(b,'V'))+', '+valCode(stmt(b,'MIN'))+', '+valCode(stmt(b,'MAX'))+')';}
 if(b.type==='logic_compare')return '('+valCode(stmt(b,'A'))+' '+OPS[b.getFieldValue('OP')]+' '+valCode(stmt(b,'B'))+')';
 if(['vb_light_read','vb_pot_read'].includes(b.type)){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
 if(b.type==='vb_temp_read'){const i=pinOf(b);if(!i)return '0';needs.tempHelper=true;return 'lireTemperature('+i.port+')';}
@@ -496,6 +508,7 @@ if(['vb_line3_pos','vb_line3_count','vb_line3_read'].includes(b.type)){const i=p
 if(b.type==='vb_line3_read')return '(digitalRead('+digitalPin(pinsOf(i)[+b.getFieldValue('N')-1])+') == NOIR3)';
 needs[b.type]=true;return (b.type==='vb_line3_pos'?'positionLigne3(':'nombreNoirs3(')+digitalPin(i.port)+')';}
 if(['vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_line_black'].includes(b.type)){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == HIGH)':'false';}
+if(b.type==='vb_joy_axe'){const i=pinOf(b);return i?'analogRead('+(b.getFieldValue('AXE')==='Y'?nextPin(i.port):i.port)+')':'0';}
 if(b.type==='vb_joy_x'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
 if(b.type==='vb_joy_y'){const i=pinOf(b);return i?'analogRead('+nextPin(i.port)+')':'0';}
 if(b.type==='vb_joy_pressed'){const i=pinOf(b);return i?'(analogRead('+i.port+') >= 1000)':'false';}
@@ -526,6 +539,7 @@ if(b.type==='vb_motor_run'){const v=valCode(stmt(b,'SPEED')),neg=b.getFieldValue
 const sp=isNum(v)?String((neg?-1:1)*Math.round(Math.min(100,Math.max(0,+v))*2.55)):(neg?'-':'')+'map(constrain('+v+', 0, 100), 0, 100, 0, 255)';
 return chans.map(c=>ind+'moteurs.dcMotorRun('+c+', '+sp+');\n').join('');}
 return chans.map(c=>ind+'moteurs.'+(b.type==='vb_motor_stop'?'dcMotorStop':'dcMotorBrake')+'('+c+');\n').join('');}
+if(b.type==='vb_servo_speed'){const i=pinOf(b);if(!i)return ind+'// servomoteur non branché\n';needs.servoVers=true;return ind+'servoVers(servo_'+digitalPin(i.port)+', '+valCode(stmt(b,'ANGLE'))+', '+valCode(stmt(b,'SPEED'))+');\n';}
 if(b.type==='vb_servo_angle'){const i=pinOf(b);if(!i)return ind+'// servomoteur non branché\n';const v=valCode(stmt(b,'ANGLE'));
 return ind+'servo_'+digitalPin(i.port)+'.write('+(isNum(v)?Math.min(180,Math.max(0,Math.round(+v))):'constrain('+v+', 0, 180)')+');\n';}
 if(b.type==='vb_train_mid'){const i=pinOf(b);return i?ind+'direction_'+digitalPin(i.port)+'.write(90);  // roues droites\n':ind+'// train avant non branché\n';}
@@ -594,6 +608,8 @@ if(servos.length){head+='#include <Servo.h>  // bibliothèque Servo (fournie ave
 const vars=Object.values(varInfo).filter(v=>v.used);
 if(vars.length){glob+='// variables\n';vars.forEach(v=>{const t=v.kinds.has('float')?'float':v.kinds.has('long')?'unsigned long':v.kinds.size===1&&v.kinds.has('bool')?'bool':v.kinds.size?'int':'int';glob+=t+' '+v.c+' = '+(t==='bool'?'false':'0')+';'+(v.c!==v.name?'  // « '+v.name+' »':'')+'\n';if(!v.set)warn('La variable « '+v.name+' » est utilisée mais ne reçoit jamais de valeur : elle vaut 0.');});}
 if(needs.timer)glob+='unsigned long chronoDebut = 0;  // départ du chronomètre (en millisecondes)\n';
+if(needs.between)glob+='\n// vrai si v est entre a et b (bornes comprises, dans n\'importe quel ordre)\nbool estEntre(float v, float a, float b) {\n  return (v >= a && v <= b) || (v >= b && v <= a);\n}\n';
+if(needs.servoVers)glob+='\n// amène le servomoteur à l\'angle voulu, degré par degré : vitesse de 1 % (très lent) à 100 % (le plus vite possible)\nvoid servoVers(Servo &s, int cible, int vitesse) {\n  cible = constrain(cible, 0, 180);\n  vitesse = constrain(vitesse, 1, 100);\n  if (vitesse >= 100) {\n    s.write(cible);\n    return;\n  }\n  unsigned long pause = 300000UL / vitesse;  // microsecondes par degré : 50 % ≈ 170 °/s, 10 % ≈ 33 °/s\n  int a = s.read();\n  while (a != cible) {\n    a += (cible > a) ? 1 : -1;\n    s.write(a);\n    delay(pause / 1000);\n    delayMicroseconds(pause % 1000);\n  }\n}\n';
 if(needs.line5){const l=pinsOf(needs.line5).map(digitalPin);glob+='\n// '+needs.line5.label+' : capteur 1 (à gauche) sur D'+l[0]+' ... capteur 5 (à droite) sur D'+l[4]+'\nconst int NOIR = LOW;  // valeur donnée par la barrette sur le noir ; mettre HIGH si ta barrette fait l\'inverse\n';
 if(needs.vb_line5_count)glob+='\n// nombre de capteurs qui voient du noir (0 à 5)\nint nombreNoirs(int broche1) {\n  int nb = 0;\n  for (int i = 0; i < 5; i++) {\n    if (digitalRead(broche1 + i) == NOIR) nb++;\n  }\n  return nb;\n}\n';
 if(needs.vb_line5_pos)glob+='\n// position de la ligne : 0 = centrée, positif = à gauche, négatif = à droite (-100 à 100)\nint positionLigne(int broche1) {\n  static int position = 0;  // gardée en mémoire pour savoir de quel côté la ligne a été perdue\n  int nb = 0, somme = 0;\n  for (int i = 0; i < 5; i++) {\n    if (digitalRead(broche1 + i) == NOIR) {\n      nb++;\n      somme += 2 - i;  // poids des capteurs : 2, 1, 0, -1, -2\n    }\n  }\n  if (nb > 0) position = 50 * somme / nb;\n  else if (position > 0) position = 100;   // ligne perdue à gauche\n  else if (position < 0) position = -100;  // ligne perdue à droite\n  return position;\n}\n';}
@@ -899,8 +915,8 @@ const ombre=n=>({shadow:{type:'math_number',fields:{NUM:n}}});  // nombre prére
 function refreshToolbox(){
 if(montageMode==='scene'){if(window.VBScene){const tb=VBScene.toolbox();if(sceneBoard)tb.contents.splice(tb.contents.length-1,0,...sceneGroveCats());ws.updateToolbox(tb);}return;}
 const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
-['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];[...new Set(present.filter(t=>TYPES[t].cat===cat).map(blocksTypeOf))].forEach(t=>(GROVE_BLOCKS[t]||[]).forEach(b=>bl.push(b[4]&&b[4].input?{kind:'block',type:b[0],inputs:Object.assign({[b[4].input]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow}}}},b[4].input2?{[b[4].input2]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow2}}}}:{})}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:cat==='Capteurs Grove'?'capteur_category':'actionneur_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
-ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','logic_operation','logic_negate','logic_boolean','math_number'].map(type=>({kind:'block',type}))},{kind:'category',name:'Calculs',categorystyle:'math_category',contents:[{kind:'block',type:'math_number'}].concat(['ADD','MINUS','MULTIPLY','DIVIDE'].map(OP=>({kind:'block',type:'math_arithmetic',fields:{OP},inputs:{A:ombre(1),B:ombre(1)}})),[{kind:'block',type:'math_constrain',inputs:{VALUE:ombre(50),LOW:ombre(0),HIGH:ombre(100)}}])},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:['vb_delay','vb_wait_until','vb_timer','vb_timer_reset','vb_serial','vb_stop'].map(type=>({kind:'block',type}))},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
+['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];[...new Set(present.filter(t=>TYPES[t].cat===cat).map(blocksTypeOf))].forEach(t=>(GROVE_BLOCKS[t]||[]).filter(b=>!(b[4]&&b[4].cache)).forEach(b=>bl.push(b[4]&&b[4].input?{kind:'block',type:b[0],inputs:Object.assign({[b[4].input]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow}}}},b[4].input2?{[b[4].input2]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow2}}}}:{})}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:cat==='Capteurs Grove'?'capteur_category':'actionneur_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
+ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','vb_between','logic_operation','logic_negate','logic_boolean','math_number'].map(type=>type==='logic_compare'?{kind:'block',type,inputs:{A:ombre(0),B:ombre(0)}}:type==='vb_between'?{kind:'block',type,inputs:{V:ombre(0),MIN:ombre(0),MAX:ombre(100)}}:{kind:'block',type})},{kind:'category',name:'Calculs',categorystyle:'math_category',contents:[{kind:'block',type:'math_number'}].concat(['ADD','MINUS','MULTIPLY','DIVIDE'].map(OP=>({kind:'block',type:'math_arithmetic',fields:{OP},inputs:{A:ombre(1),B:ombre(1)}})),[{kind:'block',type:'math_constrain',inputs:{VALUE:ombre(50),LOW:ombre(0),HIGH:ombre(100)}}])},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:['vb_delay','vb_wait_until','vb_timer','vb_timer_reset','vb_serial','vb_stop'].map(type=>type==='vb_serial'?{kind:'block',type,inputs:{V:ombre(0)}}:{kind:'block',type})},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
 }
 function refreshAll(){relabel();{const tr=$('toutRetirer');if(tr)tr.hidden=montageKind()!=='libre';}if(montageKind()==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();if(montageMode!=='scene')generate(false);else if(sceneBoard)drawPupitre();}
 $('wiring').addEventListener('click',wiringClick);
@@ -979,7 +995,8 @@ $('srvTest').onclick=async()=>{const s=serveurCompil();if(!s){$('srvEtat').textC
 const progs={carte:null},famOfMode=m=>m==='scene'?'scene':'carte';let carteMode='libre';
 function saveWs(){try{return Blockly.serialization?Blockly.serialization.workspaces.save(ws):null;}catch(e){return null;}}
 function migrerBlocs(o){if(!o||typeof o!=='object')return o;if(Array.isArray(o)){o.forEach(migrerBlocs);return o;}
- if(o.type==='vb_delay'){o.fields=o.fields||{};if(!o.fields.UNIT)o.fields.UNIT='ms';}for(const k in o)if(o[k]&&typeof o[k]==='object')migrerBlocs(o[k]);return o;}
+ if(o.type==='vb_delay'){o.fields=o.fields||{};if(!o.fields.UNIT)o.fields.UNIT='ms';}
+ if(o.type==='vb_joy_x'||o.type==='vb_joy_y'){o.fields=Object.assign({},o.fields||{},{AXE:o.type==='vb_joy_y'?'Y':'X'});o.type='vb_joy_axe';}for(const k in o)if(o[k]&&typeof o[k]==='object')migrerBlocs(o[k]);return o;}
 function loadWs(st){ws.clear();try{if(st&&Blockly.serialization)Blockly.serialization.workspaces.load(migrerBlocs(st),ws);}catch(e){}}
 function setMode(m){const prev=montageMode,pf=famOfMode(prev),nf=famOfMode(m);if(m===prev)return;
 if(pf!==nf){if(pf==='scene'){if(window.VBScene)VBScene.leave();}else progs.carte=saveWs();}
@@ -1053,7 +1070,7 @@ ws.addChangeListener(e=>{if(montageMode==='scene'){if(window.VBScene)VBScene.onW
 try{if(window.VBScene)VBScene.init({ws,stage:$('stage'),flag:$('scFlag'),stop:$('scStop'),open:$('scOpen'),save:$('scSave'),full:$('scFull'),xy:$('scXY'),panel:$('spritesBody'),status:t=>{$('status').textContent=t;}});}catch(e){console.error(e);}
 // --- mode Scène « avec la carte » : montage (Maquettes ou Libre), blocs Grove dans la scène, pupitre virtuel, liaison USB ---
 // sceneBoard : '' (sans carte), 'maquette' ou 'libre'. Les blocs Grove sont exécutés par la scène (vaublocks-scene.js) grâce à SCENE_GROVE.
-const SCENE_GROVE_BLOCKS=new Set(['vb_joy_x','vb_joy_y','vb_joy_pressed','vb_button_pressed','vb_pot_read','vb_light_read','vb_temp_read','vb_pir_detect','vb_pirmini_detect','vb_led_on','vb_led_off','vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off']);
+const SCENE_GROVE_BLOCKS=new Set(['vb_joy_axe','vb_joy_pressed','vb_button_pressed','vb_pot_read','vb_light_read','vb_temp_read','vb_pir_detect','vb_pirmini_detect','vb_led_on','vb_led_off','vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off']);
 function sceneGroveCats(){const present=[...new Set(INSTS.map(i=>blocksTypeOf(i.type)))],cats=[],later=[];
 ['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];present.filter(t=>TYPES[t]&&TYPES[t].cat===cat).forEach(t=>{const l=(GROVE_BLOCKS[t]||[]).filter(b=>SCENE_GROVE_BLOCKS.has(b[0]));if(!l.length&&GROVE_BLOCKS[t])later.push(TYPES[t].name);l.forEach(b=>bl.push({kind:'block',type:b[0]}));});
 cats.push({kind:'category',name:cat,categorystyle:cat==='Capteurs Grove'?'capteur_category':'actionneur_category',contents:bl.length?bl:[{kind:'label',text:INSTS.length?'Pas encore de module de ce type utilisable dans la scène':'Ajoute d’abord un module au montage'}]});});
@@ -1071,7 +1088,7 @@ function virtBuzzer(on){try{const C=window.AudioContext||window.webkitAudioConte
 function groveWrite(i,on){VIRT.out[i.port]=on;if(useCard())VBPont.write(pinNo(i.port),on);else if(i.type==='buzzer')virtBuzzer(on);drawPupitre(true);}
 const sceneGrove={
 read(b){const i=instOf(b.fields&&b.fields.INST);if(!i||!i.port)return b.type.endsWith('_pressed')||b.type.endsWith('_detect')?false:0;
- switch(b.type){case 'vb_joy_x':return aRead(i.port);case 'vb_joy_y':return aRead(nextPin(i.port));case 'vb_joy_pressed':return aRead(i.port)>=1000;
+ switch(b.type){case 'vb_joy_axe':return aRead(b.getFieldValue('AXE')==='Y'?nextPin(i.port):i.port);case 'vb_joy_x':return aRead(i.port);case 'vb_joy_y':return aRead(nextPin(i.port));case 'vb_joy_pressed':return aRead(i.port)>=1000;
  case 'vb_button_pressed':case 'vb_pir_detect':case 'vb_pirmini_detect':return dRead(i.port)===1;
  case 'vb_pot_read':case 'vb_light_read':return aRead(i.port);case 'vb_temp_read':return tempFromRaw(aRead(i.port));}return 0;},
 exec(b){const i=instOf(b.fields&&b.fields.INST);if(!i||!i.port||!SCENE_GROVE_BLOCKS.has(b.type))return;groveWrite(i,/_on$/.test(b.type));},

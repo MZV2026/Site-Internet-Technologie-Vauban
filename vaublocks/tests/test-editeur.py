@@ -66,6 +66,8 @@ with sync_playwright() as p:
     res["programme vide (sans moteurs) : extrait"] = pg.evaluate("VB_TEST.codeVide()").splitlines()[3:5]
     pg.evaluate("VB_TEST.addInst('mdrv','I2C1')")
     res["programme vide avec contrôleur : arrêt moteurs"] = 'dcMotorStop(MOTOR_CHB)' in pg.evaluate("VB_TEST.codeVide()")
+    pg.evaluate("VB_TEST.loadWs({blocks:{blocks:[{type:'vb_joy_y',fields:{INST:'m1'}}]}})")
+    res["ancien bloc joystick Y converti"] = pg.evaluate("window.__loaded.blocks.blocks[0]")
     res["erreurs JS"] = err
     print(json.dumps(res, ensure_ascii=False, indent=1))
     b.close()

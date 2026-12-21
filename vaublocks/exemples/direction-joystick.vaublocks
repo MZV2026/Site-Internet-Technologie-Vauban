@@ -65,8 +65,9 @@
               "inputs": {
                "A": {
                 "block": {
-                 "type": "vb_joy_x",
+                 "type": "vb_joy_axe",
                  "fields": {
+                  "AXE": "X",
                   "INST": "m2"
                  }
                 }

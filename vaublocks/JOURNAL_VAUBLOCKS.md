@@ -71,6 +71,16 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 # Journal — du plus récent au plus ancien
 
 
+
+## 21 décembre 2026 (midi) — Essais sur la Uno validés ; nouveaux blocs
+
+- **Essais sur la carte Uno, tous validés par l'enseignant** : DEL, capteur de luminosité, joystick (X et Y), capteur de température, PIR miniature, télémètre à ultrasons, bouton, potentiomètre, buzzer, afficheur 4 digits, contrôleur de moteurs.
+- **Bulle blanche « 0 »** dans les cases vides qui attendent un nombre : dans la boîte à outils (comparaison « = », « afficher sur le moniteur série ») et automatiquement dès qu'un bloc est posé avec une case vide (par exemple « mettre … à »). Les calculs gardent leurs valeurs par défaut (1).
+- **Servomoteur 180° avec vitesse** : nouveau bloc « orienter … à 90 ° à la vitesse 50 % » (fonction `servoVers` : degré par degré, 100 % = le plus vite possible, 50 % ≈ 1 s pour 180°, 10 % ≈ 5 s). Le bloc « orienter … à … ° » sans vitesse reste disponible.
+- **Joystick : un seul bloc** « position [X / Y] de … », et le port affiché suit l'axe. Les anciens blocs « position X / Y » des programmes enregistrés sont convertis au chargement ; l'exemple « direction au joystick » est mis à jour. Le mode Scène propose aussi le nouveau bloc.
+- **Logique : « … est compris entre … et … »** (bornes comprises, dans n'importe quel ordre ; fonction `estEntre`), avec 0 et 100 par défaut.
+- Tests : générateur 43/43 (cas 41 compris entre, 42 servo avec vitesse, 43 joystick X / Y), conversion des anciens blocs joystick, non-régression des tests du navigateur. La bulle « 0 » automatique dépend des événements du vrai Blockly : à vérifier dans la page.
+
 ## 21 décembre 2026 — Retours de l'enseignant : moniteur, carte vide, image et aide des blocs, montage
 
 - **Moniteur** :
