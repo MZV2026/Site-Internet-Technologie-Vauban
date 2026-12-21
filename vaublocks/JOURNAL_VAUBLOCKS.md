@@ -73,6 +73,12 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 21 décembre 2026 (midi bis) — Calculs en case blanche ; servomoteur, suite
+
+- **Calculs** : les blocs +, −, ×, ÷ et « contraindre » arrivent aussi avec des cases blanches vides (au lieu de 1, 50, 0, 100).
+- **Petit servomoteur (DF9GMS)** : c'est mieux, mais il saccade encore à vitesse réduite. La position est maintenant recalculée toutes les 2 ms (au lieu de 10), pour que chaque impulsion du servomoteur (toutes les 20 ms) reçoive le même petit pas. Limite probable : à 10 %, ce pas vaut environ 10 µs, à peu près la zone morte d'un micro-servomoteur (il ne bouge pas tant que l'écart est plus petit) → il avance par petits à-coups. À vérifier sur la carte : à 50 % (pas ≈ 50 µs), le mouvement doit être fluide ; sinon, chercher du côté de l'alimentation.
+
 ## 21 décembre 2026 (après-midi) — Case blanche vide, « Nettoyer les blocs », servomoteur fluide
 
 - **Case blanche vide** à la place de la bulle « 0 » (demande de l'enseignant) : nouveau bloc-ombre `vb_case` (champ texte qui n'accepte qu'un nombre, virgule ou point). Utilisé dans la comparaison, « compris entre », le moniteur série et automatiquement dans toute case vide qui attend un nombre. Une case laissée vide compte pour 0, avec un avertissement en tête du code.
