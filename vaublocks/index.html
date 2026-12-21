@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261221b"></script>
+<script src="grove-modules.js?v=20261221c"></script>
 <script src="vaublocks-scene.js?v=20261219a"></script>
 <script src="vaublocks-pont.js?v=20261219a"></script>
 <script src="vaublocks-televerser.js?v=20261219c"></script>
@@ -305,7 +305,7 @@ servo:[['vb_servo_angle','∠ orienter','stmt','Place le bras du servomoteur à 
 train:[['vb_train_turn','↔ tourner les roues de','stmt','Braque les deux roues avant. L\'angle est celui du servomoteur, limité à 30° pour ne pas forcer : avec le DF9GMS les roues tournent d\'environ 20° au maximum, avec le MG946R de 30°. Un nombre négatif braque de l\'autre côté. Si les roues partent du mauvais côté, échange droite et gauche.',{dir:[['à droite','R'],['à gauche','L']],input:'ANGLE',label:'de',suffix:'°',shadow:20}],['vb_train_mid','↔ mettre tout droit','stmt','Remet les roues avant droites (servomoteur au milieu : 90°).']],
 cservo:[['vb_cservo_run','↻ faire tourner','stmt','Fait tourner le servomoteur sans arrêt, dans le sens choisi, à la vitesse choisie (0 à 100 %).',{dir:true,input:'SPEED',label:'à',suffix:'% de vitesse',shadow:50}],['vb_cservo_stop','↻ arrêter','stmt','Arrête la rotation du servomoteur.']],
 microsw:[['vb_micro_pressed','est enfoncé :','Boolean','Vrai quand le levier du microrupteur est enfoncé (fin de course, porte fermée, obstacle touché…).']],
-switch:[['vb_switch_on','est sur MARCHE :','Boolean','Vrai quand le curseur de l’interrupteur est du côté marche (sortie au niveau haut). Il reste dans sa position : pas besoin de garder le doigt dessus.']],
+switch:[['vb_switch_on','est sur MARCHE :','Boolean','Vrai quand le curseur de l’interrupteur est poussé à gauche, côté MARCHE (sortie au niveau haut). Il reste dans sa position : pas besoin de garder le doigt dessus.']],
 touch:[['vb_touch','est touchée :','Boolean','Vrai quand un doigt touche (ou frôle) la pastille. Fonctionne aussi à travers une fine plaque de plastique ou de carton.']],
 water:[['vb_water_detect','détecte de l’eau :','Boolean','Vrai quand de l’eau relie les pistes du capteur (fuite, niveau atteint, pluie).']],
 moist:[['vb_moist_read','humidité du sol (valeur brute) de','Number','Valeur de 0 à 1023 qui BAISSE quand la terre est plus humide. Mesure d’abord la valeur dans la terre sèche et dans la terre arrosée (moniteur série) pour choisir ton seuil.']],
@@ -315,9 +315,9 @@ lcd:[['vb_lcd_text','🖥 écrire sur','stmt','Écrit un texte sur une ligne de 
 ['vb_lcd_value','🖥 écrire sur','stmt','Écrit un texte suivi d’une valeur (mesure, variable, calcul) sur une ligne de l’écran. Exemple : « Temp : » + la température.',{drops:[['LINE',[['ligne 1','0'],['ligne 2','1']]]],txt:'Valeur :',input:'V',label:''}],
 ['vb_lcd_color','🖥 couleur de l’écran','stmt','Change la couleur du rétroéclairage.',{drops:[['COLOR',[['blanc','255, 255, 255'],['rouge','255, 0, 0'],['vert','0, 255, 0'],['bleu','0, 0, 255'],['jaune','255, 170, 0'],['orange','255, 70, 0'],['violet','150, 0, 255'],['turquoise','0, 200, 200'],['éteint','0, 0, 0']]]]}],
 ['vb_lcd_clear','🖥 effacer l’écran','stmt','Efface les deux lignes de l’écran.',{}]],
-ledbar:[['vb_bar_level','📶 allumer sur','stmt','Allume les premières DEL du bargraphe (0 = toutes éteintes, 10 = toutes allumées).',{input:'N',label:'le nombre de DEL',suffix:'(0 à 10)'}],
+ledbar:[['vb_bar_level','📶 allumer sur','stmt','Allume les premières DEL du bargraphe, en partant de la DEL verte du bout droit (0 = toutes éteintes, 10 = toutes allumées jusqu’à la rouge).',{input:'N',label:'le nombre de DEL',suffix:'(0 à 10)'}],
 ['vb_bar_gauge','📶 jauge sur','stmt','Transforme une mesure en nombre de DEL allumées : par exemple la luminosité (0 à 1023) donne 0 à 10 DEL.',{input:'V',label:'avec la valeur',input2:'MAX',label2:'sur une échelle de 0 à',shadow2:1023}],
-['vb_bar_led','📶','stmt','Allume ou éteint une seule DEL du bargraphe (numéro 1 à 10).',{drops:[['STATE',[['allumer','1'],['éteindre','0']]]],input:'N',label:'la DEL n°'}],
+['vb_bar_led','📶','stmt','Allume ou éteint une seule DEL du bargraphe : n° 1 = DEL verte au bout droit, n° 10 = DEL rouge au bout gauche.',{drops:[['STATE',[['allumer','1'],['éteindre','0']]]],input:'N',label:'la DEL n°'}],
 ['vb_bar_off','📶 éteindre','stmt','Éteint toutes les DEL du bargraphe.',{}]],
 disp4:[['vb_disp_num','🔢 afficher sur','stmt','Affiche un nombre entier de 0 à 9999 (les nombres à virgule sont tronqués).',{input:'NUM',label:'le nombre',suffix:'',shadow:1234}],
 ['vb_disp_pos','🔢 afficher sur','stmt','Affiche un nombre seulement sur les chiffres choisis, sans toucher aux autres. À gauche ou à droite : de 0 à 99 (pratique pour un tableau de score, une équipe de chaque côté) ; un seul chiffre : de 0 à 9. Les chiffres sont numérotés de 1 à 4 de gauche à droite.',{pos:[['à gauche (chiffres 1-2)','L'],['à droite (chiffres 3-4)','R'],['sur le chiffre 1','1'],['sur le chiffre 2','2'],['sur le chiffre 3','3'],['sur le chiffre 4','4']],input:'NUM',label:'le nombre',suffix:'',shadow:0}],

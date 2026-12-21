@@ -77,6 +77,12 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 21 décembre 2026 (22 h) — Nouveaux modules : retours de l'enseignant
+
+- Microrupteur : niveau haut quand il est enfoncé, validé. Interrupteur : MARCHE = curseur à **gauche** (dessin et aide du bloc corrigés). Bargraphe : la DEL n° 1 est **à droite, côté vert**, et le pilotage sans bibliothèque fonctionne ; dessin refait (rouge à gauche, jaune, 8 vertes, n° 1 à droite) et aides des blocs précisées. Écran LCD : version **V4** (rétroéclairage à l'adresse 0x62, gérée par la bibliothèque).
+- Cotes corrigées : capteur de présence d'eau **40 × 20 × 12 mm** (dessin refait avec les pistes en peigne), capteur de son **24 × 20 mm** (fiche Seeed, et non Gotronic). Capteur d'humidité du sol : dessin refait d'après la photo du fabricant (carte bleue, NE555 et LMV358, ligne d'enfoncement maximal, pointe courte et fine).
+
 ## 21 décembre 2026 (soir) — Neuf nouveaux modules Grove
 
 Liste de l'enseignant ; caractéristiques prises sur les fiches Seeed (wiki, page produit) et Gotronic.
