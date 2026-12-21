@@ -117,7 +117,9 @@ const cases = [
   ['42. Servomoteur 180° avec vitesse', [{ uid: 'S', type: 'servo', port: 'D5', label: 'Servomoteur 180°' }], () => [loop(seq(B('vb_servo_speed', { f: { INST: 'S' }, i: { ANGLE: num(180), SPEED: num(30) } }), B('vb_servo_speed', { f: { INST: 'S' }, i: { ANGLE: num(0), SPEED: num(100) } })))],
    ['void servoVers(Servo &s, int cible, int vitesse) {', 'servoVers(servo_5, 180, 30);', 'servoVers(servo_5, 0, 100);', 'Servo servo_5;', 'servo_5.attach(5);'], ['ATTENTION']],
   ['43. Joystick : un seul bloc, axe X ou Y', [{ uid: 'J', type: 'joy', port: 'A2', label: 'Joystick' }, { uid: 'D', type: 'led', port: 'D4', label: 'DEL' }], () => [loop(B('controls_if', { i: { IF0: cmp('GT', B('vb_joy_axe', { f: { INST: 'J', AXE: 'X' } }), num(600)), DO0: on(), IF1: cmp('LT', B('vb_joy_axe', { f: { INST: 'J', AXE: 'Y' } }), num(400)), DO1: off() } }))],
-   ['if (analogRead(A2) > 600) {', '} else if (analogRead(A3) < 400) {'], ['ATTENTION']]
+   ['if (analogRead(A2) > 600) {', '} else if (analogRead(A3) < 400) {'], ['ATTENTION']],
+  ['44. Case blanche : remplie (virgule acceptée) ou vide', base(), () => [loop(B('controls_if', { i: { IF0: cmp('LT', light(), B('vb_case', { f: { NUM: '2,5' } })), DO0: on(), IF1: cmp('GT', light(), B('vb_case', { f: { NUM: '' } })), DO1: off() } }))],
+   ['if (analogRead(A0) < 2.5) {', '} else if (analogRead(A0) > 0) {', 'ATTENTION : Une case est restée vide : elle compte pour 0.'], []]
 ];
 let ok = 0;
 for (const [name, insts, t, must, mustNot] of cases) {

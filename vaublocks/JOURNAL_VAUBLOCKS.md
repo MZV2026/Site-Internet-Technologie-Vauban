@@ -72,6 +72,14 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 21 décembre 2026 (après-midi) — Case blanche vide, « Nettoyer les blocs », servomoteur fluide
+
+- **Case blanche vide** à la place de la bulle « 0 » (demande de l'enseignant) : nouveau bloc-ombre `vb_case` (champ texte qui n'accepte qu'un nombre, virgule ou point). Utilisé dans la comparaison, « compris entre », le moniteur série et automatiquement dans toute case vide qui attend un nombre. Une case laissée vide compte pour 0, avec un avertissement en tête du code.
+- **Nettoyer les blocs** (menu du clic droit de Blockly) : le programme est remonté en haut à gauche, au niveau du haut de la liste des catégories, comme avec le bouton « Ranger ».
+- **Servomoteur avec vitesse : mouvement saccadé** sous 100 % (constaté sur la carte). Le mouvement degré par degré est remplacé par un mouvement continu : position recalculée toutes les 10 ms en microsecondes (sauts de 6 µs à 10 %, au lieu d'un degré ≈ 10 µs toutes les 30 ms), avec départ et arrivée en douceur. Les durées ne changent pas (50 % ≈ 1 s pour 180°, 10 % ≈ 5 s), vérifiées par simulation.
+- Tests : générateur 44/44 (cas 44 case blanche remplie / vide), simulation C++ de `servoVers`, non-régression des tests du navigateur.
+
 ## 21 décembre 2026 (midi) — Essais sur la Uno validés ; nouveaux blocs
 
 - **Essais sur la carte Uno, tous validés par l'enseignant** : DEL, capteur de luminosité, joystick (X et Y), capteur de température, PIR miniature, télémètre à ultrasons, bouton, potentiomètre, buzzer, afficheur 4 digits, contrôleur de moteurs.

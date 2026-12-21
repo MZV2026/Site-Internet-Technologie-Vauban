@@ -216,6 +216,7 @@ Blockly.defineBlocksWithJsonArray([
 {type:'vb_timer',message0:'chronomètre (en secondes)',output:'Number',style:'loop_blocks',tooltip:'Temps écoulé en secondes depuis le démarrage de la carte ou la dernière remise à zéro.'},
 {type:'vb_timer_reset',message0:'remettre le chronomètre à zéro',previousStatement:null,nextStatement:null,style:'loop_blocks'},
 {type:'vb_serial',message0:'afficher sur le moniteur série %1 %2',args0:[{type:'field_input',name:'TXT',text:'valeur :'},{type:'input_value',name:'V'}],inputsInline:true,previousStatement:null,nextStatement:null,style:'loop_blocks',tooltip:'Écrit le texte puis la valeur dans le moniteur série de l’IDE Arduino (9600 bauds). Pratique pour connaître les nombres donnés par un capteur. Laisse la valeur vide pour n’écrire que le texte.'},
+{type:'vb_case',message0:'%1',args0:[{type:'field_input',name:'NUM',text:''}],output:'Number',style:'math_blocks',tooltip:'Tape un nombre (exemple : 500 ou 2,5). Tu peux aussi y glisser un bloc arrondi.'},
 {type:'vb_between',message0:'%1 est compris entre %2 et %3',args0:[{type:'input_value',name:'V',check:'Number'},{type:'input_value',name:'MIN',check:'Number'},{type:'input_value',name:'MAX',check:'Number'}],inputsInline:true,output:'Boolean',style:'logic_blocks',tooltip:'Vrai quand la valeur est entre les deux bornes (bornes comprises). L’ordre des bornes n’a pas d’importance.'},
 {type:'vb_stop',message0:'arrêter le programme',previousStatement:null,style:'loop_blocks',tooltip:'Le programme ne fait plus rien jusqu’au prochain redémarrage de la carte. Pense à arrêter les moteurs juste avant.'}
 ]);
@@ -355,15 +356,18 @@ const wsZoom=d=>{if(ws.zoomCenter)ws.zoomCenter(d);};
  if(ok('vbColler'))reg.register({id:'vbColler',scopeType:R.ScopeType.WORKSPACE,weight:0,displayText:'Coller',preconditionFn:()=>presse||(Blockly.clipboard&&Blockly.clipboard.getLastCopiedData&&Blockly.clipboard.getLastCopiedData())?'enabled':'disabled',
   callback:s=>{coller(s.workspace||ws);}});
 })();
-// --- case vide d'un bloc qui attend un nombre : bulle blanche « 0 » (comme les blocs Grove) ---
+// --- case vide d'un bloc qui attend un nombre : case blanche à remplir (comme les blocs Grove) ---
+// la case n'accepte qu'un nombre (virgule ou point) ; vide, elle compte pour 0 avec un avertissement dans le code
+if(Blockly.Blocks.vb_case){const ini=Blockly.Blocks.vb_case.init;Blockly.Blocks.vb_case.init=function(){ini.call(this);const f=this.getField('NUM');if(f&&f.setValidator)f.setValidator(v=>{v=String(v).trim().replace(',','.');return v===''||v==='-'||/^-?\d*\.?\d*$/.test(v)?v:null;});};}
 ws.addChangeListener(e=>{if(montageMode==='scene'||!Blockly.Events||e.type!==Blockly.Events.BLOCK_CREATE||!e.ids)return;
  e.ids.forEach(id=>{const b=ws.getBlockById(id);if(!b||b.isShadow()||b.isInFlyout)return;
   b.inputList.forEach(inp=>{const c=inp.connection;if(!c||c.type!==1||c.targetBlock())return;const ch=c.getCheck&&c.getCheck();if(ch&&!ch.includes('Number'))return;
-   try{if(c.getShadowState&&c.getShadowState())return;c.setShadowState({type:'math_number',fields:{NUM:0}});}catch(x){}});});});
+   try{if(c.getShadowState&&c.getShadowState())return;c.setShadowState({type:'vb_case',fields:{NUM:''}});}catch(x){}});});});
 // --- vue : le programme commence en haut à gauche, à côté de la liste des catégories (et non au milieu de l'espace) ---
 function vueHaut(){try{if(!ws.getTopBlocks(false).length)return;const bb=ws.getBlocksBoundingBox(),k=ws.scale||1;
- if(!bb||!isFinite(bb.top))return;if(ws.scroll)ws.scroll(24-bb.left*k,24-bb.top*k);else ws.scrollCenter();}catch(e){try{ws.scrollCenter();}catch(x){}}}
+ if(!bb||!isFinite(bb.top))return;if(ws.scroll)ws.scroll(16-bb.left*k,12-bb.top*k);else ws.scrollCenter();}catch(e){try{ws.scrollCenter();}catch(x){}}}
 {const lw=loadWs;loadWs=function(st){lw(st);setTimeout(vueHaut,0);};}
+if(ws.cleanUp){const cu=ws.cleanUp;ws.cleanUp=function(){const r=cu.apply(this,arguments);setTimeout(vueHaut,0);return r;};}
 
 // --- image des blocs (PNG) : enregistrer ou copier un bloc ou tout le programme ---
 let policeImg=null;
@@ -472,6 +476,7 @@ function kindOf(b){if(!b)return 'int';if(BOOL_BLOCKS.includes(b.type))return 'bo
 if(b.type==='math_arithmetic'||b.type==='math_constrain'){if(['DIVIDE','POWER'].includes(b.getFieldValue('OP')))return 'float';
 const k=(b.type==='math_arithmetic'?['A','B']:['VALUE','LOW','HIGH']).map(n=>kindOf(stmt(b,n)));return k.includes('float')?'float':k.includes('long')?'long':'int';}
 if(b.type==='math_number')return Number.isInteger(Number(b.getFieldValue('NUM')))?'int':'float';
+if(b.type==='vb_case')return Number.isInteger(Number(b.getFieldValue('NUM')||0))?'int':'float';
 if(b.type==='variables_get'){const k=varOf(b).kinds;return k.has('float')?'float':k.has('long')?'long':k.size===1&&k.has('bool')?'bool':'int';}return 'int';}
 // numéro de badge tapé par l'élève : 0012345678 (10 chiffres) ou 188,57934 (format « 2 nombres ») ; zéros de tête retirés (sinon C++ lit de l'octal)
 function badgeNum(t){t=String(t||'').trim();let m=t.match(/^(\d{1,3})\s*[,.]\s*(\d{1,5})$/);if(m)return String(+m[1]*65536+(+m[2]))+'UL';if(/^\d{1,10}$/.test(t)&&+t<=4294967295)return String(+t)+'UL';return null;}
@@ -490,6 +495,7 @@ function sansPar(b){const c=valCode(b);return b.type==='math_arithmetic'&&c[0]==
 function valCode(b){
 if(!b){warn('Une comparaison est incomplète : une case vide a été remplacée par 0.');return '0';}
 if(b.type==='math_number')return String(Number(b.getFieldValue('NUM'))||0);
+if(b.type==='vb_case'){const t=String(b.getFieldValue('NUM')||'').trim().replace(',','.');if(t===''||t==='-'||t==='.'){warn('Une case est restée vide : elle compte pour 0.');return '0';}return String(Number(t)||0);}
 if(b.type==='variables_get')return varOf(b).c;
 if(b.type==='logic_boolean')return b.getFieldValue('BOOL')==='TRUE'?'true':'false';
 if(b.type==='math_arithmetic')return calcCode(b);
@@ -609,7 +615,7 @@ const vars=Object.values(varInfo).filter(v=>v.used);
 if(vars.length){glob+='// variables\n';vars.forEach(v=>{const t=v.kinds.has('float')?'float':v.kinds.has('long')?'unsigned long':v.kinds.size===1&&v.kinds.has('bool')?'bool':v.kinds.size?'int':'int';glob+=t+' '+v.c+' = '+(t==='bool'?'false':'0')+';'+(v.c!==v.name?'  // « '+v.name+' »':'')+'\n';if(!v.set)warn('La variable « '+v.name+' » est utilisée mais ne reçoit jamais de valeur : elle vaut 0.');});}
 if(needs.timer)glob+='unsigned long chronoDebut = 0;  // départ du chronomètre (en millisecondes)\n';
 if(needs.between)glob+='\n// vrai si v est entre a et b (bornes comprises, dans n\'importe quel ordre)\nbool estEntre(float v, float a, float b) {\n  return (v >= a && v <= b) || (v >= b && v <= a);\n}\n';
-if(needs.servoVers)glob+='\n// amène le servomoteur à l\'angle voulu, degré par degré : vitesse de 1 % (très lent) à 100 % (le plus vite possible)\nvoid servoVers(Servo &s, int cible, int vitesse) {\n  cible = constrain(cible, 0, 180);\n  vitesse = constrain(vitesse, 1, 100);\n  if (vitesse >= 100) {\n    s.write(cible);\n    return;\n  }\n  unsigned long pause = 300000UL / vitesse;  // microsecondes par degré : 50 % ≈ 170 °/s, 10 % ≈ 33 °/s\n  int a = s.read();\n  while (a != cible) {\n    a += (cible > a) ? 1 : -1;\n    s.write(a);\n    delay(pause / 1000);\n    delayMicroseconds(pause % 1000);\n  }\n}\n';
+if(needs.servoVers)glob+='\n// amène le servomoteur à l\'angle voulu à la vitesse choisie : 1 % (très lent) à 100 % (le plus vite possible)\n// mouvement continu : position recalculée toutes les 10 ms en microsecondes (plus fin qu\'un degré), départ et arrivée en douceur\nvoid servoVers(Servo &s, int cible, int vitesse) {\n  cible = constrain(cible, 0, 180);\n  vitesse = constrain(vitesse, 1, 100);\n  int us1 = map(cible, 0, 180, 544, 2400);  // mêmes limites que la bibliothèque Servo\n  int us0 = s.readMicroseconds();\n  if (vitesse >= 100 || us0 == us1) {\n    s.write(cible);\n    return;\n  }\n  unsigned long duree = (unsigned long)abs(us1 - us0) * 180UL / 1856UL * 300UL / vitesse;  // ms : 50 % ≈ 1 s pour 180°\n  unsigned long t0 = millis();\n  for (;;) {\n    unsigned long t = millis() - t0;\n    if (t >= duree) break;\n    float k = (float)t / duree;\n    k = k * k * (3 - 2 * k);  // accélère puis ralentit\n    s.writeMicroseconds(us0 + (int)((us1 - us0) * k));\n    delay(10);\n  }\n  s.write(cible);\n}\n';
 if(needs.line5){const l=pinsOf(needs.line5).map(digitalPin);glob+='\n// '+needs.line5.label+' : capteur 1 (à gauche) sur D'+l[0]+' ... capteur 5 (à droite) sur D'+l[4]+'\nconst int NOIR = LOW;  // valeur donnée par la barrette sur le noir ; mettre HIGH si ta barrette fait l\'inverse\n';
 if(needs.vb_line5_count)glob+='\n// nombre de capteurs qui voient du noir (0 à 5)\nint nombreNoirs(int broche1) {\n  int nb = 0;\n  for (int i = 0; i < 5; i++) {\n    if (digitalRead(broche1 + i) == NOIR) nb++;\n  }\n  return nb;\n}\n';
 if(needs.vb_line5_pos)glob+='\n// position de la ligne : 0 = centrée, positif = à gauche, négatif = à droite (-100 à 100)\nint positionLigne(int broche1) {\n  static int position = 0;  // gardée en mémoire pour savoir de quel côté la ligne a été perdue\n  int nb = 0, somme = 0;\n  for (int i = 0; i < 5; i++) {\n    if (digitalRead(broche1 + i) == NOIR) {\n      nb++;\n      somme += 2 - i;  // poids des capteurs : 2, 1, 0, -1, -2\n    }\n  }\n  if (nb > 0) position = 50 * somme / nb;\n  else if (position > 0) position = 100;   // ligne perdue à gauche\n  else if (position < 0) position = -100;  // ligne perdue à droite\n  return position;\n}\n';}
@@ -911,12 +917,12 @@ $('montage').innerHTML=h;
 // le menu ouvert reste dans la fenêtre : décalé vers la gauche s'il dépasse à droite
 const pop=$('montage').querySelector('.cat-pop');if(pop&&innerWidth>640){const r=pop.getBoundingClientRect(),dep=r.right-(document.documentElement.clientWidth-12);if(dep>0)pop.style.left=-Math.min(dep,r.left-12)+'px';}
 }
-const ombre=n=>({shadow:{type:'math_number',fields:{NUM:n}}});  // nombre prérempli, remplaçable par un autre bloc
+const ombre=n=>({shadow:{type:'math_number',fields:{NUM:n}}}),caseVide=()=>({shadow:{type:'vb_case',fields:{NUM:''}}});  // case blanche vide à remplir  // nombre prérempli, remplaçable par un autre bloc
 function refreshToolbox(){
 if(montageMode==='scene'){if(window.VBScene){const tb=VBScene.toolbox();if(sceneBoard)tb.contents.splice(tb.contents.length-1,0,...sceneGroveCats());ws.updateToolbox(tb);}return;}
 const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
 ['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];[...new Set(present.filter(t=>TYPES[t].cat===cat).map(blocksTypeOf))].forEach(t=>(GROVE_BLOCKS[t]||[]).filter(b=>!(b[4]&&b[4].cache)).forEach(b=>bl.push(b[4]&&b[4].input?{kind:'block',type:b[0],inputs:Object.assign({[b[4].input]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow}}}},b[4].input2?{[b[4].input2]:{shadow:{type:'math_number',fields:{NUM:b[4].shadow2}}}}:{})}:{kind:'block',type:b[0]})));cats.push({kind:'category',name:cat,categorystyle:cat==='Capteurs Grove'?'capteur_category':'actionneur_category',contents:bl.length?bl:[{kind:'label',text:'Ajoute d’abord un module au montage'}]});});
-ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','vb_between','logic_operation','logic_negate','logic_boolean','math_number'].map(type=>type==='logic_compare'?{kind:'block',type,inputs:{A:ombre(0),B:ombre(0)}}:type==='vb_between'?{kind:'block',type,inputs:{V:ombre(0),MIN:ombre(0),MAX:ombre(100)}}:{kind:'block',type})},{kind:'category',name:'Calculs',categorystyle:'math_category',contents:[{kind:'block',type:'math_number'}].concat(['ADD','MINUS','MULTIPLY','DIVIDE'].map(OP=>({kind:'block',type:'math_arithmetic',fields:{OP},inputs:{A:ombre(1),B:ombre(1)}})),[{kind:'block',type:'math_constrain',inputs:{VALUE:ombre(50),LOW:ombre(0),HIGH:ombre(100)}}])},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:['vb_delay','vb_wait_until','vb_timer','vb_timer_reset','vb_serial','vb_stop'].map(type=>type==='vb_serial'?{kind:'block',type,inputs:{V:ombre(0)}}:{kind:'block',type})},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
+ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','vb_between','logic_operation','logic_negate','logic_boolean','math_number'].map(type=>type==='logic_compare'?{kind:'block',type,inputs:{A:caseVide(),B:caseVide()}}:type==='vb_between'?{kind:'block',type,inputs:{V:caseVide(),MIN:caseVide(),MAX:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Calculs',categorystyle:'math_category',contents:[{kind:'block',type:'math_number'}].concat(['ADD','MINUS','MULTIPLY','DIVIDE'].map(OP=>({kind:'block',type:'math_arithmetic',fields:{OP},inputs:{A:ombre(1),B:ombre(1)}})),[{kind:'block',type:'math_constrain',inputs:{VALUE:ombre(50),LOW:ombre(0),HIGH:ombre(100)}}])},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:['vb_delay','vb_wait_until','vb_timer','vb_timer_reset','vb_serial','vb_stop'].map(type=>type==='vb_serial'?{kind:'block',type,inputs:{V:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
 }
 function refreshAll(){relabel();{const tr=$('toutRetirer');if(tr)tr.hidden=montageKind()!=='libre';}if(montageKind()==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();if(montageMode!=='scene')generate(false);else if(sceneBoard)drawPupitre();}
 $('wiring').addEventListener('click',wiringClick);
