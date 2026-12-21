@@ -1,6 +1,6 @@
 # Reprendre le travail dans un autre fil
 
-Mise à jour : 18 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md` et `vaublocks/JOURNAL_VAUBLOCKS.md`.
+Mise à jour : 21 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md` et `vaublocks/JOURNAL_VAUBLOCKS.md`.
 
 ## Méthode
 
@@ -34,3 +34,5 @@ Mise à jour : 18 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md` e
 4. Premiers essais d'impression : aucun modèle n'a encore été imprimé. Passer ensuite `etat` à `valide` dans `maquette-designer/modeles/modeles.js`.
 5. Mesures à faire : moteur G16, socle de la W420, entraxe des trous de la mBot N20, du DF9GMS (28 mm prévus) et de la barrette 3 capteurs (60,7 mm prévus).
 6. Essais sur carte : sens de rotation du train avant, milieu du joystick (450 prévu), ordre des broches et niveau « noir » de la barrette 3 capteurs.
+7. VAUBLOCKS (21 décembre) : 14 modules validés sur la Uno ; restent à essayer : servomoteur avec vitesse sur un meilleur servomoteur, RFID, eau, sol, son, DHT22, écran LCD (version V4), manette en mode Scène. Brochages corrigés : barrette 3 capteurs VCC, L, C, R, GND ; barrette 5 capteurs (vue de dessus) GND, 5V, OUT1 … OUT5 au milieu du bord arrière ; bargraphe : DEL n° 1 à droite (verte) ; interrupteur : HAUT = curseur à gauche.
+8. Serveur de compilation : installation au lycée pas avant mi-janvier ; d'ici là `vaublocks/serveur-compilation/tester-sur-mon-pc.bat` sur le PC de l'enseignant.

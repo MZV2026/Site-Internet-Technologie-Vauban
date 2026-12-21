@@ -7,14 +7,14 @@
 
 Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno R3 + Grove Base Shield V2) : câblage graphique, modules Grove, blocs, génération du code, tests et charte graphique. Les entrées antérieures au 11 décembre 2026 ont été déplacées depuis le journal du site, sans modification.
 
-## Tâches restantes VAUBLOCKS (mise à jour : 15 décembre 2026)
+## Tâches restantes VAUBLOCKS (mise à jour : 21 décembre 2026)
 
 1. **Maquette « Manette joystick »** : essai dans l'interface réelle (vrai Blockly) avec la manette en main.
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **à essayer avec la vraie manette** (sens et plage des axes du joystick).
-3. **Essai sur carte Arduino** — **en cours (19 décembre)** : protocole écrit dans `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md` (14 essais : chaîne complète, capteurs au moniteur série, joystick, connecteur A3, entrées tout-ou-rien, servomoteurs, température, ultrasons, afficheur, RFID, moteurs + LiPo, suiveurs de ligne et train avant, mode Scène avec la carte). Résultats attendus de l'enseignant.
+3. **Essai sur carte Arduino** — **essais 1 à 13 et 15 à 18 validés le 21 décembre** sur la Uno avec le téléversement intégré : DEL, luminosité, joystick X/Y, température, PIR miniature, ultrasons, bouton, potentiomètre, buzzer, afficheur 4 digits, contrôleur de moteurs, microrupteur, interrupteur, touche tactile. Reste (protocole `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md`) : servomoteur avec vitesse sur un servomoteur de meilleure qualité (le DF9GMS saccade même avec l'exemple « balayage »), RFID, présence d'eau, humidité du sol, son, DHT22, écran LCD, bargraphe (sens validé), manette en mode Scène.
 4. **En attente de l'enseignant** : liste des maquettes (mode Maquettes) et photos.
 5. **micro:bit V2 + BitMaker V2** : environnement MakeCode à construire (reporté par l'enseignant).
-6. **Modules suivants** : écran LCD, interrupteur, touche tactile ; bloc « répéter … fois ».
+6. **Modules suivants** : écran LCD, interrupteur, touche tactile **faits le 21 décembre** (avec microrupteur, présence d'eau, humidité du sol, son, DHT22, bargraphe) ; reste le bloc « répéter … fois ».
    **Suiveur de ligne PID** : à essayer sur le robot (sens des sorties de la barrette, ordre des capteurs, réglage de Kp et Kd, distance d'arrêt).
 7. **Mode Scène** : voir la liste « ce qui n'est pas encore pris en charge » ci-dessous.
 8. **Téléversement transparent (UPLOAD)** — **développé et essayé avec succès sur une vraie Uno le 19 décembre** (serveur lancé sur le PC de l'enseignant) ; **reste : faire installer le serveur de compilation au lycée (pas avant mi-janvier)** par le service informatique (`vaublocks/serveur-compilation/LISEZMOI.md`), renseigner son adresse (`VB_SERVEUR`), puis essai sur carte. **Mode LIVE** (capteurs en direct pendant le programme) : déjà possible dans le mode Scène « avec la carte ».
@@ -78,6 +78,14 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+
+## 21 décembre 2026 (23 h) — Catégories par module, interrupteur HAUT / BAS, liens et note pour le service informatique
+
+- **Liste des blocs trop longue** (on n'atteignait pas le bas de « Capteurs Grove » ou « Actionneurs Grove ») : quand une de ces catégories contient plus de 7 blocs et plusieurs modules, elle s'ouvre maintenant sur **une sous-catégorie par module** (ex. Capteurs Grove ▸ Interrupteur, Capteur de son…). Vérifié avec un Blockly simulé (9 modules) : à confirmer dans la vraie page.
+- **Interrupteur** : le bloc devient « Interrupteur (D4) est sur [HAUT / BAS] » ; l'élève choisit le niveau (HAUT = 1, curseur à gauche ; BAS = 0). Les blocs déjà posés gardent HAUT. Fonctionnement validé par l'enseignant, comme la touche tactile et le microrupteur.
+- **Page « Liens du site Vauban »** (artefact privé) mise à jour : note du serveur de compilation, `tester-sur-mon-pc.bat`, protocole d'essais, exemples, VauMaker. **Note « besoins d'hébergement »** (doc Claude) complétée par le serveur de compilation (HTTPS, Docker, ressources).
+- Tests : générateur 49/49 (interrupteur sur BAS), non-régression des tests du navigateur.
 
 ## 21 décembre 2026 (22 h 30) — Dessins des suiveurs de ligne, eau et son ; train avant
 

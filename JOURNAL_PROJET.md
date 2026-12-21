@@ -6,13 +6,14 @@
 
 Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connectés, Mes activités, Robotique et projets, Maquette Designer et Tutoriels. **VAUBLOCKS a son propre journal : [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md).**
 
-## Tâches restantes (mise à jour : 19 décembre 2026)
+## Tâches restantes (mise à jour : 21 décembre 2026)
 
 Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches restantes » et dans le journal [Mission Labyrinthe](https://github.com/MZV2026/Site-Internet-Technologie-Vauban/blob/main/projet-jeu-video-4e/JOURNAL_PROJET_MISSION_LABYRINTHE.md).
 
 1. **Mise en service de la galerie Mission Labyrinthe** : script SQL, fonction `galerie-vote`, PR #31 du dépôt Projet-jeu-video-4e, test dépôt → publication → vote, référent RGPD.
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : mode Scène « avec la carte » de VAUBLOCKS développé le 15 décembre (pont Arduino + liaison USB) ; à essayer avec la vraie manette.
-3. **Essai sur carte Arduino** des programmes VAUBLOCKS (protocole matériel, manette réelle, lecteur RFID avec un vrai badge).
+3. **Essai sur carte Arduino** des programmes VAUBLOCKS : 14 modules validés le 21 décembre avec le téléversement intégré (détail dans le journal VAUBLOCKS) ; restent la manette réelle, le RFID avec un vrai badge et les nouveaux modules (eau, sol, son, DHT22, écran LCD, bargraphe).
+3 bis. **Serveur de compilation VAUBLOCKS** à faire installer au lycée par le service informatique (pas avant mi-janvier) : note `vaublocks/serveur-compilation/LISEZMOI.md`, et en attendant `tester-sur-mon-pc.bat` sur le PC de l'enseignant.
 4. **Fiches d'activités à déposer** : Mission Labyrinthe parties 1 et 2, Ariane (5e EIST), musée des objets techniques (4e), robot mBot activités 2 et 3 (3e) ; liens à renseigner dans `activites/sequences.js`.
 5. **Barème** de Mission Labyrinthe (probablement sur 40).
 6. **Organisation du site** (à décider) : tuile « Robotique et projets » (rubrique à créer ou à fusionner avec « Mes séquences en cours ») ; menu du haut (« Ressources », « À propos ») ; pages Ariane, ébullition et musée à ranger dans un dossier par activité, avec redirection.
@@ -41,6 +42,15 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 
 # Journal — du plus récent au plus ancien
 
+
+## 21 décembre 2026 — VAUBLOCKS : essais sur la carte, moniteur, nouveaux modules (Claude, fil « Réalisation du site technologie »)
+
+Journée consacrée à VAUBLOCKS ; détail dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Tout a été mis en ligne sur `main` au fil des demandes de l'enseignant.
+- **Téléversement intégré** (bouton « Téléverser », serveur de compilation sur le PC de l'enseignant) validé sur une vraie Uno ; 14 modules essayés avec succès.
+- **Moniteur série et courbes** intégrés (fenêtre déplaçable, plein écran, export .csv, échelle 0/1), bouton « Vider la carte ».
+- **Éditeur** : Copier / Coller, aide et image (PNG) au clic droit, zoom Ctrl + molette, sauvegarde automatique, cases blanches vides, « attendre » en secondes, encadrement « a < b < c », joystick X/Y en un bloc, servomoteur avec vitesse, sous-catégories par module.
+- **9 nouveaux modules Grove** (microrupteur, interrupteur, touche tactile, présence d'eau, humidité du sol, son, DHT22, écran LCD, bargraphe), aussi dans **VauMaker** ; dessins et brochages des barrettes suiveuses corrigés d'après les photos de l'enseignant ; train avant directeur rangé dans les maquettes.
+- Liens : page « Liens du site Vauban » et note « besoins d'hébergement » complétées (serveur de compilation, `tester-sur-mon-pc.bat`).
 ## 21 décembre 2026 — Maquette Designer devient VauMaker
 
 - **Choix de l'enseignant** : nom VauMaker, pour former une suite avec VauBlocks. Logo : « Vau » en brun, « Maker » sur la plaque percée, même anneau (cube au centre), accroche « Dessine. Assemble. Imprime. ». Planche : https://claude.ai/artifact/4yNy7GQRSnuJyCP8cLq5vK
