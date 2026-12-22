@@ -30,6 +30,14 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 
 # Journal — du plus récent au plus ancien
 
+## 22 décembre 2026 — Page resserrée : le plan visible dès l'ouverture (Claude)
+
+- **Constat** : le plan commençait à environ 900 px du haut ; sur un écran 1366 × 768, il fallait faire défiler la page pour le voir. **Accord de l'enseignant** pour resserrer le haut de la page.
+- **Changements** (`index.html` seulement) : bandeau du site moins haut sur cette page, logo réduit (268 px de large), phrase d'introduction sur une ligne, bandeau « Modèles 3D à imprimer » transformé en bouton. Colonne Châssis sur trois lignes : titre et fichiers, cotes, outils ; le Ø et la taille de découpe sont à côté de leur bouton. Case renommée « Percer les fixations » (détail au survol) ; la consigne sur les perçages et la légende des couleurs sont passées sous le plan.
+- **Résultat** : début du plan à 438 px au lieu de 868 (1920 × 950) et 903 (1366 × 650) ; sur téléphone, 1003 px au lieu de 1466.
+- **Test `test-designer.py`** : il cliquait parfois sur un point hors de l'écran et s'arrêtait à l'étape du zoom. Il ramène maintenant le plan à l'écran ; la règle « garder le logo à 88 px de haut » n'est plus nécessaire. Résultats identiques sur l'ancienne et la nouvelle page, sans erreur JavaScript.
+- `suivi-projet.html` : tâches VauMaker remises en accord avec ce journal.
+
 ## 22 décembre 2026 — Journal séparé (Claude, fil « Réalisation du site technologie »)
 
 - **Demande de l'enseignant** : un fil de discussion consacré à VauMaker. Création de ce journal ; entrées et tâches déplacées depuis `JOURNAL_PROJET.md`.

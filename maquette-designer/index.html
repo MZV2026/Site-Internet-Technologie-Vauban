@@ -12,24 +12,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;500;600;700&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../styles.css?v=4">
   <style>
-    .page-intro{padding:30px 0 18px}
-    .breadcrumb{font-size:13px;color:#8a7b72;margin:0 0 18px}
+    .header{height:92px}.brand{flex:0 1 auto}.brand-logo{width:auto;height:72px;max-width:100%}
+    .page-intro{display:flex;align-items:center;gap:6px 24px;padding:10px 0 12px}
+    .page-intro .logo-outil{flex:none;margin:0;font-size:0;line-height:0}.logo-outil img{display:block;width:268px;height:auto}
+    .page-intro .txt{flex:1;min-width:0}
+    .breadcrumb{font-size:13px;color:#756a63;margin:0 0 3px}
     .breadcrumb a{color:#005a82;text-decoration:none}
-    .page-intro h1{font-size:clamp(32px,3.6vw,50px);margin-bottom:10px}
-    .page-intro .logo-outil{margin:12px 0 14px;line-height:0}.logo-outil img{display:block;width:min(368px,100%);height:auto}
-    .page-intro p{font-size:17px;color:#756e69;max-width:900px;line-height:1.5;margin:0}
-    .modeles3d{display:flex;align-items:center;gap:20px;background:#fff;border:2px solid #006896;border-radius:16px;box-shadow:0 6px 14px rgba(70,48,39,.1);padding:12px 18px;margin:0 0 18px;text-decoration:none;color:#4c4143}
-    .modeles3d:hover{box-shadow:0 10px 20px rgba(70,48,39,.18)}.modeles3d:focus-visible{outline:3px solid #fecc00;outline-offset:2px}
-    .modeles3d .vignettes{display:flex;flex:none}.modeles3d img{width:112px;height:auto;display:block}
-    .modeles3d .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-    .modeles3d strong{font:600 21px/1.2 Asap,sans-serif}.modeles3d .txt span{font-size:15px;line-height:1.4;color:#5f5853}
-    .modeles3d .bt{flex:none;background:#006896;color:#fff;font-weight:600;font-size:15px;border-radius:9px;padding:11px 16px}
-    @media (max-width:760px){.modeles3d{flex-wrap:wrap;gap:10px 14px;padding:12px 14px}.modeles3d img{width:84px}.modeles3d img+img{display:none}.modeles3d .bt{width:100%;text-align:center;box-sizing:border-box}}
+    .page-intro .but{font-size:15px;color:#6a605a;line-height:1.4;margin:0}
+    .modeles3d{flex:none;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #006896;border-radius:12px;padding:3px 14px 3px 8px;text-decoration:none;color:#005a82;font-weight:600;font-size:15px}
+    .modeles3d:hover{background:#e3f1fb}.modeles3d:focus-visible{outline:3px solid #fecc00;outline-offset:2px}
+    .modeles3d img{width:64px;height:auto;display:block}
+    @media (max-width:860px){.header{height:86px}.brand-logo{height:52px}.page-intro{flex-wrap:wrap}.page-intro .txt{flex:1 1 100%;order:3}.logo-outil img{width:min(230px,56vw)}}
     main.wrap{width:min(1560px,calc(100% - 40px));max-width:none}
     .md{display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr) minmax(220px,270px);grid-template-areas:"ch ch ch" "g c d" "g s d";grid-template-rows:auto auto 1fr;gap:14px;padding-bottom:40px;align-items:start}
     .f input[type=checkbox]{width:auto;flex:none}
-    .chassis{grid-area:ch;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px}
-    .chassis h2{width:100%;margin:0!important}.chassis .row{margin:0;flex:1 1 220px}.chassis .row.one{flex:1.4 1 250px}.chassis .btns{flex:0 1 auto;min-width:0}.chassis .hint{flex:1 1 320px;margin:0!important}.chassis>.f{flex:1 1 320px;margin:0!important}
+    .chassis{grid-area:ch;padding:10px 14px 12px}
+    .chtete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.chassis .chtete h2{margin:0}
+    .chcotes{display:flex;gap:10px;margin:0 0 8px}.chcotes .f{flex:1 1 90px;min-width:0}.chcotes .large{flex-grow:2.6}.chcotes .moyen{flex-grow:1.5}
+    .choutils{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.choutils .paire{display:flex;gap:4px}.choutils select{font:inherit;font-size:13px;color:#4c4143;padding:6px;border:1px solid #d7cdc4;border-radius:9px;background:#fff;min-width:0}
+    .choutils .fixe{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:#4c4143}
+    @media (max-width:860px){.chcotes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chcotes .large{grid-column:1/-1}}
     .banque{position:sticky;top:10px}.gauche{grid-area:g}.droite{grid-area:d}.stage{grid-area:c}
     .vuebox{margin-top:14px;padding:10px 8px 8px}.vuehaut{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 6px 8px}.vuehaut h2{margin:0}
     .md .vuehaut button[aria-pressed=true]{background:#006896;border-color:#006896;color:#fff}
@@ -59,7 +61,7 @@
     .alb{display:flex;flex-wrap:wrap;gap:6px;width:100%}.md .alb button{display:inline-flex;align-items:center;gap:6px;background:#fff;font-weight:500}.alb svg{width:20px;height:20px;flex:none}
     body.plein{overflow:hidden}
     .plein .md{position:fixed;inset:0;z-index:1000;background:#f2ebe5;padding:10px;overflow:auto;grid-template-areas:"g c d" "ch ch ch" "s s s";grid-template-rows:auto auto auto;align-content:start}
-    .plein .stagebox{display:flex;flex-direction:column;box-sizing:border-box;height:calc(100vh - 20px);height:calc(100dvh - 20px);min-height:480px}.plein .planbox{flex:1;min-height:0}.plein .md #plan{height:100%}.plein .banque{position:static}.plein .lib{max-height:calc(100vh - 90px)}.plein .stagebox .hint{display:none}
+    .plein .stagebox{display:flex;flex-direction:column;box-sizing:border-box;height:calc(100vh - 20px);height:calc(100dvh - 20px);min-height:480px}.plein .planbox{flex:1;min-height:0}.plein .md #plan{height:100%}.plein .banque{position:static}.plein .lib{max-height:calc(100vh - 90px)}.plein .stagebox .hint{display:none}.plein .legend{flex:none}
     .planbox{position:relative}.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}.md .zoom button{width:52px;height:38px;padding:0;background:#fff;box-shadow:0 2px 5px rgba(70,48,39,.14);font-size:20px}.md .zoom #zNiv{font-size:12.5px;height:30px}
     .aimant{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#4c4143}.aimant select{font:inherit;font-weight:400;color:#4c4143;padding:6px;border:1px solid #d7cdc4;border-radius:9px;background:#fff}
     .legend{font-size:12px;color:#7a6f68;display:flex;gap:6px 12px;flex-wrap:wrap;min-width:0}
@@ -95,7 +97,6 @@
       html,body{background:#fff!important}
       #printSheet.fiche-a4{width:190mm}
     }
-    .projbar{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #eadfd4}
     .fiche-a4{font-family:Arial,sans-serif;color:#000;font-size:8.5pt;line-height:1.25}.fiche-a4 h1{font-size:15pt;margin:0}.fiche-a4 .ss{font-size:8pt;color:#444;margin:1mm 0 3mm}.fiche-a4 .vue{border:0.3mm solid #999;border-radius:1.5mm;padding:1.5mm;margin:0 0 2.5mm;break-inside:avoid}.fiche-a4 .vue b{display:block;font-size:9pt;margin-bottom:1mm}.fiche-a4 .deux{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.fiche-a4 table{border-collapse:collapse;width:100%}.fiche-a4 td,.fiche-a4 th{border:0.2mm solid #999;padding:0.6mm 1.2mm;text-align:left;vertical-align:top}.fiche-a4 th{background:#eee}.fiche-a4 ol{margin:0;padding-left:5mm}.fiche-a4 ol li{margin:0 0 0.8mm}.fiche-a4 h2{font-size:10pt;margin:0 0 1.2mm}
   </style>
 </head>
@@ -127,21 +128,18 @@
 </header>
 <main class="wrap">
   <section class="page-intro">
-    <p class="breadcrumb"><a href="../">Accueil</a> / VauMaker</p>
     <h1 class="logo-outil"><img src="vaumaker-logo.svg" width="368" height="88" alt="VauMaker — Dessine. Assemble. Imprime."></h1>
-    <p>Dessine le châssis de ton robot à l'échelle, place les composants pour vérifier qu'ils tiennent, puis exporte la plaque pour l'imprimante 3D, la découpeuse laser ou une impression papier à l'échelle 1.</p>
+    <div class="txt"><p class="breadcrumb"><a href="../">Accueil</a> / VauMaker</p>
+      <p class="but">Dessine le châssis de ton robot à l'échelle, place les composants, puis exporte la plaque.</p></div>
+    <a class="modeles3d" href="modeles/" title="Supports moteur, train avant directeur, entretoise de carte et cales : vue 3D, cotes et fichiers STL"><img src="modeles/apercus/support-fit0564.png" alt="" width="720" height="520">Modèles 3D à imprimer</a>
   </section>
-  <a class="modeles3d" href="modeles/">
-    <span class="vignettes" aria-hidden="true"><img src="modeles/apercus/support-fit0564.png" alt="" width="720" height="520"><img src="modeles/apercus/support-g16.png" alt="" width="720" height="520"></span>
-    <span class="txt"><strong>Modèles 3D à imprimer</strong><span>Supports moteur, train avant directeur, entretoise de carte et cales : vue 3D, cotes et fichiers STL.</span></span>
-    <span class="bt">Voir les modèles</span>
-  </a>
 
   <div class="md">
       <section class="box chassis">
-        <div class="btns projbar" role="group" aria-label="Fichier du projet"><button type="button" id="openBtn" title="Reprendre un projet enregistré sur cet ordinateur (fichier .json)">📂 Ouvrir mon projet</button><button type="button" id="save" title="Enregistrer tout le projet (châssis, perçages, composants) dans un fichier sur cet ordinateur">💾 Enregistrer mon projet</button><input type="file" id="openFile" accept=".json,application/json" hidden></div>
-        <h2><span class="num">1</span>Châssis</h2>
-        <div class="row one"><label class="f">Partir d'un gabarit<select id="tpl">
+        <div class="chtete"><h2><span class="num">1</span>Châssis</h2>
+          <div class="btns" role="group" aria-label="Fichier du projet"><button type="button" id="openBtn" title="Reprendre un projet enregistré sur cet ordinateur (fichier .json)">📂 Ouvrir mon projet</button><button type="button" id="save" title="Enregistrer tout le projet (châssis, perçages, composants) dans un fichier sur cet ordinateur">💾 Enregistrer mon projet</button><input type="file" id="openFile" accept=".json,application/json" hidden></div></div>
+        <div class="chcotes">
+          <label class="f large">Partir d'un gabarit<select id="tpl">
           <option value="">— choisir un gabarit —</option>
           <option value="deuxroues">Robot 2 roues + roue folle</option>
           <option value="quatreroues">Robot 4 roues</option>
@@ -150,18 +148,19 @@
           <option value="dragster">Dragster (moteurs FIT0564, roues Ø 42)</option>
           <option value="voiture">Voiture à direction (train avant + servomoteurs FS5106R, roues Ø 70)</option>
           <option value="vide">Plaque vide 150 × 100 mm</option>
-        </select></label></div>
-        <div class="row"><label class="f">Forme<select id="shape"><option value="rect">Rectangle</option><option value="rrect">Rectangle arrondi</option><option value="circle">Disque</option><option value="libre">Contour libre (modifiable)</option></select></label>
-          <label class="f" id="fR">Rayon d'angle (mm)<input id="cR" type="number" min="0" max="100" step="1"></label></div>
-        <div class="row"><label class="f" id="fL">Longueur (mm)<input id="cL" type="number" min="20" max="400" step="1"></label>
-          <label class="f" id="fW">Largeur (mm)<input id="cW" type="number" min="20" max="400" step="1"></label></div>
-        <div class="row"><label class="f">Épaisseur (mm)<input id="cT" type="number" min="1" max="20" step="0.5"></label>
-          <label class="f">Nom du projet<input id="pname" type="text" maxlength="40"></label></div>
-        <div class="btns"><button type="button" id="modForme" title="Transformer ce châssis en contour modifiable : déplacer les points, arrondir un coin, courber un côté (par exemple l'avant)">✎ Modifier la forme de ce châssis</button><button type="button" id="tracer" aria-pressed="false">✎ Tracer le contour point par point</button><button type="button" id="addHole">+ Perçage</button><button type="button" id="addSlot">+ Découpe</button></div>
-        <div class="row"><label class="f">Ø des perçages (mm)<select id="holeD"><option value="2.2">2,2 (vis M2)</option><option value="3.2" selected>3,2 (vis M3)</option><option value="4.2">4,2 (vis M4)</option><option value="6">6</option><option value="10">10 (passage de fils)</option></select></label>
-          <label class="f">Découpe (L × l)<select id="slotD"><option value="69x28">69 × 28 (roue Ø 65)</option><option value="30x10" selected>30 × 10 (passage de fils)</option><option value="20x6">20 × 6 (collier)</option></select></label></div>
-        <p class="hint">Glisse les perçages et les découpes sur le plan. Les fichiers sont refusés tant qu'une ouverture touche le bord ou une autre ouverture.</p>
-        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="fix" checked> Percer les trous et fentes de fixation (Arduino, supports, pattes en T, roues folles)</label>
+        </select></label>
+          <label class="f moyen">Forme<select id="shape"><option value="rect">Rectangle</option><option value="rrect">Rectangle arrondi</option><option value="circle">Disque</option><option value="libre">Contour libre (modifiable)</option></select></label>
+          <label class="f" id="fR">Rayon d'angle (mm)<input id="cR" type="number" min="0" max="100" step="1"></label>
+          <label class="f" id="fL">Longueur (mm)<input id="cL" type="number" min="20" max="400" step="1"></label>
+          <label class="f" id="fW">Largeur (mm)<input id="cW" type="number" min="20" max="400" step="1"></label>
+          <label class="f">Épaisseur (mm)<input id="cT" type="number" min="1" max="20" step="0.5"></label>
+          <label class="f moyen">Nom du projet<input id="pname" type="text" maxlength="40"></label>
+        </div>
+        <div class="choutils"><button type="button" id="modForme" title="Transformer ce châssis en contour modifiable : déplacer les points, arrondir un coin, courber un côté (par exemple l'avant)">✎ Modifier la forme de ce châssis</button><button type="button" id="tracer" aria-pressed="false">✎ Tracer le contour point par point</button>
+          <span class="paire"><button type="button" id="addHole">+ Perçage</button><select id="holeD" aria-label="Diamètre des perçages (mm)" title="Diamètre des perçages (mm)"><option value="2.2">Ø 2,2 (vis M2)</option><option value="3.2" selected>Ø 3,2 (vis M3)</option><option value="4.2">Ø 4,2 (vis M4)</option><option value="6">Ø 6</option><option value="10">Ø 10 (passage de fils)</option></select></span>
+          <span class="paire"><button type="button" id="addSlot">+ Découpe</button><select id="slotD" aria-label="Découpe, longueur × largeur (mm)" title="Découpe, longueur × largeur (mm)"><option value="69x28">69 × 28 (roue Ø 65)</option><option value="30x10" selected>30 × 10 (passage de fils)</option><option value="20x6">20 × 6 (collier)</option></select></span>
+          <label class="f fixe" title="Arduino, supports, pattes en T, roues folles"><input type="checkbox" id="fix" checked> Percer les fixations</label>
+        </div>
       </section>
 
       <section class="box banque gauche">
@@ -181,14 +180,13 @@
           <button type="button" id="al" aria-pressed="false" title="Sélectionner plusieurs éléments, les aligner, les répartir">⊟ Aligner</button>
           <button type="button" id="masq" aria-pressed="false" title="Cacher ou montrer les composants pour voir le châssis seul, avec ses trous et ses découpes">👁 Masquer les composants</button>
           <button type="button" id="plein" aria-pressed="false">⛶ Plein écran</button>
-          <span class="sp"></span>
-          <span class="legend"><span><i style="background:#efe3cf;border:1px solid #8d6e57"></i>châssis</span><span><i style="background:#1565c0"></i>dessus</span><span><i style="background:repeating-linear-gradient(45deg,#c7bdb4 0 2px,#fff 2px 4px)"></i>dessous</span></span>
         </div>
         <div id="trBar" class="albar" role="group" aria-label="Tracer le contour" hidden><span id="trNb" role="status" style="flex:1 1 240px"></span><div class="btns"><button type="button" id="trMoins">↶ Dernier point</button><button type="button" id="trFin" class="main">Terminer</button><button type="button" id="trNon">Annuler le tracé</button></div></div>
         <div id="alBar" class="albar" role="group" aria-label="Aligner les éléments" hidden><span id="alNb" role="status"></span><label class="aimant">Par rapport <select id="alRef"><option value="eux">aux autres</option><option value="chassis">au châssis</option></select></label><div class="alb"><button type="button" data-al="g" title="À gauche"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2V18" stroke="#006896" stroke-width="1.6"/><rect x="5" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="5" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>À gauche</span></button><button type="button" data-al="c" title="Centrer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="6.5" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>Centrer</span></button><button type="button" data-al="d" title="À droite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 2V18" stroke="#006896" stroke-width="1.6"/><rect x="3" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="8" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>À droite</span></button><button type="button" data-al="h" title="En haut"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3H18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="5" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="5" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>En haut</span></button><button type="button" data-al="m" title="Au milieu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10H18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="4" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="6.5" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>Au milieu</span></button><button type="button" data-al="b" title="En bas"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 17H18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="3" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="8" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>En bas</span></button><button type="button" data-al="H" title="Répartir en largeur"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 2V18M18.5 2V18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="5" width="3" height="10" rx="1" fill="#6f655e"/><rect x="8.5" y="5" width="3" height="10" rx="1" fill="#6f655e"/><rect x="13" y="5" width="3" height="10" rx="1" fill="#6f655e"/></svg><span>Répartir en largeur</span></button><button type="button" data-al="V" title="Répartir en hauteur"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 1.5H18M2 18.5H18" stroke="#006896" stroke-width="1.6"/><rect x="5" y="4" width="10" height="3" rx="1" fill="#6f655e"/><rect x="5" y="8.5" width="10" height="3" rx="1" fill="#6f655e"/><rect x="5" y="13" width="10" height="3" rx="1" fill="#6f655e"/></svg><span>Répartir en hauteur</span></button></div></div>
         <div class="planbox"><svg id="plan" tabindex="0" role="application" aria-label="Plan du châssis à l'échelle, quadrillage de 10 mm"></svg>
           <div class="zoom" role="group" aria-label="Zoom du plan"><button type="button" id="zPlus" title="Agrandir (+)" aria-label="Agrandir">+</button><button type="button" id="zNiv" title="Revoir tout le robot (0)">100 %</button><button type="button" id="zMoins" title="Réduire (-)" aria-label="Réduire">−</button></div></div>
-        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. L'aimant cale les éléments sur la grille, les bords et le milieu du châssis. Une roue et un moteur s'attirent toujours, puis la roue suit le moteur ; pour l'enlever, fais glisser la roue. Si un élément en recouvre un autre, clique une deuxième fois au même endroit. Pour en choisir plusieurs : bouton « Aligner », ou Maj + clic.<br>Zoom : boutons, deux doigts, ou Ctrl + molette ; fais glisser le fond pour te déplacer.<br>Clavier : flèches (1 mm, Maj = 5 mm), R tourner, Y ou X retourner, Suppr supprimer, Ctrl+Z annuler, Ctrl+A tout choisir, + − 0 zoom.</p>
+        <span class="legend" style="margin:8px 4px 0"><span><i style="background:#efe3cf;border:1px solid #8d6e57"></i>châssis</span><span><i style="background:#1565c0"></i>dessus</span><span><i style="background:repeating-linear-gradient(45deg,#c7bdb4 0 2px,#fff 2px 4px)"></i>dessous</span></span>
+        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. Glisse les perçages et les découpes sur le plan ; les fichiers sont refusés tant qu'une ouverture touche le bord ou une autre ouverture. L'aimant cale les éléments sur la grille, les bords et le milieu du châssis. Une roue et un moteur s'attirent toujours, puis la roue suit le moteur ; pour l'enlever, fais glisser la roue. Si un élément en recouvre un autre, clique une deuxième fois au même endroit. Pour en choisir plusieurs : bouton « Aligner », ou Maj + clic.<br>Zoom : boutons, deux doigts, ou Ctrl + molette ; fais glisser le fond pour te déplacer.<br>Clavier : flèches (1 mm, Maj = 5 mm), R tourner, Y ou X retourner, Suppr supprimer, Ctrl+Z annuler, Ctrl+A tout choisir, + − 0 zoom.</p>
       </div>
       <section class="box vuebox" aria-labelledby="vueTitre">
         <div class="vuehaut"><h2 id="vueTitre">Robot posé au sol</h2>

@@ -21,6 +21,8 @@ with sync_playwright() as p:
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_())
+    # le plan est ramené à l'écran à chaque gabarit : le test ne dépend plus de la hauteur de la page
+    pg.add_init_script("addEventListener('load',()=>{const f=MD_TEST.setTemplate;MD_TEST.setTemplate=k=>{const r=f(k);document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'});return r;};})")
     pg.goto(page_path.as_uri())
     for k in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "voiture", "vide"]:
         pg.evaluate("k=>MD_TEST.setTemplate(k)", k)
@@ -43,6 +45,7 @@ with sync_playwright() as p:
     pg.click('[data-lib="g_ultra"]')
     res["composant ajouté"] = pg.evaluate("MD_TEST.state().comps.length") == n0 + 1
     cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    pg.evaluate("document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'})")
     box = pg.locator('#plan [data-id="%s"]' % cid).bounding_box()
     pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2); pg.mouse.down()
     pg.mouse.move(box["x"] + 600, box["y"] + box["height"] / 2, steps=8); pg.mouse.up()
