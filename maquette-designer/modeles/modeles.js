@@ -6,7 +6,7 @@ window.MODELES = [
     id: 'support-fit0564',
     nom: 'Support moteur FIT0564 / Cytron 570 tr/min',
     categorie: 'Supports moteur',
-    etat: 'a-tester',
+    etat: 'valide',
     usage: 'Tient le moteur du dragster sous ou sur le châssis. La face avant se place au ras du bord, côté roue.',
     stl: '../stl/support-fit0564-cytron-570rpm.stl',
     apercu: 'apercus/support-fit0564.png',
@@ -24,7 +24,7 @@ window.MODELES = [
     id: 'support-g16',
     nom: 'Support moteur Cytron G16 680 tr/min',
     categorie: 'Supports moteur',
-    etat: 'a-tester',
+    etat: 'valide',
     usage: 'Tient le moteur du suiveur de ligne sous ou sur le châssis. La face avant se place au ras du bord, côté roue.',
     stl: '../stl/support-cytron-g16-680rpm.stl',
     apercu: 'apercus/support-g16.png',
@@ -36,7 +36,6 @@ window.MODELES = [
       ['Matière', '≈ 5 g en PETG plein'],
       ['Impression', 'à plat sur les pattes, sans supports']
     ],
-    note: 'Avant d\'imprimer, mesurer le moteur : réducteur Ø 15,5 mm, corps 12 mm entre méplats.',
     docs: [['Gabarit de perçage (PDF)', 'gabarits-percage-supports.pdf']]
   },
   {
@@ -62,7 +61,7 @@ window.MODELES = [
     id: 'support-wt751',
     nom: 'Support moteur WT751 (Ø 25 mm)',
     categorie: 'Supports moteur',
-    etat: 'a-tester',
+    etat: 'valide',
     usage: 'Berceau ouvert : le moteur se pose par le dessus, puis deux vis le tiennent par sa face avant. La face avant se place au ras du bord, côté roue.',
     stl: '../stl/support-wt751.stl',
     apercu: 'apercus/support-wt751.png',
@@ -76,6 +75,24 @@ window.MODELES = [
       ['Impression', 'base à plat, sans supports']
     ],
     note: 'Axe de 4 mm : les roues pour axe de 3 mm ne se montent pas. Ne pas mettre de vis avant plus longues que 6 mm, elles toucheraient les engrenages.'
+  },
+  {
+    id: 'support-wt751-arriere',
+    nom: 'Support arrière pour moteur WT751 (roue autour du moteur)',
+    categorie: 'Supports moteur',
+    etat: 'a-tester',
+    usage: 'Collier en deux moitiés serré sur l\'arrière du moteur. Il laisse le réducteur libre pour une roue imprimée qui l\'entoure. La face avant se place au ras du bord, la roue tourne à l\'extérieur du châssis.',
+    stl: '../stl/support-wt751-arriere.stl',
+    apercu: 'apercus/support-wt751-arriere.png',
+    fiche: [
+      ['Dimensions', '46 × 20 × 30,8 mm, les deux moitiés montées'],
+      ['Moteur', 'WT751, serré sur 16 mm de son corps noir (Ø 24,4 mm)'],
+      ['Visserie', '4 vis M3 × 25 et 4 écrous M3 : elles traversent le collier et le châssis de 3 mm'],
+      ['Perçages', '4 trous Ø 3,2 · entraxes 38 × 10 mm'],
+      ['Matière', '≈ 15 g en PETG plein'],
+      ['Impression', 'debout comme dans le fichier, sans supports']
+    ],
+    note: 'À vérifier avant d\'imprimer : la roue doit laisser au moins 26 mm de moteur libres derrière elle. Ne pas couvrir les ouïes ni les fils à l\'arrière du moteur.'
   },
   {
     id: 'support-servo',
@@ -223,10 +240,10 @@ window.MODELES = [
     stl: '../stl/cale-w420-7mm.stl',
     apercu: 'apercus/cale-dragster.png',
     fiche: [
-      ['Dimensions', '50 × 24 × 7 mm'],
+      ['Dimensions', '50,7 × 23,6 × 7 mm, même forme que le socle'],
       ['Roue folle', 'Cytron W420, hauteur 20 mm'],
       ['Montage prévu', 'moteurs FIT0564 sous la plaque, roues Ø 42'],
-      ['Perçages', '2 trous Ø 3,2 · entraxe 40 mm'],
+      ['Perçages', '2 trous Ø 3,5 · entraxe 40,3 mm (accepte 40 à 40,6 mm)'],
       ['Visserie', '2 vis M3 : longueur à choisir selon le socle de la roue folle (M3 × 16 pour commencer)'],
       ['Impression', 'à plat, sans supports']
     ],
@@ -241,10 +258,10 @@ window.MODELES = [
     stl: '../stl/cale-w420-8-75mm.stl',
     apercu: 'apercus/cale-suiveur.png',
     fiche: [
-      ['Dimensions', '50 × 24 × 8,75 mm'],
+      ['Dimensions', '50,7 × 23,6 × 8,75 mm, même forme que le socle'],
       ['Roue folle', 'Cytron W420, hauteur 20 mm'],
       ['Montage prévu', 'moteurs G16 sous la plaque, roues Ø 42'],
-      ['Perçages', '2 trous Ø 3,2 · entraxe 40 mm'],
+      ['Perçages', '2 trous Ø 3,5 · entraxe 40,3 mm (accepte 40 à 40,6 mm)'],
       ['Visserie', '2 vis M3 : longueur à choisir selon le socle de la roue folle (M3 × 16 pour commencer)'],
       ['Impression', 'à plat, sans supports']
     ],

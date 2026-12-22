@@ -104,6 +104,11 @@ function wtSVG() {
   [6, 22].forEach(y => [-1, 1].forEach(k => { g += '<circle cx="' + (C + k * 19) + '" cy="' + y + '" r="1.6" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>'; }));
   return g + '<text x="' + C + '" y="44" font-size="5" font-weight="bold" fill="#4c4143" text-anchor="middle">WT751</text>';
 }
+function wtarSVG() { // moteur serré par l'arrière : collier de 46 × 20 mm au ras du bord, réducteur et axe devant
+  const C = 23, r = (w, y, h, f, st) => '<rect x="' + (C - w / 2) + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="0.8" fill="' + f + '" stroke="' + st + '" stroke-width="0.35"/>';
+  return r(4, -26.5, 5, '#c9ced3', '#7d848b') + r(25, -21.7, 23.2, '#a9b0b6', '#6f777e') + r(24.4, 1.5, 30.8, '#2b2d31', '#111') + r(22, 30, 5.9, '#283593', '#141b4d') + r(46, 0, 20, '#2f7fc1', '#1b5688') + r(31.6, 0, 20, '#5a9fd6', '#1b5688') +
+    [4, 42].flatMap(x => [5, 15].map(y => '<circle cx="' + x + '" cy="' + y + '" r="1.6" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>')).join('') + '<text x="23" y="11.6" font-size="4.6" font-weight="bold" fill="#fff" text-anchor="middle">WT751</text>';
+}
 const supHoles = ys => ys.flatMap(y => [[4.75, y, 3.2], [31.75, y, 3.2]]);
 function smallWheelSVG(D, w, tyre, hub) { // w : largeur totale ; tyre : largeur du pneu ; hub : couleur de la jante
   tyre = tyre || w; const y0 = (w - tyre) / 2, st = D > 50 ? 4.5 : 3;
@@ -111,15 +116,34 @@ function smallWheelSVG(D, w, tyre, hub) { // w : largeur totale ; tyre : largeur
   for (let x = st; x < D - 1.5; x += st) g += '<path d="M' + x + ' ' + (y0 + 0.8) + 'V' + (y0 + tyre - 0.8) + '" stroke="#44494f" stroke-width="' + (D > 50 ? 1.2 : 0.7) + '"/>';
   return g + '<rect x="' + (D / 2 - 3) + '" y="' + (y0 + 1) + '" width="6" height="' + (tyre - 2) + '" rx="0.8" fill="' + (hub || '#f1f1f1') + '" stroke="#9e9e9e" stroke-width="0.3"/>';
 }
-// roue folle à bille : socle à deux vis (entraxe e), bille de diamètre b
-function ballCasterSVG(w, h, e, d, b, ball) {
-  const x = w / 2, y = h / 2;
-  return '<rect x="0" y="0" width="' + w + '" height="' + h + '" rx="' + Math.min(h / 2, 6) + '" fill="#e9ecef" stroke="#6f777e" stroke-width="0.35"/><circle cx="' + x + '" cy="' + y + '" r="' + (b / 2) + '" fill="' + ball + '" stroke="#6f777e" stroke-width="0.35"/><circle cx="' + (x - b / 7) + '" cy="' + (y - b / 7) + '" r="' + (b / 9) + '" fill="#fff" opacity="0.8"/>' +
-    [x - e / 2, x + e / 2].map(v => '<circle cx="' + v + '" cy="' + y + '" r="' + d / 2 + '" fill="#fff" stroke="#6f777e" stroke-width="0.3"/>').join('');
+// roues folles à bille, dessinées d'après les plans : socle à deux vis (entraxe e), bille de diamètre b
+const trouSVG = (x, y, d) => '<circle cx="' + x + '" cy="' + y + '" r="' + d / 2 + '" fill="#fff" stroke="#6f777e" stroke-width="0.3"/>';
+const billeSVG = (x, y, b, f) => '<circle cx="' + x + '" cy="' + y + '" r="' + b / 2 + '" fill="' + f + '" stroke="#5f676d" stroke-width="0.35"/><circle cx="' + (x - b / 7) + '" cy="' + (y - b / 7) + '" r="' + b / 9 + '" fill="#fff" opacity="0.85"/>';
+function pololuSVG(w, h, e, b) { // corps rond, deux oreilles de rayon 2,8 mm
+  const x = w / 2, y = h / 2, o = k => '<rect x="' + k + '" y="' + (y - 2.8 + k) + '" width="' + (w - 2 * k) + '" height="' + (5.6 - 2 * k) + '" rx="' + (2.8 - k) + '"/>';
+  return '<g fill="#3a3d42" stroke="#111" stroke-width="0.35">' + o(0) + '<circle cx="' + x + '" cy="' + y + '" r="' + (h / 2 - 0.15) + '"/></g><g fill="#3a3d42">' + o(0.3) + '</g><circle cx="' + x + '" cy="' + y + '" r="' + (b / 2 + 0.5) + '" fill="#1d1f22"/>' + billeSVG(x, y, b, '#f1f1ee') +
+    [x - e / 2, x + e / 2].map(v => trouSVG(v, y, 2.3)).join('');
+}
+function n20SVG() { // socle blanc à quatre encoches ouvertes (les vis passent dans celles des bouts), quatre griffes en diagonale
+  const st = ' stroke="#8a9299" stroke-width="0.35"';
+  return '<path d="M1.5 0H9.65A2.2 1.6 0 0 0 14.05 0H22.2L23.7 1.5V5.85H19.35A2 2 0 0 0 19.35 9.85H23.7V14.2L22.2 15.7H14.05A2.2 1.6 0 0 0 9.65 15.7H1.5L0 14.2V9.85H4.35A2 2 0 0 0 4.35 5.85H0V1.5z" fill="#f4f5f6"' + st + '/>' +
+    [45, 135, 225, 315].map(a => '<rect x="5" y="-1.9" width="3.2" height="3.8" rx="0.7" fill="#dfe3e6"' + st + ' transform="translate(11.85 7.85) rotate(' + a + ')"/>').join('') + billeSVG(11.85, 7.85, 12, '#b0b7bd');
+}
+function w420SVG() { // socle en losange arrondi, quatre griffes en croix, écrous logés dans le socle
+  return '<path d="' + G.pathOf(contourSocle('follew420')) + '" fill="#4a4f55" stroke="#1d1f22" stroke-width="0.4"/>' +
+    [[13.6, 9.7, 5.7, 4.2], [31.4, 9.7, 5.7, 4.2], [23.25, 0.2, 4.2, 5.6], [23.25, 17.8, 4.2, 5.6]].map(q => '<rect x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" rx="0.5" fill="#33373c" stroke="#1d1f22" stroke-width="0.3"/>').join('') + billeSVG(25.35, 11.8, 15, '#b0b7bd') +
+    [5.2, 45.5].map(x => '<path d="' + G.pathOf([0, 1, 2, 3, 4, 5].map(k => [x + 3.2 * Math.cos(k * Math.PI / 3), 11.8 + 3.2 * Math.sin(k * Math.PI / 3)])) + '" fill="#33373c"/>' + trouSVG(x, 11.8, 3.1)).join('');
+}
+// contour d'une cale : même forme que le socle (disque R et deux bouts de rayon r, reliés par leurs tangentes ; rectangle pour la N20)
+function contourSocle(type) {
+  const L = LIB[type], x = L.w / 2, y = L.h / 2, q = L.socle; if (!q.R) return G.roundRectPoly(0, 0, L.w, L.h, 2, 6);
+  const bout = x - q.r, a = Math.acos((q.R - q.r) / bout), arc = (cx, R, d, f, n) => Array.from({ length: n + 1 }, (_, i) => { const t = d + (f - d) * i / n; return [x + cx + R * Math.cos(t), y + R * Math.sin(t)]; });
+  return [].concat(arc(bout, q.r, -a, a, 16), arc(0, q.R, a, Math.PI - a, 16), arc(-bout, q.r, Math.PI - a, Math.PI + a, 16), arc(0, q.R, Math.PI + a, 2 * Math.PI - a, 16));
 }
 // haut : hauteur entre la face d'appui et le sol (mm)
-function ballCaster(name, w, h, haut, e, d, b, ball, src) {
-  return { name, cat: 'Motorisation', w, h, face: 'dessous', haut, holes: [[w / 2 - e / 2, h / 2, d], [w / 2 + e / 2, h / 2, d]], src, draw: () => ballCasterSVG(w, h, e, d, b, ball) };
+// socle : R et r du contour, ep épaisseur ; corps : [longueur, largeur, hauteur] ; griffes : bille tenue par des griffes au lieu d'un corps plein
+function ballCaster(name, w, h, haut, e, d, bille, socle, src, draw) {
+  return { name, cat: 'Motorisation', w, h, face: 'dessous', haut, bille, socle, holes: [[w / 2 - e / 2, h / 2, d], [w / 2 + e / 2, h / 2, d]], src, draw };
 }
 const EXTRA = {
   uno: { name: 'Arduino Uno + Grove Base Shield', cat: 'Cartes', w: 68.6, h: 53.3, face: 'dessus', src: 'carte Arduino Uno R3 : 68,6 × 53,3 mm, 4 trous Ø 3,2 mm', holes: [[13.97, 50.8, 3.2], [15.24, 2.54, 3.2], [66.04, 45.72, 3.2], [66.04, 17.78, 3.2]], draw: unoSVG },
@@ -127,6 +151,8 @@ const EXTRA = {
     slots: [[32.45, 18.4, 12.5, 5.4]], src: 'axe double, plan coté ; posé sur le châssis, tenu par une patte en T imprimée : fente de 12,5 × 5,4 mm, 2 vis M3 × 25 à travers le moteur', draw: mir => ttSVG(mir) },
   supwt: { name: 'Support imprimé + WT751 (Ø 25 mm)', cat: 'Motorisation', w: 47.5, h: 61, face: 'dessus', arbre: 4, axe: 16, dessus: 28.5, saillie: [10, 0], bouts: [[23.75, -5]], stl: 'stl/support-wt751.stl',
     holes: [[4.75, 6, 3.2], [42.75, 6, 3.2], [4.75, 22, 3.2], [42.75, 22, 3.2]], src: 'Gotronic 25891, 133 tr/min, axe 4 mm ; support 47,5 × 28 × 20,5 mm, 4 vis M3 ; plan du constructeur', draw: () => wtSVG() },
+  supwtar: { name: 'Support arrière imprimé + WT751 (roue autour du moteur)', cat: 'Motorisation', w: 46, h: 36, face: 'dessous', arbre: 'wt', axe: 15, dessus: 30.8, saillie: [27, 0], bouts: [[23, -14.5]], stl: 'stl/support-wt751-arriere.stl', stlNom: 'les deux moitiés du collier',
+    holes: [[4, 5, 3.2], [42, 5, 3.2], [4, 15, 3.2], [42, 15, 3.2]], src: 'collier de 46 × 20 mm serré sur l\'arrière du moteur, 4 vis M3 × 25 à travers le châssis de 3 mm ; pour la roue imprimée qui entoure le réducteur ; à essayer', draw: () => wtarSVG() },
   supfit: { name: 'Support imprimé + FIT0564 ou 570 tr/min', cat: 'Motorisation', w: 36.5, h: 44, face: 'dessous', axe: 6, dessus: 14, arbre: 3, saillie: [8, 0], bouts: [[18.25, -5]], stl: 'stl/support-fit0564-cytron-570rpm.stl', holes: supHoles([8, 34]),
     src: 'support 36,5 × 42,2 × 14 mm, 4 vis M3 ; moteur FIT0564 (Gotronic 38116) ou Cytron 570 tr/min, plan DFRobot ; support à valider par un essai', draw: () => supportSVG(42.2, [8, 34], [13, 11], [15.5, 26.7], 'FIT0564') },
   supg16: { name: 'Support imprimé + Cytron G16 680 tr/min', cat: 'Motorisation', w: 36.5, h: 35, face: 'dessous', axe: 7.75, dessus: 17.5, arbre: 3, saillie: [8, 0], bouts: [[18.25, -5]], stl: 'stl/support-cytron-g16-680rpm.stl', holes: supHoles([5.5, 20.5]),
@@ -135,6 +161,7 @@ const EXTRA = {
   wheel28: { name: 'Roue Solarbotics RW2 Ø 28 mm (axe 3 mm)', cat: 'Motorisation', w: 28, h: 17, face: 'dessous', wheel: true, arbre: 3, src: 'Gotronic 25370 : pneu 28 × 12 mm, 17 mm avec le moyeu ; axe 3 mm serré par une vis', draw: () => smallWheelSVG(28, 17, 12) },
   wheel32: { name: 'Roue blanche 1088 Ø 32 mm (axe 3 mm)', cat: 'Motorisation', w: 32, h: 7, face: 'dessous', wheel: true, arbre: 3, src: 'Pololu 1088, Gotronic 32876 : 32 × 7 mm, axe 3 mm à méplat', draw: () => smallWheelSVG(32, 7) },
   wheel42: { name: 'Roue FIT0085 Ø 42 mm (axe 3 mm)', cat: 'Motorisation', w: 42, h: 19, face: 'dessous', wheel: true, arbre: 3, src: 'Gotronic 31780 : 42 × 19 mm, axe 3 mm à méplat', draw: () => smallWheelSVG(42, 19) },
+  wheelwt: { name: 'Roue imprimée Ø 42 mm autour du WT751', cat: 'Motorisation', w: 42, h: 25, face: 'dessous', wheel: true, arbre: 'wt', src: 'roue imprimée de la classe, moyeu vissé sur l\'axe de 4 mm ; environ 42 × 25 mm relevés sur photo : à mesurer', draw: () => '<rect x="0" y="0" width="42" height="25" rx="2" fill="#c2185b" stroke="#7d0f3a" stroke-width="0.4"/><rect x="4.5" y="0.6" width="33" height="1.6" fill="#1d1f22"/><rect x="4.5" y="22.8" width="33" height="1.6" fill="#1d1f22"/><path d="M3 6H39M3 12.5H39M3 19H39" stroke="#d8487f" stroke-width="0.5"/>' },
   wheel43: { name: 'Roue FIT0494 Ø 43 mm (axe 3 mm)', cat: 'Motorisation', w: 43, h: 9, face: 'dessous', wheel: true, arbre: 3, src: 'Gotronic 31781 : 43 × 9 mm, axe 3 mm à méplat', draw: () => smallWheelSVG(43, 9) },
   wheel64: { name: 'Roue bleue TAM6427B Ø 64 mm (moyeu 3 ou 4 mm à ajouter)', cat: 'Motorisation', w: 64, h: 27, face: 'dessous', wheel: true, arbre: [3, 4], src: 'Gotronic 31730 : 64 × 27 mm, livrée sans moyeu ; moyeu hexagonal alu à prévoir : Ø 3 mm (Pololu 2682) ou Ø 4 mm pour le WT751 (Pololu 2684)', draw: () => smallWheelSVG(64, 27, 27, '#2f6fd0') },
   wheel60: { name: 'Roue pour servomoteur FS90R Ø 60 mm', cat: 'Motorisation', w: 60, h: 8, face: 'dessous', wheel: true, arbre: 4.86, src: 'Gotronic 35105 : 60 × 8 mm, se visse sur l\'axe cannelé du servomoteur', draw: () => smallWheelSVG(60, 8) },
@@ -142,12 +169,12 @@ const EXTRA = {
   wheel69: { name: 'Roue SRVT01N Ø 69 mm (servomoteur standard)', cat: 'Motorisation', w: 69, h: 7.6, face: 'dessous', wheel: true, arbre: 5.8, src: 'Gotronic 28029 : 69 × 7,62 mm, 11 g, se monte sur l\'axe des servomoteurs standards', draw: () => smallWheelSVG(69, 7.6, 7.6, '#3a3f44') },
   wheel80: { name: 'Roue silicone WH80 Ø 80 mm (moteur TT)', cat: 'Motorisation', w: 80, h: 20, face: 'dessous', wheel: true, arbre: 5, src: 'Gotronic 35680 : largeur 17 mm, 20 mm avec le support ; axe 5 mm à double méplat', draw: () => smallWheelSVG(80, 20, 17) },
   wheel: { name: 'Roue jaune DGR002 Ø 65 mm (moteur TT)', cat: 'Motorisation', w: 65, h: 26, face: 'dessous', wheel: true, arbre: 5, src: 'Gotronic 31074 : 65 × 26 mm, axe 5 mm à double méplat', draw: wheelSVG },
-  caster: { name: 'Roue folle à bille Ø 25 mm (autre modèle)', cat: 'Motorisation', w: 25, h: 25, face: 'dessous', src: 'bille métal Ø 25 mm (RobotShop CW-25) : à mesurer', draw: casterSVG },
+  caster: { name: 'Roue folle à bille Ø 25 mm (ancien modèle)', cat: 'Motorisation', cache: true, w: 25, h: 25, face: 'dessous', src: 'bille métal Ø 25 mm (RobotShop CW-25) : à mesurer', draw: casterSVG },
   // roues folles de la classe
-  folle950: ballCaster('Roue folle Pololu 950, bille 9,5 mm', 19.1, 12.1, 10.1, 13.5, 2.4, 9.5, '#f7f7f7', 'Gotronic 34121 : hauteur 10,1 mm, 2 vis M2 à 13,5 mm ; cales de 1,6 et 3,2 mm fournies'),
-  folle952: ballCaster('Roue folle Pololu 952, bille 12,7 mm', 20.3, 15.2, 13.5, 14.7, 2.4, 12.7, '#f7f7f7', 'Gotronic 34129 : hauteur 13,5 mm, 2 vis M2 à 14,7 mm ; cales de 1,6 et 3,2 mm fournies'),
-  follen20: ballCaster('Roue folle mBot N20, bille acier', 23.7, 15.7, 16, 15, 4.2, 10, '#b0b7bd', 'Cytron WL-BTU-N20 : hauteur 16 mm, 2 vis M4 à 15 mm (± 1 mm : à mesurer avant de percer)'),
-  follew420: ballCaster('Roue folle W420, bille acier', 50, 24, 20, 40, 3.2, 15, '#b0b7bd', 'Cytron WL-BTU-W420 : hauteur 20 mm, 2 vis M3 à 40 mm ; socle ≈ 50 × 24 mm, à mesurer'),
+  folle950: ballCaster('Roue folle Pololu 950, bille 9,5 mm (3/8")', 19.1, 12.1, 10.1, 13.5, 2.4, 9.5, { R: 6.05, r: 2.8, ep: 1.5, corps: [12.1, 12.1, 6.7], col: '#3a3d42' }, 'plan Pololu : 19,1 × 12,1 mm, hauteur 10,1 mm, 2 vis M2 à 13,5 mm ; cales de 1,6 et 3,2 mm fournies', () => pololuSVG(19.1, 12.1, 13.5, 9.5)),
+  folle952: ballCaster('Roue folle Pololu 952, bille 12,7 mm (1/2")', 20.3, 15.2, 13.5, 14.7, 2.4, 12.7, { R: 7.6, r: 2.8, ep: 2.1, corps: [15.2, 15.2, 8.5], col: '#3a3d42' }, 'plan Pololu : 20,3 × 15,2 mm, hauteur 13,5 mm, 2 vis M2 à 14,7 mm ; cales de 1,6 et 3,2 mm fournies', () => pololuSVG(20.3, 15.2, 14.7, 12.7)),
+  follen20: ballCaster('Roue folle Cytron WL-BTU-N20, bille acier', 23.7, 15.7, 16, 15, 3.2, 12, { ep: 3.5, corps: [14, 14, 13], griffes: true, col: '#e6e9ec' }, 'fiche Cytron : 23,7 × 15,7 mm, hauteur 16 mm ; encoches ouvertes de 4 mm à 15 mm l\'une de l\'autre (± 1 mm) : 2 vis M3 avec rondelles', n20SVG),
+  follew420: ballCaster('Roue folle Cytron W420, bille acier', 50.7, 23.6, 20, 40.3, 3.5, 15, { R: 11.8, r: 5.05, ep: 2.9, corps: [23.6, 23.6, 17.4], griffes: true, col: '#4a4f55' }, 'plan LMA Robotics et fiche Cytron : 50,7 × 23,6 mm, hauteur 20 mm, 2 vis M3 ; entraxe 40 mm (fiche) ou 40,6 mm (plan) : trous Ø 3,5 à 40,3 mm pour accepter les deux', w420SVG),
   aa22: { name: 'Coupleur 4 piles AA (2 × 2)', cat: 'Alimentation', cache: true, w: 57, h: 32, face: 'dessus', src: 'Pololu 1154 : 57 × 32 × 30 mm ; retiré de la bibliothèque, gardé pour les anciens projets', draw: aa22SVG },
   lipo45: { name: 'Batterie LiPo 2S 1000 mAh 45C', cat: 'Alimentation', w: 68, h: 33, face: 'dessus', saillie: [0, 0, 14], src: 'Technologie Services 750788 : 7,4 V, 68 × 33 × 13 mm, 55 g, prise JST BEC ; prévoir environ 15 mm pour les fils', draw: lipoVerteSVG },
   lipo25: { name: 'Batterie LiPo 2S 1000 mAh 25C', cat: 'Alimentation', w: 67.5, h: 34.6, face: 'dessus', saillie: [0, 0, 14], src: 'Breizh Modélisme VPLP009F : 7,4 V, 67,5 × 34,6 × 12,7 mm, 53 g, prise JST-RCY (BEC) ; prévoir environ 15 mm pour les fils', draw: lipoBleueSVG },
@@ -157,7 +184,7 @@ const LIB = {};
 Object.keys(EXTRA).forEach(k => { LIB[k] = EXTRA[k]; });
 Object.keys(TYPES).forEach(k => {
   const t = TYPES[k]; if (t.noLib) return;
-  LIB['g_' + k] = { name: t.name, cat: t.servo ? 'Motorisation' : 'Modules Grove', w: t.w, h: t.h, face: 'dessus', src: 'réf. ' + t.ref, draw: DRAW[k] };
+  LIB['g_' + k] = { name: t.name, cat: t.servo ? 'Motorisation' : 'Modules Grove', w: t.w, h: t.h, face: 'dessus', saillie: [1.6, 1.6, 1.6], src: 'réf. ' + t.ref, draw: DRAW[k] };
 });
 // servomoteurs couchés sur le flanc : axe de sortie horizontal, vers la roue (vue de dessus, axe vers le haut du dessin)
 // cotes du plan Feetech FS90R : pattes 32,3 mm, corps 22,5 × 23,4 mm, axe à 11 mm du bout des pattes, dépassant de 3 mm ; épaisseur 12,1 mm, axe à mi-épaisseur
@@ -247,7 +274,7 @@ const BANQUES = { libG: ['Cartes', 'Alimentation', 'Modules Grove'], libD: ['Mot
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
 const FN = [['Lumière', ['g_light']], ['Température et humidité', ['g_temp', 'g_dht']], ['Eau, sol et son', ['g_moist', 'g_water', 'g_sound']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']], ['Suivi de ligne', ['g_line', 'ligne3', 'ligne5', 'supligne5']],
   ['Appui et contact', ['g_button', 'g_switch', 'g_microsw', 'g_touch']], ['Réglage et direction', ['g_pot', 'g_joy']], ['Signal lumineux', ['g_led', 'g_ledbar']], ['Affichage', ['g_disp4', 'g_lcd']], ['Signal sonore', ['g_buzzer']], ['Commutation', ['g_relay']], ['Commande de moteurs', ['g_mdrv']],
-  ['Moteurs', ['tt', 'g_servo', 'g_cservo', 'servostd', 'cservostd']], ['Moteurs avec support imprimé', ['supfit', 'supg16', 'supwt', 'supservo', 'supcservo', 'supcservostd']], ['Roues', ['wheel28', 'wheel32', 'wheel42', 'wheel43', 'wheel60', 'wheel64', 'wheel', 'wheel69', 'wheel70', 'wheel80']], ['Direction', ['train9', 'trainmg']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
+  ['Moteurs', ['tt', 'g_servo', 'g_cservo', 'servostd', 'cservostd']], ['Moteurs avec support imprimé', ['supfit', 'supg16', 'supwt', 'supwtar', 'supservo', 'supcservo', 'supcservostd']], ['Roues', ['wheel28', 'wheel32', 'wheel42', 'wheelwt', 'wheel43', 'wheel60', 'wheel64', 'wheel', 'wheel69', 'wheel70', 'wheel80']], ['Direction', ['train9', 'trainmg']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
 const fnOf = k => FN.findIndex(([, l]) => l.includes(k));
 
 // ---------- état ----------
@@ -271,10 +298,10 @@ const TEMPLATES = {
   // (le dessus des supports reste libre pour les têtes de vis ; passage des fils entre les deux moteurs)
   suiveur: () => ({ name: 'suiveur-de-ligne', chassis: { shape: 'rrect', L: 160, W: 100, r: 6, t: 3 }, fix: true, slots: [],
     holes: [{ id: nid('h'), x: 26.5, y: 50, d: 10 }],
-    comps: [comp('supg16', 8, 0), comp('supg16', 8, 65, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 118, 25, 90), cale: 8.75 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90), comp('ligne3', 146, 15.5, 90)] }),
+    comps: [comp('supg16', 8, 0), comp('supg16', 8, 65, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 118.2, 24.65, 90), cale: 8.75 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90), comp('ligne3', 146, 15.5, 90)] }),
   dragster: () => ({ name: 'dragster', chassis: { shape: 'rrect', L: 180, W: 100, r: 6, t: 3 }, fix: true, slots: [],
     holes: [{ id: nid('h'), x: 26.5, y: 50, d: 10 }],
-    comps: [comp('supfit', 8, 0), comp('supfit', 8, 56, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 153, 25, 90), cale: 7 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90)] }),
+    comps: [comp('supfit', 8, 0), comp('supfit', 8, 56, 180), comp('wheel42', 5.25, -21), comp('wheel42', 5.25, 102), { ...comp('follew420', 153.2, 24.65, 90), cale: 7 }, comp('uno', 87, 23.3), comp('lipo45', 47, 16, 90)] }),
   // direction : train avant directeur à l'avant (à droite du plan), propulsion par deux servomoteurs FS5106R ; longueur 198 mm, largeur 176 mm ; direction : DF9GMS
   voiture: () => ({ name: 'voiture-a-direction', chassis: { shape: 'rrect', L: 125, W: 96, r: 4, t: 3 }, fix: true, slots: [],
     holes: [{ id: nid('h'), x: 70, y: 48, d: 10 }],
@@ -317,7 +344,7 @@ const plate = () => ({ chassis: S.chassis, holes: S.holes, slots: S.slots.concat
 const chH = () => (S.chassis.shape === 'circle' ? S.chassis.L : S.chassis.W);
 
 const monte = (roue, moteur) => [].concat(roue.arbre).includes(moteur.arbre);
-const axeNom = a => (Array.isArray(a) ? 'de ' + a.join(' ou ') + ' mm' : a === 4.86 ? 'cannelé de petit servomoteur (9 g)' : a === 5.8 ? 'cannelé de servomoteur standard (25 dents)' : 'de ' + a + ' mm');
+const axeNom = a => (Array.isArray(a) ? 'de ' + a.join(' ou ') + ' mm' : a === 'wt' ? 'du WT751 tenu par l\'arrière (roue qui entoure le moteur)' : a === 4.86 ? 'cannelé de petit servomoteur (9 g)' : a === 5.8 ? 'cannelé de servomoteur standard (25 dents)' : 'de ' + a + ' mm');
 // ---------- hauteur de la roue folle ----------
 // hauteur du dessous de la plaque au niveau des roues motrices (supports moteur dont la hauteur d'axe est connue)
 const fmt2 = v => String(Math.round(v * 100) / 100).replace('.', ',');
@@ -378,7 +405,7 @@ function entretoiseSTL(h) {
 function zone(c, x, y, w, h) { const a = toWorld(c, x, y), b = toWorld(c, x + w, y + h); return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) }; }
 // ---------- équilibre ----------
 // masses approximatives en grammes (modules Grove : 8 g)
-const MASSE = { uno: 50, aa22: 107, aa4: 107, lipo45: 55, lipo25: 53, tt: 32, supwt: 100, supfit: 28, supg16: 28, g_servo: 9, g_cservo: 9, supservo: 13, supcservo: 13, supcservostd: 46, ligne3: 22, ligne5: 15, supligne5: 26, caster: 25, folle950: 4, folle952: 6, follen20: 12, follew420: 25, servostd: 55, cservostd: 40, train9: 95, trainmg: 140 };
+const MASSE = { uno: 50, aa22: 107, aa4: 107, lipo45: 55, lipo25: 53, tt: 32, supwt: 100, supwtar: 104, supfit: 28, supg16: 28, g_servo: 9, g_cservo: 9, supservo: 13, supcservo: 13, supcservostd: 46, ligne3: 22, ligne5: 15, supligne5: 26, caster: 25, folle950: 4, folle952: 6, follen20: 10, follew420: 20, servostd: 55, cservostd: 40, train9: 95, trainmg: 140 };
 const haute = c => { const L = LIB[c.type]; if (L.entre) return entretoise(c).h + ENTRE.sous; return L.dessus || L.haut && L.haut + (c.cale || 0) || (L.flanc ? 12.1 : HAUT[c.type] || 10); };
 function centreGravite() {
   const t = S.chassis.t, m = G.plateArea(plate()) * t / 1000 * 1.24; const o = G.centroide(G.outlinePoly(S.chassis)); let M = m, X = m * o[0], Y = m * o[1], Z = m * t / 2;
@@ -443,7 +470,10 @@ function casterTools(e) {
     (t && Math.abs(t.cale - c) > 0.01 && Math.abs(t.manque) > 0.5 && t.H >= L.haut ? '<button type="button" data-cale="' + t.cale + '">Mettre une cale de ' + fmt2(t.cale) + ' mm</button>' : '') +
     (c >= 0.6 ? '<button type="button" data-calestl="1">Télécharger la cale (STL)</button>' : '') + '</div>';
 }
-function caleState(type, t) { const L = LIB[type]; if (L.avant) return { chassis: { shape: 'rrect', L: 44, W: 24, r: 2, t }, holes: [[6, 6], [38, 6], [6, 18], [38, 18]].map(([x, y], i) => ({ id: i, x, y, d: 3.2 })), slots: [] }; return { chassis: { shape: 'rrect', L: L.w, W: L.h, r: Math.min(L.h / 2 - 0.1, 6), t }, holes: L.holes.map((h, i) => ({ id: i, x: h[0], y: h[1], d: h[2] })), slots: [] }; }
+function caleState(type, t) {
+  const L = LIB[type]; if (L.avant) return { chassis: { shape: 'rrect', L: 44, W: 24, r: 2, t }, holes: [[6, 6], [38, 6], [6, 18], [38, 18]].map(([x, y], i) => ({ id: i, x, y, d: 3.2 })), slots: [] };
+  return { chassis: { shape: 'libre', L: L.w, W: L.h, pts: contourSocle(type).map(q => ({ x: q[0], y: q[1], r: 0, f: 0 })), t }, holes: L.holes.map((h, i) => ({ id: i, x: h[0], y: h[1], d: h[2] })), slots: [] };
+}
 function caleSTL(type, t) { return G.stlBinary(G.plateTriangles(caleState(type, t)), 'cale'); }
 
 // ---------- vérifications ----------
@@ -488,6 +518,7 @@ function problems() {
       if (g) list.push({ id: g.c.id, msg: 'Les fiches des fils de la barrette HW-871 touchent « ' + LIB[g.c.type].name + ' » : laisse 15 mm libres derrière la carte.' });
       return;
     }
+    if (r.c.type === 'caster') list.push({ id: r.c.id, msg: '« ' + L.name + ' » : sa hauteur est inconnue, elle n\'est donc ni dessinée de côté ni comptée comme appui. Remplace-la par une des quatre roues folles de la liste.' });
     const cs = casterState(r.c);
     if (cs && cs.manque > 0.5) list.push({ id: r.c.id, msg: 'Le robot penche de ' + fmt(cs.angle) + '° : ajoute une cale de ' + fmt2(cs.cale) + ' mm à « ' + L.name + ' ».' });
     if (cs && cs.manque < -0.5) list.push({ id: r.c.id, msg: '« ' + L.name + ' » est trop haute de ' + fmt2(-cs.manque) + ' mm : ' + (cs.H < L.haut ? 'prends un modèle plus bas, des roues plus grandes ou place les moteurs dessous.' : 'réduis la cale à ' + fmt2(cs.cale) + ' mm.') });
@@ -586,8 +617,10 @@ function elevation() {
       prof = profDe(k); note(k[ax], ax === 'x' ? k.w : k.h, serv[4] - ca, 0, 'le servomoteur de direction'); top = Math.max(top, monde(ce, z)[1] + 34); g += el(c, s2); return;
     }
     if (L.haut) {
-      if (!dn) return; const ca = c.cale || 0, r = Math.min(L.haut * 0.42, 8), cx = u + w / 2;
-      g += el(c, (ca ? rect(u, w, -ca, ca, '#2f7fc1', st || '#1b5688') : '') + cercle(cx, -ca - L.haut + r, r, 'fill="#dfe3e6" stroke="' + (st || '#5f676d') + '" stroke-width="0.4"') + rect(u, w, -ca - Math.max(2, L.haut - 1.5 * r), Math.max(2, L.haut - 1.5 * r), '#c9ced3', st || '#5f676d'));
+      if (!dn) return; const ca = c.cale || 0, q = L.socle, cx = u + w / 2, R = L.bille / 2, lc = q.corps[(c.rot % 180 === 0) === (ax === 'x') ? 0 : 1], bo = st || '#1d1f22';
+      const socle_ = (ca ? rect(u, w, -ca, ca, '#2f7fc1', st || '#1b5688') : '') + rect(u, w, -ca - q.ep, q.ep, q.col, bo); prof = profDe(zone(c, (L.w - q.corps[0]) / 2, (L.h - q.corps[1]) / 2, q.corps[0], q.corps[1]));
+      const bille = cercle(cx, -ca - L.haut + R, R, 'fill="' + (q.griffes ? '#c3cad0' : '#f1f1ee') + '" stroke="' + (st || '#5f676d') + '" stroke-width="0.4"'), gr = x => rect(x, 4, -ca - q.corps[2], q.corps[2] - q.ep, q.col, bo);
+      g += el(c, socle_ + bille + (q.griffes ? gr(cx - lc / 2) + gr(cx + lc / 2 - 4) + gr(cx - 2) : rect(cx - lc / 2, lc, -ca - q.corps[2], q.corps[2] - q.ep, q.col, bo)));
       return;
     }
     if (c.type === 'caster') { absents.push(L.name); return; }
@@ -734,24 +767,24 @@ function render(keepView) {
   poserCadre();
   const c = S.chassis, H = chH(), ch = choix();
   let s = '<defs><pattern id="g10" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#e6ddd3" stroke-width="0.25"/></pattern>' +
-    '<pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3" stroke="#ffffff" stroke-width="1.2" opacity="0.55"/></pattern>' +
+    '<pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3" stroke="#ffffff" stroke-width="0.8" opacity="0.4"/></pattern>' +
     '<pattern id="pts" x="' + -(pas || 10) / 2 + '" y="' + -(pas || 10) / 2 + '" width="' + (pas || 10) + '" height="' + (pas || 10) + '" patternUnits="userSpaceOnUse"><circle cx="' + (pas || 10) / 2 + '" cy="' + (pas || 10) / 2 + '" r="' + (pas === 2 ? 0.2 : 0.38) + '" fill="#8d6e57" fill-opacity="0.6"/></pattern></defs>';
   s += '<rect x="' + (Math.floor(vb.x0 / 10) * 10) + '" y="' + (Math.floor(vb.y0 / 10) * 10) + '" width="' + (vb.x1 - vb.x0 + 20) + '" height="' + (vb.y1 - vb.y0 + 20) + '" fill="url(#g10)"/>';
   // composants dessous (sous la plaque, en transparence)
   const drawComp = cc => { const L = LIB[cc.type], d = dims(cc), dn = cc.face === 'dessous';
-    return '<g class="comp" data-kind="comp" data-id="' + cc.id + '"' + (dn ? ' opacity="0.6"' : '') + '><g transform="' + compTransform(cc) + '">' + L.draw(cc.mir) + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#hatch)"/>' : '') + '</g>' +
+    return '<g class="comp" data-kind="comp" data-id="' + cc.id + '"' + (dn ? ' opacity="0.95"' : '') + '><g transform="' + compTransform(cc) + '">' + L.draw(cc.mir) + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#hatch)"/>' : '') + '</g>' +
       '<rect x="' + cc.x + '" y="' + cc.y + '" width="' + d.w + '" height="' + d.h + '" fill="transparent" stroke="' + (ch.includes(cc.id) ? '#008e96' : 'none') + '" stroke-width="0.8" stroke-dasharray="' + (dn ? '2 1.2' : 'none') + '"/></g>'; };
   vus.filter(cc => cc.face === 'dessous').forEach(cc => { s += drawComp(cc); });
   // plaque
   // plaque percée (règle pair-impair) : ce qui est dessous se voit à travers les perçages et les découpes
   const openings = S.slots.map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, Math.min(1.5, t.w / 2, t.h / 2), 4))).concat(S.holes.concat(masque ? fixHoles() : []).map(h => G.pathOf(G.circlePoly(h.x, h.y, h.d / 2, 32))), (masque ? fixSlots() : []).map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, 0.3, 2)))).join('');
-  s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="#efe3cf" fill-opacity="' + (vus.some(cc => cc.face === 'dessous') ? 0.82 : 1) + '" stroke="#8d6e57" stroke-width="0.6"' + (sel === 'chassis' || ptSel() ? ' stroke-dasharray="3 1.5"' : '') + (trace ? ' opacity="0.35"' : '') + ' data-kind="chassis"/>';
+  s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="#efe3cf" fill-opacity="' + (vus.some(cc => cc.face === 'dessous') ? 0.45 : 1) + '" stroke="#8d6e57" stroke-width="0.6"' + (sel === 'chassis' || ptSel() ? ' stroke-dasharray="3 1.5"' : '') + (trace ? ' opacity="0.35"' : '') + ' data-kind="chassis"/>';
   s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="url(#pts)" pointer-events="none"/>'; // points de la grille
   S.slots.forEach(t => { s += '<rect class="slot" data-kind="slot" data-id="' + t.id + '" x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="transparent" stroke="' + (ch.includes(t.id) ? '#008e96' : '#8d6e57') + '" stroke-width="' + (ch.includes(t.id) ? 0.8 : 0.5) + '"/>'; });
   S.holes.forEach(h => { s += '<g class="hole" data-kind="hole" data-id="' + h.id + '"><circle cx="' + h.x + '" cy="' + h.y + '" r="' + Math.max(h.d / 2, 1.8) + '" fill="transparent"/><circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '" fill="none" stroke="' + (ch.includes(h.id) ? '#008e96' : '#8d6e57') + '" stroke-width="' + (ch.includes(h.id) ? 0.8 : 0.45) + '"/><path d="M' + (h.x - h.d / 2 - 1.2) + ' ' + h.y + 'h' + (h.d + 2.4) + 'M' + h.x + ' ' + (h.y - h.d / 2 - 1.2) + 'v' + (h.d + 2.4) + '" stroke="#b9a596" stroke-width="0.25"/></g>'; });
   // cales de roue folle : repère visible à travers la plaque
   vus.filter(cc => cc.cale > 0 && LIB[cc.type].haut && cc.face === 'dessous').forEach(cc => { const E = LIB[cc.type].emprise, d = E ? zone(cc, ...E) : { x: cc.x, y: cc.y, ...dims(cc) }, x = d.x + d.w / 2, y = d.y + d.h / 2, v = d.h > d.w;
-    s += '<g class="cale" pointer-events="none"><rect x="' + (d.x - 0.6) + '" y="' + (d.y - 0.6) + '" width="' + (d.w + 1.2) + '" height="' + (d.h + 1.2) + '" rx="3" fill="none" stroke="#2f7fc1" stroke-width="0.7"/><text x="' + x + '" y="' + y + '"' + (v ? ' transform="rotate(-90 ' + x + ' ' + y + ')"' : '') + ' dominant-baseline="central" text-anchor="middle" font-size="' + Math.min(4, Math.max(d.w, d.h) / 6) + '" font-weight="bold" fill="#1b5688" stroke="#f3ead9" stroke-width="0.9" paint-order="stroke">cale ' + fmt2(cc.cale) + '</text></g>'; });
+    s += '<g class="cale" pointer-events="none">' + (E ? '<rect x="' + (d.x - 0.6) + '" y="' + (d.y - 0.6) + '" width="' + (d.w + 1.2) + '" height="' + (d.h + 1.2) + '" rx="3" fill="none" stroke="#2f7fc1" stroke-width="0.7"/>' : '<path transform="' + placeTransform(cc) + '" d="' + G.pathOf(contourSocle(cc.type)) + '" fill="none" stroke="#2f7fc1" stroke-width="1.1"/>') + '<text x="' + x + '" y="' + y + '"' + (v ? ' transform="rotate(-90 ' + x + ' ' + y + ')"' : '') + ' dominant-baseline="central" text-anchor="middle" font-size="' + Math.min(4, Math.max(d.w, d.h) / 6) + '" font-weight="bold" fill="#1b5688" stroke="#f3ead9" stroke-width="0.9" paint-order="stroke">cale ' + fmt2(cc.cale) + '</text></g>'; });
   vus.filter(cc => cc.face !== 'dessous').forEach(cc => { s += drawComp(cc); });
   fixSlots().forEach(f => { s += '<rect x="' + f.x + '" y="' + f.y + '" width="' + f.w + '" height="' + f.h + '" rx="0.3" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   fixHoles().forEach(f => { s += '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
@@ -825,12 +858,12 @@ function vignette(L) {
 // cales de roue folle : elles se glissent entre la plaque et une roue folle (épaisseur t ; ajout = s'ajoute à la cale déjà posée ; sans t = épaisseur calculée)
 const CALES = {
   mesure: { nom: 'Cale sur mesure', note: 'épaisseur calculée, STL à télécharger', types: ['follew420', 'folle952', 'folle950', 'follen20'] },
-  w7: { nom: 'Cale imprimée 7 mm pour W420', note: '50 × 24 × 7 mm · gabarit dragster', types: ['follew420'], t: 7 },
-  w875: { nom: 'Cale imprimée 8,75 mm pour W420', note: '50 × 24 × 8,75 mm · gabarit suiveur', types: ['follew420'], t: 8.75 },
+  w7: { nom: 'Cale imprimée 7 mm pour W420', note: '50,7 × 23,6 × 7 mm · gabarit dragster', types: ['follew420'], t: 7 },
+  w875: { nom: 'Cale imprimée 8,75 mm pour W420', note: '50,7 × 23,6 × 8,75 mm · gabarit suiveur', types: ['follew420'], t: 8.75 },
   p16: { nom: 'Cale Pololu 1,6 mm', note: 'fournie avec les roues folles 950 et 952', types: ['folle952', 'folle950'], t: 1.6, ajout: true },
   p32: { nom: 'Cale Pololu 3,2 mm', note: 'fournie avec les roues folles 950 et 952', types: ['folle952', 'folle950'], t: 3.2, ajout: true }
 };
-const caleSVG = type => { const L = LIB[type]; return '<rect width="' + L.w + '" height="' + L.h + '" rx="' + Math.min(6, L.h / 2) + '" fill="#2f7fc1" stroke="#1b5688" stroke-width="0.5"/>' + L.holes.map(h => '<circle cx="' + h[0] + '" cy="' + h[1] + '" r="' + h[2] / 2 + '" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>').join(''); };
+const caleSVG = type => { const L = LIB[type]; return '<path d="' + G.pathOf(contourSocle(type)) + '" fill="#2f7fc1" stroke="#1b5688" stroke-width="0.5"/>' + L.holes.map(h => '<circle cx="' + h[0] + '" cy="' + h[1] + '" r="' + h[2] / 2 + '" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>').join(''); };
 function poserCale(k) { // sur la roue folle choisie, sinon sur la dernière qui convient, sinon avec une roue folle neuve
   const C = CALES[k], va = c => c && c.type && C.types.includes(c.type) && c.face === 'dessous', s0 = findSel(); let e = va(s0) ? s0 : S.comps.filter(va).pop();
   if (e) snapshot(); else { e = addComp(C.types[0]); e.face = 'dessous'; }
@@ -1139,11 +1172,11 @@ function printSheet() {
 // ---------- fiche de conception : une page A4 (titre, 3 vues, liste des pièces, mode d'emploi facultatif) ----------
 function vueDessusSVG() {
   const b = bbox(), m = 4, c = S.chassis;
-  const comp = cc => { const L = LIB[cc.type], dn = cc.face === 'dessous'; return '<g' + (dn ? ' opacity="0.55"' : '') + '><g transform="' + compTransform(cc) + '">' + L.draw(cc.mir) + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#fhatch)"/>' : '') + '</g></g>'; };
+  const comp = cc => { const L = LIB[cc.type], dn = cc.face === 'dessous'; return '<g' + (dn ? ' opacity="0.9"' : '') + '><g transform="' + compTransform(cc) + '">' + L.draw(cc.mir) + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#fhatch)"/>' : '') + '</g></g>'; };
   const ouv = S.slots.map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, Math.min(1.5, t.w / 2, t.h / 2), 4))).concat(S.holes.map(h => G.pathOf(G.circlePoly(h.x, h.y, h.d / 2, 32)))).join('');
   let s = '<defs><pattern id="fhatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3" stroke="#fff" stroke-width="1.2" opacity="0.55"/></pattern></defs>';
   s += S.comps.filter(cc => cc.face === 'dessous').map(comp).join('');
-  s += '<path fill-rule="evenodd" d="' + chassisPath() + ouv + '" fill="#efe3cf" fill-opacity="' + (S.comps.some(cc => cc.face === 'dessous') ? 0.8 : 1) + '" stroke="#6f5440" stroke-width="0.6"/>';
+  s += '<path fill-rule="evenodd" d="' + chassisPath() + ouv + '" fill="#efe3cf" fill-opacity="' + (S.comps.some(cc => cc.face === 'dessous') ? 0.45 : 1) + '" stroke="#6f5440" stroke-width="0.6"/>';
   s += S.comps.filter(cc => cc.face !== 'dessous').map(comp).join('');
   s += fixHoles().map(f => '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#c62828" stroke-width="0.4"/>').join('');
   const H = chH(), yb = b.y1 + 6, xl = b.x0 - 6;

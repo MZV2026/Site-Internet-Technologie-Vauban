@@ -12,8 +12,8 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 
 ## Tâches restantes VauMaker (mise à jour : 22 décembre 2026)
 
-1. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; mesurer sur les pièces l'entraxe de la mBot N20 (15 mm ± 1) et le socle de la W420 (≈ 50 × 24 mm) avant de percer.
-2. **Modèles 3D à imprimer** : imprimer et essayer les quatre supports moteur (dont celui des servomoteurs), la patte en T, les deux cales et l'entretoise du driver moteur (mesurer avant la hauteur d'une fiche Grove branchée), puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
+1. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; redessinées le 22 décembre d'après les plans ; vérifier au premier montage l'entraxe de la WL-BTU-N20 (15 mm ± 1) et de la W420 (40 ou 40,6 mm).
+2. **Modèles 3D à imprimer** : supports FIT0564, G16 et WT751 validés le 22 décembre ; imprimer et essayer le support arrière du WT751, le support des servomoteurs, la patte en T, les deux cales et l'entretoise du driver moteur (mesurer avant la hauteur d'une fiche Grove branchée), puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
 3. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support imprimé pour servomoteur standard (FS5106R, MG946R) — **fait le 17 décembre pour le FS5106R, pas encore imprimé** ; premier essai d'impression du train avant directeur ;
     - support réglable pour la barrette bleue 5 capteurs et la Maker Line (HW-871 : fait le 22 décembre, à imprimer ; Maker Line : attend l'entraxe et le diamètre des trous ; fait pour la barrette 3 capteurs) ;
@@ -29,6 +29,21 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 7. Le dépôt est partagé avec d'autres fils (site complet, VAUBLOCKS, Concours Robotique Francfort) : récupérer `main` avant toute modification.
 
 # Journal — du plus récent au plus ancien
+
+## 22 décembre 2026 — Roues folles redessinées, support arrière du WT751, dessous plus visible (Claude)
+
+- **Imprimés et validés par l'enseignant** : supports FIT0564 / Cytron 570, Cytron G16 et WT751 (état `valide` dans la galerie).
+- **Plan** : les composants placés sous la plaque se voient nettement mieux (plaque plus transparente, hachures plus fines), aussi sur la fiche de conception.
+- **Roue folle à bille Ø 25 mm** (RobotShop CW-25) : présente depuis le premier prototype, l'enseignant ne l'a pas. Retirée de la liste. Dans un ancien projet, un message demande de la remplacer (hauteur inconnue, donc absente de la vue de côté).
+- **Quatre roues folles redessinées** (plan et vue de côté) :
+  - Pololu 950 (3/8") : 19,1 × 12,1 mm, hauteur 10,1, socle 1,5, 2 vis M2 à 13,5 mm (plan Pololu) ;
+  - Pololu 952 (1/2") : 20,3 × 15,2 mm, hauteur 13,5, socle 2,1, 2 vis M2 à 14,7 mm (plan Pololu) ;
+  - « mBot N20 » renommée **Cytron WL-BTU-N20** : 23,7 × 15,7 mm, hauteur 16 ; encoches ouvertes de 4 mm à 15 mm (± 1) : 2 vis M3 avec rondelles au lieu de M4. Position des griffes et des encoches déduite de la photo ;
+  - **W420** : 50,7 × 23,6 mm, socle en losange. Hauteur 20 mm (fiche Cytron ; 20,4 sur le plan LMA Robotics). Entraxe 40 mm (fiche) ou 40,6 mm (plan) : trous Ø 3,5 à 40,3 mm, qui acceptent les deux.
+- **Cales** : même contour que le socle de la roue folle, nouveaux entraxes ; `cale-w420-7mm.stl` et `cale-w420-8-75mm.stl` refaites. Hauteurs inchangées.
+- **Support arrière du WT751** `stl/support-wt751-arriere.stl` (source `build7.py`) : collier en deux moitiés serré sur 16 mm du corps noir, 4 vis M3 × 25 à travers le châssis (38 × 10 mm), axe à 15 mm. Pour la roue imprimée de la classe, qui entoure le réducteur. Aucune collision dans le modèle. **À tester.**
+- **VauMaker** : composants « Support arrière imprimé + WT751 » et « Roue imprimée Ø 42 mm autour du WT751 ». Roue relevée sur photo (environ 42 × 25 mm) : **diamètre, largeur et longueur de moteur libre derrière la roue à mesurer** (26 mm nécessaires). À monter de préférence sous le châssis : posé dessus, il ne reste que 3 mm sous la plaque.
+- `designer.js?v=20261222e`.
 
 ## 22 décembre 2026 — VauMaker habillé comme VAUBLOCKS (Claude)
 

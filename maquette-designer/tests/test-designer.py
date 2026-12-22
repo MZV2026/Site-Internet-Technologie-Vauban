@@ -220,6 +220,10 @@ with sync_playwright() as p:
     res["HW-871 glissée au bord : aimantée, percée"] = pg.evaluate("()=>{const c=%s;return [c.x,c.y,MD_TEST.plate().fixHoles.length,MD_TEST.problems().map(p=>p.msg)]}" % l5)
     pg.evaluate("%s.x=170;MD_TEST.select(null)" % l5); res["HW-871 loin du bord : signalée"] = len([m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "deux fentes" in m])
     pg.evaluate("MD_TEST.setTemplate('suiveur')")
+    # WT751 tenu par l'arrière, roue autour du moteur ; ancienne roue folle de 25 mm : retirée de la liste et signalée
+    res["WT751 arrière"] = pg.evaluate("()=>{MD_TEST.setTemplate('vide');const m=Object.assign(MD_TEST.addComp('supwtar'),{x:20,y:0,rot:0}),w=MD_TEST.addComp('wheelwt'),t=MD_TEST.montage(w,m);Object.assign(w,{x:t.x,y:t.y,rot:t.rot});const v=Object.assign(MD_TEST.addComp('wheel64'),{x:20,y:-29});MD_TEST.select(null);return [w.y+25,MD_TEST.motorOf(w)===m,!!MD_TEST.motorOf(v),MD_TEST.plate().fixHoles.length]}")
+    res["WT751 arrière : STL"] = stl_ok(page_path.parent / "stl/support-wt751-arriere.stl", 5); res["cales W420 : STL"] = [stl_ok(page_path.parent / ("stl/cale-w420-%smm.stl" % k), 5) for k in ("7", "8-75")]
+    res["ancienne roue folle"] = pg.evaluate("()=>{MD_TEST.setTemplate('vide');MD_TEST.addComp('caster');return [!!document.querySelector('[data-lib=caster]'),MD_TEST.problems().filter(p=>p.msg.includes('hauteur est inconnue')).length]}"); pg.evaluate("MD_TEST.setTemplate('suiveur')")
     res["support ligne : STL"] = stl_ok(page_path.parent / "stl/support-ligne-3-capteurs.stl", 6)
     pg.evaluate("MD_TEST.setTemplate('suiveur')"); l3 = pg.evaluate("MD_TEST.state().comps.slice(-1)[0]"); res["barrette : réglage"] = pg.evaluate("MD_TEST.reglage(MD_TEST.state().comps.slice(-1)[0])")
     res["barrette : longueur du robot"] = pg.evaluate("()=>{const c=MD_TEST.state().comps;return Math.max(...c.map(k=>k.x+(k.rot%180?MD_TEST.LIB[k.type].h:MD_TEST.LIB[k.type].w)))}")

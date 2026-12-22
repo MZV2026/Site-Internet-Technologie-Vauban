@@ -18,7 +18,7 @@ Mise à jour : 22 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md`, 
 - Moteurs : jaune TT, FIT0564, Cytron G16 680 tr/min, Cytron 570 tr/min, WT751.
 - Servomoteurs : DF9GMS (180°, retenu pour la direction), FS90R et FS5106R (rotation continue), MG946R (vendu en 180° ; l'enseignant indique que le DF9GMS est son seul modèle non continu : à vérifier).
 - Roues (Gotronic) : RW2 Ø 28, 1088 Ø 32, FIT0085 Ø 42, FIT0494 Ø 43, FS90R Ø 60, TAM6427B Ø 64, DGR002 Ø 65, SRVT01N Ø 69, FS5103R Ø 70, WH80 Ø 80.
-- Roues folles : Pololu 950 et 952, mBot N20, W420.
+- Roues folles : Pololu 950 et 952, Cytron WL-BTU-N20, Cytron W420.
 - Batteries : LiPo 2S 750788 et VPLP009F ; coupleur 4 AA.
 - Suivi de ligne : barrette 3 capteurs, barrette bleue HW-871 à 5 capteurs, Maker Line, Grove.
 - Carte : Arduino Uno + Grove Base Shield ; commande de moteurs Grove I2C 108020103.
@@ -32,7 +32,7 @@ Mise à jour : 22 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md`, 
 2. Support réglable pour la barrette HW-871 : carte 96 × 20 mm, 2 fentes de 21 × 4 mm à 65 mm de centre à centre (mesurées le 22 décembre), leur axe à 4 mm du bord côté broches, capteurs au ras du bord opposé (photo). **Fait le 22 décembre** (`stl/support-ligne-5-capteurs.stl`), à imprimer.
 3. Support imprimé pour servomoteur standard FS5106R : **fait et mis en ligne le 17 décembre** (`build5.py`, `stl/support-servo-standard.stl`), d'après le plan coté Feetech (spécification A/0) ; à imprimer et à essayer (vérifier l'entraxe 49,5 × 10 des pattes).
 4. Premiers essais d'impression : aucun modèle n'a encore été imprimé. Passer ensuite `etat` à `valide` dans `maquette-designer/modeles/modeles.js`.
-5. Mesures à faire : moteur G16, socle de la W420, entraxe des trous de la mBot N20, du DF9GMS (28 mm prévus) et de la barrette 3 capteurs (60,7 mm prévus).
+5. Mesures à faire : roue imprimée autour du WT751 (diamètre, largeur, longueur de moteur libre derrière), entraxe des trous de la WL-BTU-N20, du DF9GMS (28 mm prévus) et de la barrette 3 capteurs (60,7 mm prévus).
 6. Essais sur carte : sens de rotation du train avant, milieu du joystick (450 prévu), ordre des broches et niveau « noir » de la barrette 3 capteurs.
 7. VAUBLOCKS (22 décembre) : 17 modules validés sur la Uno (dont DHT22, détecteur de bruit et écran LCD V4) ; restent à essayer : servomoteur avec vitesse sur un meilleur servomoteur, RFID, eau, sol, bargraphe, manette en mode Scène. Cotes Grove : `w × h` = corps en multiples de 20 mm, oreilles dessinées hors du corps ; mesures attendues : télémètre, capteur d'humidité du sol, RFID, barrette 3 capteurs, capuchon du joystick. Brochages corrigés : barrette 3 capteurs VCC, L, C, R, GND ; barrette 5 capteurs (vue de dessus) GND, 5V, OUT1 … OUT5 au milieu du bord arrière ; bargraphe : DEL n° 1 à droite (verte) ; interrupteur : HAUT = curseur à gauche.
 8. Serveur de compilation : installation au lycée pas avant mi-janvier ; d'ici là `vaublocks/serveur-compilation/tester-sur-mon-pc.bat` sur le PC de l'enseignant.
