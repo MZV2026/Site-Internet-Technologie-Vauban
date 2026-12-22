@@ -43,6 +43,10 @@ Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des mod�
 # Journal — du plus récent au plus ancien
 
 
+## 22 décembre 2026 (17 h) — VAUBLOCKS : contours Grove fidèles, cotes mesurées, console repliée (Claude, fil « Réalisation du site technologie »)
+
+- Oreilles et demi-cercles découpés alternés sur toutes les cartes Grove ; télémètre, humidité du sol, RFID, barrette 3 capteurs et joystick aux cotes de l'enseignant ; console série repliée par défaut ; bargraphe validé. Détail dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md).
+
 ## 22 décembre 2026 (16 h) — VAUBLOCKS : cotes Grove, écran LCD validé, colonne de droite allégée (Claude, fil « Réalisation du site technologie »)
 
 - Modules Grove redessinés en multiples de 20 mm avec leurs oreilles de fixation ; écran LCD à l'horizontale (80 × 40) et validé sur la carte ; code Arduino replié et une seule barre de défilement dans la colonne de droite. Détail dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Mis en ligne avec l'accord de l'enseignant.

@@ -33,6 +33,8 @@ with sync_playwright() as p:
     pg.route("**/*", route)
     pg.goto(pp.as_uri()); pg.evaluate("localStorage.setItem('vb-serveur','https://compilation.test')"); pg.reload(); res = {}
     res["lecture des lignes"] = pg.evaluate("""()=>['Luminosité : 350','a=1, b=-2.5','512','12 34','Température : 21,5','Bonjour'].map(l=>JSON.stringify(VBMoniteur.analyser(l)))""")
+    res["console repliée par défaut"] = [pg.locator('#moniteur').is_visible(), pg.inner_text('#monVoir')]
+    pg.click('#monVoir'); res["console après « Voir »"] = [pg.locator('#moniteur').is_visible(), pg.inner_text('#monVoir')]
     pg.click('#monOuvrir'); pg.wait_for_timeout(900)
     res["ouvert / état"] = [pg.evaluate("VBMoniteur.ouvert()"), pg.inner_text('#monEtat')]
     res["texte reçu (dernières lignes)"] = pg.inner_text('#monTexte').splitlines()[-2:]

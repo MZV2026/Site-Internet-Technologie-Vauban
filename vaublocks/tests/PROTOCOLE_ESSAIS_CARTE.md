@@ -202,7 +202,7 @@ Pour chacun : ajouter le module en mode Libre, le brancher, écrire le petit pro
 | 20 | Détecteur de bruit (A1) — **validé le 22/12** | afficher le niveau sonore toutes les 100 ms (vue Courbe) | silence : ___ · voix : ___ · clap : ___ |
 | 21 | Température et humidité DHT22 (D6) — **validé le 22/12** (humidité : 99 % après un souffle, redescend en quelques minutes) | afficher température et humidité toutes les 2 s | valeurs plausibles ? souffler dessus fait monter l'humidité ? (bibliothèque Seeed à installer sur le serveur) |
 | 22 | Écran LCD (I2C) — **validé le 22/12** (avec le détecteur de bruit) | couleur bleu ; ligne 1 « Bonjour » ; ligne 2 « Lumière : » + luminosité | accents remplacés (é → e), ° affiché, fin de ligne effacée quand la valeur raccourcit ; version de l'écran : **V4** (21/12) |
-| 23 | Bargraphe 10 DEL (D7, utilise D7 et D8) | jauge avec la luminosité sur 0 à 1023 ; puis allumer la DEL n° 1 seule | la jauge monte bien ; **de quel côté** est la DEL n° 1 : **à droite, côté vert** (21/12) |
+| 23 | Bargraphe 10 DEL (D7, utilise D7 et D8) — **validé le 22/12** | jauge avec la luminosité sur 0 à 1023 ; puis allumer la DEL n° 1 seule | la jauge monte bien ; **de quel côté** est la DEL n° 1 : **à droite, côté vert** (21/12) |
 
 ## Ce qu'il faut me renvoyer
 

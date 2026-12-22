@@ -14,11 +14,14 @@ line:{name:'Capteur suiveur de ligne',wiki:'https://wiki.seeedstudio.com/Grove-L
 // 7 broches au milieu du bord arrière : GND, 5V, OUT1 … OUT5 vu de dessus
 // pas de prise Grove : 3 câbles Grove → Dupont sur Dn, Dn+2 et Dn+4 (cables), fiches dessinées à gauche aux hauteurs plugs
 line5:{name:'Barrette suiveuse 5 capteurs',ref:'HW-871 (Funduino)',kind:'D',w:126,h:40,dir:'in',cat:'Capteurs Grove',pins:5,cables:[0,2,4],plugs:[7,20,33],plugY:20,noLib:true},
-// barrette 3 capteurs TCRT5000 (carte 69 × 28 mm, broches VCC, L, C, R, GND de gauche à droite) : 2 câbles Grove → Dupont sur Dn (L, C, alimentation) et Dn+2 (R)
-line3:{name:'Barrette suiveuse 3 capteurs',ref:'3 × TCRT5000 (hors Grove)',kind:'D',w:103,h:46,dir:'in',cat:'Capteurs Grove',pins:3,cables:[0,2],plugs:[14,32],plugY:23,noLib:true},
-ultra:{name:'Télémètre à ultrasons',wiki:'https://wiki.seeedstudio.com/Grove-Ultrasonic_Ranger/',ref:'101020010',kind:'D',w:43,h:23,dir:'in',cat:'Capteurs Grove',bottom:true,check:true},
+// barrette 3 capteurs TCRT5000 (carte 67 × 27 mm mesurée par l’enseignant, coins du haut biseautés (3 mm), trous à 4 mm des bords gauche, droit et bas ; broches VCC, L, C, R, GND de gauche à droite) : 2 câbles Grove → Dupont sur Dn (L, C, alimentation) et Dn+2 (R)
+line3:{name:'Barrette suiveuse 3 capteurs',ref:'3 × TCRT5000 (hors Grove)',kind:'D',w:101,h:46,dir:'in',cat:'Capteurs Grove',pins:3,cables:[0,2],plugs:[14,32],plugY:23,noLib:true},
+// télémètre à ultrasons V2.0 : 50 × 25 × 16 mm (Seeed, photo), trous dans la carte (gauche à mi-hauteur, haut à 33 mm et bas à 32 mm du bord gauche),
+// connecteur en bas, au centre de la longueur (plugX = 25)
+ultra:{name:'Télémètre à ultrasons',wiki:'https://wiki.seeedstudio.com/Grove-Ultrasonic_Ranger/',ref:'101020010',kind:'D',w:50,h:25,plugX:25,dir:'in',cat:'Capteurs Grove',bottom:true,check:true},
 led:{name:'DEL',wiki:'https://wiki.seeedstudio.com/Grove-LED_Socket_Kit/',ref:'104030005',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
-joy:{name:'Joystick',wiki:'https://wiki.seeedstudio.com/Grove-Thumb_Joystick/',ref:'101020028',kind:'A',w:40,h:27.5,dir:'in',cat:'Capteurs Grove',pins:2},
+// joystick : carte 40 × 20 ; capuchon à 30 mm au-dessus du support de la carte (mesure de l'enseignant, haut3d)
+joy:{name:'Joystick',wiki:'https://wiki.seeedstudio.com/Grove-Thumb_Joystick/',ref:'101020028',kind:'A',w:40,h:27.5,haut3d:30,dir:'in',cat:'Capteurs Grove',pins:2},
 buzzer:{name:'Buzzer',wiki:'https://wiki.seeedstudio.com/Grove-Buzzer/',ref:'107020000',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
 relay:{name:'Relais',wiki:'https://wiki.seeedstudio.com/Grove-Relay/',ref:'103020005',kind:'D',w:40,h:20,dir:'out',cat:'Actionneurs Grove'},
 servo:{name:'Servomoteur 180°',ref:'DF9GMS (DFRobot SER0006)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
@@ -46,8 +49,9 @@ microsw:{name:'Microrupteur',wiki:'https://www.seeedstudio.com/Grove-Micro-Switc
 switch:{name:'Interrupteur',wiki:'https://wiki.seeedstudio.com/Grove-Switch-P/',ref:'101020004',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 touch:{name:'Touche tactile',wiki:'https://wiki.seeedstudio.com/Grove-Touch_Sensor/',ref:'101020037',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 water:{name:'Capteur de présence d’eau',wiki:'https://wiki.seeedstudio.com/Grove-Water_Sensor/',ref:'101020018',kind:'D',w:40,h:20,dir:'in',cat:'Capteurs Grove'},
-// capteur capacitif d'humidité du sol (anticorrosion) : carte et sonde 92,1 × 23,5 mm (wiki Seeed), prise à gauche, pointe à droite
-moist:{name:'Capteur d’humidité du sol (capacitif)',wiki:'https://wiki.seeedstudio.com/Grove-Capacitive_Moisture_Sensor-Corrosion-Resistant/',ref:'101020614',kind:'A',w:92,h:23.5,dir:'in',cat:'Capteurs Grove'},
+// capteur capacitif d'humidité du sol (anticorrosion) : 95 × 20 mm de la pointe au bord opposé (mesuré par l'enseignant), prise au milieu du bord gauche,
+// deux oreilles alignées à 10 mm du bord gauche, pointe à droite
+moist:{name:'Capteur d’humidité du sol (capacitif)',wiki:'https://wiki.seeedstudio.com/Grove-Capacitive_Moisture_Sensor-Corrosion-Resistant/',ref:'101020614',kind:'A',w:95,h:20,dir:'in',cat:'Capteurs Grove'},
 sound:{name:'Détecteur de bruit',wiki:'https://wiki.seeedstudio.com/Grove-Sound_Sensor/',ref:'101020023',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 // DHT22 (AM2302) : 40 × 20 × 11 mm (Gotronic), une broche numérique, bibliothèque Seeed DHT
 dht:{name:'Capteur de température et d’humidité (DHT22)',wiki:'https://wiki.seeedstudio.com/Grove-Temperature_and_Humidity_Sensor_Pro/',ref:'101020019',kind:'D',w:40,h:20,dir:'in',cat:'Capteurs Grove',noPinMode:true},
@@ -97,11 +101,24 @@ function trainAvantSVG(std) {
 }
 // dessins des modules, vue de dessus, à l'échelle (1 unité = 1 mm), style des planches validées
 // carte Grove vue de dessus. w × h = corps de la carte, aux dimensions du système Grove (multiples de 20 mm : 20 × 20, 40 × 20, 40 × 60…).
-// Les oreilles de fixation dépassent de 2,2 mm sur les bords perpendiculaires au connecteur (une au milieu pour 20 mm, deux près des
-// extrémités au-delà) : elles sont dessinées hors du corps, comme sur les vraies cartes (ex. LCD : carte 80 × 40, 83 × 44 hors tout).
-function oreille(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="2.2" fill="#1565c0" stroke="#0d47a1" stroke-width="0.4"/>';}
+// Trous de fixation au milieu de chaque case de 20 mm, sur le bord : en faisant le tour de la carte (sens horaire, en partant du haut à
+// gauche), ils alternent entre une OREILLE percée qui dépasse (rayon 2,2 mm) et un DEMI-CERCLE découpé dans la carte (photos Seeed :
+// 20 × 20 → oreilles en haut et en bas, encoches à gauche et à droite ; 40 × 20 → haut : oreille puis encoche, droite : oreille…).
+// bordGrove(w,h,trous) dessine un contour quelconque : trous = [[x,y,'o' (oreille) | 'd' (demi-cercle)]], chaque trou posé sur un bord.
+const R_OR=2.2;
 function trou(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="1.05" fill="#ffffff" stroke="#c9a64a" stroke-width="0.35"/>';}
-function pcb(w,h){const xs=w<=20?[w/2]:[6.5,w-6.5],P=[];xs.forEach(x=>{P.push([x,0],[x,h]);});return P.map(([a,b])=>oreille(a,b)).join('')+'<rect width="'+w+'" height="'+h+'" rx="1.2" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/>'+P.map(([a,b])=>trou(a,b)).join('');}
+function trousGrove(w,h){const T=[],pos=L=>{const a=[];for(let v=10;v<=L-10+1e-9;v+=20)a.push(v);return a.length?a:[L/2];};
+pos(w).forEach(x=>T.push([x,0]));pos(h).forEach(y=>T.push([w,y]));pos(w).reverse().forEach(x=>T.push([x,h]));pos(h).reverse().forEach(y=>T.push([0,y]));
+return T.map(([x,y],k)=>[x,y,k%2?'d':'o']);}
+function bordGrove(w,h,trous,coul){const r=R_OR,B=[[],[],[],[]];trous.forEach(t=>{const [x,y]=t;B[y===0?0:x===w?1:y===h?2:3].push(t);});
+B[0].sort((a,b)=>a[0]-b[0]);B[1].sort((a,b)=>a[1]-b[1]);B[2].sort((a,b)=>b[0]-a[0]);B[3].sort((a,b)=>b[1]-a[1]);
+const A=(t,x,y)=>'A'+r+' '+r+' 0 0 '+(t==='o'?1:0)+' '+x+' '+y;let d='M0 0';
+B[0].forEach(([x,,t])=>{d+='L'+(x-r)+' 0'+A(t,x+r,0);});d+='L'+w+' 0';
+B[1].forEach(([,y,t])=>{d+='L'+w+' '+(y-r)+A(t,w,y+r);});d+='L'+w+' '+h;
+B[2].forEach(([x,,t])=>{d+='L'+(x+r)+' '+h+A(t,x-r,h);});d+='L0 '+h;
+B[3].forEach(([,y,t])=>{d+='L0 '+(y+r)+A(t,0,y-r);});
+return '<path d="'+d+'Z" fill="'+(coul||'#1565c0')+'" stroke="#0d47a1" stroke-width="0.5" stroke-linejoin="round"/>'+trous.filter(t=>t[2]==='o').map(([x,y])=>trou(x,y)).join('');}
+function pcb(w,h){return bordGrove(w,h,trousGrove(w,h));}
 function plugV(h){return '<rect x="1.6" y="'+(h/2-4.5)+'" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(h/2+d)+'" r="0.45" fill="#e0a11b"/>').join('');}
 function plugH(w,h){return '<rect x="'+(w/2-4.5)+'" y="'+(h-5.6)+'" width="9" height="4" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="'+(w/2+d)+'" cy="'+(h-3.6)+'" r="0.45" fill="#e0a11b"/>').join('');}
 const DRAW={
@@ -124,11 +141,11 @@ g+='<rect x="'+(cx-9.2)+'" y="'+(Y+17.2)+'" width="18.4" height="2.6" fill="#0c0
 return g;},
 // barrette 3 capteurs, avant du robot vers le haut, vue côté composants (photo de l'enseignant) : LED L, C, R ;
 // broches au bas de la carte, de gauche à droite VCC, L, C, R, GND ; potentiomètre à gauche des broches, comparateur à droite
-line3:()=>{const X=32,Y=3,C=['#f2c230','#f4f4f4','#1b1b1b','#d32f2f'],cx=X+32.5,px=k=>cx+(k-2)*2.54;let g='';
+line3:()=>{const X=32,Y=3,C=['#f2c230','#f4f4f4','#1b1b1b','#d32f2f'],cx=X+33.5,px=k=>cx+(k-2)*2.54;let g='';
 const fil=(y,x,c)=>{const d='M5.6 '+y+'C22 '+y+' '+(x-12)+' 43.6 '+x+' 36.5';g+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.95"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="0.65"/>';};
 [14,32].forEach(y=>{g+='<rect x="1.6" y="'+(y-4.5)+'" width="4" height="9" rx="0.4" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>';});
 fil(17,px(0),C[3]);fil(11,px(1),C[0]);fil(13,px(2),C[1]);fil(29,px(3),C[0]);fil(15,px(4),C[2]);
-g+='<rect x="'+X+'" y="'+Y+'" width="69" height="28" rx="2.5" fill="#1b1d20" stroke="#000" stroke-width="0.4"/>'+[4.15,64.85].map(x=>'<circle cx="'+(X+x)+'" cy="'+(Y+22.5)+'" r="1.6" fill="#fff"/>').join('');
+g+='<path d="M'+(X+3)+' '+Y+'H'+(X+64)+'L'+(X+67)+' '+(Y+3)+'V'+(Y+24.5)+'Q'+(X+67)+' '+(Y+27)+' '+(X+64.5)+' '+(Y+27)+'H'+(X+2.5)+'Q'+X+' '+(Y+27)+' '+X+' '+(Y+24.5)+'V'+(Y+3)+'Z" fill="#1b1d20" stroke="#000" stroke-width="0.4" stroke-linejoin="round"/>'+[4,63].map(x=>'<circle cx="'+(X+x)+'" cy="'+(Y+23)+'" r="1.6" fill="#fff"/>').join('');
 g+='<text x="'+(X+3)+'" y="'+(Y+3.4)+'" font-size="2" fill="#cfd6db">Tracker Sensor</text>';
 [11,34,57].forEach((x,k)=>{g+='<rect x="'+(X+x-6)+'" y="'+(Y+5.2)+'" width="3" height="1.6" rx="0.3" fill="#d9d4c7"/><rect x="'+(X+x+3)+'" y="'+(Y+5.2)+'" width="3" height="1.6" rx="0.3" fill="#d9d4c7"/><rect x="'+(X+x-6)+'" y="'+(Y+9.4)+'" width="3" height="1.6" rx="0.3" fill="#d9d4c7"/><circle cx="'+(X+x)+'" cy="'+(Y+14.6)+'" r="1.9" fill="#e53935" stroke="#8e1b17" stroke-width="0.3"/><text x="'+(X+x)+'" y="'+(Y+19.4)+'" font-size="2.6" fill="#fff" text-anchor="middle" font-weight="700">'+'LCR'[k]+'</text>';});
 g+='<rect x="'+(X+15.5)+'" y="'+(Y+18.4)+'" width="6.4" height="6.4" rx="0.5" fill="#2a7fc9" stroke="#174a82" stroke-width="0.3"/><circle cx="'+(X+18.7)+'" cy="'+(Y+21.6)+'" r="1.7" fill="#d9dee2"/><path d="M'+(X+17.4)+' '+(Y+21.6)+'h2.6" stroke="#6f777e" stroke-width="0.5"/>';
@@ -202,11 +219,11 @@ g+='<rect x="98.3" y="41" width="0.9" height="22" rx="0.3" fill="url(#vbCellMeta
 g+='<path d="M38.6 39.2 H41 V61 H47.6" fill="none" stroke="#d32f2f" stroke-width="1.1" stroke-linejoin="round"/><path d="M38.6 32.8 H39.6 V10.5 H46" fill="none" stroke="#d32f2f" stroke-width="1.1" stroke-linejoin="round"/><path d="M46 16.5 H43 V42.85 H47.6" fill="none" stroke="#1a1a1a" stroke-width="1.1" stroke-linejoin="round"/>';
 return g+'<text x="35" y="29" font-size="1.8" fill="#4a3029" text-anchor="middle">NO</text><text x="35" y="45.2" font-size="1.8" fill="#4a3029" text-anchor="middle">COM</text>';},
 joy:()=>'<g transform="translate(0 3.75)">'+pcb(40,20)+'</g>'+plugV(27.5)+'<path d="M37 9.6v8.3M32.9 13.75h8.2M37 9.6l-0.9 1.2M37 9.6l0.9 1.2M37 17.9l-0.9-1.2M37 17.9l0.9-1.2M32.9 13.75l1.2-0.9M32.9 13.75l1.2 0.9M41.1 13.75l-1.2-0.9M41.1 13.75l-1.2 0.9" stroke="#fff" stroke-width="0.35" fill="none" opacity="0.85"/><circle cx="20.8" cy="13.75" r="13.7" fill="#2a2d31" stroke="#16181a" stroke-width="0.4"/><circle cx="20.8" cy="13.75" r="10.6" fill="#1d1f22" stroke="#3a3f45" stroke-width="0.5"/><circle cx="20.8" cy="13.75" r="8.6" fill="#24272b"/>',
-ultra:()=>{const B='#ffffff';let g='<rect width="43" height="21.1" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/>'+[[2.2,10.6],[27.6,1.75],[27.6,19.3]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="1" fill="'+B+'" stroke="#0d47a1" stroke-width="0.3"/>').join('');
-[11.5,31.4].forEach(cx=>{g+='<circle cx="'+cx+'" cy="10.3" r="7.2" fill="#c9ced2" stroke="#8d959b" stroke-width="0.4"/><circle cx="'+cx+'" cy="10.3" r="5.6" fill="#3b4045"/><path d="M'+(cx-4.6)+' 8.3h9.2M'+(cx-5.2)+' 10.3h10.4M'+(cx-4.6)+' 12.3h9.2M'+(cx-2)+' 5.2v10.2M'+cx+' 4.7v11.2M'+(cx+2)+' 5.2v10.2" stroke="#555b61" stroke-width="0.25"/>';});
-g+='<text x="15" y="3" font-size="2.4" font-weight="bold" fill="#fff">T</text><text x="35.3" y="3" font-size="2.4" font-weight="bold" fill="#fff">R</text>';
-g+='<rect x="17.3" y="14.5" width="8.9" height="8.5" rx="0.6" fill="#f3efe6" stroke="#a9a193" stroke-width="0.35"/><rect x="18" y="18" width="7.5" height="4.6" rx="0.4" fill="#e4ddd0"/>'+[18.8,20.55,22.3,24.05].map(x=>'<circle cx="'+x+'" cy="15.8" r="0.45" fill="#e0a11b"/>').join('');
-g+=['GND','VCC','NC','SIG'].map((n,k)=>'<text transform="translate('+(19.3+k*1.75)+' 14) rotate(-90)" font-size="1" fill="#fff">'+n+'</text>').join('');
+ultra:()=>{let g='<rect width="50" height="25" rx="1.2" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/>'+[[2.2,12.5],[33,2],[32,23]].map(([a,b])=>trou(a,b)).join('');
+[12.8,37.2].forEach(cx=>{g+='<circle cx="'+cx+'" cy="11" r="7.8" fill="#c9ced2" stroke="#8d959b" stroke-width="0.4"/><circle cx="'+cx+'" cy="11" r="6.1" fill="#3b4045"/><path d="M'+(cx-5)+' 9h10M'+(cx-5.6)+' 11h11.2M'+(cx-5)+' 13h10M'+(cx-2)+' 5.5v11M'+cx+' 5v12M'+(cx+2)+' 5.5v11" stroke="#555b61" stroke-width="0.25"/>';});
+g+='<text x="12" y="2.6" font-size="2.2" font-weight="bold" fill="#fff">T</text><text x="36.4" y="2.6" font-size="2.2" font-weight="bold" fill="#fff">R</text><text x="1.8" y="23.4" font-size="1.5" fill="#fff">Ultrasonic Ranger V2.0</text>';
+g+='<rect x="20.5" y="18.2" width="9" height="6.8" rx="0.5" fill="#f3efe6" stroke="#a9a193" stroke-width="0.35"/>'+[22,24,26,28].map(x=>'<circle cx="'+x+'" cy="21.6" r="0.45" fill="#e0a11b"/>').join('');
+g+=['GND','VCC','NC','SIG'].map((n,k)=>'<text transform="translate('+(22.4+k*2)+' 17.6) rotate(-90)" font-size="1" fill="#fff">'+n+'</text>').join('');
 return g;}
 
 ,mdrvm:()=>drvMotors('tt'),mdrvf:()=>drvMotors('fit'),mdrvw:()=>drvMotors('wt')
@@ -214,19 +231,21 @@ return g;}
 ,switch:()=>pcb(20,20)+plugV(20)+'<rect x="8.4" y="7" width="11" height="6" rx="0.8" fill="#c9ced3" stroke="#7d848b" stroke-width="0.35"/><rect x="9.4" y="8" width="4" height="4" rx="0.5" fill="#1f2226"/><text x="8.6" y="5.8" font-size="1.6" fill="#fff">MARCHE</text><text x="18.8" y="15.8" font-size="1.6" fill="#fff" text-anchor="end">ARRÊT</text>'
 ,touch:()=>pcb(20,20)+plugV(20)+'<circle cx="13.4" cy="10" r="5.6" fill="#e0a11b" stroke="#a87410" stroke-width="0.4"/><circle cx="13.4" cy="10" r="3.6" fill="none" stroke="#f6d27a" stroke-width="0.5"/><circle cx="13.4" cy="10" r="1.6" fill="#f6d27a"/><text x="13.4" y="17.8" font-size="1.7" fill="#fff" text-anchor="middle">TOUCH</text>'
 ,water:()=>{let g=pcb(40,20)+plugV(20)+'<rect x="8.6" y="8.4" width="2.4" height="1.4" rx="0.3" fill="#26282b"/>';for(let k=0;k<9;k++){const y=4.6+k*1.35;g+='<path d="M14.6 '+y.toFixed(2)+'H37.4" stroke="#e7eaee" stroke-width="0.6" stroke-linecap="round"/><circle cx="13.4" cy="'+y.toFixed(2)+'" r="0.4" fill="#0d47a1" stroke="#e7eaee" stroke-width="0.2"/>';}return g+'<text x="10" y="16.6" font-size="1.6" fill="#fff" text-anchor="middle">Water</text>';}
-,moist:()=>'<path d="M1.4 0H86L92.1 11.75L86 23.5H1.4Q0 23.5 0 22.1V1.4Q0 0 1.4 0z" fill="#1a6fb5" stroke="#0d4a80" stroke-width="0.4"/>'+[[8,2.2],[8,21.3]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="1.1" fill="#fff"/>').join('')+plugV(23.5)+'<rect x="11.5" y="4" width="5" height="4.6" rx="0.4" fill="#1f2226"/><rect x="12" y="13" width="5" height="4.6" rx="0.4" fill="#1f2226"/><text x="14.3" y="11.2" font-size="1.4" fill="#fff" text-anchor="middle">NE555</text><path d="M24.5 3V20.5" stroke="#f2a33a" stroke-width="0.6"/><text x="26" y="21.4" font-size="1.6" fill="#f6d9a8">enfoncer jusqu’ici</text><path d="M28 5.5H80Q85 5.5 85 11.75Q85 18 80 18H28" fill="none" stroke="#5aa2dd" stroke-width="0.5"/><text x="55" y="12.6" font-size="2.3" fill="#e3f0fb" text-anchor="middle">Capacitive Moisture Sensor</text>'
+,moist:()=>{const r=R_OR,A=t=>'A'+r+' '+r+' 0 0 1 ';let g='<path d="M0 0H'+(10-r)+A()+(10+r)+' 0H88L95 10L88 20H'+(10+r)+A()+(10-r)+' 20H0Z" fill="#1a6fb5" stroke="#0d4a80" stroke-width="0.45" stroke-linejoin="round"/>'+trou(10,0)+trou(10,20)+plugV(20);
+g+='<rect x="12" y="2.6" width="4.6" height="4.2" rx="0.4" fill="#1f2226"/><rect x="12" y="13.2" width="4.6" height="4.2" rx="0.4" fill="#1f2226"/><text x="14.3" y="10.6" font-size="1.3" fill="#fff" text-anchor="middle">NE555</text><path d="M23.5 2.5V17.5" stroke="#f2a33a" stroke-width="0.6"/><text x="25" y="18.8" font-size="1.5" fill="#f6d9a8">enfoncer jusqu’ici</text><path d="M27 4.5H82Q87 4.5 87 10Q87 15.5 82 15.5H27" fill="none" stroke="#5aa2dd" stroke-width="0.5"/><text x="56" y="10.9" font-size="2.2" fill="#e3f0fb" text-anchor="middle">Capacitive Moisture Sensor</text>';
+return g;}
 ,sound:()=>pcb(20,20)+plugV(20)+'<circle cx="13.6" cy="9" r="4.4" fill="#2b2b2b" stroke="#111" stroke-width="0.4"/><circle cx="13.6" cy="9" r="3" fill="#3a3a3a"/>'+[[-1.1,-1.1],[1.1,-1.1],[-1.1,1.1],[1.1,1.1],[0,0]].map(([a,b])=>'<circle cx="'+(13.6+a)+'" cy="'+(9+b)+'" r="0.42" fill="#777"/>').join('')+'<text x="13.6" y="15.8" font-size="1.5" fill="#fff" text-anchor="middle">SOUND</text>'
 ,dht:()=>pcb(40,20)+plugV(20)+'<rect x="15" y="2.8" width="21" height="14.4" rx="1.2" fill="#f4f4f2" stroke="#a9a9a5" stroke-width="0.4"/>'+[0,1,2,3,4,5].map(r=>[0,1,2,3,4,5,6,7].map(c=>'<rect x="'+(16.6+c*2.3)+'" y="'+(4.2+r*2.1)+'" width="1.4" height="1.2" fill="#c9cbc7"/>').join('')).join('')+'<text x="31" y="19.1" font-size="1.6" fill="#fff" text-anchor="middle">DHT22</text>'
-,lcd:()=>{const E=[[8,40],[58,40],[26,0],[70,0],[0,10],[80,30]];let g=E.map(([a,b])=>oreille(a,b)).join('')+'<rect width="80" height="40" rx="1.2" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/>'+E.map(([a,b])=>trou(a,b)).join('');
+,lcd:()=>{let g=bordGrove(80,40,[[8,40,'o'],[58,40,'o'],[26,0,'o'],[70,0,'o'],[0,10,'o'],[80,30,'o']]);
 g+='<rect x="3" y="3" width="74" height="28.5" rx="1" fill="#1d1f22"/><rect x="8" y="7.2" width="64" height="20" rx="0.6" fill="#7ec8e3"/>';
 g+='<text x="11" y="15.4" font-size="5.5" font-family="monospace" fill="#103a52">Bonjour !</text><text x="11" y="23.6" font-size="5.5" font-family="monospace" fill="#103a52">Temp 21.5°C</text>';
 g+='<rect x="17.25" y="34.6" width="9" height="4" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="'+(21.75+d)+'" cy="36.6" r="0.45" fill="#e0a11b"/>').join('');
-return g+'<text x="28" y="37.6" font-size="1.8" fill="#fff">GND VCC SDA SCL</text><text x="44" y="37.8" font-size="2.2" fill="#fff" font-weight="700">Grove-LCD RGB Backlight V4.0</text>';}
+return g+'<text x="28" y="37.6" font-size="1.8" fill="#fff">GND VCC SDA SCL</text><text x="47.5" y="37.8" font-size="2" fill="#fff" font-weight="700">Grove-LCD RGB Backlight V4.0</text>';}
 ,ledbar:()=>{let g=pcb(40,20)+plugV(20);for(let k=0;k<10;k++){const n=10-k,c=n===10?'#e53935':n===9?'#fdd835':'#43a047';g+='<rect x="'+(9.4+k*2.8)+'" y="5" width="2" height="10" rx="0.3" fill="'+c+'"'+(n<=7?'':' fill-opacity="0.3"')+' stroke="#0e1012" stroke-width="0.2"/>';}return g+'<text x="35.6" y="18.3" font-size="1.6" fill="#fff" text-anchor="middle">n° 1</text><text x="11" y="18.3" font-size="1.6" fill="#fff" text-anchor="middle">10</text>';}
 ,rfid:()=>{let g='<g transform="translate(0 6.5)">'+pcb(40,20)+plugV(20);
 g+='<rect x="15" y="5" width="9" height="9" rx="0.6" fill="#26282b"/><text x="19.5" y="16.8" font-size="1.7" fill="#fff" text-anchor="middle">125 kHz</text>';
 g+='<rect x="30" y="3" width="6" height="5.5" rx="0.5" fill="#f3efe6" stroke="#a9a193" stroke-width="0.3"/><circle cx="31.9" cy="5.75" r="0.5" fill="#e0a11b"/><circle cx="34.1" cy="5.75" r="0.5" fill="#e0a11b"/><text x="33" y="11" font-size="1.6" fill="#fff" text-anchor="middle">antenne</text>';
-g+='<text x="27" y="17.6" font-size="1.6" fill="#fff" text-anchor="middle">UART / Wiegand</text></g>';
+g+='<text x="31" y="17.6" font-size="1.6" fill="#fff" text-anchor="middle">UART / Wiegand</text></g>';
 // antenne plate 43 × 33 mm : bobine de fil de cuivre sous film
 g+='<rect x="46" y="0" width="43" height="33" rx="3" fill="#f4e7c8" stroke="#b07a2a" stroke-width="0.5"/>';
 [2.2,3.6,5].forEach(d=>{g+='<rect x="'+(46+d)+'" y="'+d+'" width="'+(43-2*d)+'" height="'+(33-2*d)+'" rx="'+Math.max(0.6,3-d/2)+'" fill="none" stroke="#c4802b" stroke-width="0.7"/>';});

@@ -83,6 +83,18 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+## 22 décembre 2026 (17 h) — Oreilles et encoches Grove, cotes mesurées, console série repliée, bargraphe validé
+
+- **Contour des cartes Grove** (photos Seeed fournies par l'enseignant) : les trous de fixation, au milieu de chaque case de 20 mm sur le bord, **alternent** en faisant le tour de la carte entre une oreille percée qui dépasse et un demi-cercle découpé (`trousGrove`, `bordGrove` ; 20 × 20 : oreilles en haut et en bas, encoches à gauche et à droite ; 40 × 20 : haut oreille puis encoche, droite oreille, etc.). Écran LCD redessiné avec le même contour (six oreilles de la photo).
+- **Cotes mesurées ou fournies par l'enseignant** :
+  - télémètre à ultrasons : **50 × 25 mm**, trous dans la carte (gauche à mi-hauteur, haut à 33 mm, bas à 32 mm du bord gauche), connecteur en bas au centre (nouvelle propriété `plugX`, prise en compte par le câblage) ;
+  - humidité du sol : **95 × 20 mm** pointe comprise, connecteur au milieu du bord gauche, deux oreilles à 10 mm du bord gauche ;
+  - lecteur RFID : carte 40 × 20 avec ses oreilles (antenne inchangée) ;
+  - barrette 3 capteurs : **67 × 27 mm**, coins du haut biseautés (photo), trous à 4 mm des bords gauche, droit et bas ;
+  - joystick : capuchon à 30 mm au-dessus du support de la carte (`haut3d:30`, pour VauMaker).
+- **Console série repliée par défaut** : bouton « 🖥 Voir la console série » / « Masquer », choix mémorisé (`vb-mon-visible`) ; toujours visible en fenêtre ou en plein écran. Test du moniteur complété.
+- **Bargraphe 10 DEL validé sur la carte le 22/12.**
+
 ## 22 décembre 2026 (16 h) — Cotes Grove (corps + oreilles), écran LCD horizontal et validé, colonne de droite allégée
 
 - **Cotes des modules Grove** (demande de l'enseignant, photo de l'écran LCD) : `w × h` = corps de la carte, en multiples de 20 mm ; les oreilles de fixation (2,2 mm) sont dessinées hors du corps par `pcb()` (fonctions `oreille`, `trou`). Afficheur 4 digits 42 × 24 → **40 × 20**, relais 42 × 20 → **40 × 20**. Aperçu du catalogue élargi pour ne pas couper les oreilles.

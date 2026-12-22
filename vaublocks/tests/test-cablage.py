@@ -175,7 +175,7 @@ with sync_playwright() as p:
     add(pg, "led"); add(pg, "buzzer")
     for k, port in enumerate(["D2", "D4", "D5"]):
         pg.click('[data-mod="%s"]' % pg.evaluate("()=>VB_TEST.insts()[%d].uid" % k)); pg.click('[data-conn="%s"]' % port)
-    res["afficheur horizontal (largeur > hauteur)"] = pg.evaluate("()=>{const r=document.querySelector('[data-mod=\"'+VB_TEST.insts().find(i=>i.type==='disp4').uid+'\"] rect[fill=\"#1565c0\"]').getBoundingClientRect();return Math.round(r.width)+' x '+Math.round(r.height)+' -> '+(r.width>r.height);}")
+    res["afficheur horizontal (largeur > hauteur)"] = pg.evaluate("()=>{const r=document.querySelector('[data-mod=\"'+VB_TEST.insts().find(i=>i.type==='disp4').uid+'\"] [fill=\"#1565c0\"]').getBoundingClientRect();return Math.round(r.width)+' x '+Math.round(r.height)+' -> '+(r.width>r.height);}")
     res["croisements (afficheur + DEL + buzzer)"] = pg.get_attribute("#wiring svg", "data-crossings")
     pg.locator("#wiring svg").screenshot(path="afficheur-horizontal.png")
     vh = pg.evaluate("innerHeight"); pg.click('[data-ws="full"]')
