@@ -105,6 +105,8 @@
     }
     .fiche-a4{font-family:Arial,sans-serif;color:#000;font-size:8.5pt;line-height:1.25}.fiche-a4 h1{font-size:15pt;margin:0}.fiche-a4 .ss{font-size:8pt;color:#444;margin:1mm 0 3mm}.fiche-a4 .vue{border:0.3mm solid #999;border-radius:1.5mm;padding:1.5mm;margin:0 0 2.5mm;break-inside:avoid}.fiche-a4 .vue b{display:block;font-size:9pt;margin-bottom:1mm}.fiche-a4 .deux{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.fiche-a4 table{border-collapse:collapse;width:100%}.fiche-a4 td,.fiche-a4 th{border:0.2mm solid #999;padding:0.6mm 1.2mm;text-align:left;vertical-align:top}.fiche-a4 th{background:#eee}.fiche-a4 ol{margin:0;padding-left:5mm}.fiche-a4 ol li{margin:0 0 0.8mm}.fiche-a4 h2{font-size:10pt;margin:0 0 1.2mm}
   .menu-plan{position:fixed;z-index:50;background:#fff;border:1px solid #cfd8dc;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.2);padding:5px;max-width:min(340px,92vw)}.menu-plan[hidden]{display:none}.menu-plan button{display:block;width:100%;min-height:40px;text-align:left;background:none;border:0;border-radius:7px;padding:8px 12px;font:inherit;color:#263238;cursor:pointer}.menu-plan button:hover,.menu-plan button:focus-visible{background:#e0f2f3}
+.persp{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px;border-top:1px solid #ece4dc;padding-top:12px}.persp canvas{width:340px;max-width:100%;aspect-ratio:17/12;border-radius:12px;background:#fbf9f6;cursor:grab;touch-action:none}.persp>div{flex:1 1 180px}.persp h3{margin:0;font-size:15px}.persp .hint{margin:4px 0 8px}
+#conseils{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px}#conseils li{padding:6px 8px;border-radius:8px;background:#fff8dc;color:#5d4a00}#conseils li[data-goto]{cursor:pointer}#conseils li.ok{background:#e7f5f2;color:#126b5f}.mission{margin-top:10px}
 </style>
 </head>
 <body>
@@ -135,7 +137,7 @@
           <option value="rond">Robot rond (roues dans des découpes)</option>
           <option value="suiveur">Suiveur de ligne (moteurs G16, roues Ø 42)</option>
           <option value="dragster">Dragster (moteurs FIT0564, roues Ø 42)</option>
-          <option value="sumo">Robot sumo (160 × 160 mm, moteurs WT751, roues Ø 43)</option>
+          <option value="sumo">Robot sumo (base à compléter, roues Ø 43)</option>
           <option value="voiture">Voiture à direction (train avant + servomoteurs FS5106R, roues Ø 70)</option>
           <option value="vide">Plaque vide 150 × 100 mm</option>
         </select></label>
@@ -184,6 +186,9 @@
           <strong id="vueEtat" class="etatvue" role="status"></strong></div>
         <svg id="vue" role="img"></svg>
         <p class="hint" id="vueInfo"></p>
+        <div class="persp"><canvas id="vue3" width="680" height="480" role="img" aria-label="Vue en perspective du robot"></canvas>
+          <div><h3>Vue en perspective</h3><p class="hint">Fais glisser l'image pour tourner autour du robot.</p>
+            <div class="btns"><button type="button" data-cam="0.62,0.5">Avant</button><button type="button" data-cam="-2.5,0.5">Arrière</button><button type="button" data-cam="0.62,-0.6">Dessous</button></div></div></div>
       </section>
     </div>
 
@@ -201,6 +206,8 @@
       <section class="box">
         <h2><span class="num">3</span>Vérifier et exporter</h2>
         <ul id="checks"></ul>
+        <label class="f mission">Mon robot est un…<select id="mission"><option value="">— pas de conseils —</option><option value="sumo">Robot sumo</option><option value="suiveur">Suiveur de ligne</option><option value="dragster">Dragster</option></select></label>
+        <ul id="conseils" aria-label="Conseils"></ul>
         <div class="info" id="info" style="margin:10px 0"></div>
         <div class="btns">
           <button type="button" class="main" id="expSTL">STL (impression 3D)</button>
@@ -218,6 +225,7 @@
 <script src="../vaublocks/grove-modules.js?v=20261222g"></script>
 <script src="geometrie.js?v=20261216b"></script>
 <div id="menuPlan" class="menu-plan" role="menu" hidden></div>
-<script src="designer.js?v=20261222i"></script>
+<script src="vue3d.js?v=1"></script>
+<script src="designer.js?v=20261222j"></script>
 </body>
 </html>

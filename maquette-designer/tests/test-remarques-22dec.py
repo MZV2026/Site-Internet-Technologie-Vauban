@@ -33,6 +33,25 @@ with sync_playwright() as p:
     pg.click("#retracer"); clic(150, 0); clic(150, 100); print("rien à l'intérieur, contour valide :", len(E(pts)), E("MD_TEST.problems().filter(p=>p.block).length"))
     gab("vide"); pg.click("#retracer"); clic(110, 0); clic(150, 40); print("coin coupé :", E(pts))
     gab("rond"); clic(190, 95); print("disque :", E("MD_TEST.selected()")); pg.keyboard.press("Escape")
-    # sumo
-    gab("sumo"); print("sumo :", [m["msg"] for m in E("MD_TEST.problems()")], E("(()=>{const q=MD_TEST.posture();return [q.chute,q.x.plat,q.y.plat]})()"), E("(()=>{const w=MD_TEST.state().comps.filter(c=>c.type==='wheelwt').map(w=>{const t=MD_TEST.montage(w,MD_TEST.state().comps[w.y>50?1:0]);return [w.x-t.x,w.y-t.y]});return w})()")); photo("sumo"); photo("sumo-cote", "#vue"); pg.click("#vueFace"); photo("sumo-face", "#vue")
+    # sumo : base, conseils, lame, télémètre debout, vue en perspective
+    import struct
+    def stl(nom, js):
+        d = bytes(E("Array.from(new Uint8Array(%s))" % js)); (out / nom).write_bytes(d); n = struct.unpack("<I", d[80:84])[0]; ar = {}; vol = 0; P = []
+        for i in range(n):
+            v = struct.unpack("<9f", d[96 + 50 * i:132 + 50 * i]); q = [tuple(round(c, 3) for c in v[k:k + 3]) for k in (0, 3, 6)]; P += q; a, b_, c = q
+            vol += (a[0]*(b_[1]*c[2]-b_[2]*c[1])-a[1]*(b_[0]*c[2]-b_[2]*c[0])+a[2]*(b_[0]*c[1]-b_[1]*c[0]))/6
+            for k in range(3): e = (q[k], q[(k+1) % 3]); ar[e] = ar.get(e, 0) + 1
+        print(nom, n, "triangles, arêtes ouvertes :", sum(1 for (a, b_), k in ar.items() if ar.get((b_, a)) != k), "volume", round(vol), "encombrement", [round(max(p[k] for p in P) - min(p[k] for p in P), 1) for k in range(3)])
+    msg = lambda: [m["msg"] for m in E("MD_TEST.problems()")]; con = lambda: pg.locator("#conseils li").all_inner_texts()
+    def attendre(): pg.wait_for_timeout(500)
+    gab("sumo"); attendre(); print("sumo :", msg(), E("(()=>{const q=MD_TEST.posture();return [q.chute,q.x.plat,q.y.plat]})()")); print(*con(), sep="\n  "); photo("sumo"); photo("sumo-3d", "#vue3")
+    E("MD_TEST.addComp('g_mdrv')"); E("(()=>{const c=MD_TEST.state().comps.slice(-1)[0];c.rot=90;c.x=2;c.y=20;MD_TEST.select(null)})()")
+    for k in ("lame100", "ultrad"): E("k=>{MD_TEST.addComp(k)}", k); print(k, E("(()=>{const c=MD_TEST.state().comps.slice(-1)[0];return [c.x,c.y,c.rot,c.face]})()"), msg())
+    for y in (0, 80): E("MD_TEST.addComp('g_line')"); E("y=>{const c=MD_TEST.state().comps.slice(-1)[0];c.face='dessous';c.x=134;c.y=y;MD_TEST.select(null)}", y); print("  ", con())
+    attendre(); print("complet :", msg(), E("(()=>{const q=MD_TEST.posture();return [q.chute,q.x.plat]})()"), "lame", E("MD_TEST.lameH()")); photo("sumo-complet"); pg.click("#vueCote"); photo("sumo-cote", "#vue"); photo("complet-3d", "#vue3"); pg.click('[data-cam="0.62,-0.6"]'); attendre(); photo("complet-dessous", "#vue3"); pg.click('[data-cam="0.62,0.5"]'); attendre()
+    pg.click("#vueFace"); photo("sumo-face", "#vue"); photo("panneau", ".vuebox"); photo("verifier", ".suite")
+    print("temps de la vue 3D (ms) :", E("(()=>{const t=performance.now();MD_TEST.vue3();return Math.round(performance.now()-t)})()"))
+    stl("lame.stl", "MD_TEST.lameSTL(100,35.5)"); stl("equerre.stl", "MD_TEST.equerreSTL()")
+    for k in ("deuxroues", "quatreroues", "rond", "suiveur", "dragster", "voiture"): gab(k); attendre(); photo("3d-" + k, "#vue3"); print(k, con())
+    pg.set_viewport_size({"width": 390, "height": 800}); gab("sumo"); attendre(); print("téléphone, débordement :", E("document.documentElement.scrollWidth-innerWidth")); photo("tel", ".vuebox")
     print("erreurs :", err); b.close()
