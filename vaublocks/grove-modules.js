@@ -27,7 +27,7 @@ sen17:{name:'Suiveur de ligne Gravity SEN0017',wiki:'https://wiki.dfrobot.com/se
 sen147:{name:'Capteur de niveaux de gris Gravity SEN0147',wiki:'https://wiki.dfrobot.com/sen0147/',ref:'DFRobot SEN0147 (hors Grove)',kind:'A',w:53,h:12,dir:'in',cat:'Capteurs Grove',noLib:true},
 // capteur de distance infrarouge Sharp GP2Y0A41SK0F (hors Grove), plan Sharp CY13044j02 fourni par l'enseignant : boîtier 29,5 × 13 mm, pattes arrondies R 3,75
 // avec trous Ø 3,2 à 37 mm d'entraxe (44,5 mm hors tout), émetteur à 4,5 mm du bord gauche du boîtier, récepteur 19,7 mm plus loin ; prise JST S3B-PH
-// (Vo, GND, Vcc) à 7,5 mm du bord gauche, large de 4,15 mm, sous le boîtier ; mesure de 4 à 30 cm, sortie analogique ; câble JST → Grove
+// (1 Vo, 2 GND, 3 Vcc) large de 10,1 mm, centrée sous le boîtier (14,75 mm de chaque bord, correction de l'enseignant) ; mesure de 4 à 30 cm, sortie analogique ; câble JST → Grove
 sharp:{name:'Capteur de distance infrarouge Sharp (4 à 30 cm)',wiki:'https://www.gotronic.fr/art-capteur-de-mesure-sharp-gp2y0a41sk0f-18338.htm',ref:'Sharp GP2Y0A41SK0F (hors Grove)',kind:'A',w:62,h:19,plugY:9.5,dir:'in',cat:'Capteurs Grove',noLib:true},
 line3:{name:'Barrette suiveuse 3 capteurs',ref:'3 × TCRT5000 (hors Grove)',kind:'D',w:101,h:46,dir:'in',cat:'Capteurs Grove',pins:3,cables:[0,2],plugs:[14,32],plugY:23,noLib:true},
 // télémètre à ultrasons V2.0 : 50 × 25 × 16 mm (Seeed, photo), trous dans la carte (gauche à mi-hauteur, haut à 33 mm et bas à 32 mm du bord gauche),
@@ -181,8 +181,8 @@ sharp:()=>{const X=17,B=X+7.5,cy=6.5;let g='';
 g+='<path d="M'+(X+3.75)+' '+(cy-3.75)+'H'+(X+40.75)+'A3.75 3.75 0 0 1 '+(X+40.75)+' '+(cy+3.75)+'H'+(X+3.75)+'A3.75 3.75 0 0 1 '+(X+3.75)+' '+(cy-3.75)+'Z" fill="#2b2b2b" stroke="#000" stroke-width="0.35"/>'+[X+3.75,X+40.75].map(x=>'<circle cx="'+x+'" cy="'+cy+'" r="1.6" fill="#f4f1ea" stroke="#555" stroke-width="0.3"/>').join('');
 g+='<rect x="'+B+'" y="0" width="29.5" height="13" rx="1" fill="#1a1a1a" stroke="#000" stroke-width="0.4"/><rect x="'+(B+1.2)+'" y="2.3" width="6.6" height="8.4" rx="0.8" fill="#33302c"/><rect x="'+(B+14.2)+'" y="2.3" width="14" height="8.4" rx="0.8" fill="#33302c"/>';
 g+='<circle cx="'+(B+4.5)+'" cy="'+cy+'" r="2.9" fill="#3d1414" stroke="#5a2b2b" stroke-width="0.3"/><circle cx="'+(B+24.2)+'" cy="'+cy+'" r="2.9" fill="#141f3d" stroke="#2b3b5a" stroke-width="0.3"/>';
-g+='<rect x="'+(B+7.5)+'" y="13" width="4.15" height="4.6" rx="0.3" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>'+[0,1,2].map(k=>'<circle cx="'+(B+8.075+k*1.5)+'" cy="15.8" r="0.35" fill="#e0a11b"/>').join('');
-g+=fils3(19,B+7.5,[14.6,16.6,15.6]);
+g+='<rect x="'+(B+9.7)+'" y="13" width="10.1" height="5.6" rx="0.4" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>'+[-2,0,2].map(d=>'<circle cx="'+(B+14.75+d)+'" cy="15.4" r="0.4" fill="#e0a11b"/>').join('')+['1','2','3'].map((n,k)=>'<text x="'+(B+14.75+(k-1)*2)+'" y="17.8" font-size="1.1" fill="#555" text-anchor="middle">'+n+'</text>').join('');
+g+=fils3(19,B+9.7,[14.4,16.8,15.6]);
 return g+'<text x="'+(B+4.5)+'" y="12.2" font-size="1.2" fill="#aaa" text-anchor="middle">émetteur</text><text x="'+(B+24.2)+'" y="12.2" font-size="1.2" fill="#aaa" text-anchor="middle">récepteur</text><text x="'+(B+14.75)+'" y="1.7" font-size="1.3" fill="#bbb" text-anchor="middle">SHARP GP2Y0A41SK0F</text>';},
 line3:()=>{const X=32,Y=3,C=['#f2c230','#f4f4f4','#1b1b1b','#d32f2f'],cx=X+33.5,px=k=>cx+(k-2)*2.54;let g='';
 const fil=(y,x,c)=>{const d='M5.6 '+y+'C22 '+y+' '+(x-12)+' 43.6 '+x+' 36.5';g+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.95"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="0.65"/>';};
