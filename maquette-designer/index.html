@@ -3,71 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f2ebe5">
   <meta name="description" content="VauMaker : dessiner un châssis de robot en 2D à l'échelle, y implanter les composants (Arduino, modules Grove, moteurs, piles) et l'exporter en STL, en SVG ou l'imprimer à l'échelle 1.">
   <title>VauMaker · VAUBAN Espace Technologie</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="alternate icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4a3633">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;500;600;700&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css?v=4">
   <style>
-    .header{height:92px}.brand{flex:0 1 auto}.brand-logo{width:auto;height:72px;max-width:100%}
-    .page-intro{display:flex;align-items:center;gap:6px 24px;padding:10px 0 12px}
-    .page-intro .logo-outil{flex:none;margin:0;font-size:0;line-height:0}.logo-outil img{display:block;width:268px;height:auto}
-    .page-intro .txt{flex:1;min-width:0}
-    .breadcrumb{font-size:13px;color:#756a63;margin:0 0 3px}
-    .breadcrumb a{color:#005a82;text-decoration:none}
-    .page-intro .but{font-size:15px;color:#6a605a;line-height:1.4;margin:0}
-    .modeles3d{flex:none;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #006896;border-radius:12px;padding:3px 14px 3px 8px;text-decoration:none;color:#005a82;font-weight:600;font-size:15px}
-    .modeles3d:hover{background:#e3f1fb}.modeles3d:focus-visible{outline:3px solid #fecc00;outline-offset:2px}
-    .modeles3d img{width:64px;height:auto;display:block}
-    @media (max-width:860px){.header{height:86px}.brand-logo{height:52px}.page-intro{flex-wrap:wrap}.page-intro .txt{flex:1 1 100%;order:3}.logo-outil img{width:min(230px,56vw)}}
-    main.wrap{width:min(1560px,calc(100% - 40px));max-width:none}
+    /* même habillage que VAUBLOCKS (en-tête, étapes, cadres, boutons, couleurs) : garder les deux pages en accord */
+    :root{--ink:#3b2a24;--muted:#756a63;--paper:#f2ebe5;--line:#eee6dd;--teal:#008e96}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 'Fira Sans',Arial,sans-serif}
+    .vm-tete{background:#fff;border-bottom:1px solid var(--line);padding:6px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .header-brand{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 420px}.brand{flex:none;margin:0;font-size:0;line-height:0}.brand img{display:block;width:350px;height:auto}
+    .sub{font-size:13px;line-height:1.4;color:var(--muted);max-width:310px}
+    .head-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .head-nav a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
+    .head-nav a:hover{border-color:var(--teal);color:#006a70;background:#f1faf9}.head-nav a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+    .head-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .head-nav a.modeles3d{border:2px solid var(--teal);color:#006a70;padding:0 14px 0 6px}.modeles3d img{width:50px;height:auto;display:block}
+    main{max-width:1560px;margin:auto;padding:14px 16px 0}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+    .step{display:flex;align-items:center;gap:10px;padding:7px 13px;background:#fff;border:1px solid var(--line);border-radius:14px;font:600 15px/1.25 Asap,'Fira Sans',sans-serif;box-shadow:0 4px 12px rgba(70,48,39,.06)}
+    .step b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;flex:none;font-weight:700}
+    .step small{display:block;font:400 12px/1.3 'Fira Sans',sans-serif;color:var(--muted)}
+    @media (max-width:1180px){.brand img{width:290px}}
+    @media (max-width:720px){.vm-tete{padding:6px 12px}.header-brand{flex-wrap:wrap;gap:4px 10px}.brand img{width:min(250px,100%)}.sub{max-width:none}.step{padding:7px 8px;gap:7px;font-size:13px}.step small{display:none}main{padding:12px 12px 0}}
     .md{display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr) minmax(220px,270px);grid-template-areas:"ch ch ch" "g c d" "g s d";grid-template-rows:auto auto 1fr;gap:14px;padding-bottom:40px;align-items:start}
     .f input[type=checkbox]{width:auto;flex:none}
-    .chassis{grid-area:ch;padding:10px 14px 12px}
-    .chtete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.chassis .chtete h2{margin:0}
+    .chassis{grid-area:ch;padding-bottom:12px}
+    .chtete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.chtete.barre{margin-bottom:8px;padding-block:6px}
     .chcotes{display:flex;gap:10px;margin:0 0 8px}.chcotes .f{flex:1 1 90px;min-width:0}.chcotes .large{flex-grow:2.6}.chcotes .moyen{flex-grow:1.5}
     .choutils{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.choutils .paire{display:flex;gap:4px}.choutils select{font:inherit;font-size:13px;color:#4c4143;padding:6px;border:1px solid #d7cdc4;border-radius:9px;background:#fff;min-width:0}
     .choutils .fixe{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:#4c4143}
     @media (max-width:860px){.chcotes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chcotes .large{grid-column:1/-1}}
     .banque{position:sticky;top:10px}.gauche{grid-area:g}.droite{grid-area:d}.stage{grid-area:c}
-    .vuebox{margin-top:14px;padding:10px 8px 8px}.vuehaut{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 6px 8px}.vuehaut h2{margin:0}
-    .md .vuehaut button[aria-pressed=true]{background:#006896;border-color:#006896;color:#fff}
+    .vuebox{margin-top:14px;padding:14px 14px 10px}.vuehaut{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+    .md .vuehaut button[aria-pressed=true]{background:#008e96;border-color:#008e96;color:#fff}
     .etatvue{font-size:14px;border-radius:8px;padding:6px 10px;flex:1 1 200px}.etatvue.plat{background:#e7f5f2;color:#0f5a50}.etatvue.penche{background:#fbe6e2;color:#9a2f20}.etatvue.attente{background:#f2ebe5;color:#5f5853;font-weight:500}
     #vue{width:100%;display:block;background:#fbf9f6;border-radius:12px}#vue .comp{cursor:pointer}.vuebox .hint{margin:6px 6px 0;color:#6a605a}
     .suite{grid-area:s;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:start}
-    .box{background:#fff;border:1px solid #eee9e5;border-radius:16px;box-shadow:0 6px 14px rgba(70,48,39,.07);padding:14px}
-    .box h2{font:600 15px/1.2 Asap,sans-serif;margin:0 0 10px;color:#4c4143;display:flex;align-items:center;gap:8px}
-    .box h2 .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#006896;color:#fff;font-size:12px}
+    .box{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 16px rgba(70,48,39,.06);padding:14px}
+    .box h2{font:600 15px/1.2 Asap,'Fira Sans',sans-serif;margin:0;color:var(--ink);display:flex;align-items:center;gap:10px}
+    .box>h2,.barre{margin:-14px -14px 12px;padding:9px 14px;min-height:47px;background:#fffdfa;border-bottom:1px solid var(--line);border-radius:16px 16px 0 0}
+    .box h2 .num{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;flex:none;font-size:15px;font-weight:700}
     .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
     .row.one{grid-template-columns:1fr}
     label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#7a6f68}
     .f input,.f select{width:100%;box-sizing:border-box;font:inherit;font-size:14px;color:#4c4143;padding:6px 8px;border:1px solid #ddd3ca;border-radius:8px;background:#fff;min-width:0}
     .btns{display:flex;flex-wrap:wrap;gap:6px}
-    .md button{font:600 13px "Fira Sans",sans-serif;padding:7px 10px;border-radius:9px;border:1px solid #d7cdc4;background:#f6f2ee;color:#4c4143;cursor:pointer}
-    .md button:hover{background:#efe8e1}
-    .md button.main{background:#006896;border-color:#006896;color:#fff}
-    .md button.main:hover{background:#06898b}
-    .md button:disabled{opacity:.45;cursor:not-allowed}
-    .md button.danger{color:#a23b2a}
+    .md button{font:600 13.5px "Fira Sans",sans-serif;padding:8px 12px;border-radius:10px;border:1px solid #e3d8cc;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(70,48,39,.08);transition:transform .08s ease,box-shadow .15s ease,background-color .15s ease}
+    .md button:not(:disabled):hover{border-color:var(--teal);color:#006a70}.md button:not(:disabled):active{transform:scale(.95)}
+    .md button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+    .md button.main,.md button.main:not(:disabled):hover{background:var(--teal);border-color:var(--teal);color:#fff}.md button.main:not(:disabled):hover{filter:brightness(1.05)}
+    .md button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+    .md button.danger{color:#a23b2a}.md button.ico{display:inline-flex;align-items:center;gap:7px}.ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+    @media (prefers-reduced-motion:reduce){.md button{transition:none}}
     .hint{font-size:12px;color:#8a7b72;line-height:1.4;margin:6px 0 0}
-    .stagebox{padding:8px;min-width:0}.md>*{min-width:0}
-    .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 4px 8px}
+    .stagebox{min-width:0;padding-bottom:10px}.md>*{min-width:0}
+    .toolbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.toolbar.barre{margin-bottom:10px;padding:7px 10px}.md .toolbar button{padding:8px 9px;font-size:13px}
     .toolbar .sp{flex:1}
-    .md button[aria-pressed=true]{background:#006896;border-color:#006896;color:#fff}
-    .albar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 4px 8px;padding:8px 10px;background:#eaf3f7;border-radius:10px;font-size:13px;color:#3c3432}.albar[hidden]{display:none}.albar #alNb{flex:1 1 220px}
+    .md button[aria-pressed=true],.md button[aria-pressed=true]:not(:disabled):hover{background:#008e96;border-color:#008e96;color:#fff}
+    .albar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 4px 8px;padding:8px 10px;background:#e9f6f5;border-radius:10px;font-size:13px;color:#3c3432}.albar[hidden]{display:none}.albar #alNb{flex:1 1 220px}
     .alb{display:flex;flex-wrap:wrap;gap:6px;width:100%}.md .alb button{display:inline-flex;align-items:center;gap:6px;background:#fff;font-weight:500}.alb svg{width:20px;height:20px;flex:none}
     body.plein{overflow:hidden}
     .plein .md{position:fixed;inset:0;z-index:1000;background:#f2ebe5;padding:10px;overflow:auto;grid-template-areas:"g c d" "ch ch ch" "s s s";grid-template-rows:auto auto auto;align-content:start}
     .plein .stagebox{display:flex;flex-direction:column;box-sizing:border-box;height:calc(100vh - 20px);height:calc(100dvh - 20px);min-height:480px}.plein .planbox{flex:1;min-height:0}.plein .md #plan{height:100%}.plein .banque{position:static}.plein .lib{max-height:calc(100vh - 90px)}.plein .stagebox .hint{display:none}.plein .legend{flex:none}
-    .planbox{position:relative}.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}.md .zoom button{width:52px;height:38px;padding:0;background:#fff;box-shadow:0 2px 5px rgba(70,48,39,.14);font-size:20px}.md .zoom #zNiv{font-size:12.5px;height:30px}
+    .planbox{position:relative}.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}.md .zoom button{width:38px;height:38px;padding:0;display:grid;place-items:center;border-color:#d9d2ca;color:#4c4143;box-shadow:0 2px 6px rgba(40,30,20,.12)}.zoom svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.md .zoom #zNiv{width:auto;min-width:38px;padding:0 5px;font-size:12px}
     .aimant{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#4c4143}.aimant select{font:inherit;font-weight:400;color:#4c4143;padding:6px;border:1px solid #d7cdc4;border-radius:9px;background:#fff}
     .legend{font-size:12px;color:#7a6f68;display:flex;gap:6px 12px;flex-wrap:wrap;min-width:0}
     .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
     #plan{width:100%;height:min(64vh,620px);display:block;background:#fbf9f6;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
-    #plan:focus{outline:2px solid #006896;outline-offset:2px}
+    #plan:focus{outline:2px solid #008e96;outline-offset:2px}
     #plan .comp,#plan .hole,#plan .slot{cursor:grab}
     #plan .dragging{cursor:grabbing}#plan .poignee{cursor:move}
     .sel-empty{font-size:13px;color:#8a7b72}
@@ -80,15 +86,15 @@
     .lib{max-height:calc(100vh - 90px);min-height:320px;overflow:auto;display:flex;flex-direction:column;gap:2px;margin:0 -6px;padding:0 6px}
     .lib .grp{font-size:12px;font-weight:700;color:#4c4143;background:#f2ebe5;border-radius:6px;padding:5px 8px;margin:8px 0 2px}.lib .grp:first-child{margin-top:0}
     .lib .sub{font-size:12px;color:#756a63;margin:6px 6px 0}
-    .md .lib button{display:flex;align-items:center;gap:9px;text-align:left;background:none;border:0;padding:5px 6px;font-weight:500;line-height:1.25}
+    .md .lib button{display:flex;align-items:center;gap:9px;text-align:left;background:none;border:0;box-shadow:none;padding:5px 6px;font-weight:500;line-height:1.25}
     .lib button span{min-width:0}.lib button small{display:block;color:#756a63;font-weight:400;margin-top:1px}
     .lib .vg{flex:none;width:44px;height:36px}
-    .md .lib button:hover,.md .lib button:focus-visible{background:#e3f1fb;outline:none}
-    .md .lib button:focus-visible{box-shadow:inset 0 0 0 2px #006896}
+    .md .lib button:hover,.md .lib button:focus-visible{background:#f1faf9;outline:none}
+    .md .lib button:focus-visible{box-shadow:inset 0 0 0 2px #008e96}
     #printSheet{display:none}
     @media (max-width:1100px){.suite{grid-template-columns:1fr}}
     @media (max-width:860px){.md{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"ch ch" "c c" "g d" "s s";grid-template-rows:none}.banque{position:static}.lib{max-height:340px}#plan{height:56vh}.plein .md{grid-template-areas:"c c" "g d" "ch ch" "s s"}.plein .lib{max-height:60vh}}
-    @media (max-width:480px){.alb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.md .alb button{justify-content:center;padding:9px 0}.alb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}main.wrap{width:calc(100% - 24px)}.banque{padding:10px}.md .lib button{flex-direction:column;align-items:flex-start;gap:3px;font-size:12.5px}}
+    @media (max-width:480px){.alb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.md .alb button{justify-content:center;padding:9px 0}.alb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.banque{padding:10px}.md .lib button{flex-direction:column;align-items:flex-start;gap:3px;font-size:12.5px}}
     @media print{
       @page{margin:10mm}
       body>*:not(#printSheet){display:none!important}
@@ -101,43 +107,25 @@
   </style>
 </head>
 <body>
-<header class="header">
-  <a class="brand" href="../" aria-label="VAUBAN Espace Technologie, accueil">
-    <svg class="brand-logo" viewBox="0 0 760 142" role="img" aria-labelledby="brand-title brand-desc">
-      <title id="brand-title">VAUBAN Espace Technologie</title>
-      <desc id="brand-desc">Deux demi-cercles bicolores séparés par un fin espace, autour d'un trou central, prolongés de part et d'autre par des pistes électroniques turquoise, avec le nom VAUBAN Espace Technologie.</desc>
-      <g class="brand-circuits" fill="none" stroke="#006896" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M36 34 L58 34 L70 46 L66.4 46 M6 68 L62.5 68 M20 104 L56 104 L68 92 L67.2 92 M187.6 46 L198 46 L216 28 L230 28 M191.5 68 L212 68 L228 52 L234 52 M186.8 92 L206 92 L222 108 L230 108"/>
-        <circle cx="36" cy="34" r="4.5" fill="#006896"/><circle cx="6" cy="68" r="4.5" fill="#006896"/><circle cx="20" cy="104" r="4.5" fill="#006896"/><circle cx="230" cy="28" r="4.5" fill="#006896"/><circle cx="234" cy="52" r="4.5" fill="#006896"/><circle cx="230" cy="108" r="4.5" fill="#006896"/>
-      </g>
-      <g class="brand-mark">
-        <path d="M124.5 4A64 64 0 0 0 124.5 132V90A22 22 0 0 1 124.5 46Z" fill="#4c4143"/>
-        <path d="M129.5 4A64 64 0 0 1 129.5 132V90A22 22 0 0 0 129.5 46Z" fill="#9f8d83"/>
-      </g>
-      <path d="M246 15V127" stroke="#b7aaa0" stroke-width="1.5"/>
-      <text x="266" y="72" font-family="Georgia,'Times New Roman',serif" font-size="65" letter-spacing="2.5" fill="#4c4143">VAUBAN</text>
-      <text x="269" y="119" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="600" letter-spacing="1.1" fill="#4c4143">ESPACE TECHNOLOGIE</text>
-    </svg>
-  </a>
-  <nav class="nav" aria-label="Navigation principale">
-    <a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>Accueil</a>
-    <a class="active" href="../#applications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H10l2 2h7.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>Ressources</a>
-    <a href="../#footer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>À propos</a>
-  </nav>
-  <button class="menu" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
-</header>
-<main class="wrap">
-  <section class="page-intro">
-    <h1 class="logo-outil"><img src="vaumaker-logo.svg" width="368" height="88" alt="VauMaker — Dessine. Assemble. Imprime."></h1>
-    <div class="txt"><p class="breadcrumb"><a href="../">Accueil</a> / VauMaker</p>
-      <p class="but">Dessine le châssis de ton robot à l'échelle, place les composants, puis exporte la plaque.</p></div>
+<header class="vm-tete">
+  <div class="header-brand"><h1 class="brand"><img src="vaumaker-logo.svg" width="368" height="88" alt="VauMaker — Dessine. Assemble. Imprime."></h1>
+    <div class="sub">Dessine le châssis de ton robot à l'échelle, place les composants, puis exporte la plaque.</div></div>
+  <nav class="head-nav" aria-label="Liens VauMaker">
     <a class="modeles3d" href="modeles/" title="Supports moteur, train avant directeur, entretoise de carte et cales : vue 3D, cotes et fichiers STL"><img src="modeles/apercus/support-fit0564.png" alt="" width="720" height="520">Modèles 3D à imprimer</a>
-  </section>
+    <a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>Espace Technologie</a>
+  </nav>
+</header>
+<main>
+  <div class="steps">
+    <div class="step"><b>1</b><span>Châssis<small>Je choisis la forme et les cotes de la plaque.</small></span></div>
+    <div class="step"><b>2</b><span>Composants<small>Je place les cartes, les moteurs et les roues.</small></span></div>
+    <div class="step"><b>3</b><span>Fabrication<small>Je vérifie, puis j'exporte la plaque.</small></span></div>
+  </div>
 
   <div class="md">
       <section class="box chassis">
-        <div class="chtete"><h2><span class="num">1</span>Châssis</h2>
-          <div class="btns" role="group" aria-label="Fichier du projet"><button type="button" id="openBtn" title="Reprendre un projet enregistré sur cet ordinateur (fichier .json)">📂 Ouvrir mon projet</button><button type="button" id="save" title="Enregistrer tout le projet (châssis, perçages, composants) dans un fichier sur cet ordinateur">💾 Enregistrer mon projet</button><input type="file" id="openFile" accept=".json,application/json" hidden></div></div>
+        <div class="chtete barre"><h2><span class="num">1</span>Châssis</h2>
+          <div class="btns" role="group" aria-label="Fichier du projet"><button type="button" id="openBtn" class="ico" title="Reprendre un projet enregistré sur cet ordinateur (fichier .json)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a1.5 1.5 0 0 1 1.5-1.5H9l2 2h7A1.5 1.5 0 0 1 19.5 9v1.5M3 7v11h15.5l3-7.5H6.5L3.5 18"/></svg>Ouvrir mon projet</button><button type="button" id="save" class="ico" title="Enregistrer tout le projet (châssis, perçages, composants) dans un fichier sur cet ordinateur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg>Enregistrer mon projet</button><input type="file" id="openFile" accept=".json,application/json" hidden></div></div>
         <div class="chcotes">
           <label class="f large">Partir d'un gabarit<select id="tpl">
           <option value="">— choisir un gabarit —</option>
@@ -170,7 +158,7 @@
 
     <div class="stage">
       <div class="box stagebox">
-        <div class="toolbar">
+        <div class="toolbar barre">
           <button type="button" id="undo" title="Annuler (Ctrl+Z)">↶ Annuler</button>
           <button type="button" id="rot" title="Tourner l'élément sélectionné (R)" disabled>⟳ Tourner</button>
           <button type="button" id="ret" title="Retourner gauche-droite, autour de l'axe Y (touche Y) : moteur jaune et sa patte, servomoteurs" disabled>⇋ Retourner</button>
@@ -178,18 +166,18 @@
           <button type="button" id="del" class="danger" title="Supprimer (Suppr)" disabled>Supprimer</button>
           <label class="aimant" title="Pas de la grille sur laquelle les éléments se placent">Aimant <select id="aimant"><option value="0">non</option><option value="2">2 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select></label>
           <button type="button" id="al" aria-pressed="false" title="Sélectionner plusieurs éléments, les aligner, les répartir">⊟ Aligner</button>
-          <button type="button" id="masq" aria-pressed="false" title="Cacher ou montrer les composants pour voir le châssis seul, avec ses trous et ses découpes">👁 Masquer les composants</button>
+          <button type="button" id="masq" aria-pressed="false" title="Cacher ou montrer les composants pour voir le châssis seul, avec ses trous et ses découpes">👁 Masquer</button>
           <button type="button" id="plein" aria-pressed="false">⛶ Plein écran</button>
         </div>
         <div id="trBar" class="albar" role="group" aria-label="Tracer le contour" hidden><span id="trNb" role="status" style="flex:1 1 240px"></span><div class="btns"><button type="button" id="trMoins">↶ Dernier point</button><button type="button" id="trFin" class="main">Terminer</button><button type="button" id="trNon">Annuler le tracé</button></div></div>
-        <div id="alBar" class="albar" role="group" aria-label="Aligner les éléments" hidden><span id="alNb" role="status"></span><label class="aimant">Par rapport <select id="alRef"><option value="eux">aux autres</option><option value="chassis">au châssis</option></select></label><div class="alb"><button type="button" data-al="g" title="À gauche"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2V18" stroke="#006896" stroke-width="1.6"/><rect x="5" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="5" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>À gauche</span></button><button type="button" data-al="c" title="Centrer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="6.5" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>Centrer</span></button><button type="button" data-al="d" title="À droite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 2V18" stroke="#006896" stroke-width="1.6"/><rect x="3" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="8" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>À droite</span></button><button type="button" data-al="h" title="En haut"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3H18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="5" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="5" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>En haut</span></button><button type="button" data-al="m" title="Au milieu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10H18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="4" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="6.5" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>Au milieu</span></button><button type="button" data-al="b" title="En bas"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 17H18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="3" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="8" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>En bas</span></button><button type="button" data-al="H" title="Répartir en largeur"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 2V18M18.5 2V18" stroke="#006896" stroke-width="1.6"/><rect x="4" y="5" width="3" height="10" rx="1" fill="#6f655e"/><rect x="8.5" y="5" width="3" height="10" rx="1" fill="#6f655e"/><rect x="13" y="5" width="3" height="10" rx="1" fill="#6f655e"/></svg><span>Répartir en largeur</span></button><button type="button" data-al="V" title="Répartir en hauteur"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 1.5H18M2 18.5H18" stroke="#006896" stroke-width="1.6"/><rect x="5" y="4" width="10" height="3" rx="1" fill="#6f655e"/><rect x="5" y="8.5" width="10" height="3" rx="1" fill="#6f655e"/><rect x="5" y="13" width="10" height="3" rx="1" fill="#6f655e"/></svg><span>Répartir en hauteur</span></button></div></div>
+        <div id="alBar" class="albar" role="group" aria-label="Aligner les éléments" hidden><span id="alNb" role="status"></span><label class="aimant">Par rapport <select id="alRef"><option value="eux">aux autres</option><option value="chassis">au châssis</option></select></label><div class="alb"><button type="button" data-al="g" title="À gauche"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2V18" stroke="#008e96" stroke-width="1.6"/><rect x="5" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="5" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>À gauche</span></button><button type="button" data-al="c" title="Centrer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V18" stroke="#008e96" stroke-width="1.6"/><rect x="4" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="6.5" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>Centrer</span></button><button type="button" data-al="d" title="À droite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 2V18" stroke="#008e96" stroke-width="1.6"/><rect x="3" y="4" width="12" height="5" rx="1" fill="#6f655e"/><rect x="8" y="11" width="7" height="5" rx="1" fill="#6f655e"/></svg><span>À droite</span></button><button type="button" data-al="h" title="En haut"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3H18" stroke="#008e96" stroke-width="1.6"/><rect x="4" y="5" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="5" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>En haut</span></button><button type="button" data-al="m" title="Au milieu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10H18" stroke="#008e96" stroke-width="1.6"/><rect x="4" y="4" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="6.5" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>Au milieu</span></button><button type="button" data-al="b" title="En bas"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 17H18" stroke="#008e96" stroke-width="1.6"/><rect x="4" y="3" width="5" height="12" rx="1" fill="#6f655e"/><rect x="11" y="8" width="5" height="7" rx="1" fill="#6f655e"/></svg><span>En bas</span></button><button type="button" data-al="H" title="Répartir en largeur"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 2V18M18.5 2V18" stroke="#008e96" stroke-width="1.6"/><rect x="4" y="5" width="3" height="10" rx="1" fill="#6f655e"/><rect x="8.5" y="5" width="3" height="10" rx="1" fill="#6f655e"/><rect x="13" y="5" width="3" height="10" rx="1" fill="#6f655e"/></svg><span>Répartir en largeur</span></button><button type="button" data-al="V" title="Répartir en hauteur"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 1.5H18M2 18.5H18" stroke="#008e96" stroke-width="1.6"/><rect x="5" y="4" width="10" height="3" rx="1" fill="#6f655e"/><rect x="5" y="8.5" width="10" height="3" rx="1" fill="#6f655e"/><rect x="5" y="13" width="10" height="3" rx="1" fill="#6f655e"/></svg><span>Répartir en hauteur</span></button></div></div>
         <div class="planbox"><svg id="plan" tabindex="0" role="application" aria-label="Plan du châssis à l'échelle, quadrillage de 10 mm"></svg>
-          <div class="zoom" role="group" aria-label="Zoom du plan"><button type="button" id="zPlus" title="Agrandir (+)" aria-label="Agrandir">+</button><button type="button" id="zNiv" title="Revoir tout le robot (0)">100 %</button><button type="button" id="zMoins" title="Réduire (-)" aria-label="Réduire">−</button></div></div>
+          <div class="zoom" role="group" aria-label="Zoom du plan"><button type="button" id="zPlus" title="Agrandir (+)" aria-label="Agrandir"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg></button><button type="button" id="zNiv" title="Revoir tout le robot (0)">100 %</button><button type="button" id="zMoins" title="Réduire (-)" aria-label="Réduire"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg></button></div></div>
         <span class="legend" style="margin:8px 4px 0"><span><i style="background:#efe3cf;border:1px solid #8d6e57"></i>châssis</span><span><i style="background:#1565c0"></i>dessus</span><span><i style="background:repeating-linear-gradient(45deg,#c7bdb4 0 2px,#fff 2px 4px)"></i>dessous</span></span>
         <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. Glisse les perçages et les découpes sur le plan ; les fichiers sont refusés tant qu'une ouverture touche le bord ou une autre ouverture. L'aimant cale les éléments sur la grille, les bords et le milieu du châssis. Une roue et un moteur s'attirent toujours, puis la roue suit le moteur ; pour l'enlever, fais glisser la roue. Si un élément en recouvre un autre, clique une deuxième fois au même endroit. Pour en choisir plusieurs : bouton « Aligner », ou Maj + clic.<br>Zoom : boutons, deux doigts, ou Ctrl + molette ; fais glisser le fond pour te déplacer.<br>Clavier : flèches (1 mm, Maj = 5 mm), R tourner, Y ou X retourner, Suppr supprimer, Ctrl+Z annuler, Ctrl+A tout choisir, + − 0 zoom.</p>
       </div>
       <section class="box vuebox" aria-labelledby="vueTitre">
-        <div class="vuehaut"><h2 id="vueTitre">Robot posé au sol</h2>
+        <div class="vuehaut barre"><h2 id="vueTitre">Robot posé au sol</h2>
           <div class="btns" role="group" aria-label="Choisir la vue"><button type="button" id="vueCote" aria-pressed="true">Vue de côté</button><button type="button" id="vueFace" aria-pressed="false">Vue de face</button></div>
           <strong id="vueEtat" class="etatvue" role="status"></strong></div>
         <svg id="vue" role="img"></svg>
@@ -218,20 +206,15 @@
           <button type="button" class="main" id="expPrint">Imprimer à l'échelle 1</button>
         </div>
         <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="engrave" checked> SVG : graver l'emplacement des composants (trait bleu)</label>
-        <div class="btns" style="margin-top:10px"><button type="button" class="main" id="expFiche" title="Une page A4 : titre, vue de dessus, vue de côté, vue de face, liste des pièces et, si coché, mode d'emploi d'assemblage">📄 Imprimer la fiche de conception</button></div>
+        <div class="btns" style="margin-top:10px"><button type="button" class="main" id="expFiche" title="Une page A4 : titre, vue de dessus, vue de côté, vue de face, liste des pièces et, si coché, mode d'emploi d'assemblage">Imprimer la fiche de conception</button></div>
         <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="ficheNotice" checked> Fiche : ajouter le mode d'emploi d'assemblage</label>
       </section>
     </div>
   </div>
 </main>
 <div id="printSheet"></div>
-<footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
 <script src="../vaublocks/grove-modules.js?v=20261222b"></script>
 <script src="geometrie.js?v=20261216b"></script>
-<script src="designer.js?v=20261222c"></script>
-<script>
-const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
-menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
-</script>
+<script src="designer.js?v=20261222d"></script>
 </body>
 </html>

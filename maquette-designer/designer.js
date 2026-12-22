@@ -352,7 +352,7 @@ function reglage(c) {
 function ligneInfo(e) {
   if (!LIB[e.type].bord) return ''; const q = reglage(e);
   return (q.connu ? '<br><strong>Réglage : ' + fmt(q.w) + ' mm</strong> entre le haut de l\'équerre et les deux vis → capteurs à ' + fmt(q.sol) + ' mm du sol.' : '<br>Place un moteur et sa roue pour connaître le réglage en hauteur.') + '<br>L\'équerre va ' + (e.face === 'dessous' ? 'sous' : 'sur') + ' le châssis, les capteurs devant.' +
-    '<br><a href="' + LIB[e.type].stl + '" download style="color:#005a82;font-weight:600">Télécharger les deux pièces (STL)</a>';
+    '<br><a href="' + LIB[e.type].stl + '" download style="color:#006a70;font-weight:600">Télécharger les deux pièces (STL)</a>';
 }
 // barrette HW-871 seule sous la plaque : 2 entretoises rondes ; sous : circuit de 1,8 mm + capteurs de 6 mm ; min : broches et composants du dos loin de la plaque ;
 // fiches : place des fiches des fils derrière la carte ; d : diamètre limité à 6,5 mm par les DEL de la carte. Hauteur choisie (cale) ou calculée pour des capteurs à 3 mm du sol
@@ -432,7 +432,7 @@ const versOu = (ax, phi) => (ax === 'x' ? (phi > 0 ? 'la gauche du plan' : 'la d
 function casterInfo(e) {
   const L = LIB[e.type]; if (!L.haut) return '';
   const t = casterState(e), c = e.cale || 0; let h = '<br>Hauteur : ' + fmt2(L.haut + c) + ' mm' + (c ? ' (cale de ' + fmt2(c) + ' mm comprise)' : '');
-  if (L.avant) h += '<br>Châssis : 98 mm de large au maximum à l\'avant, pour laisser tourner les roues. <a href="modeles/#' + (L.std ? 'train-avant-mg946r' : 'train-avant-df9gms') + '" target="_blank" rel="noopener" style="color:#005a82;font-weight:600">Voir la fiche et la notice</a>';
+  if (L.avant) h += '<br>Châssis : 98 mm de large au maximum à l\'avant, pour laisser tourner les roues. <a href="modeles/#' + (L.std ? 'train-avant-mg946r' : 'train-avant-df9gms') + '" target="_blank" rel="noopener" style="color:#006a70;font-weight:600">Voir la fiche et la notice</a>';
   if (!t) return h + '<br>Pour vérifier si le robot est à plat, place ' + (L.avant ? 'le train avant' : 'la roue folle') + ' dessous et un moteur avec sa roue.';
   return h + '<br>Hauteur utile avec les roues Ø ' + t.D + ' : ' + fmt2(t.H) + ' mm' + (Math.abs(t.manque) <= 0.5 ? ' : le robot est à plat.' : '');
 }
@@ -512,11 +512,11 @@ function problems() {
 function groundClearance(c, D) { const L = LIB[c.type], R = D / 2; return c.face === 'dessous' ? R + L.axe - L.dessus : R - L.axe - S.chassis.t - (L.sous || 0); }
 function supportInfo(e) {
   const L = LIB[e.type]; if (!L.stl) return '';
-  if (L.avant) return '<br><a href="' + L.stl + '" download style="color:#005a82;font-weight:600">Télécharger ' + L.stlNom + ' (STL)</a>';
+  if (L.avant) return '<br><a href="' + L.stl + '" download style="color:#006a70;font-weight:600">Télécharger ' + L.stlNom + ' (STL)</a>';
   const g = D => { const v = groundClearance(e, D); return 'Ø ' + D + ' : ' + (v > 0 ? fmt(v) + '\u00a0mm' : 'impossible'); };
   const ds = Object.keys(LIB).filter(k => LIB[k].wheel && monte(LIB[k], L)).map(k => LIB[k].w).sort((a, b) => a - b);
   return '<br>Garde au sol ' + (e.face === 'dessous' ? (L.stlNom ? 'sous le moteur' : 'sous le support') : L.sous ? 'sous la patte' : 'sous le châssis, sans les têtes de vis') + ' selon la roue : ' + ds.map(g).join(' · ') +
-    '<br><a href="' + L.stl + '" download style="color:#005a82;font-weight:600">Télécharger ' + (L.stlNom || 'le support') + ' (STL)</a>';
+    '<br><a href="' + L.stl + '" download style="color:#006a70;font-weight:600">Télécharger ' + (L.stlNom || 'le support') + ' (STL)</a>';
 }
 
 // ---------- vue de côté / de face : le châssis est-il horizontal ? ----------
@@ -566,7 +566,7 @@ function elevation() {
   note(0, W, 0, t, 'le châssis');
   const ordre = c => (LIB[c.type].wheel ? 2 : LIB[c.type].axe ? 1 : 0), absents = [], dehors = S.comps.filter(c => !LIB[c.type].wheel && !tient(c)), bords = S.comps.filter(c => LIB[c.type].avant && tient(c)).flatMap(c => { const d = dims(c); return ax === 'x' ? [c.x, c.x + d.w] : [c.y, c.y + d.h]; }).concat(roues.flatMap(q => { const d = dims(q.c), l = (ax === 'x' ? d.w : d.h) / 2; return [q.u - l, q.u + l]; })).concat(S.comps.filter(c => LIB[c.type].bord && tient(c)).flatMap(c => { const d = dims(c); return ax === 'x' ? [c.x, c.x + d.w] : [c.y, c.y + d.h]; }));
   S.comps.filter(c => !dehors.includes(c)).sort((a, b) => ordre(a) - ordre(b)).forEach(c => {
-    const L = LIB[c.type], d = dims(c), u = ax === 'x' ? c.x : c.y, w = ax === 'x' ? d.w : d.h, dn = c.face === 'dessous', tout = profDe({ x: c.x, y: c.y, w: d.w, h: d.h }), pose0 = h => (dn ? -h : t), st = sel === c.id ? '#07999b' : null;
+    const L = LIB[c.type], d = dims(c), u = ax === 'x' ? c.x : c.y, w = ax === 'x' ? d.w : d.h, dn = c.face === 'dessous', tout = profDe({ x: c.x, y: c.y, w: d.w, h: d.h }), pose0 = h => (dn ? -h : t), st = sel === c.id ? '#008e96' : null;
     prof = tout;
     if (L.wheel) {
       const a = pts.find(q => q.c === c); if (!a) { absents.push(L.name); return; }
@@ -611,7 +611,7 @@ function elevation() {
     prof = tout; note(u, w, z, z + H, dn ? L.name : '');
     g += el(c, s);
   });
-  prof = [0, PR]; const plaque = rect(0, W, 0, t, '#d9bd94', sel === 'chassis' ? '#07999b' : '#6f5440');
+  prof = [0, PR]; const plaque = rect(0, W, 0, t, '#d9bd94', sel === 'chassis' ? '#008e96' : '#6f5440');
   const E = 7, hv = top + 10, d1 = monde(0, 0), d2 = monde(W, 0), sol = '<rect x="' + x0 + '" y="0" width="' + lw + '" height="' + E + '" fill="#d8d0c8"/><path d="M' + x0 + ' 0h' + lw + '" stroke="#6f655e" stroke-width="0.6"/>';
   const niveau = p && !plat ? '<path d="M' + Math.min(d1[0], d2[0]) + ' ' + (-Math.max(d1[1], d2[1])) + 'H' + Math.max(d1[0], d2[0]) + '" stroke="#c62828" stroke-width="0.5" stroke-dasharray="3 1.6"/>' : '';
   const fl = (x, z) => '<path d="M' + x + ' 0V' + (-z) + '" stroke="#5f5853" stroke-width="0.3"/><path d="M' + x + ' 0l-1 -2.4h2zM' + x + ' ' + (-z) + 'l-1 2.4h2z" fill="#5f5853"/><text x="' + x + '" y="' + (-z / 2 + 1.3) + '" font-size="' + 12 / ech + '" fill="#3c3432" stroke="#fbf9f6" stroke-width="' + 3 / ech + '" paint-order="stroke" text-anchor="middle">' + fmt(z) + '</text>';
@@ -687,7 +687,7 @@ function poignees() {
   S.chassis.pts.forEach((p, i) => { const g = G.cote(S.chassis.pts, i), x = g.m[0] + g.n[0] * g.f, y = g.m[1] + g.n[1] * g.f, on = q && q.k === 'co' && q.i === i, d = (on ? 8 : 6) * u;
     if (on) s += '<path d="M' + g.a.x + ' ' + g.a.y + 'L' + g.b.x + ' ' + g.b.y + '" stroke="#f57c00" stroke-width="' + 2 * u + '" stroke-dasharray="' + 5 * u + '" pointer-events="none"/>';
     s += '<g class="poignee" data-co="' + p.id + '"><circle cx="' + x + '" cy="' + y + '" r="' + 15 * u + '" fill="transparent"/><path d="M' + x + ' ' + (y - d) + 'l' + d + ' ' + d + 'l' + -d + ' ' + d + 'l' + -d + ' ' + -d + 'z" fill="' + (on ? '#f57c00' : '#fff') + '" stroke="#f57c00" stroke-width="' + 2 * u + '"/></g>'; });
-  S.chassis.pts.forEach((p, i) => { const on = q && q.k === 'pt' && q.i === i; s += '<g class="poignee" data-pt="' + p.id + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="' + 17 * u + '" fill="transparent"/><circle cx="' + p.x + '" cy="' + p.y + '" r="' + (on ? 9 : 7) * u + '" fill="' + (on ? '#006896' : '#fff') + '" stroke="#006896" stroke-width="' + 2.5 * u + '"/></g>'; });
+  S.chassis.pts.forEach((p, i) => { const on = q && q.k === 'pt' && q.i === i; s += '<g class="poignee" data-pt="' + p.id + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="' + 17 * u + '" fill="transparent"/><circle cx="' + p.x + '" cy="' + p.y + '" r="' + (on ? 9 : 7) * u + '" fill="' + (on ? '#008e96' : '#fff') + '" stroke="#008e96" stroke-width="' + 2.5 * u + '"/></g>'; });
   return s;
 }
 // tracé point par point
@@ -704,10 +704,10 @@ function finirTrace() {
 function traceSVG() {
   if (!trace) return ''; const m = $('plan').getScreenCTM(), u = 1 / (m && m.a || 4), l = trace.pts, c = trace.cur, n = l.length; let s = '<rect x="' + vb.x0 + '" y="' + vb.y0 + '" width="' + (vb.x1 - vb.x0) + '" height="' + (vb.y1 - vb.y0) + '" fill="url(#pts)" pointer-events="none"/>';
   const lg = (a, b) => { const d = Math.hypot(a.x - b.x, a.y - b.y); return d < 1 ? '' : '<text x="' + (a.x + b.x) / 2 + '" y="' + ((a.y + b.y) / 2 - 5 * u) + '" font-size="' + 12 * u + '" font-weight="600" text-anchor="middle" fill="#3c3432" stroke="#fbf9f6" stroke-width="' + 3 * u + '" paint-order="stroke">' + fmt(d) + '</text>'; };
-  if (n) s += '<path d="M' + l.map(p => p.x + ' ' + p.y).join('L') + '" fill="#006896" fill-opacity="' + (n > 2 ? 0.12 : 0) + '" stroke="#006896" stroke-width="' + 2.5 * u + '" stroke-linejoin="round"/>';
+  if (n) s += '<path d="M' + l.map(p => p.x + ' ' + p.y).join('L') + '" fill="#008e96" fill-opacity="' + (n > 2 ? 0.12 : 0) + '" stroke="#008e96" stroke-width="' + 2.5 * u + '" stroke-linejoin="round"/>';
   if (n && c) s += '<path d="M' + l[n - 1].x + ' ' + l[n - 1].y + 'L' + c.x + ' ' + c.y + '" stroke="#f57c00" stroke-width="' + 2 * u + '" stroke-dasharray="' + 6 * u + ' ' + 4 * u + '"/>';
   for (let i = 1; i < n; i++) s += lg(l[i - 1], l[i]); if (n && c) s += lg(l[n - 1], c);
-  l.forEach((p, i) => { s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (i ? 5 : 8) * u + '" fill="' + (i ? '#006896' : '#fff') + '" stroke="#006896" stroke-width="' + 2.5 * u + '"/>'; });
+  l.forEach((p, i) => { s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (i ? 5 : 8) * u + '" fill="' + (i ? '#008e96' : '#fff') + '" stroke="#008e96" stroke-width="' + 2.5 * u + '"/>'; });
   if (c) s += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + 5 * u + '" fill="#f57c00"/><text x="' + c.x + '" y="' + (c.y + 20 * u) + '" font-size="' + 12 * u + '" text-anchor="middle" fill="#8a4400" stroke="#fbf9f6" stroke-width="' + 3 * u + '" paint-order="stroke">' + fmt(c.x) + ' ; ' + fmt(c.y) + '</text>';
   $('trNb').textContent = !n ? 'Touche le plan pour poser le premier point du contour.' : n < 3 ? n + ' point' + (n > 1 ? 's' : '') + ' : continue, il en faut au moins 3.' : n + ' points : touche le premier (rond blanc) ou « Terminer » pour fermer le contour.';
   $('trFin').disabled = n < 3; $('trMoins').disabled = !n;
@@ -740,15 +740,15 @@ function render(keepView) {
   // composants dessous (sous la plaque, en transparence)
   const drawComp = cc => { const L = LIB[cc.type], d = dims(cc), dn = cc.face === 'dessous';
     return '<g class="comp" data-kind="comp" data-id="' + cc.id + '"' + (dn ? ' opacity="0.6"' : '') + '><g transform="' + compTransform(cc) + '">' + L.draw(cc.mir) + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#hatch)"/>' : '') + '</g>' +
-      '<rect x="' + cc.x + '" y="' + cc.y + '" width="' + d.w + '" height="' + d.h + '" fill="transparent" stroke="' + (ch.includes(cc.id) ? '#07999b' : 'none') + '" stroke-width="0.8" stroke-dasharray="' + (dn ? '2 1.2' : 'none') + '"/></g>'; };
+      '<rect x="' + cc.x + '" y="' + cc.y + '" width="' + d.w + '" height="' + d.h + '" fill="transparent" stroke="' + (ch.includes(cc.id) ? '#008e96' : 'none') + '" stroke-width="0.8" stroke-dasharray="' + (dn ? '2 1.2' : 'none') + '"/></g>'; };
   vus.filter(cc => cc.face === 'dessous').forEach(cc => { s += drawComp(cc); });
   // plaque
   // plaque percée (règle pair-impair) : ce qui est dessous se voit à travers les perçages et les découpes
   const openings = S.slots.map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, Math.min(1.5, t.w / 2, t.h / 2), 4))).concat(S.holes.concat(masque ? fixHoles() : []).map(h => G.pathOf(G.circlePoly(h.x, h.y, h.d / 2, 32))), (masque ? fixSlots() : []).map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, 0.3, 2)))).join('');
   s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="#efe3cf" fill-opacity="' + (vus.some(cc => cc.face === 'dessous') ? 0.82 : 1) + '" stroke="#8d6e57" stroke-width="0.6"' + (sel === 'chassis' || ptSel() ? ' stroke-dasharray="3 1.5"' : '') + (trace ? ' opacity="0.35"' : '') + ' data-kind="chassis"/>';
   s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="url(#pts)" pointer-events="none"/>'; // points de la grille
-  S.slots.forEach(t => { s += '<rect class="slot" data-kind="slot" data-id="' + t.id + '" x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="transparent" stroke="' + (ch.includes(t.id) ? '#07999b' : '#8d6e57') + '" stroke-width="' + (ch.includes(t.id) ? 0.8 : 0.5) + '"/>'; });
-  S.holes.forEach(h => { s += '<g class="hole" data-kind="hole" data-id="' + h.id + '"><circle cx="' + h.x + '" cy="' + h.y + '" r="' + Math.max(h.d / 2, 1.8) + '" fill="transparent"/><circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '" fill="none" stroke="' + (ch.includes(h.id) ? '#07999b' : '#8d6e57') + '" stroke-width="' + (ch.includes(h.id) ? 0.8 : 0.45) + '"/><path d="M' + (h.x - h.d / 2 - 1.2) + ' ' + h.y + 'h' + (h.d + 2.4) + 'M' + h.x + ' ' + (h.y - h.d / 2 - 1.2) + 'v' + (h.d + 2.4) + '" stroke="#b9a596" stroke-width="0.25"/></g>'; });
+  S.slots.forEach(t => { s += '<rect class="slot" data-kind="slot" data-id="' + t.id + '" x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="transparent" stroke="' + (ch.includes(t.id) ? '#008e96' : '#8d6e57') + '" stroke-width="' + (ch.includes(t.id) ? 0.8 : 0.5) + '"/>'; });
+  S.holes.forEach(h => { s += '<g class="hole" data-kind="hole" data-id="' + h.id + '"><circle cx="' + h.x + '" cy="' + h.y + '" r="' + Math.max(h.d / 2, 1.8) + '" fill="transparent"/><circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '" fill="none" stroke="' + (ch.includes(h.id) ? '#008e96' : '#8d6e57') + '" stroke-width="' + (ch.includes(h.id) ? 0.8 : 0.45) + '"/><path d="M' + (h.x - h.d / 2 - 1.2) + ' ' + h.y + 'h' + (h.d + 2.4) + 'M' + h.x + ' ' + (h.y - h.d / 2 - 1.2) + 'v' + (h.d + 2.4) + '" stroke="#b9a596" stroke-width="0.25"/></g>'; });
   // cales de roue folle : repère visible à travers la plaque
   vus.filter(cc => cc.cale > 0 && LIB[cc.type].haut && cc.face === 'dessous').forEach(cc => { const E = LIB[cc.type].emprise, d = E ? zone(cc, ...E) : { x: cc.x, y: cc.y, ...dims(cc) }, x = d.x + d.w / 2, y = d.y + d.h / 2, v = d.h > d.w;
     s += '<g class="cale" pointer-events="none"><rect x="' + (d.x - 0.6) + '" y="' + (d.y - 0.6) + '" width="' + (d.w + 1.2) + '" height="' + (d.h + 1.2) + '" rx="3" fill="none" stroke="#2f7fc1" stroke-width="0.7"/><text x="' + x + '" y="' + y + '"' + (v ? ' transform="rotate(-90 ' + x + ' ' + y + ')"' : '') + ' dominant-baseline="central" text-anchor="middle" font-size="' + Math.min(4, Math.max(d.w, d.h) / 6) + '" font-weight="bold" fill="#1b5688" stroke="#f3ead9" stroke-width="0.9" paint-order="stroke">cale ' + fmt2(cc.cale) + '</text></g>'; });
@@ -757,10 +757,10 @@ function render(keepView) {
   fixHoles().forEach(f => { s += '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   s += poignees() + traceSVG();
   // contour de l'élément sélectionné sous la plaque, dessiné par-dessus tout
-  ch.map(trouver).filter(se => se.face === 'dessous').forEach(se => { const d = dims(se); s += '<rect x="' + se.x + '" y="' + se.y + '" width="' + d.w + '" height="' + d.h + '" fill="#07999b" fill-opacity="0.12" stroke="#07999b" stroke-width="1" stroke-dasharray="3 1.5" pointer-events="none"/>'; });
-  if (lasso) s += '<rect class="lasso" x="' + Math.min(lasso.x, lasso.x2) + '" y="' + Math.min(lasso.y, lasso.y2) + '" width="' + Math.abs(lasso.x2 - lasso.x) + '" height="' + Math.abs(lasso.y2 - lasso.y) + '" fill="#006896" fill-opacity="0.1" stroke="#006896" stroke-width="0.5" stroke-dasharray="2 1" pointer-events="none"/>';
+  ch.map(trouver).filter(se => se.face === 'dessous').forEach(se => { const d = dims(se); s += '<rect x="' + se.x + '" y="' + se.y + '" width="' + d.w + '" height="' + d.h + '" fill="#008e96" fill-opacity="0.12" stroke="#008e96" stroke-width="1" stroke-dasharray="3 1.5" pointer-events="none"/>'; });
+  if (lasso) s += '<rect class="lasso" x="' + Math.min(lasso.x, lasso.x2) + '" y="' + Math.min(lasso.y, lasso.y2) + '" width="' + Math.abs(lasso.x2 - lasso.x) + '" height="' + Math.abs(lasso.y2 - lasso.y) + '" fill="#008e96" fill-opacity="0.1" stroke="#008e96" stroke-width="0.5" stroke-dasharray="2 1" pointer-events="none"/>';
   // repères de l'aimant pendant le déplacement : axe de moteur, bord ou milieu du châssis
-  guides.forEach(([ax, v]) => { s += '<path class="guide" d="' + (ax === 'x' ? 'M' + v + ' ' + vb.y0 + 'V' + vb.y1 : 'M' + vb.x0 + ' ' + v + 'H' + vb.x1) + '" stroke="#006896" stroke-width="0.5" stroke-dasharray="2.5 1.5" pointer-events="none"/>'; });
+  guides.forEach(([ax, v]) => { s += '<path class="guide" d="' + (ax === 'x' ? 'M' + v + ' ' + vb.y0 + 'V' + vb.y1 : 'M' + vb.x0 + ' ' + v + 'H' + vb.x1) + '" stroke="#008e96" stroke-width="0.5" stroke-dasharray="2.5 1.5" pointer-events="none"/>'; });
   // cotes placées sous et à gauche de tout ce qui est dessiné (roues comprises)
   const yb = Math.max(H, ...S.comps.map(cc => cc.y + dims(cc).h)) + 9, xl = Math.min(0, ...S.comps.map(cc => cc.x)) - 9;
   if (c.shape === 'circle') s += cote(0, yb, c.L, yb, 'Ø ' + fmt(c.L) + ' mm');
@@ -783,7 +783,7 @@ function syncForm() {
 }
 // sélection multiple : les autres éléments choisis ; elle tombe dès que l'élément principal change
 let masque = false; // composants cachés : seul le châssis percé est dessiné
-function masquer(o) { masque = o; $('masq').setAttribute('aria-pressed', String(o)); $('masq').textContent = o ? '👁 Afficher les composants' : '👁 Masquer les composants'; render(true); }
+function masquer(o) { masque = o; $('masq').setAttribute('aria-pressed', String(o)); $('masq').textContent = o ? '👁 Afficher' : '👁 Masquer'; render(true); }
 let plus = [], plusDe = null, multi = false, lasso = null;
 const trouver = id => S.comps.find(x => x.id === id) || S.holes.find(x => x.id === id) || S.slots.find(x => x.id === id) || null;
 const choix = () => (findSel() ? [sel].concat(plusDe === sel ? plus.filter(id => id !== sel && trouver(id)) : []) : []);

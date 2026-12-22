@@ -30,6 +30,13 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 
 # Journal — du plus récent au plus ancien
 
+## 22 décembre 2026 — VauMaker habillé comme VAUBLOCKS (Claude)
+
+- **Demande de l'enseignant** : reprendre l'interface de VAUBLOCKS, en gardant le bouton vers les modèles 3D et la phrase « Dessine le châssis de ton robot à l'échelle, place les composants, puis exporte la plaque. »
+- **En-tête blanc** : logo VauMaker, phrase à côté, boutons arrondis « Modèles 3D à imprimer » et « Espace Technologie » (retour au site). Le menu et le pied de page du site ne sont plus sur cette page ; `styles.css` n'y est plus chargé.
+- **Trois étapes** (Châssis, Composants, Fabrication), cadres à bandeau de titre, turquoise `#008e96`, boutons blancs, icônes Ouvrir / Enregistrer / zoom comme dans VAUBLOCKS. Bouton « Masquer les composants » raccourci en « Masquer ».
+- Fonctionnement inchangé (tests identiques avant et après). `designer.js?v=20261222d`. Si l'habillage de VAUBLOCKS change, reporter ici.
+
 ## 22 décembre 2026 — Barrette HW-871 seule, sur deux entretoises (Claude)
 
 - **Demande de l'enseignant** : barrette utilisable sans le support réglable, trous percés automatiquement quand on la met en bordure du châssis, fixée par 2 entretoises rondes, 2 vis et 2 écrous dans les fentes, pour que les soudures des broches ne touchent pas la plaque.
