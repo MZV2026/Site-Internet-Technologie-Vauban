@@ -77,6 +77,25 @@ window.MODELES = [
     note: 'Axe de 4 mm : les roues pour axe de 3 mm ne se montent pas. Ne pas mettre de vis avant plus longues que 6 mm, elles toucheraient les engrenages.'
   },
   {
+    id: 'support-arriere-petits',
+    nom: 'Support arrière pour moteurs FIT0564, Cytron 570 et G16 (roue à creux)',
+    categorie: 'Supports moteur',
+    etat: 'a-tester',
+    usage: 'Bride serrée sur le corps du moteur, par-dessus. Le réducteur dépasse du châssis et entre dans le creux de la roue. Une bride par moteur, la même pour les trois modèles.',
+    stl: '../stl/support-arriere-fit0564-g16.stl',
+    apercu: 'apercus/support-arriere-petits.png',
+    fiche: [
+      ['Dimensions', '36,8 × 15 × 14,5 mm'],
+      ['Position du moteur', 'face avant à 13,5 mm du bord du châssis, un méplat contre la plaque'],
+      ['Roues', 'JSumo orange Ø 33 (tous les moteurs) ; Cytron 3222 bleue Ø 32 (G16 seulement)'],
+      ['Visserie', '4 vis M3 × 10 et 4 écrous M3 (châssis de 3 mm)'],
+      ['Perçages', '4 trous Ø 3,2 · entraxes 29 × 7 mm'],
+      ['Matière', '≈ 3,5 g en PETG plein'],
+      ['Impression', 'à plat sur les pattes, sans supports']
+    ],
+    note: 'Laisser 2 mm entre la roue et le châssis. Le réducteur du FIT0564 mesure 17,7 mm en diagonale : il n\'entre pas dans le creux de 17 mm de la roue bleue.'
+  },
+  {
     id: 'support-wt751-arriere',
     nom: 'Support arrière pour moteur WT751 (roue Cytron G25T1)',
     categorie: 'Supports moteur',
