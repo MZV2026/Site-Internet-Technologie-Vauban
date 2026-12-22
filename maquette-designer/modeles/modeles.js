@@ -160,7 +160,8 @@ window.MODELES = [
       ['Matière', '≈ 9 g en PETG plein'],
       ['Impression', 'les deux pièces à plat comme dans le fichier, sans supports']
     ],
-    note: 'Le porte-capteurs est dégagé au-dessus des petites DEL et résistances de la carte ; laisser la carte à peu près centrée (± 7 mm). Le robot s\'allonge de 27,7 mm : vérifier la longueur maximale du règlement.'
+    note: 'Le porte-capteurs est dégagé au-dessus des petites DEL et résistances de la carte ; laisser la carte à peu près centrée (± 7 mm). Le robot s\'allonge de 27,7 mm : vérifier la longueur maximale du règlement.',
+    docs: [['Assemblage du support', 'assemblage-support-5-capteurs.pdf']]
   },
   {
     id: 'train-avant-df9gms',
