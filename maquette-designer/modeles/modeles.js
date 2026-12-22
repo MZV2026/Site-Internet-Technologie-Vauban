@@ -97,7 +97,7 @@ window.MODELES = [
   },
   {
     id: 'support-wt751-arriere',
-    nom: 'Support arrière pour moteur WT751 (roue Cytron G25T1)',
+    nom: 'Support arrière pour moteurs WT751 et Cytron GM25 (roue Cytron G25T1)',
     categorie: 'Supports moteur',
     etat: 'a-tester',
     usage: 'Collier en deux moitiés serré sur l\'arrière du moteur. Il laisse le réducteur libre pour la roue Cytron G25T1 (43 × 30 mm), qui l\'entoure. La face avant se place au ras du bord, la roue tourne à l\'extérieur du châssis.',
@@ -105,14 +105,14 @@ window.MODELES = [
     apercu: 'apercus/support-wt751-arriere.png',
     fiche: [
       ['Dimensions', '46 × 20 × 30,8 mm, les deux moitiés montées'],
-      ['Moteur', 'WT751, serré sur 16 mm de son corps noir (Ø 24,4 mm)'],
+      ['Moteurs', 'WT751, Cytron GM25 580 tr/min : serrés sur 16 mm de leur corps (Ø 24,4 mm)'],
       ['Roue', 'Cytron G25T1, à 2 mm du bord du châssis ; axe de 4 mm au ras de sa face extérieure'],
       ['Visserie', '4 vis M3 × 25 et 4 écrous M3 : elles traversent le collier et le châssis de 3 mm'],
       ['Perçages', '4 trous Ø 3,2 · entraxes 38 × 10 mm'],
       ['Matière', '≈ 15 g en PETG plein'],
       ['Impression', 'debout comme dans le fichier, sans supports']
     ],
-    note: 'À monter de préférence sous le châssis : posé dessus, il ne reste que 3,5 mm sous la plaque. Vérifier avant d\'imprimer le diamètre du corps noir du moteur (24,4 mm prévus). Ne pas couvrir les ouïes ni les fils à l\'arrière du moteur.'
+    note: 'À monter de préférence sous le châssis : posé dessus, il ne reste que 3,5 mm sous la plaque. Ne pas couvrir les ouïes ni les fils à l\'arrière du moteur.'
   },
   {
     id: 'support-servo',
