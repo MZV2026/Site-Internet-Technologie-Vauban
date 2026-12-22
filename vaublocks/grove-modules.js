@@ -48,7 +48,7 @@ touch:{name:'Touche tactile',wiki:'https://wiki.seeedstudio.com/Grove-Touch_Sens
 water:{name:'Capteur de présence d’eau',wiki:'https://wiki.seeedstudio.com/Grove-Water_Sensor/',ref:'101020018',kind:'D',w:40,h:20,dir:'in',cat:'Capteurs Grove'},
 // capteur capacitif d'humidité du sol (anticorrosion) : carte et sonde 92,1 × 23,5 mm (wiki Seeed), prise à gauche, pointe à droite
 moist:{name:'Capteur d’humidité du sol (capacitif)',wiki:'https://wiki.seeedstudio.com/Grove-Capacitive_Moisture_Sensor-Corrosion-Resistant/',ref:'101020614',kind:'A',w:92,h:23.5,dir:'in',cat:'Capteurs Grove'},
-sound:{name:'Capteur de son',wiki:'https://wiki.seeedstudio.com/Grove-Sound_Sensor/',ref:'101020023',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
+sound:{name:'Détecteur de bruit',wiki:'https://wiki.seeedstudio.com/Grove-Sound_Sensor/',ref:'101020023',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 // DHT22 (AM2302) : 40 × 20 × 11 mm (Gotronic), une broche numérique, bibliothèque Seeed DHT
 dht:{name:'Capteur de température et d’humidité (DHT22)',wiki:'https://wiki.seeedstudio.com/Grove-Temperature_and_Humidity_Sensor_Pro/',ref:'101020019',kind:'D',w:40,h:20,dir:'in',cat:'Capteurs Grove',noPinMode:true},
 // écran LCD 2 × 16 caractères, rétroéclairage RGB, I²C (0x3E + 0x62 ou 0x30 selon la version) : 84 × 45 × 13 mm (Gotronic)

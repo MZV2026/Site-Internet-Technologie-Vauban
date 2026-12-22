@@ -11,7 +11,7 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 
 1. **Maquette « Manette joystick »** : essai dans l'interface réelle (vrai Blockly) avec la manette en main.
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **à essayer avec la vraie manette** (sens et plage des axes du joystick).
-3. **Essai sur carte Arduino** — **essais 1 à 13 et 15 à 18 validés le 21 décembre** sur la Uno avec le téléversement intégré : DEL, luminosité, joystick X/Y, température, PIR miniature, ultrasons, bouton, potentiomètre, buzzer, afficheur 4 digits, contrôleur de moteurs, microrupteur, interrupteur, touche tactile. Reste (protocole `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md`) : servomoteur avec vitesse sur un servomoteur de meilleure qualité (le DF9GMS saccade même avec l'exemple « balayage »), RFID, présence d'eau, humidité du sol, son, DHT22, écran LCD, bargraphe (sens validé), manette en mode Scène.
+3. **Essai sur carte Arduino** — **essais 1 à 13 et 15 à 18 validés le 21 décembre** sur la Uno avec le téléversement intégré : DEL, luminosité, joystick X/Y, température, PIR miniature, ultrasons, bouton, potentiomètre, buzzer, afficheur 4 digits, contrôleur de moteurs, microrupteur, interrupteur, touche tactile, puis DHT22 et détecteur de bruit le 22 décembre. Reste (protocole `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md`) : servomoteur avec vitesse sur un servomoteur de meilleure qualité (le DF9GMS saccade même avec l'exemple « balayage »), RFID, présence d'eau, humidité du sol, écran LCD, bargraphe (sens validé), manette en mode Scène.
 4. **En attente de l'enseignant** : liste des maquettes (mode Maquettes) et photos.
 5. **micro:bit V2 + BitMaker V2** : environnement MakeCode à construire (reporté par l'enseignant).
 6. **Modules suivants** : écran LCD, interrupteur, touche tactile **faits le 21 décembre** (avec microrupteur, présence d'eau, humidité du sol, son, DHT22, bargraphe) ; reste le bloc « répéter … fois ».
@@ -80,6 +80,14 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+
+## 22 décembre 2026 (après-midi) — DHT22 et détecteur de bruit validés ; boutons sur une ligne
+
+- **Validés sur la carte** : DHT22 (température ; humidité redescendue après le souffle, il fallait laisser sécher le capteur) et capteur de son.
+- Le capteur de son s'appelle maintenant **« Détecteur de bruit »** (VAUBLOCKS et VauMaker, `grove-modules.js`), son bloc « niveau de bruit de … », groupe « Bruit » du catalogue.
+- **Téléverser / Vider** de nouveau sur une seule ligne : le bouton devient « 🧹 Vider » (l'infobulle dit « Vider la carte : … »), le bouton Téléverser prend la place restante.
+- Proposition faite à l'enseignant pour l'encadré « À savoir » (trop long) : astuces affichées selon ce que fait l'élève, le reste replié. En attente de son accord.
 
 ## 22 décembre 2026 — Moniteur coupé en bas, menu des capteurs coupé ; essai du DHT22
 
