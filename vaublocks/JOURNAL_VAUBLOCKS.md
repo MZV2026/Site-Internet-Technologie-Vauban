@@ -80,6 +80,13 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 22 décembre 2026 — Moniteur coupé en bas, menu des capteurs coupé ; essai du DHT22
+
+- **Moniteur coupé en bas** (constaté de nouveau par l'enseignant) : la règle « le premier panneau de la colonne ne rétrécit pas » visait le panneau de code, mais le premier panneau de la colonne est en fait celui du mode Scène (caché). Le panneau de code rétrécissait donc et coupait le bas du moniteur. Corrigé : aucun panneau de la colonne ne rétrécit, c'est la colonne qui défile (vérifié en fenêtre de 1366 × 700 : panneau de code entier, colonne défilante).
+- **Capteur de son impossible à choisir** : le menu « + ajouter… » des capteurs était coupé par le bas du cadre « Affectation des E/S » (cadre à bords arrondis qui masque ce qui dépasse) puis caché sous le cadre Programmation. Le menu déborde maintenant du cadre, au premier plan ; « Capteur de son » est visible et cliquable (vérifié).
+- **DHT22** : température validée. L'humidité est montée à 99 % en soufflant et n'est pas redescendue tout de suite : condensation probable sur le capteur (il lui faut quelques minutes pour sécher) ; programme sans pause, qui interroge le capteur en continu. Conseils donnés : attendre 2 s entre deux mesures, laisser sécher, relancer l'essai.
+
 ## 22 décembre 2026 — Barrette 5 capteurs : dessin aux cotes mesurées (fait depuis le fil VauMaker)
 
 - Mesures et photo de l'enseignant : carte **96 × 20 mm** (au lieu de 96,5 × 20,3), fentes de 21 × 4 mm à 65 mm de centre à centre ; petits trous ronds retirés ; capteurs au ras du bord avant et espacés comme sur la carte. Dessin seulement : broches, fils et code ne changent pas. `grove-modules.js?v=20261222a`.
