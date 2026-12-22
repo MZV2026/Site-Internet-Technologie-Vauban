@@ -548,7 +548,9 @@ function caleSTL(type, t) { return G.stlBinary(G.plateTriangles(caleState(type, 
 function problems() {
   const list = [], outline = G.outlinePoly(S.chassis);
   G.checkPlate(plate()).forEach(p => list.push({ id: String(p.id).split('_f')[0], msg: p.msg, block: true }));
-  const rects = S.comps.map(c => { const d = dims(c), E = LIB[c.type].emprise; return { c, x: c.x, y: c.y, w: d.w, h: d.h, ...(E ? zone(c, ...E) : {}) }; });
+  const dbl = doublons(); // un seul message par pile d'éléments identiques
+  S.comps.filter(c => !dbl.includes(c)).forEach(c => { const n = dbl.filter(o => superpose(c, o)).length; if (n) list.push({ id: c.id, msg: (n + 1) + ' « ' + LIB[c.type].name + ' » sont empilés exactement au même endroit : on n\'en voit qu\'un.', doublons: true }); });
+  const rects = S.comps.filter(c => !dbl.includes(c)).map(c => { const d = dims(c), E = LIB[c.type].emprise; return { c, x: c.x, y: c.y, w: d.w, h: d.h, ...(E ? zone(c, ...E) : {}) }; });
   rects.forEach(r => {
     const L = LIB[r.c.type];
     if (L.wheel) {
@@ -702,7 +704,7 @@ function supportInfo(e) {
 
 // ---------- vue de côté / de face : le châssis est-il horizontal ? ----------
 // repère du robot : u le long de la vue, z = 0 sous la plaque, z vers le haut ; hauteurs des cartes et des piles approximatives
-const HAUT = { uno: 25, aa22: 30, aa4: 16, lipo45: 13, lipo25: 12.7, ligne5: 7.8 }, TEINTE = { uno: '#00878f', aa22: '#3a3f44', aa4: '#3a3f44', lipo45: '#a6dd4d', lipo25: '#2a93d8', tt: '#f5c400', gm25: '#26282c', g_servo: '#1e88e5', g_cservo: '#26292d', servostd: '#26292d', cservostd: '#26292d' };
+const HAUT = { uno: 30, /* mesuré par l'enseignant : 30 à 45 mm avec le shield, selon les câbles ; compter 45 pour une coque */ aa22: 30, aa4: 16, lipo45: 13, lipo25: 12.7, ligne5: 7.8 }, TEINTE = { uno: '#00878f', aa22: '#3a3f44', aa4: '#3a3f44', lipo45: '#a6dd4d', lipo25: '#2a93d8', tt: '#f5c400', gm25: '#26282c', g_servo: '#1e88e5', g_cservo: '#26292d', servostd: '#26292d', cservostd: '#26292d' };
 let vueSens = 'cote';
 function motorOf(w) { // moteur dont l'axe entre dans la roue w
   const d = dims(w);
@@ -1075,7 +1077,7 @@ function panel(pbs) {
   else p.innerHTML = '<div class="info"><strong>Découpe</strong></div><div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row"><label class="f">Longueur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="w" value="' + e.w + '"></label><label class="f">Largeur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="h" value="' + e.h + '"></label></div>';
   // vérifications et informations
   const blockers = pbs.filter(x => x.block);
-  $('checks').innerHTML = pbs.length ? pbs.map(x => '<li class="' + (x.block ? 'block' : '') + '" data-goto="' + x.id + '">' + (x.block ? '⛔ ' : '⚠ ') + x.msg + '</li>').join('') : '<li class="ok">✓ Tout est en place : aucun chevauchement, aucune ouverture trop près d\'un bord.</li>';
+  $('checks').innerHTML = pbs.length ? pbs.filter((x, i) => pbs.findIndex(y => y.msg === x.msg) === i).map(x => { const n = pbs.filter(y => y.msg === x.msg).length; return '<li class="' + (x.block ? 'block' : '') + '" data-goto="' + x.id + '">' + (x.block ? '⛔ ' : '⚠ ') + x.msg + (n > 1 ? ' <strong>(' + n + ' fois)</strong>' : '') + (x.doublons ? '<br><button type="button" data-doublons="1">Retirer les éléments en trop</button>' : '') + '</li>'; }).join('') : '<li class="ok">✓ Tout est en place : aucun chevauchement, aucune ouverture trop près d\'un bord.</li>';
   $('expSTL').disabled = $('expSVG').disabled = $('expPrint').disabled = blockers.length > 0;
   $('expSTL').title = blockers.length ? 'Corrige d\'abord les points marqués ⛔' : 'Télécharger la plaque en STL';
   const A = G.plateArea(plate()), c = S.chassis;
@@ -1119,12 +1121,16 @@ function snapshot() { undo.push(JSON.stringify(S)); if (undo.length > 60) undo.s
 function setState(st, fit) { S = st; sel = null; syncForm(); render(!fit); }
 function changed(fit) { syncForm(); render(!fit); }
 function center() { return [S.chassis.L / 2, chH() / 2]; }
+const superpose = (a, b) => a.type === b.type && a.face === b.face && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1 && a.rot % 180 === b.rot % 180;
+function doublons() { return S.comps.filter((c, i) => S.comps.slice(0, i).some(o => superpose(o, c))); } // éléments cachés exactement sous un autre, identique
 function addComp(k) {
   if (masque) masquer(false); snapshot(); const L = LIB[k], [cx, cy] = zo ? [zo.x + zo.w / 2, zo.y + zo.h / 2] : center(), c = comp(k, 0, 0); [c.x, c.y] = aimante(c, cx - L.w / 2, cy - L.h / 2); guides = [];
   if (L.bord || L.bordT) { c.rot = 90; c.x = cent(S.chassis.L - L.h + (L.bord || L.bordT)); c.y = cent(chH() / 2 - L.w / 2); } // à l'avant, côté droit du plan
   if (L.entre) { c.rot = 90; c.x = cent(S.chassis.L - L.h); c.y = cent(chH() / 2 - L.w / 2); // sous le bord avant, capteurs au ras du bord ; elle avance de 10 mm au plus si une roue folle ou un moteur gêne
     const x0 = c.x, gene = () => S.comps.some(o => { const d = dims(o); return o.face === 'dessous' && !LIB[o.type].wheel && Math.min(o.x + d.w, c.x + L.h) - Math.max(o.x, c.x) > 0.5 && Math.min(o.y + d.h, c.y + L.w) - Math.max(o.y, c.y) > 0.5; });
     while (gene() && c.x < x0 + 10) c.x = cent(c.x + 1); if (gene()) c.x = x0; }
+  if (L.wheel) { const m = S.comps.find(m => LIB[m.type].axe && monte(L, LIB[m.type]) && !rouesDe(m).length); if (m) monter(c, m); } // une roue va sur le premier moteur libre qui l'accepte
+  for (let k = 0; k < 40 && S.comps.some(o => superpose(o, c)); k++) { c.x = cent(c.x + 8); c.y = cent(c.y + 8); } // jamais caché exactement sous le même élément
   S.comps.push(c); sel = c.id; changed(); return c;
 }
 function removeSel() {
@@ -1382,7 +1388,7 @@ $('selPanel').addEventListener('click', ev => {
   else if (b.dataset.calestl) download('cale-' + e.type.replace('folle', '') + '-' + String(e.cale).replace('.', '-') + 'mm.stl', caleSTL(e.type, e.cale), 'model/stl');
 });
 ['libG', 'libD'].forEach(id => $(id).addEventListener('click', ev => { const b = ev.target.closest('[data-lib]'); if (b) addComp(b.dataset.lib); const c = ev.target.closest('[data-cale-lib]'); if (c) poserCale(c.dataset.caleLib); }));
-['checks', 'conseils'].forEach(id => $(id).addEventListener('click', ev => { const li = ev.target.closest('[data-goto]'); if (!li) return; const e = trouver(li.dataset.goto); if (e && e.cache) delete e.cache; if (e && e.type) masque = false; sel = li.dataset.goto; render(true); }));
+['checks', 'conseils'].forEach(id => $(id).addEventListener('click', ev => { if (ev.target.closest('[data-doublons]')) { const l = doublons(); snapshot(); S.comps = S.comps.filter(c => !l.includes(c)); sel = null; changed(); return; } const li = ev.target.closest('[data-goto]'); if (!li) return; const e = trouver(li.dataset.goto); if (e && e.cache) delete e.cache; if (e && e.type) masque = false; sel = li.dataset.goto; render(true); }));
 $('mission').addEventListener('change', ev => { snapshot(); if (ev.target.value) S.mission = ev.target.value; else delete S.mission; changed(); });
 { // vue en perspective : glisser pour tourner
   let g = null; const cv = $('vue3');
