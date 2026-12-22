@@ -33,11 +33,12 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 ## 22 décembre 2026 — Support réglable pour la barrette 5 capteurs HW-871 (Claude)
 
 - **Mesures de l'enseignant** : capteurs de 6 mm de haut, circuit d'un peu moins de 2 mm (1,8 mm pris dans le modèle).
-- **`stl/support-ligne-5-capteurs.stl`**, source `modeles/sources/build6.py` : l'équerre est **la même** que pour la barrette 3 capteurs (2 vis M3 à 50 mm sur le châssis, course de 11 mm) ; seul le porte-capteurs change (78 mm, 2 vis M3 à 65 mm dans les fentes, ± 8 mm de jeu dans la largeur). ≈ 8,5 g en PETG, sans supports d'impression.
-- Contrôlé : maillage fermé, aucune collision aux réglages 6,2, 11 et 17,4 mm (circuit, capteurs, fiches des fils, vis, écrous, châssis). Bas des capteurs de 20,2 à 31,4 mm sous le haut de l'équerre.
+- **`stl/support-ligne-5-capteurs.stl`**, source `modeles/sources/build6.py` : l'équerre est **la même** que pour la barrette 3 capteurs (2 vis M3 à 50 mm sur le châssis, course de 11 mm) ; seul le porte-capteurs change (78 mm, 2 vis M3 à 65 mm dans les fentes, ± 7 mm de jeu dans la largeur). ≈ 9 g en PETG, sans supports d'impression.
+- Contrôlé : maillage fermé, aucune collision aux réglages 6,2, 11 et 17,4 mm (circuit, capteurs, composants du dos, fiches des fils, vis, écrous, châssis), carte centrée ou décalée de 7 mm. Bas des capteurs de 20,2 à 31,4 mm sous le haut de l'équerre.
 - **VauMaker** : composant « Support réglable + barrette 5 capteurs de ligne (HW-871) » (`LIB.supligne5`), aimanté au bord, réglage calculé pour 3 mm du sol, vues de côté et de face. Sur le gabarit « Suiveur de ligne » : réglage 11,8 mm. `designer.js?v=20261222b`.
 - **Galerie** : 13e modèle, « à tester ».
-- **Pas vérifié** : composants sur la face opposée aux capteurs, autour des fentes (le porte-capteurs s'y appuie sur 16,5 × 8 mm de chaque côté) ; à regarder avant d'imprimer. Pas encore de notice PDF.
+- **Dos de la carte** (photo de l'enseignant) : DEL et résistances à partir de 7,3 mm du bord arrière, condensateur à 13 mm du milieu d'une fente. Pattes du porte-capteurs raccourcies (12 mm de large), renforcées à l'arrière et creusées de 1,4 mm au-dessus des DEL. Hauteurs supposées : 1 mm pour ces composants, 2,2 mm pour le condensateur.
+- Pas encore imprimé ; pas encore de notice PDF.
 
 ## 22 décembre 2026 — Barrettes de capteurs de ligne : cotes reprises de VAUBLOCKS (Claude)
 

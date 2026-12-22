@@ -236,7 +236,7 @@ LIB.ligne5 = { name: 'Barrette 5 capteurs de ligne (HW-871)', cat: 'Modules Grov
 function ligne5SVG() {
   const bl = '#2f7fc1', st = ' stroke="#1b5688" stroke-width="0.3"';
   let g = '<svg x="0" y="0" width="96" height="20" viewBox="28 6 96 20">' + DRAW.line5() + '</svg>';
-  g += '<g fill="' + bl + '"' + st + '><path d="M18 22.7H78V41.7H18z"/><rect x="19" y="19.2" width="58" height="3.5"/><rect x="9" y="12" width="20" height="10.7"/><rect x="67" y="12" width="20" height="10.7"/></g><path d="M18 27.7H78" stroke="#fff" stroke-width="0.4" stroke-dasharray="1.6 1"/>';
+  g += '<g fill="' + bl + '"' + st + '><path d="M18 22.7H78V41.7H18z"/><rect x="9" y="19.2" width="78" height="3.5"/><rect x="9" y="12" width="12" height="10.7"/><rect x="75" y="12" width="12" height="10.7"/></g><path d="M18 27.7H78" stroke="#fff" stroke-width="0.4" stroke-dasharray="1.6 1"/>';
   g += [15.5, 80.5].map(x => '<circle cx="' + x + '" cy="16" r="2.6" fill="#b9c0c6" stroke="#5f676d" stroke-width="0.3"/>').join('') + [24, 72].map(x => '<rect x="' + (x - 2.7) + '" y="16.2" width="5.4" height="3" rx="0.6" fill="#b9c0c6" stroke="#5f676d" stroke-width="0.3"/>').join('');
   return g + [23, 73].map(x => '<circle cx="' + x + '" cy="35.7" r="1.6" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>').join('') + '<text x="48" y="37" font-size="4" font-weight="bold" fill="#fff" text-anchor="middle">5 capteurs de ligne</text>';
 }
@@ -565,7 +565,7 @@ function elevation() {
     if (L.bord) { // équerre, porte-capteurs, carte et capteurs à la hauteur réglée
       const q = reglage(c), z = q.haut - q.w - 6.2, cinq = c.type === 'supligne5', ox = (L.w - 69) / 2, oy = L.bord - 35.5, b0 = (x, y, w2, h2, z0, h3, col, bo) => { const k = zone(c, x, y, w2, h2); prof = profDe(k); return rect(k[ax], ax === 'x' ? k.w : k.h, z0, h3, col, st || bo); }, b = (x, y, ...r) => b0(x + ox, y + oy, ...r);
       let s = b(4.5, 30.5, 60, 19, q.haut - 3, 3, '#2f7fc1', '#1b5688') + b(5.5, 30.5, 10, 5, q.haut - 21, 18, '#2f7fc1', '#1b5688') + b(53.5, 30.5, 10, 5, q.haut - 21, 18, '#2f7fc1', '#1b5688');
-      s += b(5.5, 27, 58, 3.5, z + 9, 4, '#5a9fd6', '#1b5688') + b(5.5, 27, 10, 3.5, z, 13, '#5a9fd6', '#1b5688') + b(53.5, 27, 10, 3.5, z, 13, '#5a9fd6', '#1b5688') + (cinq ? [9, 70.5].map(x => b0(x, 12, 16.5, 10.7, z, 3, '#5a9fd6', '#1b5688')).join('') : b(0, 19.8, 12, 10.7, z, 3, '#5a9fd6', '#1b5688') + b(57, 19.8, 12, 10.7, z, 3, '#5a9fd6', '#1b5688'));
+      s += b(5.5, 27, 58, 3.5, z + 9, 4, '#5a9fd6', '#1b5688') + b(5.5, 27, 10, 3.5, z, 13, '#5a9fd6', '#1b5688') + b(53.5, 27, 10, 3.5, z, 13, '#5a9fd6', '#1b5688') + (cinq ? [9, 75].map(x => b0(x, 20.2, 12, 2.5, z, 13, '#5a9fd6', '#1b5688') + b0(x, 12, 12, 10.7, z, 3, '#5a9fd6', '#1b5688')).join('') : b(0, 19.8, 12, 10.7, z, 3, '#5a9fd6', '#1b5688') + b(57, 19.8, 12, 10.7, z, 3, '#5a9fd6', '#1b5688'));
       if (cinq) s += b0(0, 0, 96, 20, z - 1.8, 1.8, '#2a6fb8', '#174a82') + [4.2, 24, 48, 72, 91.8].map(x => b0(x - 3, 0.3, 6, 10.2, z - 7.8, 6, '#1f2226', '#000')).join('');
       else s += b(0, 0, 69, 28, z - 1.6, 1.6, '#1b1d20', '#000') + [10.8, 34.5, 58.2].map(x => b(x - 2.9, 4.5, 5.8, 10.2, z - 8.9, 7.3, '#3a3f44', '#111') + b(x - 1.5, 14.3, 3, 3, z, 6.5, '#e53935', '#7f1010')).join('');
       const k = zone(c, ...L.capt); prof = profDe(k); note(k[ax], ax === 'x' ? k.w : k.h, z + 6.2 - L.sous, q.haut, '');

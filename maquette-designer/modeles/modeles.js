@@ -157,10 +157,10 @@ window.MODELES = [
       ['Carte : visserie', '2 vis M3 × 10 (tête côté capteurs) et 2 écrous M3'],
       ['Châssis : visserie', '2 vis M3 × 10 et 2 écrous M3 (châssis de 3 mm)'],
       ['Perçages', '2 trous Ø 3,2 · entraxe 50 mm, à 8 mm du bord'],
-      ['Matière', '≈ 8,5 g en PETG plein'],
+      ['Matière', '≈ 9 g en PETG plein'],
       ['Impression', 'les deux pièces à plat comme dans le fichier, sans supports']
     ],
-    note: 'Avant d\'imprimer, vérifier qu\'aucun composant ne dépasse autour des fentes, sur la face opposée aux capteurs. Le robot s\'allonge de 27,7 mm : vérifier la longueur maximale du règlement.'
+    note: 'Le porte-capteurs est dégagé au-dessus des petites DEL et résistances de la carte ; laisser la carte à peu près centrée (± 7 mm). Le robot s\'allonge de 27,7 mm : vérifier la longueur maximale du règlement.'
   },
   {
     id: 'train-avant-df9gms',

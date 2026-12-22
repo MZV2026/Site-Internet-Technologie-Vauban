@@ -1,5 +1,6 @@
 # support reglable pour barrette 5 capteurs HW-871 (96 x 20 mm) : equerre identique a celle de build4.py + porte-capteurs adapte aux fentes
 # mesures de l'enseignant (22/12/2026) : fentes 21 x 4 a 65 mm, capteurs de 6 mm, circuit d'un peu moins de 2 mm ; axe des fentes a 4 mm du bord arriere (photo)
+# composants du dos (photo) : DEL et resistances a 7,3 mm du bord arriere -> degagement sous l'avant des pattes ; condensateur a 13 mm du milieu de la fente
 # repere de montage : x largeur, y vers l'avant (0 = bord du chassis), w = distance sous le haut de l'equerre
 from csg import *
 from build import inside
@@ -20,10 +21,11 @@ for s in(1,-1):
 B=[('+','z',box(-29,29,9,13),0,3.5)]
 for s in(1,-1):
     B.append(('+','z',box(s*XL-LL/2,s*XL+LL/2,0,13),0,3.5))
-    a,b=sorted((s*22.5,s*39.));B.append(('+','z',box(a,b,0,3),0,10.7))
+    a,b=sorted((s*27.,s*39.));B.append(('+','z',box(a,b,0,13),0,2.5));B.append(('+','z',box(a,b,0,3),0,10.7))
 for s in(1,-1):
     B.append(('-','z',circ(s*XL,6.2,1.7,32),-1,5))
     B.append(('-','y',circ(s*32.5,6.7,1.7,40),-1,4))
+    a,b=sorted((s*26.,s*40.));B.append(('-','z',box(a,b,-1,1.4),9.3,12))   # degagement des DEL et resistances
 def solve(P):
     S=None
     for t in P:
@@ -39,16 +41,18 @@ if __name__=='__main__':
     # collisions en montage, pour 3 reglages
     q=rng.uniform([-50,-15,-30],[50,30,8],(4000000,3));x,y,w=q.T
     a=inside(E,np.c_[x,-w,5-y]);Y=y-YB
-    for s in(SMIN,11.,SMAX):
+    for s,dec in((SMIN,0),(11.,0),(SMAX,0),(11.,7),(11.,-7)):   # dec : carte decalee dans ses fentes
         z=(s+6.2)-w;b=inside(B,np.c_[x,z,y-5])
         fente=np.zeros(len(x),bool);tc=fente.copy();tv=fente.copy();ch=fente.copy();ec=fente.copy()
         for g in(1,-1):
-            fente|=(abs(x-g*32.5)<10.5)&(abs(Y-4)<2)
+            fente|=(abs(x-dec-g*32.5)<10.5)&(abs(Y-4)<2)
             tv|=((x-g*XL)**2+(w-s)**2<2.8**2)&(y>8.5)&(y<11.6)
             ch|=((x-g*32.5)**2+(Y-4)**2<2.8**2)&(z<-1.8)&(z>-4.9)          # tete de vis, cote capteurs
             ec|=((x-g*32.5)**2+(Y-4)**2<3.2**2)&(z>3)&(z<6.2)               # ecrou et bout de vis
-        pcb=(abs(x)<48)&(Y>0)&(Y<20)&(z<0)&(z>-1.8)&~fente
-        for c in(4.2,24,48,72,91.8): tc|=(abs(x-c+48)<3)&(Y>9.5)&(Y<19.7)&(z<-1.8)&(z>-7.8)
-        con=(abs(x)<9.5)&(y>-15)&(Y<3)&(z>0)&(z<4)                          # broches coudees et fiches des fils
-        plaque=(y<0)&(w<0)&(w>-3);P=dict(equerre=a,porte=b,circuit=pcb,capteurs=tc,visreg=tv,viscarte=ch,ecrou=ec,fiches=con,chassis=plaque);k=list(P)
-        C=[(i,j,int((P[i]&P[j]).sum())) for n,i in enumerate(k) for j in k[n+1:]];print('reglage',s,'bas des capteurs',round(s+6.2+7.8,1),'mm sous le haut de l\'equerre ; collisions :',[c for c in C if c[2]] or 'aucune')
+        pcb=(abs(x-dec)<48)&(Y>0)&(Y<20)&(z<0)&(z>-1.8)&~fente
+        for c in(4.2,24,48,72,91.8): tc|=(abs(x-dec-c+48)<3)&(Y>9.5)&(Y<19.7)&(z<-1.8)&(z>-7.8)
+        con=(abs(x-dec)<9.5)&(y>-15)&(Y<3)&(z>0)&(z<4)                          # broches coudees et fiches des fils
+        dos=(abs(x-dec)<47)&(Y>7.3)&(Y<19)&(z>0)&(z<1)                       # DEL, resistances, soudures
+        for g in(1,-1): dos|=(abs(x-dec-g*17)<2.6)&(Y>1.8)&(Y<5.4)&(z>0)&(z<2.2)   # condensateur (d'un seul cote, essaye des deux)
+        plaque=(y<0)&(w<0)&(w>-3);P=dict(equerre=a,porte=b,circuit=pcb,capteurs=tc,composants=dos,visreg=tv,viscarte=ch,ecrou=ec,fiches=con,chassis=plaque);k=list(P)
+        C=[(i,j,int((P[i]&P[j]).sum())) for n,i in enumerate(k) for j in k[n+1:]];print('reglage',s,'carte decalee de',dec,'bas des capteurs',round(s+6.2+7.8,1),'mm sous le haut de l\'equerre ; collisions :',[c for c in C if c[2]] or 'aucune')
