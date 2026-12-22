@@ -3,7 +3,7 @@
 Scripts Python (numpy, matplotlib pour les vues), à lancer depuis ce dossier.
 
 - `csg.py` : union, soustraction, extrusions, contrôle du maillage, export STL. `simplif.py` : réduction du nombre de triangles.
-- `build.py` : supports FIT0564 et G16. `build2.py` : patte en T et WT751. `build3.py` : support de servomoteur 9 g. `build4.py` : support de la barrette 3 capteurs.
+- `build.py` : supports FIT0564 et G16. `build2.py` : patte en T et WT751. `build3.py` : support de servomoteur 9 g. `build4.py` : support de la barrette 3 capteurs. `build6.py` : support de la barrette 5 capteurs HW-871 (même équerre).
 - `train.py` puis `kit.py` : train avant directeur (versions DF9GMS et MG946R). `collision.py` : contrôle des collisions pendant le braquage.
 - `entretoise_driver.py` (cadquery) : entretoise entre le shield Grove et le driver moteur, STL, STEP et contrôle des collisions. `entretoise_notice.py` (cadquery, vtk, Pillow, playwright) : son plan d'assemblage en PDF.
 - `grand.py`, `render.py`, `train_vues.py` : vues annotées des notices. `notice-train-avant.html` : notice, à imprimer en PDF avec Chrome.

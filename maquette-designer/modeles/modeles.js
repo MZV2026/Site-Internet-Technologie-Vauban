@@ -141,6 +141,28 @@ window.MODELES = [
     docs: [['Assemblage du support', 'assemblage-support-capteurs.pdf']]
   },
   {
+    id: 'support-ligne-5',
+    nom: 'Support réglable pour barrette 5 capteurs de ligne (HW-871)',
+    categorie: 'Supports de capteurs',
+    etat: 'a-tester',
+    usage: 'Deux pièces : l\'équerre se visse sous ou sur l\'avant du châssis, le porte-capteurs coulisse devant pour régler la hauteur des capteurs. L\'équerre est la même que pour la barrette 3 capteurs.',
+    stl: '../stl/support-ligne-5-capteurs.stl',
+    apercu: 'apercus/support-ligne-5.png',
+    fiche: [
+      ['Équerre', '60 × 19 × 21 mm'],
+      ['Porte-capteurs', '78 × 13 × 10,7 mm'],
+      ['Carte', 'HW-871, 96 × 20 mm, 2 fentes de 21 × 4 mm à 65 mm'],
+      ['Réglage', '11 mm de course ; viser des capteurs à 3 mm du sol'],
+      ['Réglage : visserie', '2 vis M3 × 8 et 2 écrous M3, glissés dans l\'équerre'],
+      ['Carte : visserie', '2 vis M3 × 10 (tête côté capteurs) et 2 écrous M3'],
+      ['Châssis : visserie', '2 vis M3 × 10 et 2 écrous M3 (châssis de 3 mm)'],
+      ['Perçages', '2 trous Ø 3,2 · entraxe 50 mm, à 8 mm du bord'],
+      ['Matière', '≈ 8,5 g en PETG plein'],
+      ['Impression', 'les deux pièces à plat comme dans le fichier, sans supports']
+    ],
+    note: 'Avant d\'imprimer, vérifier qu\'aucun composant ne dépasse autour des fentes, sur la face opposée aux capteurs. Le robot s\'allonge de 27,7 mm : vérifier la longueur maximale du règlement.'
+  },
+  {
     id: 'train-avant-df9gms',
     nom: 'Train avant directeur (servomoteur DF9GMS)',
     categorie: 'Direction',

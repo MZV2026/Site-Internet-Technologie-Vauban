@@ -202,6 +202,10 @@ with sync_playwright() as p:
         res["une roue en moins " + tpl] = r
     pg.click("#vueCote")
     pg.evaluate("MD_TEST.setTemplate('quatreroues')"); res["4 roues : stable"] = pg.evaluate("[MD_TEST.bascule('x'),MD_TEST.bascule('y')]")
+    # barrette 5 capteurs HW-871 : même équerre, réglage à 3 mm du sol, vue de côté
+    pg.evaluate("MD_TEST.setTemplate('suiveur')"); res["support HW-871"] = pg.evaluate("()=>{const S=MD_TEST.state();S.comps.splice(S.comps.findIndex(c=>c.type==='ligne3'),1);const c=MD_TEST.addComp('supligne5');return [c.x,c.y,Math.round(MD_TEST.reglage(c).sol*10)/10,MD_TEST.problems().map(p=>p.msg)]}")
+    res["support HW-871 : STL"] = stl_ok(page_path.parent / "stl/support-ligne-5-capteurs.stl", 6)
+    pg.evaluate("MD_TEST.setTemplate('suiveur')")
     res["support ligne : STL"] = stl_ok(page_path.parent / "stl/support-ligne-3-capteurs.stl", 6)
     pg.evaluate("MD_TEST.setTemplate('suiveur')"); l3 = pg.evaluate("MD_TEST.state().comps.slice(-1)[0]"); res["barrette : réglage"] = pg.evaluate("MD_TEST.reglage(MD_TEST.state().comps.slice(-1)[0])")
     res["barrette : longueur du robot"] = pg.evaluate("()=>{const c=MD_TEST.state().comps;return Math.max(...c.map(k=>k.x+(k.rot%180?MD_TEST.LIB[k.type].h:MD_TEST.LIB[k.type].w)))}")

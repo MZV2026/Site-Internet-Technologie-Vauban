@@ -229,13 +229,23 @@ function ligne3SVG() {
   return g + [9.5, 59.5].map(x => '<circle cx="' + x + '" cy="43.5" r="1.6" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>').join('') + '<text x="34.5" y="44.8" font-size="4" font-weight="bold" fill="#fff" text-anchor="middle">3 capteurs de ligne</text>';
 }
 // bord : distance entre l'avant du dessin et le bord du châssis ; emprise : partie posée sur le châssis
-LIB.ligne3 = { name: 'Support réglable + barrette 3 capteurs de ligne', cat: 'Modules Grove', w: 69, h: 49.5, face: 'dessous', bord: 35.5, emprise: [4.5, 35.5, 60, 14], holes: [[9.5, 43.5, 3.2], [59.5, 43.5, 3.2]], stl: 'stl/support-ligne-3-capteurs.stl', stlNom: 'les deux pièces du support',
+LIB.ligne3 = { name: 'Support réglable + barrette 3 capteurs de ligne', cat: 'Modules Grove', w: 69, h: 49.5, face: 'dessous', bord: 35.5, sous: 15.1, capt: [5, 5, 59, 10], emprise: [4.5, 35.5, 60, 14], holes: [[9.5, 43.5, 3.2], [59.5, 43.5, 3.2]], stl: 'stl/support-ligne-3-capteurs.stl', stlNom: 'les deux pièces du support',
   src: 'carte à 3 capteurs TCRT5000, 69 × 28 mm (à mesurer) ; support en deux pièces, 2 vis M3 à 50 mm sur le châssis ; se place à l\'avant, contre un bord droit', draw: ligne3SVG };
 LIB.ligne5 = { name: 'Barrette 5 capteurs de ligne (HW-871)', cat: 'Modules Grove', w: 96, h: 23.6, face: 'dessous', holes: [[15.5, 16, 3.2], [80.5, 16, 3.2]], src: 'Funduino HW-871, carte 96 × 20 mm + broches ; 2 trous oblongs de 21 × 4 mm à 65 mm de centre à centre (mesurés), leur axe à 4 mm du bord côté broches (relevé sur photo), 2 vis M3', draw: () => '<svg x="0" y="0" width="96" height="23.6" viewBox="28 6 96 23.6">' + DRAW.line5() + '</svg>' };
+// HW-871 sur son support réglable : même équerre que la barrette 3 capteurs, porte-capteurs vissé dans les fentes ; sous : capteurs de 6 mm sous un circuit de 1,8 mm
+function ligne5SVG() {
+  const bl = '#2f7fc1', st = ' stroke="#1b5688" stroke-width="0.3"';
+  let g = '<svg x="0" y="0" width="96" height="20" viewBox="28 6 96 20">' + DRAW.line5() + '</svg>';
+  g += '<g fill="' + bl + '"' + st + '><path d="M18 22.7H78V41.7H18z"/><rect x="19" y="19.2" width="58" height="3.5"/><rect x="9" y="12" width="20" height="10.7"/><rect x="67" y="12" width="20" height="10.7"/></g><path d="M18 27.7H78" stroke="#fff" stroke-width="0.4" stroke-dasharray="1.6 1"/>';
+  g += [15.5, 80.5].map(x => '<circle cx="' + x + '" cy="16" r="2.6" fill="#b9c0c6" stroke="#5f676d" stroke-width="0.3"/>').join('') + [24, 72].map(x => '<rect x="' + (x - 2.7) + '" y="16.2" width="5.4" height="3" rx="0.6" fill="#b9c0c6" stroke="#5f676d" stroke-width="0.3"/>').join('');
+  return g + [23, 73].map(x => '<circle cx="' + x + '" cy="35.7" r="1.6" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>').join('') + '<text x="48" y="37" font-size="4" font-weight="bold" fill="#fff" text-anchor="middle">5 capteurs de ligne</text>';
+}
+LIB.supligne5 = { name: 'Support réglable + barrette 5 capteurs de ligne (HW-871)', cat: 'Modules Grove', w: 96, h: 41.7, face: 'dessous', bord: 27.7, sous: 14, capt: [1.2, 0.3, 93.6, 10.2], emprise: [18, 27.7, 60, 14], holes: [[23, 35.7, 3.2], [73, 35.7, 3.2]], stl: 'stl/support-ligne-5-capteurs.stl', stlNom: 'les deux pièces du support',
+  src: 'Funduino HW-871, 96 × 20 mm (mesurée) ; support en deux pièces, 2 vis M3 à 50 mm sur le châssis ; se place à l\'avant, contre un bord droit', draw: ligne5SVG };
 const AVEC_SUPPORT = { g_servo: 'supservo', g_cservo: 'supcservo', cservostd: 'supcservostd' };
 const BANQUES = { libG: ['Cartes', 'Alimentation', 'Modules Grove'], libD: ['Motorisation'] }; // électronique à gauche, mécanique à droite
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
-const FN = [['Lumière', ['g_light']], ['Température et humidité', ['g_temp', 'g_dht']], ['Eau, sol et son', ['g_moist', 'g_water', 'g_sound']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']], ['Suivi de ligne', ['g_line', 'ligne3', 'ligne5']],
+const FN = [['Lumière', ['g_light']], ['Température et humidité', ['g_temp', 'g_dht']], ['Eau, sol et son', ['g_moist', 'g_water', 'g_sound']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']], ['Suivi de ligne', ['g_line', 'ligne3', 'ligne5', 'supligne5']],
   ['Appui et contact', ['g_button', 'g_switch', 'g_microsw', 'g_touch']], ['Réglage et direction', ['g_pot', 'g_joy']], ['Signal lumineux', ['g_led', 'g_ledbar']], ['Affichage', ['g_disp4', 'g_lcd']], ['Signal sonore', ['g_buzzer']], ['Commutation', ['g_relay']], ['Commande de moteurs', ['g_mdrv']],
   ['Moteurs', ['tt', 'g_servo', 'g_cservo', 'servostd', 'cservostd']], ['Moteurs avec support imprimé', ['supfit', 'supg16', 'supwt', 'supservo', 'supcservo', 'supcservostd']], ['Roues', ['wheel28', 'wheel32', 'wheel42', 'wheel43', 'wheel60', 'wheel64', 'wheel', 'wheel69', 'wheel70', 'wheel80']], ['Direction', ['train9', 'trainmg']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
 const fnOf = k => FN.findIndex(([, l]) => l.includes(k));
@@ -333,11 +343,11 @@ function tient(c) {
   const L = LIB[c.type]; if (L.wheel) { const m = motorOf(c); return !!m && tient(m); }
   if (L.holes) return L.holes.every(h => surPlaque(...toWorld(c, h[0], h[1]))); const d = dims(c); return surPlaque(c.x + d.w / 2, c.y + d.h / 2);
 }
-const CAPTEURS = { min: 6.2, max: 17.4, sous: 15.1, ideal: 3 }; // sous : des vis de réglage au bas des capteurs
+const CAPTEURS = { min: 6.2, max: 17.4, ideal: 3 }; // LIB[...].sous : des vis de réglage au bas des capteurs
 function reglage(c) {
-  const q = rideHeight(), haut = c.face === 'dessous' ? 0 : S.chassis.t + 3, H = q ? q.H : 28;
-  const w = Math.max(CAPTEURS.min, Math.min(CAPTEURS.max, H + haut - CAPTEURS.sous - CAPTEURS.ideal));
-  return { w, haut, sol: H + haut - w - CAPTEURS.sous, connu: !!q };
+  const q = rideHeight(), haut = c.face === 'dessous' ? 0 : S.chassis.t + 3, H = q ? q.H : 28, sous = LIB[c.type].sous;
+  const w = Math.max(CAPTEURS.min, Math.min(CAPTEURS.max, H + haut - sous - CAPTEURS.ideal));
+  return { w, haut, sol: H + haut - w - sous, connu: !!q };
 }
 function ligneInfo(e) {
   if (!LIB[e.type].bord) return ''; const q = reglage(e);
@@ -348,7 +358,7 @@ function ligneInfo(e) {
 function zone(c, x, y, w, h) { const a = toWorld(c, x, y), b = toWorld(c, x + w, y + h); return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) }; }
 // ---------- équilibre ----------
 // masses approximatives en grammes (modules Grove : 8 g)
-const MASSE = { uno: 50, aa22: 107, aa4: 107, lipo45: 55, lipo25: 53, tt: 32, supwt: 100, supfit: 28, supg16: 28, g_servo: 9, g_cservo: 9, supservo: 13, supcservo: 13, supcservostd: 46, ligne3: 22, ligne5: 15, caster: 25, folle950: 4, folle952: 6, follen20: 12, follew420: 25, servostd: 55, cservostd: 40, train9: 95, trainmg: 140 };
+const MASSE = { uno: 50, aa22: 107, aa4: 107, lipo45: 55, lipo25: 53, tt: 32, supwt: 100, supfit: 28, supg16: 28, g_servo: 9, g_cservo: 9, supservo: 13, supcservo: 13, supcservostd: 46, ligne3: 22, ligne5: 15, supligne5: 26, caster: 25, folle950: 4, folle952: 6, follen20: 12, follew420: 25, servostd: 55, cservostd: 40, train9: 95, trainmg: 140 };
 const haute = c => { const L = LIB[c.type]; return L.dessus || L.haut && L.haut + (c.cale || 0) || (L.flanc ? 12.1 : HAUT[c.type] || 10); };
 function centreGravite() {
   const t = S.chassis.t, m = G.plateArea(plate()) * t / 1000 * 1.24; const o = G.centroide(G.outlinePoly(S.chassis)); let M = m, X = m * o[0], Y = m * o[1], Z = m * t / 2;
@@ -364,7 +374,7 @@ function pointsBas() {
     if (L.wheel) { const m = motorOf(c); if (!m) return; const za = m.face === 'dessous' ? -LIB[m.type].axe : S.chassis.t + LIB[m.type].axe, enX = c.rot % 180 === 0, R = L.w / 2;
       for (let a = -75; a <= 75; a += 1.5) { const f = a * Math.PI / 180, l = R * Math.sin(f), z = za - R * Math.cos(f); [0, 1].forEach(k => P.push(enX ? [c.x + d.w / 2 + l, c.y + k * d.h, z, true] : [c.x + k * d.w, c.y + d.h / 2 + l, z, true])); } }
     else if (L.avant) { if (c.face === 'dessous') [5, 16, 160, 171].forEach(x => P.push([...toWorld(c, x, L.appui[1]), -L.haut - (c.cale || 0), true])); }
-    else if (L.bord) { const g = reglage(c); coins(zone(c, 5, 5, 59, 10), g.haut - g.w - CAPTEURS.sous, false); }
+    else if (L.bord) { const g = reglage(c); coins(zone(c, ...L.capt), g.haut - g.w - L.sous, false); }
     else if (L.haut && c.face === 'dessous') P.push([c.x + d.w / 2, c.y + d.h / 2, -L.haut - (c.cale || 0), true]);
     else if (c.face === 'dessous') coins({ x: c.x, y: c.y, w: d.w, h: d.h }, -haute(c), false);
     else if (L.sous) fixSlots().filter(f => f.comp === c.id).forEach(f => coins(f, -L.sous, false)); });
@@ -438,7 +448,7 @@ function problems() {
       return;
     }
     if (L.bord) { // tout ce qui est devant l'équerre doit être hors du châssis
-      let touche = false; for (let x = 0.5; x < 69 && !touche; x += 2) for (let y = 20; y < 35.4 && !touche; y += 1.5) if (G.pointInPoly(toWorld(r.c, x, y), outline)) touche = true;
+      let touche = false; for (let x = 0.5; x < L.w && !touche; x += 2) for (let y = L.bord - 15.5; y < L.bord - 0.1 && !touche; y += 1.5) if (G.pointInPoly(toWorld(r.c, x, y), outline)) touche = true;
       const e = zone(r.c, ...L.emprise), pose_ = [[e.x, e.y], [e.x + e.w, e.y], [e.x, e.y + e.h], [e.x + e.w, e.y + e.h]].every(q => G.pointInPoly([q[0] + Math.sign(e.x + e.w / 2 - q[0]) * 0.05, q[1] + Math.sign(e.y + e.h / 2 - q[1]) * 0.05], outline));
       if (touche || !pose_) list.push({ id: r.c.id, msg: '« ' + L.name + ' » : place l\'équerre contre un bord droit du châssis, capteurs vers l\'extérieur.' });
       const q = reglage(r.c); if (q.connu && (q.sol > 8 || q.sol < 1.5)) list.push({ id: r.c.id, msg: 'Capteurs de ligne à ' + fmt(q.sol) + ' mm du sol, même au bout du réglage : ' + (q.sol > 8 ? 'place l\'équerre sous le châssis ou prends des roues plus petites.' : 'place l\'équerre sur le châssis ou prends des roues plus grandes.') });
@@ -553,11 +563,12 @@ function elevation() {
     }
     if (c.type === 'caster') { absents.push(L.name); return; }
     if (L.bord) { // équerre, porte-capteurs, carte et capteurs à la hauteur réglée
-      const q = reglage(c), z = q.haut - q.w - 6.2, b = (x, y, w2, h2, z0, h3, col, bo) => { const k = zone(c, x, y, w2, h2); prof = profDe(k); return rect(k[ax], ax === 'x' ? k.w : k.h, z0, h3, col, st || bo); };
+      const q = reglage(c), z = q.haut - q.w - 6.2, cinq = c.type === 'supligne5', ox = (L.w - 69) / 2, oy = L.bord - 35.5, b0 = (x, y, w2, h2, z0, h3, col, bo) => { const k = zone(c, x, y, w2, h2); prof = profDe(k); return rect(k[ax], ax === 'x' ? k.w : k.h, z0, h3, col, st || bo); }, b = (x, y, ...r) => b0(x + ox, y + oy, ...r);
       let s = b(4.5, 30.5, 60, 19, q.haut - 3, 3, '#2f7fc1', '#1b5688') + b(5.5, 30.5, 10, 5, q.haut - 21, 18, '#2f7fc1', '#1b5688') + b(53.5, 30.5, 10, 5, q.haut - 21, 18, '#2f7fc1', '#1b5688');
-      s += b(5.5, 27, 58, 3.5, z + 9, 4, '#5a9fd6', '#1b5688') + b(5.5, 27, 10, 3.5, z, 13, '#5a9fd6', '#1b5688') + b(53.5, 27, 10, 3.5, z, 13, '#5a9fd6', '#1b5688') + b(0, 19.8, 12, 10.7, z, 3, '#5a9fd6', '#1b5688') + b(57, 19.8, 12, 10.7, z, 3, '#5a9fd6', '#1b5688');
-      s += b(0, 0, 69, 28, z - 1.6, 1.6, '#1b1d20', '#000') + [10.8, 34.5, 58.2].map(x => b(x - 2.9, 4.5, 5.8, 10.2, z - 8.9, 7.3, '#3a3f44', '#111') + b(x - 1.5, 14.3, 3, 3, z, 6.5, '#e53935', '#7f1010')).join('');
-      const k = zone(c, 7.9, 4.5, 53.2, 10.2); prof = profDe(k); note(k[ax], ax === 'x' ? k.w : k.h, z - 8.9, q.haut, '');
+      s += b(5.5, 27, 58, 3.5, z + 9, 4, '#5a9fd6', '#1b5688') + b(5.5, 27, 10, 3.5, z, 13, '#5a9fd6', '#1b5688') + b(53.5, 27, 10, 3.5, z, 13, '#5a9fd6', '#1b5688') + (cinq ? [9, 70.5].map(x => b0(x, 12, 16.5, 10.7, z, 3, '#5a9fd6', '#1b5688')).join('') : b(0, 19.8, 12, 10.7, z, 3, '#5a9fd6', '#1b5688') + b(57, 19.8, 12, 10.7, z, 3, '#5a9fd6', '#1b5688'));
+      if (cinq) s += b0(0, 0, 96, 20, z - 1.8, 1.8, '#2a6fb8', '#174a82') + [4.2, 24, 48, 72, 91.8].map(x => b0(x - 3, 0.3, 6, 10.2, z - 7.8, 6, '#1f2226', '#000')).join('');
+      else s += b(0, 0, 69, 28, z - 1.6, 1.6, '#1b1d20', '#000') + [10.8, 34.5, 58.2].map(x => b(x - 2.9, 4.5, 5.8, 10.2, z - 8.9, 7.3, '#3a3f44', '#111') + b(x - 1.5, 14.3, 3, 3, z, 6.5, '#e53935', '#7f1010')).join('');
+      const k = zone(c, ...L.capt); prof = profDe(k); note(k[ax], ax === 'x' ? k.w : k.h, z + 6.2 - L.sous, q.haut, '');
       g += el(c, s); return;
     }
     const H = L.dessus || (L.flanc ? 12.1 : HAUT[c.type] || 10), z = pose0(H), f = L.holes && L.axe ? '#2f7fc1' : TEINTE[c.type] || '#1565c0';
