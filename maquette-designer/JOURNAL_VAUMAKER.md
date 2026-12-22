@@ -16,7 +16,7 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 2. **Modèles 3D à imprimer** : imprimer et essayer les quatre supports moteur (dont celui des servomoteurs), la patte en T, les deux cales et l'entretoise du driver moteur (mesurer avant la hauteur d'une fiche Grove branchée), puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
 3. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support imprimé pour servomoteur standard (FS5106R, MG946R) — **fait le 17 décembre pour le FS5106R, pas encore imprimé** ; premier essai d'impression du train avant directeur ;
-    - support réglable pour la barrette bleue 5 capteurs et la Maker Line (attend l'entraxe et le diamètre des trous ; fait pour la barrette 3 capteurs) ;
+    - support réglable pour la barrette bleue 5 capteurs et la Maker Line (HW-871 : cotes connues depuis le 21 décembre, support à dessiner ; Maker Line : attend l'entraxe et le diamètre des trous ; fait pour la barrette 3 capteurs) ;
 
 ## Règles de mise à jour (communes au site)
 
@@ -29,6 +29,14 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 7. Le dépôt est partagé avec d'autres fils (site complet, VAUBLOCKS, Concours Robotique Francfort) : récupérer `main` avant toute modification.
 
 # Journal — du plus récent au plus ancien
+
+## 22 décembre 2026 — Barrettes de capteurs de ligne : cotes reprises de VAUBLOCKS (Claude)
+
+- **Signalé par l'enseignant** : les cotes ont été mises à jour le 21 décembre dans le fil VAUBLOCKS. VauMaker utilise le même dessin (`DRAW.line5`) mais gardait l'ancien format : depuis le 21 décembre au soir, les 2 perçages de la HW-871 tombaient **sous les capteurs** et non dans les fentes.
+- **HW-871 corrigée** : 96,5 × 23,6 mm (carte 96,5 × 20,3 + broches), perçages Ø 3,2 à 65 mm (mesure de l'enseignant), à 3,8 mm du bord côté broches, capteurs du côté opposé (**relevé sur photo**, pas mesuré). Contrôlé dans les 4 orientations. Un projet enregistré se corrige tout seul à l'ouverture ; une plaque déjà exportée depuis le 21 décembre au soir est à refaire.
+- **Barrette 3 capteurs** : potentiomètre à gauche des broches et comparateur à droite, comme sur la photo de l'enseignant (dessin seulement).
+- Géométrie 65/65, parcours sans erreur JavaScript. `designer.js?v=20261222a`.
+- Rappel : après un changement de `DRAW.line5` ou de ses cotes dans `vaublocks/grove-modules.js`, vérifier `LIB.ligne5` dans `designer.js`.
 
 ## 22 décembre 2026 — Page resserrée : le plan visible dès l'ouverture (Claude)
 

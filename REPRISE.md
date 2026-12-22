@@ -25,11 +25,11 @@ Mise à jour : 22 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md`, 
 
 ## En attente
 
-- Mis en ligne le 18 décembre (accord de l'enseignant) : Maquette Designer — « Modifier la forme de ce châssis », Enregistrer / Ouvrir mon projet en haut de la colonne Châssis, fiche de conception d'une page. Retours attendus : impressions de plusieurs supports lancées par l'enseignant (cotes à vérifier), mesures de la barrette HW-871.
+- Mis en ligne le 18 décembre (accord de l'enseignant) : Maquette Designer — « Modifier la forme de ce châssis », Enregistrer / Ouvrir mon projet en haut de la colonne Châssis, fiche de conception d'une page. Retours attendus : impressions de plusieurs supports lancées par l'enseignant (cotes à vérifier).
 
-0. Mis en ligne le 16 décembre au soir (accord de l'enseignant) : trous oblongs de la barrette HW-871, ce fichier et `maquette-designer/modeles/sources/`. **Mesures promises pour le 17 décembre** : barrette HW-871 (distance trou ↔ bord long, côté des capteurs) et FS5106R (axe, pattes).
+0. Mis en ligne le 16 décembre au soir (accord de l'enseignant) : trous oblongs de la barrette HW-871, ce fichier et `maquette-designer/modeles/sources/`. **Mesures promises pour le 17 décembre** : barrette HW-871 (reçues par photo le 21 décembre, voir point 2) et FS5106R (reçues le 17 décembre).
 1. Suiveur de ligne PID dans Tutoriels : **fait le 18 décembre** par le fil « Concours Robotique Francfort » (tutoriel remplacé, diaporama PDF ajouté, lien VAUBLOCKS vers la nouvelle adresse). Ne plus attendre d'autre diaporama, sauf avis contraire de l'enseignant.
-2. Support réglable pour la barrette HW-871 : trous oblongs 20 × 4 mm, 65 mm entre centres (mesurés). Il manque la distance entre le milieu d'un trou et le bord long de la carte, et de quel côté sont les capteurs.
+2. Support réglable pour la barrette HW-871 : trous oblongs 20 × 4 mm, 65 mm entre centres (mesurés). Carte 96,5 × 20,3 mm, milieu des trous à 3,8 mm du bord côté broches, capteurs du côté opposé (relevé sur photo le 21 décembre). Support à dessiner.
 3. Support imprimé pour servomoteur standard FS5106R : **fait et mis en ligne le 17 décembre** (`build5.py`, `stl/support-servo-standard.stl`), d'après le plan coté Feetech (spécification A/0) ; à imprimer et à essayer (vérifier l'entraxe 49,5 × 10 des pattes).
 4. Premiers essais d'impression : aucun modèle n'a encore été imprimé. Passer ensuite `etat` à `valide` dans `maquette-designer/modeles/modeles.js`.
 5. Mesures à faire : moteur G16, socle de la W420, entraxe des trous de la mBot N20, du DF9GMS (28 mm prévus) et de la barrette 3 capteurs (60,7 mm prévus).
