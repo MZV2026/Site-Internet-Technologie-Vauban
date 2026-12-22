@@ -197,12 +197,14 @@ Pour chacun : ajouter le module en mode Libre, le brancher, écrire le petit pro
 | 15 | Microrupteur (D2) + DEL (D4) — **validé le 21/12** | si « est enfoncé » alors allumer la DEL sinon l'éteindre | la DEL s'allume bien quand le levier est **enfoncé** (sinon : sortie inversée, me le dire) |
 | 16 | Interrupteur (D3) + DEL — **validé le 21/12** | si « est sur MARCHE » alors allumer la DEL | quel côté du curseur allume la DEL : **gauche** (21/12) |
 | 17 | Touche tactile (D4) + DEL — **validé le 21/12** | si « est touchée » alors allumer la DEL | marche à travers 1 à 2 mm de plastique ou de carton ? |
-| 18 | Capteur de présence d'eau (D5) + DEL | si « détecte de l'eau » alors allumer la DEL | une goutte d'eau sur les pistes suffit ? |
-| 19 | Humidité du sol (A0) | afficher la valeur brute toutes les 500 ms | dans l'air : ___ · terre sèche : ___ · terre arrosée : ___ · verre d'eau : ___ |
+| 18 | Capteur de présence d'eau (D5) + DEL — **validé le 22/12** | si « détecte de l'eau » alors allumer la DEL | une goutte d'eau sur les pistes suffit ? |
+| 19 | Humidité du sol (A0) — **validé le 22/12** (air ≈ 740, dans l'eau ≈ 540) | afficher la valeur brute toutes les 500 ms | dans l'air : ___ · terre sèche : ___ · terre arrosée : ___ · verre d'eau : ___ |
 | 20 | Détecteur de bruit (A1) — **validé le 22/12** | afficher le niveau sonore toutes les 100 ms (vue Courbe) | silence : ___ · voix : ___ · clap : ___ |
 | 21 | Température et humidité DHT22 (D6) — **validé le 22/12** (humidité : 99 % après un souffle, redescend en quelques minutes) | afficher température et humidité toutes les 2 s | valeurs plausibles ? souffler dessus fait monter l'humidité ? (bibliothèque Seeed à installer sur le serveur) |
 | 22 | Écran LCD (I2C) — **validé le 22/12** (avec le détecteur de bruit) | couleur bleu ; ligne 1 « Bonjour » ; ligne 2 « Lumière : » + luminosité | accents remplacés (é → e), ° affiché, fin de ligne effacée quand la valeur raccourcit ; version de l'écran : **V4** (21/12) |
 | 23 | Bargraphe 10 DEL (D7, utilise D7 et D8) — **validé le 22/12** | jauge avec la luminosité sur 0 à 1023 ; puis allumer la DEL n° 1 seule | la jauge monte bien ; **de quel côté** est la DEL n° 1 : **à droite, côté vert** (21/12) |
+| 24 | Relais (D4) — **validé le 22/12** | activer 2 s, désactiver 2 s, en boucle | le relais claque et sa DEL s'allume à chaque activation |
+| 25 | Suiveur de ligne Maker Reflect (A0, câble Grove → Dupont : jaune OUT, rouge VCC, noir GND) | afficher la réflexion toutes les 200 ms ; si « voit du noir » alors allumer la DEL | valeur sur le blanc : ___ · sur la ligne noire : ___ ; la DEL s'allume sur la ligne |
 
 ## Ce qu'il faut me renvoyer
 

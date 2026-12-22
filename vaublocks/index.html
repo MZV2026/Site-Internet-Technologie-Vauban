@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261222g"></script>
+<script src="grove-modules.js?v=20261222k"></script>
 <script src="vaublocks-scene.js?v=20261219a"></script>
 <script src="vaublocks-pont.js?v=20261219a"></script>
 <script src="vaublocks-televerser.js?v=20261219c"></script>
@@ -244,7 +244,7 @@ Blockly.defineBlocksWithJsonArray([
 // TYPES (caractéristiques des modules) : voir grove-modules.js
 // catalogue de conception (28 composants) et modules ajoutés depuis (barrettes 3 et 5 capteurs), avec le type VAUBLOCKS quand il est disponible
 const CATALOGUE=[
-['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur suiveur de ligne','line'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Capteur IR réfléchissant'],['Capteur de température et d’humidité (DHT22)','dht'],['Capteur humidité du sol (résistif)'],['Capteur d’humidité du sol (capacitif)','moist'],['Capteur de présence d’eau','water'],['Détecteur de bruit','sound']]],
+['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur de distance infrarouge Sharp (4 à 30 cm)','sharp'],['Capteur suiveur de ligne','line'],['Suiveur de ligne Maker Reflect','reflect'],['Suiveur de ligne Gravity SEN0017','sen17'],['Capteur de niveaux de gris Gravity SEN0147','sen147'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Capteur IR réfléchissant'],['Capteur de température et d’humidité (DHT22)','dht'],['Capteur humidité du sol (résistif)'],['Capteur d’humidité du sol (capacitif)','moist'],['Capteur de présence d’eau','water'],['Détecteur de bruit','sound']]],
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur','switch'],['Microrupteur','microsw'],['Touche tactile','touch'],['Joystick','joy']]],
 ['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD 2 × 16 (rétroéclairage couleur)','lcd'],['Afficheur 4 digits','disp4'],['Bargraphe 10 DEL','ledbar']]],
 ['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Servomoteur standard 180° (MG946R)','servostd'],['Servomoteur standard à rotation continue (FS5106R)','cservostd'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
@@ -327,6 +327,10 @@ microsw:[['vb_micro_pressed','est enfoncé :','Boolean','Vrai quand le levier du
 switch:[['vb_switch_on','est sur','Boolean','Vrai quand l’interrupteur est sur la position choisie : HAUT (niveau 1, curseur poussé à gauche) ou BAS (niveau 0, curseur à droite). Il reste dans sa position : pas besoin de garder le doigt dessus.',{drops:[['LEVEL',[['HAUT','HIGH'],['BAS','LOW']]]]}]],
 touch:[['vb_touch','est touchée :','Boolean','Vrai quand un doigt touche (ou frôle) la pastille. Fonctionne aussi à travers une fine plaque de plastique ou de carton.']],
 water:[['vb_water_detect','détecte de l’eau :','Boolean','Vrai quand de l’eau relie les pistes du capteur (fuite, niveau atteint, pluie).']],
+reflect:[['vb_reflect_read','réflexion (valeur brute) de','Number','Valeur de 0 à 1023 qui MONTE quand la surface est plus foncée (noir) et baisse sur le blanc. Mesure-la sur le blanc et sur la ligne (moniteur série) pour choisir ton seuil.'],['vb_reflect_black','voit du noir :','Boolean','Vrai quand la valeur dépasse 512 (surface foncée). Pour un autre seuil, compare toi-même la valeur brute.']],
+sen17:[['vb_sen17_black','voit du noir :','Boolean','Vrai quand le capteur est au-dessus du noir (sa sortie est alors à 0). Place-le à 1 ou 2 cm du sol.']],
+sen147:[['vb_gris_read','niveau de gris (mode analogique) de','Number','Valeur de 0 à 1023 qui MONTE quand la surface est plus claire. Le capteur doit être en mode analogique : un appui court sur son bouton change de mode.'],['vb_gris_c1','voit la 1re couleur (mode numérique) :','Boolean','Mode numérique : appui long sur le bouton, montrer la 1re couleur (le blanc par exemple), puis la 2e (le noir). Vrai sur la 1re couleur, faux sur la 2e. Le réglage reste en mémoire.']],
+sharp:[['vb_sharp_cm','distance en cm (4 à 30) de','Number','Distance mesurée par le faisceau infrarouge, de 4 à 30 cm (30 = rien de plus près). En dessous de 4 cm la mesure n’est plus fiable.'],['vb_sharp_raw','valeur brute de','Number','Mesure analogique brute (0 à 1023) : elle MONTE quand l’objet se rapproche.']],
 moist:[['vb_moist_read','humidité du sol (valeur brute) de','Number','Valeur de 0 à 1023 qui BAISSE quand la terre est plus humide. Mesure d’abord la valeur dans la terre sèche et dans la terre arrosée (moniteur série) pour choisir ton seuil.']],
 sound:[['vb_sound_level','niveau de bruit de','Number','Niveau de bruit de 0 à 1023 (moyenne de 32 mesures, comme dans l’exemple du fabricant). Plus il y a de bruit, plus la valeur est grande.']],
 dht:[['vb_dht_temp','température en °C de','Number','Température de l’air mesurée par le DHT22 (−40 à 80 °C, à ±0,5 °C). Une nouvelle mesure toutes les 2 secondes au maximum.'],['vb_dht_hum','humidité de l’air en % de','Number','Humidité relative de l’air (0 à 100 %, à ±2 %). Une nouvelle mesure toutes les 2 secondes au maximum.']],
@@ -514,7 +518,7 @@ function varOf(b){const id=b.getFieldValue('VAR'),map=ws.getVariableMap?ws.getVa
 if(!varInfo[id]){let c=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'');if(!c)c='variable';if(/^[0-9]/.test(c))c='v_'+c;if(C_RESERVED.has(c))c+='_var';
 const taken=Object.values(varInfo).map(x=>x.c);let u=c,n=2;while(taken.includes(u))u=c+'_'+n++;varInfo[id]={name,c:u,kinds:new Set(),set:false,used:false};}
 varInfo[id].used=true;return varInfo[id];}
-const BOOL_BLOCKS=['vb_between','logic_compare','logic_boolean','logic_operation','logic_negate','vb_line_black','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_micro_pressed','vb_switch_on','vb_touch','vb_water_detect','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in'];
+const BOOL_BLOCKS=['vb_between','logic_compare','logic_boolean','logic_operation','logic_negate','vb_line_black','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_micro_pressed','vb_switch_on','vb_touch','vb_water_detect','vb_reflect_black','vb_sen17_black','vb_gris_c1','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in'];
 function kindOf(b){if(!b)return 'int';if(BOOL_BLOCKS.includes(b.type))return 'bool';if(b.type==='vb_temp_read'||b.type==='vb_timer'||b.type==='vb_dht_temp'||b.type==='vb_dht_hum')return 'float';if(b.type==='vb_rfid_num')return 'long';
 // calculs : une division ou une puissance donne un nombre à virgule, sinon le résultat suit les nombres utilisés
 if(b.type==='math_arithmetic'||b.type==='math_constrain'){if(['DIVIDE','POWER'].includes(b.getFieldValue('OP')))return 'float';
@@ -561,6 +565,12 @@ needs[b.type]=true;return (b.type==='vb_line3_pos'?'positionLigne3(':'nombreNoir
 if(b.type==='vb_switch_on'){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == '+(b.getFieldValue('LEVEL')==='LOW'?'LOW':'HIGH')+')':'false';}
 if(['vb_micro_pressed','vb_touch'].includes(b.type)){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == HIGH)':'false';}
 if(b.type==='vb_water_detect'){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == LOW)':'false';}
+if(b.type==='vb_sen17_black'){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == LOW)':'false';}
+if(b.type==='vb_gris_read'||b.type==='vb_sharp_raw'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
+if(b.type==='vb_gris_c1'){const i=pinOf(b);return i?'(digitalRead('+i.port+') == HIGH)':'false';}
+if(b.type==='vb_sharp_cm'){const i=pinOf(b);if(!i)return '0';needs.sharp=true;return 'distanceSharp('+i.port+')';}
+if(b.type==='vb_reflect_read'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
+if(b.type==='vb_reflect_black'){const i=pinOf(b);return i?'(analogRead('+i.port+') > 512)':'false';}
 if(b.type==='vb_moist_read'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
 if(b.type==='vb_sound_level'){const i=pinOf(b);if(!i)return '0';needs.son=true;return 'niveauSonore('+i.port+')';}
 if(b.type==='vb_dht_temp'||b.type==='vb_dht_hum'){const i=pinOf(b);return i?'capteurTH_'+digitalPin(i.port)+(b.type==='vb_dht_temp'?'.readTemperature()':'.readHumidity()'):'0';}
@@ -665,6 +675,7 @@ const bars=plugged.filter(i=>i.type==='ledbar'&&needs[i.uid]);
 if(bars.length){glob+='\n// bargraphe 10 DEL (circuit MY9221) piloté directement, sans bibliothèque à installer\n// (même protocole que la bibliothèque Seeed Grove LED Bar : 16 bits par DEL, puis verrouillage)\nvoid barEnvoyer(int d, int h, unsigned int v) {\n  for (int i = 0; i < 16; i++) {\n    digitalWrite(d, (v & 0x8000) ? HIGH : LOW);\n    digitalWrite(h, digitalRead(h) ? LOW : HIGH);\n    v <<= 1;\n  }\n}\n// etat : un bit par DEL (bit 0 = DEL n° 1)\nvoid barAfficher(int d, int h, unsigned int etat) {\n  barEnvoyer(d, h, 0);\n  for (int i = 0; i < 10; i++) barEnvoyer(d, h, (etat >> i) & 1 ? 0xFF : 0);\n  barEnvoyer(d, h, 0);\n  barEnvoyer(d, h, 0);\n  digitalWrite(d, LOW);\n  delayMicroseconds(10);\n  for (int i = 0; i < 4; i++) {\n    digitalWrite(d, HIGH);\n    digitalWrite(d, LOW);\n  }\n}\n';
  bars.forEach(i=>{const n=digitalPin(i.port);glob+='unsigned int bargraphe_'+n+' = 0;  // '+i.label+' : données = D'+n+', horloge = D'+(+n+1)+'\n';init+='  pinMode('+n+', OUTPUT);  // '+i.label+' : données\n  pinMode('+(+n+1)+', OUTPUT);  // '+i.label+' : horloge\n  barAfficher('+n+', '+(+n+1)+', 0);\n';});}
 if(needs.barNiveau)glob+='\n// nombre de DEL allumées (0 à 10) → état du bargraphe\nunsigned int barNiveau(float n) {\n  int k = constrain((int)(n + 0.5), 0, 10);\n  return (1u << k) - 1;\n}\n';
+if(needs.sharp)glob+='\n// distance du capteur Sharp GP2Y0A41SK0F en cm (courbe de la fiche Sharp, de 4 à 30 cm ; moyenne de 10 mesures)\nint distanceSharp(int broche) {\n  long somme = 0;\n  for (int i = 0; i < 10; i++) somme += analogRead(broche);\n  float volts = somme / 10 * 5.0 / 1023.0;\n  if (volts < 0.35) return 30;  // rien de plus près que 30 cm\n  int cm = 12.08 * pow(volts, -1.058);\n  return constrain(cm, 4, 30);\n}\n';
 if(needs.son)glob+='\n// niveau sonore : moyenne de 32 mesures (comme l\'exemple du fabricant)\nint niveauSonore(int broche) {\n  long somme = 0;\n  for (int i = 0; i < 32; i++) somme += analogRead(broche);\n  return somme / 32;\n}\n';
 const disps=plugged.filter(i=>i.type==='disp4'&&needs[i.uid]);
 if(disps.length){head+='#include "TM1637.h"  // bibliothèque Seeed « Grove 4-Digit Display » à installer\n';disps.forEach(i=>{const n=digitalPin(i.port);glob+='TM1637 afficheur_'+n+'('+n+', '+(+n+1)+');  // '+i.label+' : CLK = D'+n+', DIO = D'+(+n+1)+'\n';init+='  afficheur_'+n+'.init();\n  afficheur_'+n+'.set(BRIGHT_TYPICAL);\n';});
@@ -794,8 +805,9 @@ if(r===-90)return Object.assign(g,{px:x+pY,py:y+t.w-1.6,ex:0,ey:1,plug:H(x+pY,y+
 if(r===90)return Object.assign(g,{px:x+t.h-pY,py:y+1.6,ex:0,ey:-1,plug:H(x+t.h-pY,y+3.6)});
 if(r===180)return Object.assign(g,{px:x+t.w-(t.plugX||21.75),py:y,ex:0,ey:-1,plug:H(x+t.w-(t.plugX||21.75),y+4.3)});
 if(t.bottom)return Object.assign(g,{px:x+(t.plugX||21.75),py:y+t.h,ex:0,ey:1,plug:H(x+(t.plugX||21.75),y+t.h-4.3)});
-if(side==='L')return Object.assign(g,{flip:true,px:x+t.w-1.6,py:y+pY,ex:1,ey:0,plug:V(x+t.w-3.6,y+pY)});
-return Object.assign(g,{px:x+1.6,py:y+pY,ex:-1,ey:0,plug:V(x+3.6,y+pY)});}
+const pin=t.plugIn||1.6;// plugIn : distance au bord gauche où le câble entre dans la prise (prise posée sur la carte, ex. écran LCD)
+if(side==='L')return Object.assign(g,{flip:true,px:x+t.w-pin,py:y+pY,ex:1,ey:0,plug:V(x+t.w-pin-2,y+pY)});
+return Object.assign(g,{px:x+pin,py:y+pY,ex:-1,ey:0,plug:V(x+pin+2,y+pY)});}
 // câbles d'un module : un seul en général, trois pour la barrette 5 capteurs (chaque câble va vers la fiche qui évite de croiser les autres), deux pour la barrette 3 capteurs (ordre fixe : chaque fiche a ses propres fils)
 const ORDRES3=[[0,1,2],[2,1,0],[0,2,1],[1,0,2],[1,2,0],[2,0,1]];
 function cablesOf(i,g){const t=TYPES[i.type];if(!t.cables)return [{k:cableCtrl(i.port,g),port:i.port,plug:g.plug}];
