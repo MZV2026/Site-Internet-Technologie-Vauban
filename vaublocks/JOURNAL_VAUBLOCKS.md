@@ -83,6 +83,13 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+## 22 décembre 2026 (16 h) — Cotes Grove (corps + oreilles), écran LCD horizontal et validé, colonne de droite allégée
+
+- **Cotes des modules Grove** (demande de l'enseignant, photo de l'écran LCD) : `w × h` = corps de la carte, en multiples de 20 mm ; les oreilles de fixation (2,2 mm) sont dessinées hors du corps par `pcb()` (fonctions `oreille`, `trou`). Afficheur 4 digits 42 × 24 → **40 × 20**, relais 42 × 20 → **40 × 20**. Aperçu du catalogue élargi pour ne pas couper les oreilles.
+- **Écran LCD** : carte 80 × 40 (83 × 44 hors tout, cote des revendeurs), **à l'horizontale** à la demande de l'enseignant, six oreilles comme sur la photo (V4.0), connecteur sur le grand côté bas (`bottom:true`). Blocs de l'écran **validés sur la carte le 22/12** (avec le détecteur de bruit).
+- **Colonne de droite** (trop d'ascenseurs, photo de l'enseignant) : code Arduino replié sous « Voir le code Arduino (n lignes) », choix mémorisé, dépliage automatique s'il y a une ligne ATTENTION ; code déplié sans ascenseur propre (lignes renvoyées) ; une seule barre de défilement fine, visible au survol. Tests adaptés (`text_content` du code replié).
+- **À mesurer par l'enseignant** : télémètre à ultrasons, capteur d'humidité du sol, lecteur RFID (carte + antenne), barrette 3 capteurs, hauteur du capuchon du joystick.
+
 ## 22 décembre 2026 (15 h) — Encadré « À savoir » contextuel
 
 - Accord de l'enseignant après aperçu. L'encadré affiche maintenant :

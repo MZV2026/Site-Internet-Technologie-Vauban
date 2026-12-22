@@ -38,7 +38,7 @@ with sync_playwright() as p:
     res["affichage par défaut : message"] = pg.locator("#wiringMsg").inner_text() + " / " + pg.locator("#portTable").inner_text()
     pg.locator("#wiring").screenshot(path="defaut.png")
     start(pg)
-    code = lambda: pg.locator("#code").inner_text()
+    code = lambda: pg.locator("#code").text_content()
     # bloc « allumer DEL » posé, puis DEL déplacée de D4 à D3 : la broche affichée dans le bloc suit
     pg.evaluate("""()=>{const mk=v=>({v,getValue(){return this.v},setValue(x){this.v=x}});const inst=mk('m2'),port=mk('');inst.getText=()=>'DEL';
       window.__blocks.push({type:'vb_led_on',getField:n=>n==='INST'?inst:n==='PORT'?port:null,_port:port});VB_TEST.refreshAll();}""")
@@ -131,7 +131,7 @@ with sync_playwright() as p:
     tb = json.dumps(pg.evaluate("window.__toolbox"))
     res["actionneurs : blocs proposés"] = [x for x in ["vb_buzzer_on","vb_buzzer_off","vb_relay_on","vb_relay_off","vb_servo_angle","vb_cservo_run","vb_cservo_stop"] if x in tb]
     res["actionneurs : case angle préremplie (90)"] = '"NUM": 90' in tb
-    res["actionneurs : pinMode buzzer et relais (servos : attach seulement s'ils sont utilisés)"] = [x for x in ["pinMode(2, OUTPUT);  // Buzzer", "pinMode(8, OUTPUT);  // Relais"] if x in pg.locator("#code").inner_text()]
+    res["actionneurs : pinMode buzzer et relais (servos : attach seulement s'ils sont utilisés)"] = [x for x in ["pinMode(2, OUTPUT);  // Buzzer", "pinMode(8, OUTPUT);  // Relais"] if x in pg.locator("#code").text_content()]
     pg.locator("#wiring svg").screenshot(path="actionneurs.png")
     # au-delà de 6 : pas de limite fixe, seulement le nombre de connecteurs du shield (4 A + 7 D)
     start(pg)
@@ -217,7 +217,7 @@ with sync_playwright() as p:
     pg.click('[data-conn="D8"]'); pg.click('[data-mod="%s"]' % I[3]); pg.click('[data-conn="D7"]')
     pg.click('[data-mod="%s"]' % I[1]); pg.click('[data-conn="I2C1"]')
     res["barrette + moteurs + bouton + suiveur : croisements"] = pg.get_attribute("#wiring svg", "data-crossings")
-    res["barrette : broches initialisées"] = pg.locator("#code").inner_text().count("Barrette suiveuse 5 capteurs, capteur")
+    res["barrette : broches initialisées"] = pg.locator("#code").text_content().count("Barrette suiveuse 5 capteurs, capteur")
     tb = json.dumps(pg.evaluate("window.__toolbox"))
     res["barrette et calculs : blocs proposés"] = [x for x in ["vb_line_black", "vb_line5_pos", "vb_line5_count", "vb_line5_read", "math_arithmetic", "math_constrain", "logic_operation", "logic_negate", "vb_wait_until", "vb_timer", "vb_stop"] if '"%s"' % x in tb]
     pg.locator("#wiring svg").screenshot(path="barrette.png")
@@ -229,7 +229,7 @@ with sync_playwright() as p:
     pg.click('[data-mod="%s"]' % I[0]); pg.click('[data-conn="D2"]'); pg.click('[data-mod="%s"]' % I[2]); pg.click('[data-conn="D4"]')
     res["barrette 3 : bouton sur D4 refusé"] = pg.locator("#wiringMsg").inner_text()
     pg.click('[data-conn="D8"]'); pg.click('[data-mod="%s"]' % I[1]); pg.click('[data-conn="I2C1"]')
-    res["barrette 3 : croisements, broches, blocs"] = [pg.get_attribute("#wiring svg", "data-crossings"), pg.locator("#code").inner_text().count("Barrette suiveuse 3 capteurs, capteur"), json.dumps(pg.evaluate("window.__toolbox")).count('"vb_line3_')]
+    res["barrette 3 : croisements, broches, blocs"] = [pg.get_attribute("#wiring svg", "data-crossings"), pg.locator("#code").text_content().count("Barrette suiveuse 3 capteurs, capteur"), json.dumps(pg.evaluate("window.__toolbox")).count('"vb_line3_')]
     pg.locator("#wiring svg").screenshot(path="barrette3.png")
     ex = page_path.parent / "exemples" / "suiveur-pid.vaublocks"
     pg.set_input_files("#projFile", str(ex)); pg.wait_for_timeout(300)
@@ -249,7 +249,7 @@ with sync_playwright() as p:
     pg.evaluate("""()=>{const A=VB_TEST.addInst;A('light','A0');A('pot','A2');A('button','D2');A('led','D4');A('rfid','D6');A('mdrvm','I2C');VB_TEST.refreshAll();}""")
     res["Nano : croisements (6 modules dont RFID et moteurs)"] = pg.get_attribute("#wiring svg", "data-crossings")
     res["RFID : blocs proposés"] = pg.evaluate("()=>JSON.stringify(window.__toolbox||'').match(/vb_rfid_[a-z]+/g)")
-    res["Nano : en-tête du code"] = pg.locator("#code").inner_text().split("\n")[1]
+    res["Nano : en-tête du code"] = pg.locator("#code").text_content().split("\n")[1]
     res["Nano : DEL sur A6 refusée"] = pg.evaluate("()=>{const i=VB_TEST.insts().find(x=>x.type==='led');return 1}") and (pg.click('[data-mod="'+pg.evaluate("VB_TEST.insts().find(x=>x.type==='led').uid")+'"]') or pg.click('[data-conn="A6"]') or pg.locator("#wiringMsg").inner_text())
     res["Nano : enregistrement"] = pg.evaluate("VB_TEST.projData().carte")
     pg.click('.board-card[data-board="microbit"]')

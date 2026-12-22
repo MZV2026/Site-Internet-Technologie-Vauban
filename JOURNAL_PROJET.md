@@ -43,6 +43,10 @@ Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des mod�
 # Journal — du plus récent au plus ancien
 
 
+## 22 décembre 2026 (16 h) — VAUBLOCKS : cotes Grove, écran LCD validé, colonne de droite allégée (Claude, fil « Réalisation du site technologie »)
+
+- Modules Grove redessinés en multiples de 20 mm avec leurs oreilles de fixation ; écran LCD à l'horizontale (80 × 40) et validé sur la carte ; code Arduino replié et une seule barre de défilement dans la colonne de droite. Détail dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md). Mis en ligne avec l'accord de l'enseignant.
+
 ## 22 décembre 2026 — Journal VauMaker séparé (Claude, fil « Réalisation du site technologie »)
 
 - **Demande de l'enseignant** : un fil de discussion consacré à VauMaker, avec son propre journal. Les 25 entrées sur Maquette Designer / VauMaker, la galerie 3D et les supports imprimés (10 → 21 décembre) sont déplacées sans réécriture dans `maquette-designer/JOURNAL_VAUMAKER.md`, avec les tâches restantes correspondantes (anciens n° 10 à 12). Ce journal garde un renvoi ; `REPRISE.md` et le tableau de suivi donnent le lien.

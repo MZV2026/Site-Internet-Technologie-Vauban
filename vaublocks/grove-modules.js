@@ -20,7 +20,7 @@ ultra:{name:'Télémètre à ultrasons',wiki:'https://wiki.seeedstudio.com/Grove
 led:{name:'DEL',wiki:'https://wiki.seeedstudio.com/Grove-LED_Socket_Kit/',ref:'104030005',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
 joy:{name:'Joystick',wiki:'https://wiki.seeedstudio.com/Grove-Thumb_Joystick/',ref:'101020028',kind:'A',w:40,h:27.5,dir:'in',cat:'Capteurs Grove',pins:2},
 buzzer:{name:'Buzzer',wiki:'https://wiki.seeedstudio.com/Grove-Buzzer/',ref:'107020000',kind:'D',w:20,h:20,dir:'out',cat:'Actionneurs Grove'},
-relay:{name:'Relais',wiki:'https://wiki.seeedstudio.com/Grove-Relay/',ref:'103020005',kind:'D',w:42,h:20,dir:'out',cat:'Actionneurs Grove'},
+relay:{name:'Relais',wiki:'https://wiki.seeedstudio.com/Grove-Relay/',ref:'103020005',kind:'D',w:40,h:20,dir:'out',cat:'Actionneurs Grove'},
 servo:{name:'Servomoteur 180°',ref:'DF9GMS (DFRobot SER0006)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
 cservo:{name:'Servomoteur à rotation continue',ref:'FS90R (Feetech)',kind:'D',w:46,h:14,dir:'out',cat:'Actionneurs Grove',servo:true},
 // servomoteurs standards (corps 41 × 20 mm, pattes 54 mm) : mêmes blocs que les petits servomoteurs
@@ -28,8 +28,8 @@ servostd:{name:'Servomoteur standard 180°',ref:'MG946R (Cytron)',kind:'D',w:72,
 cservostd:{name:'Servomoteur standard à rotation continue',ref:'FS5106R (Gotronic 25840)',kind:'D',w:72,h:22,dir:'out',cat:'Actionneurs Grove',servo:true,blocksOf:'cservo',noLib:true},
 // train avant directeur imprimé en 3D (maquette-designer/modeles) : un seul servomoteur commande les deux roues avant ; avant du robot vers le haut
 train:{name:'Train avant directeur',ref:'pièces imprimées + servomoteur 180°',kind:'D',w:180,h:114,plugY:105,dir:'out',cat:'Actionneurs Grove',servo:true,noLib:true,flat:true},
-// afficheur 4 digits (TM1637) : 42 × 24 × 14 mm (wiki Seeed), CLK = Dn (fil jaune), DIO = Dn+1 (fil blanc)
-disp4:{name:'Afficheur 4 digits',wiki:'https://wiki.seeedstudio.com/Grove-4-Digit_Display/',ref:'104030003',kind:'D',w:42,h:24,dir:'out',cat:'Actionneurs Grove',pins:2,noPinMode:true,flat:true},  // flat : toujours affiché à l'horizontale (lisible), câble par la gauche
+// afficheur 4 digits (TM1637) : carte Grove 40 × 20 mm (42 × 24 × 14 mm hors tout avec les oreilles, wiki Seeed), CLK = Dn (fil jaune), DIO = Dn+1 (fil blanc)
+disp4:{name:'Afficheur 4 digits',wiki:'https://wiki.seeedstudio.com/Grove-4-Digit_Display/',ref:'104030003',kind:'D',w:40,h:20,dir:'out',cat:'Actionneurs Grove',pins:2,noPinMode:true,flat:true},  // flat : toujours affiché à l'horizontale (lisible), câble par la gauche
 // commande I2C de 2 moteurs CC (TB6612FNG) : 60 × 40 mm (Gotronic), adresse I2C 0x14
 mdrv:{name:'Contrôleur de 2 moteurs (I²C)',wiki:'https://wiki.seeedstudio.com/Grove-I2C_Motor_Driver-TB6612FNG/',ref:'108020103',kind:'I',w:60,h:40,dir:'out',cat:'Actionneurs Grove'},
 // relais qui commande une pompe PM3V alimentée par 2 piles AA (3 V) : le dessin montre tout le circuit de puissance
@@ -51,8 +51,10 @@ moist:{name:'Capteur d’humidité du sol (capacitif)',wiki:'https://wiki.seeeds
 sound:{name:'Détecteur de bruit',wiki:'https://wiki.seeedstudio.com/Grove-Sound_Sensor/',ref:'101020023',kind:'A',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 // DHT22 (AM2302) : 40 × 20 × 11 mm (Gotronic), une broche numérique, bibliothèque Seeed DHT
 dht:{name:'Capteur de température et d’humidité (DHT22)',wiki:'https://wiki.seeedstudio.com/Grove-Temperature_and_Humidity_Sensor_Pro/',ref:'101020019',kind:'D',w:40,h:20,dir:'in',cat:'Capteurs Grove',noPinMode:true},
-// écran LCD 2 × 16 caractères, rétroéclairage RGB, I²C (0x3E + 0x62 ou 0x30 selon la version) : 84 × 45 × 13 mm (Gotronic)
-lcd:{name:'Écran LCD 2 × 16 (rétroéclairage couleur)',wiki:'https://wiki.seeedstudio.com/Grove-LCD_RGB_Backlight/',ref:'104030001',kind:'I',w:84,h:45,dir:'out',cat:'Actionneurs Grove',flat:true},
+// écran LCD 2 × 16 caractères, rétroéclairage RGB, I²C (0x3E + 0x62 ou 0x30 selon la version) : carte Grove 80 × 40 mm, 83 × 44 × 13 mm hors tout
+// (oreilles comprises) ; dessiné à l'horizontale (photo de l'enseignant, V4.0, tournée d'un quart de tour) : connecteur sur le grand côté bas,
+// à 21,75 mm du bord gauche (position commune des modules à connecteur en bas), six oreilles : deux en bas, deux en haut (décalées), une à chaque bout
+lcd:{name:'Écran LCD 2 × 16 (rétroéclairage couleur)',wiki:'https://wiki.seeedstudio.com/Grove-LCD_RGB_Backlight/',ref:'104030001',kind:'I',w:80,h:40,dir:'out',cat:'Actionneurs Grove',bottom:true},
 // bargraphe 10 DEL (MY9221) : 40 × 20 mm, données = Dn (fil jaune), horloge = Dn+1 (fil blanc)
 ledbar:{name:'Bargraphe 10 DEL',wiki:'https://wiki.seeedstudio.com/Grove-LED_Bar/',ref:'104020006',kind:'D',w:40,h:20,dir:'out',cat:'Actionneurs Grove',pins:2,noPinMode:true,flat:true},
 rfid:{name:'Lecteur RFID 125 kHz',wiki:'https://wiki.seeedstudio.com/Grove-125KHz_RFID_Reader/',ref:'113020002',kind:'D',w:89,h:33,dir:'in',cat:'Capteurs Grove',pins:2,noPinMode:true}
@@ -94,7 +96,12 @@ function trainAvantSVG(std) {
   return g;
 }
 // dessins des modules, vue de dessus, à l'échelle (1 unité = 1 mm), style des planches validées
-function pcb(w,h){const bg='#ffffff';return '<rect width="'+w+'" height="'+h+'" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/><circle cx="'+w/2+'" cy="2.3" r="1.1" fill="'+bg+'"/><circle cx="'+w/2+'" cy="'+(h-2.3)+'" r="1.1" fill="'+bg+'"/><circle cx="0" cy="'+h/2+'" r="1.6" fill="'+bg+'"/><circle cx="'+w+'" cy="'+h/2+'" r="1.6" fill="'+bg+'"/>';}
+// carte Grove vue de dessus. w × h = corps de la carte, aux dimensions du système Grove (multiples de 20 mm : 20 × 20, 40 × 20, 40 × 60…).
+// Les oreilles de fixation dépassent de 2,2 mm sur les bords perpendiculaires au connecteur (une au milieu pour 20 mm, deux près des
+// extrémités au-delà) : elles sont dessinées hors du corps, comme sur les vraies cartes (ex. LCD : carte 80 × 40, 83 × 44 hors tout).
+function oreille(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="2.2" fill="#1565c0" stroke="#0d47a1" stroke-width="0.4"/>';}
+function trou(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="1.05" fill="#ffffff" stroke="#c9a64a" stroke-width="0.35"/>';}
+function pcb(w,h){const xs=w<=20?[w/2]:[6.5,w-6.5],P=[];xs.forEach(x=>{P.push([x,0],[x,h]);});return P.map(([a,b])=>oreille(a,b)).join('')+'<rect width="'+w+'" height="'+h+'" rx="1.2" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/>'+P.map(([a,b])=>trou(a,b)).join('');}
 function plugV(h){return '<rect x="1.6" y="'+(h/2-4.5)+'" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(h/2+d)+'" r="0.45" fill="#e0a11b"/>').join('');}
 function plugH(w,h){return '<rect x="'+(w/2-4.5)+'" y="'+(h-5.6)+'" width="9" height="4" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="'+(w/2+d)+'" cy="'+(h-3.6)+'" r="0.45" fill="#e0a11b"/>').join('');}
 const DRAW={
@@ -138,7 +145,7 @@ pir:()=>pcb(40,20)+plugV(20)+'<circle cx="27" cy="10" r="8" fill="#f5f5f5" strok
 pirmini:()=>pcb(20,20)+plugV(20)+'<circle cx="13.6" cy="10" r="5.4" fill="#f5f5f5" stroke="#c4c4c4" stroke-width="0.4"/><path d="M13.6 4.8v10.4M9.1 7.4l9 5.2M9.1 12.6l9-5.2" stroke="#dcdcdc" stroke-width="0.3"/>',
 buzzer:()=>pcb(20,20)+plugV(20)+'<circle cx="13.2" cy="10" r="5.8" fill="#1f2226" stroke="#0e1012" stroke-width="0.4"/><circle cx="13.2" cy="10" r="4.4" fill="none" stroke="#3a3f45" stroke-width="0.4"/><circle cx="13.2" cy="10" r="1" fill="#0e1012"/><text x="13.2" y="5.8" font-size="2.2" fill="#c8ccd0" text-anchor="middle">+</text>',
 // relais : 42 × 20 mm vue de dessus (Gotronic 42 x 24 x 20, 24 = hauteur) ; carte 1×2 de 40 mm, le bornier à vis dépasse de 2 mm
-relay:()=>pcb(40,20)+plugV(20)+'<rect x="8.6" y="2.25" width="19" height="15.5" rx="0.8" fill="#2a6fdb" stroke="#123d82" stroke-width="0.4"/><text x="18.1" y="9.6" font-size="2.6" fill="#e8f0ff" text-anchor="middle" font-weight="700">RELAIS</text><text x="18.1" y="13.2" font-size="2.1" fill="#e8f0ff" text-anchor="middle">10 A</text><circle cx="7" cy="17.6" r="0.9" fill="#e53935"/><rect x="32" y="3.5" width="10" height="13" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[6.8,13.2].map(y=>'<circle cx="36.6" cy="'+y+'" r="2.1" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M35.2 '+y+'h2.8" stroke="#5f666c" stroke-width="0.5"/>').join(''),
+relay:()=>pcb(40,20)+plugV(20)+'<rect x="8.6" y="2.25" width="19" height="15.5" rx="0.8" fill="#2a6fdb" stroke="#123d82" stroke-width="0.4"/><text x="18.1" y="9.6" font-size="2.6" fill="#e8f0ff" text-anchor="middle" font-weight="700">RELAIS</text><text x="18.1" y="13.2" font-size="2.1" fill="#e8f0ff" text-anchor="middle">10 A</text><circle cx="7" cy="17.6" r="0.9" fill="#e53935"/><rect x="29.5" y="3.5" width="10" height="13" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[6.8,13.2].map(y=>'<circle cx="34.1" cy="'+y+'" r="2.1" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M32.7 '+y+'h2.8" stroke="#5f666c" stroke-width="0.5"/>').join(''),
 servo:()=>servoSVG('#1e88e5','#0d5aa7',false,22,12.5),
 cservo:()=>servoSVG('#26292d','#0e1012',true,23,12),
 servostd:()=>servoStdDessusSVG(false),
@@ -147,12 +154,12 @@ cservostd:()=>servoStdDessusSVG(true),
 train:()=>{let g='<rect x="1.6" y="100.5" width="4" height="9" rx="0.4" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(105+d)+'" r="0.45" fill="#e0a11b"/>').join('');
 [['#f0a020',-0.9],['#c62828',0],['#6d4c2f',0.9]].forEach(([c,d])=>{g+='<path d="M5.6 '+(105+d)+'H'+(88-d)+'Q'+(92-d)+' '+(105+d)+' '+(92-d)+' '+(101-d)+'V40" fill="none" stroke="'+c+'" stroke-width="0.9"/>';});
 return g+'<g transform="translate(4 2)">'+trainAvantSVG(false)+'</g>';},
-disp4:()=>{let g=pcb(42,24)+plugV(24)+'<rect x="9" y="3.2" width="30.5" height="17.6" rx="0.8" fill="#151515" stroke="#000" stroke-width="0.4"/>';
+disp4:()=>{let g=pcb(40,20)+plugV(20)+'<rect x="8.4" y="2.4" width="30" height="15.2" rx="0.8" fill="#151515" stroke="#000" stroke-width="0.4"/>';
 // 4 chiffres 7 segments (allumés : 12:34), segments éteints en rouge sombre
 const SEG={a:[0.6,0,3.3,0.8],b:[3.9,0.6,0.8,4.2],c:[3.9,5.6,0.8,4.2],d:[0.6,9.4,3.3,0.8],e:[-0.2,5.6,0.8,4.2],f:[-0.2,0.6,0.8,4.2],g:[0.6,4.7,3.3,0.8]};
 const ON={1:'bc',2:'abged',3:'abgcd',4:'fgbc'};
-[1,2,3,4].forEach((dgt,k)=>{const x=11.4+k*6.9+(k>1?1.6:0),y=6.8;Object.keys(SEG).forEach(sg=>{const [sx,sy,w,h]=SEG[sg];g+='<rect x="'+(x+sx)+'" y="'+(y+sy)+'" width="'+w+'" height="'+h+'" rx="0.3" fill="'+(ON[dgt].includes(sg)?'#ff3b30':'#3a1212')+'"/>';});});
-return g+'<circle cx="25.4" cy="10" r="0.55" fill="#ff3b30"/><circle cx="25.4" cy="13.8" r="0.55" fill="#ff3b30"/>';},
+[1,2,3,4].forEach((dgt,k)=>{const x=11+k*6.6+(k>1?1.5:0),y=4.9;Object.keys(SEG).forEach(sg=>{const [sx,sy,w,h]=SEG[sg];g+='<rect x="'+(x+sx)+'" y="'+(y+sy)+'" width="'+w+'" height="'+h+'" rx="0.3" fill="'+(ON[dgt].includes(sg)?'#ff3b30':'#3a1212')+'"/>';});});
+return g+'<circle cx="24.6" cy="8.1" r="0.55" fill="#ff3b30"/><circle cx="24.6" cy="11.9" r="0.55" fill="#ff3b30"/>';},
 mdrv:()=>{let g=pcb(60,40)+plugV(40);
 const term=(x,y,l1,l2)=>'<rect x="'+x+'" y="'+y+'" width="9" height="10" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[2.6,7.4].map(d=>'<circle cx="'+(x+4.5)+'" cy="'+(y+d)+'" r="1.9" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M'+(x+3.2)+' '+(y+d)+'h2.6" stroke="#5f666c" stroke-width="0.5"/>').join('')+'<text x="'+(x-0.8)+'" y="'+(y+3.4)+'" font-size="1.9" fill="#fff" text-anchor="end">'+l1+'</text><text x="'+(x-0.8)+'" y="'+(y+8.2)+'" font-size="1.9" fill="#fff" text-anchor="end">'+l2+'</text>';
 // bornier Power In tourné de 90° : entrées des fils vers le bord de la carte (indication de l'enseignant)
@@ -210,7 +217,11 @@ return g;}
 ,moist:()=>'<path d="M1.4 0H86L92.1 11.75L86 23.5H1.4Q0 23.5 0 22.1V1.4Q0 0 1.4 0z" fill="#1a6fb5" stroke="#0d4a80" stroke-width="0.4"/>'+[[8,2.2],[8,21.3]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="1.1" fill="#fff"/>').join('')+plugV(23.5)+'<rect x="11.5" y="4" width="5" height="4.6" rx="0.4" fill="#1f2226"/><rect x="12" y="13" width="5" height="4.6" rx="0.4" fill="#1f2226"/><text x="14.3" y="11.2" font-size="1.4" fill="#fff" text-anchor="middle">NE555</text><path d="M24.5 3V20.5" stroke="#f2a33a" stroke-width="0.6"/><text x="26" y="21.4" font-size="1.6" fill="#f6d9a8">enfoncer jusqu’ici</text><path d="M28 5.5H80Q85 5.5 85 11.75Q85 18 80 18H28" fill="none" stroke="#5aa2dd" stroke-width="0.5"/><text x="55" y="12.6" font-size="2.3" fill="#e3f0fb" text-anchor="middle">Capacitive Moisture Sensor</text>'
 ,sound:()=>pcb(20,20)+plugV(20)+'<circle cx="13.6" cy="9" r="4.4" fill="#2b2b2b" stroke="#111" stroke-width="0.4"/><circle cx="13.6" cy="9" r="3" fill="#3a3a3a"/>'+[[-1.1,-1.1],[1.1,-1.1],[-1.1,1.1],[1.1,1.1],[0,0]].map(([a,b])=>'<circle cx="'+(13.6+a)+'" cy="'+(9+b)+'" r="0.42" fill="#777"/>').join('')+'<text x="13.6" y="15.8" font-size="1.5" fill="#fff" text-anchor="middle">SOUND</text>'
 ,dht:()=>pcb(40,20)+plugV(20)+'<rect x="15" y="2.8" width="21" height="14.4" rx="1.2" fill="#f4f4f2" stroke="#a9a9a5" stroke-width="0.4"/>'+[0,1,2,3,4,5].map(r=>[0,1,2,3,4,5,6,7].map(c=>'<rect x="'+(16.6+c*2.3)+'" y="'+(4.2+r*2.1)+'" width="1.4" height="1.2" fill="#c9cbc7"/>').join('')).join('')+'<text x="31" y="19.1" font-size="1.6" fill="#fff" text-anchor="middle">DHT22</text>'
-,lcd:()=>'<rect width="84" height="45" rx="1.6" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/>'+[[2.6,2.6],[81.4,2.6],[2.6,42.4],[81.4,42.4]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r="1.4" fill="#fff"/>').join('')+'<rect x="1.6" y="18" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(22.5+d)+'" r="0.45" fill="#e0a11b"/>').join('')+'<rect x="7" y="6" width="74" height="33" rx="1.2" fill="#1d1f22"/><rect x="11" y="11" width="66" height="23" rx="0.8" fill="#7ec8e3"/><text x="13" y="20.6" font-size="6" font-family="monospace" fill="#103a52">Bonjour !</text><text x="13" y="30" font-size="6" font-family="monospace" fill="#103a52">Temp: 21.5°C</text>'
+,lcd:()=>{const E=[[8,40],[58,40],[26,0],[70,0],[0,10],[80,30]];let g=E.map(([a,b])=>oreille(a,b)).join('')+'<rect width="80" height="40" rx="1.2" fill="#1565c0" stroke="#0d47a1" stroke-width="0.5"/>'+E.map(([a,b])=>trou(a,b)).join('');
+g+='<rect x="3" y="3" width="74" height="28.5" rx="1" fill="#1d1f22"/><rect x="8" y="7.2" width="64" height="20" rx="0.6" fill="#7ec8e3"/>';
+g+='<text x="11" y="15.4" font-size="5.5" font-family="monospace" fill="#103a52">Bonjour !</text><text x="11" y="23.6" font-size="5.5" font-family="monospace" fill="#103a52">Temp 21.5°C</text>';
+g+='<rect x="17.25" y="34.6" width="9" height="4" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="'+(21.75+d)+'" cy="36.6" r="0.45" fill="#e0a11b"/>').join('');
+return g+'<text x="28" y="37.6" font-size="1.8" fill="#fff">GND VCC SDA SCL</text><text x="44" y="37.8" font-size="2.2" fill="#fff" font-weight="700">Grove-LCD RGB Backlight V4.0</text>';}
 ,ledbar:()=>{let g=pcb(40,20)+plugV(20);for(let k=0;k<10;k++){const n=10-k,c=n===10?'#e53935':n===9?'#fdd835':'#43a047';g+='<rect x="'+(9.4+k*2.8)+'" y="5" width="2" height="10" rx="0.3" fill="'+c+'"'+(n<=7?'':' fill-opacity="0.3"')+' stroke="#0e1012" stroke-width="0.2"/>';}return g+'<text x="35.6" y="18.3" font-size="1.6" fill="#fff" text-anchor="middle">n° 1</text><text x="11" y="18.3" font-size="1.6" fill="#fff" text-anchor="middle">10</text>';}
 ,rfid:()=>{let g='<g transform="translate(0 6.5)">'+pcb(40,20)+plugV(20);
 g+='<rect x="15" y="5" width="9" height="9" rx="0.6" fill="#26282b"/><text x="19.5" y="16.8" font-size="1.7" fill="#fff" text-anchor="middle">125 kHz</text>';
