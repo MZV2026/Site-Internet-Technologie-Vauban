@@ -104,7 +104,8 @@
       #printSheet.fiche-a4{width:190mm}
     }
     .fiche-a4{font-family:Arial,sans-serif;color:#000;font-size:8.5pt;line-height:1.25}.fiche-a4 h1{font-size:15pt;margin:0}.fiche-a4 .ss{font-size:8pt;color:#444;margin:1mm 0 3mm}.fiche-a4 .vue{border:0.3mm solid #999;border-radius:1.5mm;padding:1.5mm;margin:0 0 2.5mm;break-inside:avoid}.fiche-a4 .vue b{display:block;font-size:9pt;margin-bottom:1mm}.fiche-a4 .deux{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.fiche-a4 table{border-collapse:collapse;width:100%}.fiche-a4 td,.fiche-a4 th{border:0.2mm solid #999;padding:0.6mm 1.2mm;text-align:left;vertical-align:top}.fiche-a4 th{background:#eee}.fiche-a4 ol{margin:0;padding-left:5mm}.fiche-a4 ol li{margin:0 0 0.8mm}.fiche-a4 h2{font-size:10pt;margin:0 0 1.2mm}
-  </style>
+  .menu-plan{position:fixed;z-index:50;background:#fff;border:1px solid #cfd8dc;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.2);padding:5px;max-width:min(340px,92vw)}.menu-plan[hidden]{display:none}.menu-plan button{display:block;width:100%;min-height:40px;text-align:left;background:none;border:0;border-radius:7px;padding:8px 12px;font:inherit;color:#263238;cursor:pointer}.menu-plan button:hover,.menu-plan button:focus-visible{background:#e0f2f3}
+</style>
 </head>
 <body>
 <header class="vm-tete">
@@ -134,6 +135,7 @@
           <option value="rond">Robot rond (roues dans des découpes)</option>
           <option value="suiveur">Suiveur de ligne (moteurs G16, roues Ø 42)</option>
           <option value="dragster">Dragster (moteurs FIT0564, roues Ø 42)</option>
+          <option value="sumo">Robot sumo (160 × 160 mm, moteurs WT751, roues Ø 43)</option>
           <option value="voiture">Voiture à direction (train avant + servomoteurs FS5106R, roues Ø 70)</option>
           <option value="vide">Plaque vide 150 × 100 mm</option>
         </select></label>
@@ -144,7 +146,7 @@
           <label class="f">Épaisseur (mm)<input id="cT" type="number" min="1" max="20" step="0.5"></label>
           <label class="f moyen">Nom du projet<input id="pname" type="text" maxlength="40"></label>
         </div>
-        <div class="choutils"><button type="button" id="modForme" title="Transformer ce châssis en contour modifiable : déplacer les points, arrondir un coin, courber un côté (par exemple l'avant)">✎ Modifier la forme de ce châssis</button><button type="button" id="tracer" aria-pressed="false">✎ Tracer le contour point par point</button>
+        <div class="choutils"><button type="button" id="modForme" title="Transformer ce châssis en contour modifiable : déplacer les points, arrondir un coin, courber un côté (par exemple l'avant)">✎ Modifier la forme de ce châssis</button><button type="button" id="tracer" aria-pressed="false">✎ Tracer le contour point par point</button><button type="button" id="retracer" aria-pressed="false" title="Garder le reste du contour et refaire seulement un morceau, d'une extrémité de trait à une autre">✎ Redessiner une partie</button>
           <span class="paire"><button type="button" id="addHole">+ Perçage</button><select id="holeD" aria-label="Diamètre des perçages (mm)" title="Diamètre des perçages (mm)"><option value="2.2">Ø 2,2 (vis M2)</option><option value="3.2" selected>Ø 3,2 (vis M3)</option><option value="4.2">Ø 4,2 (vis M4)</option><option value="6">Ø 6</option><option value="10">Ø 10 (passage de fils)</option></select></span>
           <span class="paire"><button type="button" id="addSlot">+ Découpe</button><select id="slotD" aria-label="Découpe, longueur × largeur (mm)" title="Découpe, longueur × largeur (mm)"><option value="69x28">69 × 28 (roue Ø 65)</option><option value="30x10" selected>30 × 10 (passage de fils)</option><option value="20x6">20 × 6 (collier)</option></select></span>
           <label class="f fixe" title="Arduino, supports, pattes en T, roues folles"><input type="checkbox" id="fix" checked> Percer les fixations</label>
@@ -166,7 +168,7 @@
           <button type="button" id="del" class="danger" title="Supprimer (Suppr)" disabled>Supprimer</button>
           <label class="aimant" title="Pas de la grille sur laquelle les éléments se placent">Aimant <select id="aimant"><option value="0">non</option><option value="2">2 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select></label>
           <button type="button" id="al" aria-pressed="false" title="Sélectionner plusieurs éléments, les aligner, les répartir">⊟ Aligner</button>
-          <button type="button" id="masq" aria-pressed="false" title="Cacher ou montrer les composants pour voir le châssis seul, avec ses trous et ses découpes">👁 Masquer</button>
+          <button type="button" id="masq" aria-pressed="false" title="Sans sélection : cache tous les composants. Avec un composant choisi : ne cache que lui. Clic droit sur le plan : menu.">👁 Tout masquer</button><button type="button" id="montrer" hidden title="Remettre les composants cachés un par un">👁 Réafficher</button>
           <button type="button" id="plein" aria-pressed="false">⛶ Plein écran</button>
         </div>
         <div id="trBar" class="albar" role="group" aria-label="Tracer le contour" hidden><span id="trNb" role="status" style="flex:1 1 240px"></span><div class="btns"><button type="button" id="trMoins">↶ Dernier point</button><button type="button" id="trFin" class="main">Terminer</button><button type="button" id="trNon">Annuler le tracé</button></div></div>
@@ -174,7 +176,7 @@
         <div class="planbox"><svg id="plan" tabindex="0" role="application" aria-label="Plan du châssis à l'échelle, quadrillage de 10 mm"></svg>
           <div class="zoom" role="group" aria-label="Zoom du plan"><button type="button" id="zPlus" title="Agrandir (+)" aria-label="Agrandir"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg></button><button type="button" id="zNiv" title="Revoir tout le robot (0)">100 %</button><button type="button" id="zMoins" title="Réduire (-)" aria-label="Réduire"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg></button></div></div>
         <span class="legend" style="margin:8px 4px 0"><span><i style="background:#efe3cf;border:1px solid #8d6e57"></i>châssis</span><span><i style="background:#1565c0"></i>dessus</span><span><i style="background:repeating-linear-gradient(45deg,#c7bdb4 0 2px,#fff 2px 4px)"></i>dessous</span></span>
-        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. Glisse les perçages et les découpes sur le plan ; les fichiers sont refusés tant qu'une ouverture touche le bord ou une autre ouverture. L'aimant cale les éléments sur la grille, les bords et le milieu du châssis. Une roue et un moteur s'attirent toujours, puis la roue suit le moteur ; pour l'enlever, fais glisser la roue. Si un élément en recouvre un autre, clique une deuxième fois au même endroit. Pour en choisir plusieurs : bouton « Aligner », ou Maj + clic.<br>Zoom : boutons, deux doigts, ou Ctrl + molette ; fais glisser le fond pour te déplacer.<br>Clavier : flèches (1 mm, Maj = 5 mm), R tourner, Y ou X retourner, Suppr supprimer, Ctrl+Z annuler, Ctrl+A tout choisir, + − 0 zoom.</p>
+        <p class="hint" style="margin:6px 4px 0">Quadrillage : 10 mm. Glisse les perçages et les découpes sur le plan ; les fichiers sont refusés tant qu'une ouverture touche le bord ou une autre ouverture. L'aimant cale les éléments sur la grille, les bords et le milieu du châssis. Une roue et un moteur s'attirent toujours, puis la roue suit le moteur ; pour l'enlever, fais glisser la roue. Si un élément en recouvre un autre, clique une deuxième fois au même endroit. Clic droit (ou appui long) : masquer ou supprimer. Clic sur un côté du châssis : le supprimer pour le redessiner. Pour en choisir plusieurs : bouton « Aligner », ou Maj + clic.<br>Zoom : boutons, deux doigts, ou Ctrl + molette ; fais glisser le fond pour te déplacer.<br>Clavier : flèches (1 mm, Maj = 5 mm), R tourner, Y ou X retourner, Suppr supprimer, Ctrl+Z annuler, Ctrl+A tout choisir, + − 0 zoom.</p>
       </div>
       <section class="box vuebox" aria-labelledby="vueTitre">
         <div class="vuehaut barre"><h2 id="vueTitre">Robot posé au sol</h2>
@@ -215,6 +217,7 @@
 <div id="printSheet"></div>
 <script src="../vaublocks/grove-modules.js?v=20261222g"></script>
 <script src="geometrie.js?v=20261216b"></script>
-<script src="designer.js?v=20261222h"></script>
+<div id="menuPlan" class="menu-plan" role="menu" hidden></div>
+<script src="designer.js?v=20261222i"></script>
 </body>
 </html>

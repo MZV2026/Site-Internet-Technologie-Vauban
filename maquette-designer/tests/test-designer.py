@@ -24,7 +24,7 @@ with sync_playwright() as p:
     # le plan est ramené à l'écran à chaque gabarit : le test ne dépend plus de la hauteur de la page
     pg.add_init_script("addEventListener('load',()=>{const f=MD_TEST.setTemplate;MD_TEST.setTemplate=k=>{const r=f(k);document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'});return r;};})")
     pg.goto(page_path.as_uri())
-    for k in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "voiture", "vide"]:
+    for k in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "voiture", "sumo", "vide"]:
         pg.evaluate("k=>MD_TEST.setTemplate(k)", k)
         pbs = pg.evaluate("MD_TEST.problems().map(p=>p.msg)")
         res["gabarit " + k + " : problèmes"] = pbs or "aucun"
@@ -126,7 +126,7 @@ with sync_playwright() as p:
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # vue de côté : tous les gabarits à plat, robot penché signalé, alignement avec le plan
     etat = lambda: pg.locator("#vueEtat").inner_text()
-    for tpl in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "voiture", "vide"]:
+    for tpl in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "voiture", "sumo", "vide"]:
         pg.evaluate("k=>MD_TEST.setTemplate(k)", tpl); r = [etat()]
         pg.locator(".vuebox").screenshot(path=str(out / ("vue-%s.png" % tpl))); pg.click("#vueFace"); r.append(etat()); pg.locator(".vuebox").screenshot(path=str(out / ("face-%s.png" % tpl))); pg.click("#vueCote")
         res["vue " + tpl] = r + [pg.locator("#vueInfo").inner_text().split(").")[0]]

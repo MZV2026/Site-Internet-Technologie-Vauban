@@ -337,6 +337,9 @@ const TEMPLATES = {
   voiture: () => ({ name: 'voiture-a-direction', chassis: { shape: 'rrect', L: 125, W: 96, r: 4, t: 3 }, fix: true, slots: [],
     holes: [{ id: nid('h'), x: 70, y: 48, d: 10 }],
     comps: [{ ...comp('cservostd', 4, 0), face: 'dessous' }, { ...comp('cservostd', 4, 58, 180), mir: true, face: 'dessous' }, comp('wheel70', -14, -13), comp('wheel70', -14, 98), comp('train9', 101, -40, 90), comp('uno', 22, 1), comp('lipo45', 25, 60)] }),
+  // sumo : 160 × 160 mm roues comprises ; propulsion arrière, moteurs WT751 dans les roues G25T1, barrette HW-871 à l'avant pour voir la ligne blanche
+  sumo: () => ({ name: 'robot-sumo', chassis: { shape: 'libre', L: 160, W: 160, r: 0, t: 3, pts: [[0, 32], [52, 32], [52, 0], [160, 0], [160, 160], [52, 160], [52, 128], [0, 128]].map(([x, y], i) => pt(x, y, i > 2 && i < 5 ? 6 : 0)) }, fix: true, slots: [], holes: [],
+    comps: [comp('supwtar', 1, 32), comp('supwtar', 1, 92, 180), comp('wheelwt', 2.5, 0), comp('wheelwt', 2.5, 130), { ...comp('follew420', 90.2, 54.65, 90), cale: 16.5 }, { ...comp('ligne5', 136.4, 32, 90), face: 'dessous' }, comp('uno', 56, 3), comp('lipo45', 58, 63), comp('g_mdrv', 58, 104), comp('g_ultra', 134, 55, 90)] }),
   vide: () => blank()
 };
 
@@ -475,7 +478,7 @@ function contacts(P, C, n) {
 }
 // position d'équilibre : n = verticale dans le repère du robot, h(x, y, z) = hauteur au-dessus du sol, chute = une partie qui n'est pas un appui touche le sol
 function posture() {
-  if (!appuis('x').some(p => p.roue)) return null;
+  if (!S.comps.some(c => { const L = LIB[c.type]; return (L.axe || L.haut || L.avant) && tient(c); })) return null; // robot : moteur, roue folle ou train avant ; sans roue, il repose sur ses moteurs
   const g = centreGravite(), C = [g.x, g.y, g.z], P = pointsBas(); let n = [0, 0, 1], q = null;
   for (let k = 0; k < 150; k++) { const v = contacts(P, C, n); if (!v || v.n[2] < 0.3) break; q = v; const ecart = Math.hypot(v.n[0] - n[0], v.n[1] - n[1]); n = v.n; if (ecart < 1e-5) break; }
   if (!q) return null;
@@ -565,7 +568,7 @@ function problems() {
     if (ox > 0.5 && oy > 0.5) list.push({ id: b.c.id, msg: '« ' + LIB[a.c.type].name + ' » et « ' + LIB[b.c.type].name + ' » se chevauchent (' + a.c.face + ').' });
   }
   const po = posture(), dir = po && Math.abs(po.x.phi) < Math.abs(po.y.phi) ? 'y' : 'x', chute = bascule(dir, po);
-  if (chute) list.push({ id: (S.comps.find(c => LIB[c.type].wheel && motorOf(c)) || {}).id, msg: 'Il manque un appui : le robot bascule vers ' + versOu(dir, chute.phi) + '. Ajoute une roue' + (dir === roulage() ? ' folle' : ' et son moteur') + ' de ce côté.' });
+  if (chute && appuis('x').some(p => p.roue)) list.push({ id: (S.comps.find(c => LIB[c.type].wheel && motorOf(c)) || {}).id, msg: 'Il manque un appui : le robot bascule vers ' + versOu(dir, chute.phi) + '. Ajoute une roue' + (dir === roulage() ? ' folle' : ' et son moteur') + ' de ce côté.' });
   return list;
 }
 
@@ -744,6 +747,23 @@ function ajouterPoint(i) { // au milieu du côté i ; un côté bombé garde sa 
   modifierContour(() => { g.a.f = R2(f); S.chassis.pts.splice(i + 1, 0, q); sel = 'pt:' + q.id; });
 }
 function retirerPoint(i) { if (S.chassis.pts.length < 4) return; modifierContour(() => { S.chassis.pts.splice(i, 1); sel = 'chassis'; }); }
+// côtés d'un châssis quelconque : une forme simple garde ses cotes tant qu'on n'y touche pas
+let virt = null, virtDe = '';
+function ptsContour() { const c = S.chassis; if (estLibre()) return c.pts; const k = [c.shape, c.L, c.W, c.r].join(); if (k !== virtDe) { virt = enPoints(c); virtDe = k; } return virt; }
+const arSel = () => { const m = /^ar:(\d)$/.exec(sel || ''); return m && !estLibre() ? +m[1] : -1; };
+const selCote = i => (estLibre() ? 'co:' + S.chassis.pts[i].id : 'ar:' + i);
+function traitCote(pts, i) { // points le long du côté i
+  const g = G.cote(pts, i), F = Math.abs(g.f), c = g.c; if (F < 0.01) return [[g.a.x, g.a.y], [g.b.x, g.b.y]];
+  const R = (c * c / 4 + F * F) / (2 * F), T = 2 * Math.atan(2 * F / c), u = [(g.b.x - g.a.x) / c, (g.b.y - g.a.y) / c], o = [];
+  for (let k = -12; k <= 12; k++) { const a = T * k / 12, l = R * Math.sin(a), h = Math.sign(g.f) * (R * Math.cos(a) - R + F); o.push([g.m[0] + u[0] * l + g.n[0] * h, g.m[1] + u[1] * l + g.n[1] * h]); } return o;
+}
+const surSegment = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p.x - a[0]) * dx + (p.y - a[1]) * dy) / (dx * dx + dy * dy || 1))), x = a[0] + t * dx, y = a[1] + t * dy; return { x, y, e: Math.hypot(p.x - x, p.y - y) }; };
+function coteProche(p, sauf = -1) { let r = { i: -1, e: Infinity }; const P = ptsContour(); P.forEach((q, i) => { if (i === sauf) return; const l = traitCote(P, i); for (let k = 1; k < l.length; k++) { const s = surSegment(p, l[k - 1], l[k]); if (s.e < r.e) r = { ...s, i, droit: l.length === 2 }; } }); return r; }
+const px = () => { const m = $('plan').getScreenCTM(); return 1 / (m && m.a || 4); };
+function coteSous(p) { const r = coteProche(p); return r.e < 9 * px() ? r.i : -1; }
+const ligneSVG = (l, c, e, t) => '<path d="M' + l.map(q => q[0] + ' ' + q[1]).join('L') + '" fill="none" stroke="' + c + '" stroke-width="' + e * px() + '" stroke-linecap="round"' + (t ? ' stroke-dasharray="' + 5 * px() + '"' : '') + ' pointer-events="none"/>';
+function coteChoisi() { const i = arSel(); return i < 0 || trace ? '' : ligneSVG(traitCote(ptsContour(), i), '#f57c00', 5); }
+function versLibre() { if (!estLibre()) { S.chassis.pts = ptsContour().map(p => ({ ...p })); S.chassis.shape = 'libre'; } }
 // poignées : ronds = points, losanges = milieu des côtés
 function poignees() {
   if (!estLibre() || trace || !(sel === 'chassis' || ptSel())) return '';
@@ -756,30 +776,60 @@ function poignees() {
 }
 // tracé point par point
 let trace = null;
-function tracer(o) {
-  if (o) { if (zo) zo = null; trace = { pts: [], cur: null, appui: false }; sel = null; vb = { x0: Math.min(vb.x0, -25), y0: Math.min(vb.y0, -20), x1: Math.max(vb.x1, 225), y1: Math.max(vb.y1, 170) }; } else trace = null;
-  $('trBar').hidden = !trace; $('alBar').hidden = true; multi = false; $('al').setAttribute('aria-pressed', 'false'); $('tracer').setAttribute('aria-pressed', String(!!trace)); render(true);
+function tracer(o, part) {
+  if (o && part) { trace = { pts: [], cur: null, appui: false, part }; sel = null; if (!zo) vb = { x0: Math.min(vb.x0, -50), y0: Math.min(vb.y0, -50), x1: Math.max(vb.x1, S.chassis.L + 50), y1: Math.max(vb.y1, chH() + 50) }; }
+  else if (o) { if (zo) zo = null; trace = { pts: [], cur: null, appui: false }; sel = null; vb = { x0: Math.min(vb.x0, -25), y0: Math.min(vb.y0, -20), x1: Math.max(vb.x1, 225), y1: Math.max(vb.y1, 170) }; } else trace = null;
+  $('trBar').hidden = !trace; $('alBar').hidden = true; multi = false; $('al').setAttribute('aria-pressed', 'false'); $('tracer').setAttribute('aria-pressed', String(!!trace && !part)); $('retracer').setAttribute('aria-pressed', String(!!trace && !!part)); render(true);
   if (trace) $('plan').scrollIntoView({ block: 'nearest' });
 }
+// reprise d'une partie du contour : du point de départ au point d'arrivée, tous deux accrochés au contour existant
+function redessiner(i) {
+  const P = ptsContour().map(p => ({ ...p })), part = { P, sauf: i === undefined ? -1 : i }; tracer(true, part);
+  if (i !== undefined) { const a = P[i], b = P[(i + 1) % P.length]; trace.pts = [{ x: a.x, y: a.y }]; part.but = { x: b.x, y: b.y }; } render(true);
+}
+function accrocheContour(p) { // extrémité d'un trait d'abord, puis un point le long d'un côté droit
+  const u = px(), P = trace.part.P, v = P.map(q => ({ x: q.x, y: q.y, e: Math.hypot(q.x - p.x, q.y - p.y) })).sort((a, b) => a.e - b.e)[0]; if (v.e < 18 * u) return { x: v.x, y: v.y, anc: true };
+  const g = surGrille(p), c = coteProche(p, trace.part.sauf); if (c.i < 0 || c.e > 9 * u || !c.droit) return { x: g.x, y: g.y };
+  const d = coteProche(g, trace.part.sauf), q = d.i === c.i ? d : c; return { x: R2(q.x), y: R2(q.y), anc: true };
+}
+function remplacerPartie(P, l) { // l : du départ à l'arrivée ; des deux morceaux possibles, on garde celui qui laisse le plus grand châssis
+  P = P.map(p => ({ ...p })); const a = l[0], b = l[l.length - 1];
+  const ancre = q => { let k = P.findIndex(p => Math.hypot(p.x - q.x, p.y - q.y) < 0.05); if (k >= 0) return P[k];
+    let m = { e: Infinity }; P.forEach((p, i) => { if (Math.abs(p.f) > 0.01) return; const n = P[(i + 1) % P.length], s = surSegment(q, [p.x, p.y], [n.x, n.y]); if (s.e < m.e) m = { e: s.e, i }; }); const o = pt(q.x, q.y); P.splice(m.i + 1, 0, o); return o; };
+  const A = ancre(a), B = ancre(b), N = P.length, ia = P.indexOf(A), ib = P.indexOf(B), suite = (i, j) => { const o = []; for (let k = i; ; k = (k + 1) % N) { o.push({ ...P[k] }); if (k === j) return o; } };
+  const neuf = l.slice(1, -1), un = suite(ib, ia), deux = suite(ia, ib); un[un.length - 1].f = 0; deux[deux.length - 1].f = 0;
+  return [un.concat(neuf.map(p => pt(p.x, p.y))), deux.concat(neuf.slice().reverse().map(p => pt(p.x, p.y)))].filter(o => o.length > 2).map(o => { const Q = G.librePoly(o); return { o, s: (G.seCroise(Q) ? 0 : 1e9) + Math.abs(G.area(Q)) }; }).sort((x, y) => y.s - x.s)[0];
+}
+function finirPartie(fin) {
+  const t = trace, { P, sauf } = t.part; if (!t.pts.length || !fin) return; const l = t.pts.concat([{ x: fin.x, y: fin.y }]); let o;
+  if (sauf >= 0 && t.part.but.x === fin.x && t.part.but.y === fin.y) { o = P.map(p => ({ ...p })); o[sauf].f = 0; o.splice(sauf + 1, 0, ...t.pts.slice(1).map(p => pt(p.x, p.y))); }
+  else { const r = remplacerPartie(P, l); if (!r) return; o = r.o; }
+  trace = null; modifierContour(() => { S.chassis.shape = 'libre'; S.chassis.pts = o; sel = 'chassis'; }); tracer(false);
+}
 function finirTrace() {
+  if (trace && trace.part) { finirPartie(trace.part.but); return; }
   if (!trace || trace.pts.length < 3) return; const l = trace.pts; trace = null;
   modifierContour(() => { S.chassis = { shape: 'libre', L: S.chassis.L, W: S.chassis.W, r: S.chassis.r, t: S.chassis.t, pts: l.map(p => pt(p.x, p.y)) }; sel = 'chassis'; }); tracer(false);
 }
 function traceSVG() {
   if (!trace) return ''; const m = $('plan').getScreenCTM(), u = 1 / (m && m.a || 4), l = trace.pts, c = trace.cur, n = l.length; let s = '<rect x="' + vb.x0 + '" y="' + vb.y0 + '" width="' + (vb.x1 - vb.x0) + '" height="' + (vb.y1 - vb.y0) + '" fill="url(#pts)" pointer-events="none"/>';
+  const T = trace.part;
+  if (T) { T.P.forEach((p, i) => { s += ligneSVG(traitCote(T.P, i), i === T.sauf ? '#c62828' : '#6f5440', i === T.sauf ? 1.5 : 3, i === T.sauf); }); T.P.forEach(p => { const but = T.but && T.but.x === p.x && T.but.y === p.y; s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (but ? 10 : 7) * u + '" fill="#fff" stroke="' + (but ? '#f57c00' : '#008e96') + '" stroke-width="' + 2.5 * u + '"/>'; }); }
   const lg = (a, b) => { const d = Math.hypot(a.x - b.x, a.y - b.y); return d < 1 ? '' : '<text x="' + (a.x + b.x) / 2 + '" y="' + ((a.y + b.y) / 2 - 5 * u) + '" font-size="' + 12 * u + '" font-weight="600" text-anchor="middle" fill="#3c3432" stroke="#fbf9f6" stroke-width="' + 3 * u + '" paint-order="stroke">' + fmt(d) + '</text>'; };
-  if (n) s += '<path d="M' + l.map(p => p.x + ' ' + p.y).join('L') + '" fill="#008e96" fill-opacity="' + (n > 2 ? 0.12 : 0) + '" stroke="#008e96" stroke-width="' + 2.5 * u + '" stroke-linejoin="round"/>';
+  if (n) s += '<path d="M' + l.map(p => p.x + ' ' + p.y).join('L') + '" fill="#008e96" fill-opacity="' + (n > 2 && !T ? 0.12 : 0) + '" stroke="#008e96" stroke-width="' + 2.5 * u + '" stroke-linejoin="round"/>';
   if (n && c) s += '<path d="M' + l[n - 1].x + ' ' + l[n - 1].y + 'L' + c.x + ' ' + c.y + '" stroke="#f57c00" stroke-width="' + 2 * u + '" stroke-dasharray="' + 6 * u + ' ' + 4 * u + '"/>';
   for (let i = 1; i < n; i++) s += lg(l[i - 1], l[i]); if (n && c) s += lg(l[n - 1], c);
   l.forEach((p, i) => { s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (i ? 5 : 8) * u + '" fill="' + (i ? '#008e96' : '#fff') + '" stroke="#008e96" stroke-width="' + 2.5 * u + '"/>'; });
   if (c) s += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + 5 * u + '" fill="#f57c00"/><text x="' + c.x + '" y="' + (c.y + 20 * u) + '" font-size="' + 12 * u + '" text-anchor="middle" fill="#8a4400" stroke="#fbf9f6" stroke-width="' + 3 * u + '" paint-order="stroke">' + fmt(c.x) + ' ; ' + fmt(c.y) + '</text>';
   $('trNb').textContent = !n ? 'Touche le plan pour poser le premier point du contour.' : n < 3 ? n + ' point' + (n > 1 ? 's' : '') + ' : continue, il en faut au moins 3.' : n + ' points : touche le premier (rond blanc) ou « Terminer » pour fermer le contour.';
-  $('trFin').disabled = n < 3; $('trMoins').disabled = !n;
+  if (T) $('trNb').textContent = !n ? 'Touche le contour à l\'endroit où commence la partie à redessiner (rond blanc = extrémité d\'un trait).' : T.but ? 'Pose les nouveaux points, puis touche le rond orange. « Terminer » relie tout droit.' : 'Pose les nouveaux points, puis touche le contour à l\'endroit où tu veux le rejoindre.';
+  $('trFin').disabled = T ? !T.but : n < 3; $('trMoins').disabled = T && T.but ? n < 2 : !n;
   return '<g class="trace" pointer-events="none">' + s + '</g>';
 }
 const surGrille = p => { const st = pas || 1; return { x: Math.round(p.x / st) * st, y: Math.round(p.y / st) * st }; };
 function tracePose() {
   const t = trace, c = t.cur; if (!c) return; const a = t.pts[0], n = t.pts.length, d = $('plan').getScreenCTM().a;
+  if (t.part) { if (!n) { if (c.anc) t.pts.push({ x: c.x, y: c.y }); } else if (c.anc && Math.hypot(a.x - c.x, a.y - c.y) > 0.05) { finirPartie(c); return; } else if (!c.anc && !t.pts.some(p => p.x === c.x && p.y === c.y)) t.pts.push({ x: c.x, y: c.y }); render(true); return; }
   if (n > 2 && Math.hypot(a.x - c.x, a.y - c.y) * d < 14) { finirTrace(); return; }
   if (!t.pts.some(p => p.x === c.x && p.y === c.y)) t.pts.push({ x: c.x, y: c.y }); render(true);
 }
@@ -787,12 +837,12 @@ function panneauContour(q) {
   if (!q) return '<div class="info"><strong>Contour libre</strong><br>' + S.chassis.pts.length + ' points · ' + fmt(S.chassis.L) + ' × ' + fmt(S.chassis.W) + ' mm<br>Fais glisser un <strong>rond</strong> pour déplacer un point, un <strong>losange</strong> pour arrondir un côté. Touche-les pour entrer des valeurs.<br><em>Arrondir l\'avant</em> : touche le losange du côté avant puis « Demi-cercle » ou une courbure ; ou touche un coin et donne un rayon.</div><div class="row one" style="margin-top:8px"><label class="f">Arrondir tous les coins (mm)<input type="number" min="0" max="200" step="1" data-ct="tous" placeholder="rayon"></label></div>';
   const g = G.cote(S.chassis.pts, q.i), av = G.cote(S.chassis.pts, (q.i + S.chassis.pts.length - 1) % S.chassis.pts.length), n = (k, v, t, x) => '<label class="f">' + t + '<input type="number" step="1" data-ct="' + k + '" value="' + R2(v) + '"' + (x || '') + '></label>';
   if (q.k === 'pt') return '<div class="info"><strong>Point ' + (q.i + 1) + ' du contour</strong></div><div class="row" style="margin-top:8px">' + n('x', q.p.x, 'X (mm)') + n('y', q.p.y, 'Y (mm)') + '</div><div class="row one">' + n('r', q.p.r, 'Arrondi du coin, rayon (mm)', ' min="0" max="200"') + '</div>' + (g.f || av.f ? '<p class="hint">L\'arrondi du coin ne s\'applique qu\'entre deux côtés droits.</p>' : '') + '<div class="btns"><button type="button" class="danger" data-cb="moins"' + (S.chassis.pts.length < 4 ? ' disabled' : '') + '>Retirer ce point</button></div>';
-  return '<div class="info"><strong>Côté ' + (q.i + 1) + ' du contour</strong><br>' + fmt(g.c) + ' mm entre les deux points</div><div class="row one" style="margin-top:8px">' + n('f', g.f, 'Courbure, hauteur de l\'arc (mm) : + vers l\'extérieur, − vers l\'intérieur') + '</div><div class="btns"><button type="button" data-cb="plus">Ajouter un point au milieu</button>' + (g.f ? '<button type="button" data-cb="droit">Rendre droit</button>' : '') + '<button type="button" data-cb="demi">Demi-cercle</button></div>';
+  return '<div class="info"><strong>Côté ' + (q.i + 1) + ' du contour</strong><br>' + fmt(g.c) + ' mm entre les deux points</div><div class="row one" style="margin-top:8px">' + n('f', g.f, 'Courbure, hauteur de l\'arc (mm) : + vers l\'extérieur, − vers l\'intérieur') + '</div><div class="btns"><button type="button" data-cb="plus">Ajouter un point au milieu</button>' + (g.f ? '<button type="button" data-cb="droit">Rendre droit</button>' : '') + '<button type="button" data-cb="demi">Demi-cercle</button><button type="button" class="danger" data-cb="refaire">Supprimer ce côté et le redessiner</button></div>';
 }
 function render(keepView) {
   contour = null;
-  if (masque) { const l = choix(); if (l.some(id => (trouver(id) || {}).type)) choisir(l.filter(id => !trouver(id).type)); } // un composant caché ne reste pas sélectionné
-  const svg = $('plan'), b = bbox(), vus = masque ? [] : S.comps;
+  { const l = choix(), k = id => { const e = trouver(id); return e && e.type && (masque || e.cache); }; if (l.some(k)) choisir(l.filter(id => !k(id))); } // un composant caché ne reste pas sélectionné
+  const svg = $('plan'), b = bbox(), vus = masque ? [] : S.comps.filter(k => !k.cache), voirTrou = k => masque || (trouver(k.comp) || {}).cache;
   if (!keepView || !vb) { vb = b; zo = null; }
   else if (!drag && !(tire && tire.parti)) vb = { x0: Math.min(vb.x0, b.x0), y0: Math.min(vb.y0, b.y0), x1: Math.max(vb.x1, b.x1), y1: Math.max(vb.y1, b.y1) };
   poserCadre();
@@ -808,18 +858,20 @@ function render(keepView) {
   vus.filter(cc => cc.face === 'dessous').forEach(cc => { s += drawComp(cc); });
   // plaque
   // plaque percée (règle pair-impair) : ce qui est dessous se voit à travers les perçages et les découpes
-  const openings = S.slots.map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, Math.min(1.5, t.w / 2, t.h / 2), 4))).concat(S.holes.concat(masque ? fixHoles() : []).map(h => G.pathOf(G.circlePoly(h.x, h.y, h.d / 2, 32))), (masque ? fixSlots() : []).map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, 0.3, 2)))).join('');
+  const openings = S.slots.map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, Math.min(1.5, t.w / 2, t.h / 2), 4))).concat(S.holes.concat(fixHoles().filter(voirTrou)).map(h => G.pathOf(G.circlePoly(h.x, h.y, h.d / 2, 32))), fixSlots().filter(voirTrou).map(t => G.pathOf(G.roundRectPoly(t.x, t.y, t.w, t.h, 0.3, 2)))).join('');
   s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="#efe3cf" fill-opacity="' + (vus.some(cc => cc.face === 'dessous') ? 0.45 : 1) + '" stroke="#8d6e57" stroke-width="0.6"' + (sel === 'chassis' || ptSel() ? ' stroke-dasharray="3 1.5"' : '') + (trace ? ' opacity="0.35"' : '') + ' data-kind="chassis"/>';
   s += '<path fill-rule="evenodd" d="' + chassisPath() + openings + '" fill="url(#pts)" pointer-events="none"/>'; // points de la grille
-  S.slots.forEach(t => { s += '<rect class="slot" data-kind="slot" data-id="' + t.id + '" x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="transparent" stroke="' + (ch.includes(t.id) ? '#008e96' : '#8d6e57') + '" stroke-width="' + (ch.includes(t.id) ? 0.8 : 0.5) + '"/>'; });
-  S.holes.forEach(h => { s += '<g class="hole" data-kind="hole" data-id="' + h.id + '"><circle cx="' + h.x + '" cy="' + h.y + '" r="' + Math.max(h.d / 2, 1.8) + '" fill="transparent"/><circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '" fill="none" stroke="' + (ch.includes(h.id) ? '#008e96' : '#8d6e57') + '" stroke-width="' + (ch.includes(h.id) ? 0.8 : 0.45) + '"/><path d="M' + (h.x - h.d / 2 - 1.2) + ' ' + h.y + 'h' + (h.d + 2.4) + 'M' + h.x + ' ' + (h.y - h.d / 2 - 1.2) + 'v' + (h.d + 2.4) + '" stroke="#b9a596" stroke-width="0.25"/></g>'; });
+  let haut = ''; // perçages et découpes choisis : dessinés au-dessus des composants le temps de les placer
+  S.slots.forEach(t => { const g = '<rect class="slot" data-kind="slot" data-id="' + t.id + '" x="' + t.x + '" y="' + t.y + '" width="' + t.w + '" height="' + t.h + '" rx="' + Math.min(1.5, t.w / 2, t.h / 2) + '" fill="transparent" stroke="' + (ch.includes(t.id) ? '#008e96' : '#8d6e57') + '" stroke-width="' + (ch.includes(t.id) ? 0.8 : 0.5) + '"/>'; if (ch.includes(t.id)) haut += g; else s += g; });
+  S.holes.forEach(h => { const g = '<g class="hole" data-kind="hole" data-id="' + h.id + '"><circle cx="' + h.x + '" cy="' + h.y + '" r="' + Math.max(h.d / 2, 1.8) + '" fill="transparent"/><circle cx="' + h.x + '" cy="' + h.y + '" r="' + h.d / 2 + '" fill="' + (ch.includes(h.id) ? '#ffffff" fill-opacity="0.75' : 'none') + '" stroke="' + (ch.includes(h.id) ? '#008e96' : '#8d6e57') + '" stroke-width="' + (ch.includes(h.id) ? 0.8 : 0.45) + '"/><path d="M' + (h.x - h.d / 2 - 1.2) + ' ' + h.y + 'h' + (h.d + 2.4) + 'M' + h.x + ' ' + (h.y - h.d / 2 - 1.2) + 'v' + (h.d + 2.4) + '" stroke="' + (ch.includes(h.id) ? '#008e96' : '#b9a596') + '" stroke-width="0.25"/></g>'; if (ch.includes(h.id)) haut += g; else s += g; });
   // cales de roue folle : repère visible à travers la plaque
   vus.filter(cc => cc.cale > 0 && LIB[cc.type].haut && cc.face === 'dessous').forEach(cc => { const E = LIB[cc.type].emprise, d = E ? zone(cc, ...E) : { x: cc.x, y: cc.y, ...dims(cc) }, x = d.x + d.w / 2, y = d.y + d.h / 2, v = d.h > d.w;
     s += '<g class="cale" pointer-events="none">' + (E ? '<rect x="' + (d.x - 0.6) + '" y="' + (d.y - 0.6) + '" width="' + (d.w + 1.2) + '" height="' + (d.h + 1.2) + '" rx="3" fill="none" stroke="#2f7fc1" stroke-width="0.7"/>' : '<path transform="' + placeTransform(cc) + '" d="' + G.pathOf(contourSocle(cc.type)) + '" fill="none" stroke="#2f7fc1" stroke-width="1.1"/>') + '<text x="' + x + '" y="' + y + '"' + (v ? ' transform="rotate(-90 ' + x + ' ' + y + ')"' : '') + ' dominant-baseline="central" text-anchor="middle" font-size="' + Math.min(4, Math.max(d.w, d.h) / 6) + '" font-weight="bold" fill="#1b5688" stroke="#f3ead9" stroke-width="0.9" paint-order="stroke">cale ' + fmt2(cc.cale) + '</text></g>'; });
   vus.filter(cc => cc.face !== 'dessous').forEach(cc => { s += drawComp(cc); });
   fixSlots().forEach(f => { s += '<rect x="' + f.x + '" y="' + f.y + '" width="' + f.w + '" height="' + f.h + '" rx="0.3" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   fixHoles().forEach(f => { s += '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
-  s += poignees() + traceSVG();
+  if (ch.length === 1 && (trouver(ch[0]) || {}).d) trousLibres().forEach(q => { haut = '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + (q.d / 2 + 0.9) + '" fill="none" stroke="#f57c00" stroke-width="0.6" pointer-events="none"/>' + haut; });
+  s += haut + coteChoisi() + poignees() + traceSVG();
   // contour de l'élément sélectionné sous la plaque, dessiné par-dessus tout
   ch.map(trouver).filter(se => se.face === 'dessous').forEach(se => { const d = dims(se); s += '<rect x="' + se.x + '" y="' + se.y + '" width="' + d.w + '" height="' + d.h + '" fill="#008e96" fill-opacity="0.12" stroke="#008e96" stroke-width="1" stroke-dasharray="3 1.5" pointer-events="none"/>'; });
   if (lasso) s += '<rect class="lasso" x="' + Math.min(lasso.x, lasso.x2) + '" y="' + Math.min(lasso.y, lasso.y2) + '" width="' + Math.abs(lasso.x2 - lasso.x) + '" height="' + Math.abs(lasso.y2 - lasso.y) + '" fill="#008e96" fill-opacity="0.1" stroke="#008e96" stroke-width="0.5" stroke-dasharray="2 1" pointer-events="none"/>';
@@ -847,7 +899,31 @@ function syncForm() {
 }
 // sélection multiple : les autres éléments choisis ; elle tombe dès que l'élément principal change
 let masque = false; // composants cachés : seul le châssis percé est dessiné
-function masquer(o) { masque = o; $('masq').setAttribute('aria-pressed', String(o)); $('masq').textContent = o ? '👁 Afficher' : '👁 Masquer'; render(true); }
+function masquer(o) { masque = o; render(true); }
+const compsChoisis = () => choix().map(trouver).filter(e => e.type);
+function cacher(l) { l = l.filter(e => e && e.type); if (!l.length) return; snapshot(); l.forEach(e => { e.cache = true; }); sel = null; changed(); }
+function toutMontrer() { masque = false; if (S.comps.some(c => c.cache)) { snapshot(); S.comps.forEach(c => { delete c.cache; }); changed(); } else render(true); }
+function majMasque() { // avec une sélection : ne cache qu'elle ; sans sélection : tout
+  const n = S.comps.filter(c => c.cache).length, k = compsChoisis().length;
+  $('masq').setAttribute('aria-pressed', String(masque)); $('masq').textContent = masque ? '👁 Afficher' : k > 1 ? '👁 Masquer les ' + k : k ? '👁 Masquer ce composant' : '👁 Tout masquer';
+  $('montrer').hidden = masque || !n; $('montrer').textContent = '👁 Réafficher (' + n + ')';
+}
+// menu du clic droit (appui long sur une tablette)
+function fermerMenu() { $('menuPlan').hidden = true; }
+function ouvrirMenu(ev) {
+  ev.preventDefault(); if (trace || (drag && drag.moved)) return;
+  if (drag) { undo.pop(); drag = null; guides = []; $('plan').classList.remove('dragging'); } doigts.clear(); pan = lasso = tire = null;
+  const p = svgPoint(ev), l = under(ev.target.closest('[data-kind]'), p).slice(0, 4), a = l.length ? -1 : coteSous(p), m = $('menuPlan'), it = [];
+  l.forEach(id => { const e = trouver(id); if (e && e.type) it.push(['Masquer «\u00a0' + LIB[e.type].name + '\u00a0»', () => cacher([e])]); });
+  if (l.length) { const e = trouver(l[0]), nom = e.type ? LIB[e.type].name : e.d ? 'ce perçage' : 'cette découpe'; it.push(['Supprimer ' + (e.type ? '«\u00a0' + nom + '\u00a0»' : nom), () => { sel = e.id; removeSel(); }]); }
+  if (a >= 0) it.push(['Supprimer ce côté et le redessiner', () => redessiner(a)]);
+  if (!masque && S.comps.some(c => !c.cache)) it.push(['Masquer tous les composants', () => masquer(true)]);
+  if (masque || S.comps.some(c => c.cache)) it.push(['Tout réafficher', toutMontrer]);
+  if (!it.length) return;
+  if (a >= 0) sel = selCote(a); else if (l.length && !choix().includes(l[0])) sel = l[0]; render(true);
+  m.innerHTML = ''; it.forEach(([t, f]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = t; b.addEventListener('click', () => { fermerMenu(); f(); }); m.appendChild(b); });
+  m.hidden = false; m.style.left = Math.max(4, Math.min(ev.clientX, innerWidth - m.offsetWidth - 6)) + 'px'; m.style.top = Math.max(4, Math.min(ev.clientY, innerHeight - m.offsetHeight - 6)) + 'px';
+}
 let plus = [], plusDe = null, multi = false, lasso = null;
 const trouver = id => S.comps.find(x => x.id === id) || S.holes.find(x => x.id === id) || S.slots.find(x => x.id === id) || null;
 const choix = () => (findSel() ? [sel].concat(plusDe === sel ? plus.filter(id => id !== sel && trouver(id)) : []) : []);
@@ -863,9 +939,10 @@ function panel(pbs) {
   ['rot', 'flip', 'del'].forEach(k => { $(k).disabled = !e; });
   $('rot').disabled = !e || !e.type && !e.w; $('flip').disabled = !e || !e.type; $('ret').disabled = !e || !e.type || !LIB[e.type].flanc;
   const nb = choix().length; if (nb > 1) ['rot', 'flip', 'ret'].forEach(k => { $(k).disabled = true; });
-  majAligner(nb);
+  majAligner(nb); majMasque();
   if (nb > 1) p.innerHTML = '<div class="info"><strong>' + nb + ' éléments sélectionnés</strong><br>' + choix().map(id => { const x = trouver(id); return x.type ? LIB[x.type].name : x.d ? 'Perçage' : 'Découpe'; }).join('<br>') + '</div><p class="hint">Fais-les glisser ensemble, ou utilise « Aligner » au-dessus du plan.</p>';
   else if (estLibre() && (sel === 'chassis' || ptSel())) p.innerHTML = panneauContour(ptSel());
+  else if (arSel() >= 0) { const g = G.cote(ptsContour(), arSel()); p.innerHTML = '<div class="info"><strong>Un côté du châssis</strong><br>' + (g.f ? 'Côté courbe, ' : '') + fmt(g.c) + ' mm entre ses deux extrémités</div><div class="btns" style="margin-top:8px"><button type="button" class="danger" data-ar="refaire">Supprimer ce côté et le redessiner</button><button type="button" data-ar="libre">Arrondir ou modifier ce côté</button></div>'; }
   else if (!e) p.innerHTML = '<span class="sel-empty">Clique sur un élément du plan pour le modifier.</span>';
   else if (e.type) { const L = LIB[e.type], d = dims(e);
     p.innerHTML = '<div class="info"><strong>' + L.name + '</strong><br><small>' + L.src + '</small><br>Encombrement : ' + fmt(d.w) + ' × ' + fmt(d.h) + ' mm · ' + (e.face === 'dessous' ? 'sous le châssis' : 'sur le châssis') + (LIB[e.type].bord ? ligneInfo(e) : supportInfo(e)) + entretoiseInfo(e) + casterInfo(e) + '</div>' +
@@ -992,11 +1069,29 @@ function avecRoues(e, f) { const l = e.type ? rouesDe(e) : []; f(); l.forEach(w 
 // la roue w, centrée en (cx, cy), est-elle assez près de l'axe pour s'y accrocher ? renvoie l'écart
 function accroche(t, cx, cy) { return Math.abs(t.p[0] - cx) < t.dw / 2 + 5 && Math.abs(t.p[1] - cy) < t.dh / 2 + 5 ? Math.hypot(t.cx - cx, t.cy - cy) : Infinity; }
 const meilleur = l => l.filter(k => k.e < Infinity).sort((a, b) => a.e - b.e)[0];
+// trous dessinés sur les modules (Grove…) : [x, y, diamètre] dans le repère du composant, relevés une seule fois sur le dessin
+const TROUS_DESSIN = {};
+function trousDessin(k) {
+  if (TROUS_DESSIN[k]) return TROUS_DESSIN[k];
+  const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('style', 'position:absolute;visibility:hidden;width:10px;height:10px'); v.innerHTML = '<g>' + LIB[k].draw() + '</g>'; document.body.appendChild(v);
+  const m0 = v.firstChild.getScreenCTM().inverse(), l = [...v.querySelectorAll('circle[r="1.05"][stroke="#c9a64a"]')].map(c => { const p = v.createSVGPoint(); p.x = +c.getAttribute('cx'); p.y = +c.getAttribute('cy'); const q = p.matrixTransform(m0.multiply(c.getScreenCTM())); return [cent(q.x), cent(q.y), 2.2]; });
+  v.remove(); return (TROUS_DESSIN[k] = l);
+}
+// trous de composants qui ne sont pas déjà percés : cibles de l'aimant pour les perçages
+function trousLibres() {
+  const fx = fixHoles(), pris = (x, y) => fx.some(h => Math.hypot(h.x - x, h.y - y) < 0.5) || S.holes.some(h => h.id !== sel && Math.hypot(h.x - x, h.y - y) < 0.5);
+  return S.comps.filter(c => !masque && !c.cache).flatMap(c => ((LIB[c.type].holes || []).length ? LIB[c.type].holes : trousDessin(c.type)).map(h => { const p = toWorld(c, h[0], h[1]); return { x: cent(p[0]), y: cent(p[1]), d: h[2] }; })).filter(q => !pris(q.x, q.y));
+}
 // position aimantée : roue et moteur l'un sur l'autre (toujours, quel que soit le pas), axes de deux moteurs, puis bords et milieu du châssis, puis points de la grille
 function aimante(e, x, y) {
   guides = [];
   const L = e.type && LIB[e.type], d = L ? dims(e) : e.d ? { w: 0, h: 0 } : { w: e.w, h: e.h }, axes = { x: [], y: [] };
   const enGroupe = drag && drag.groupe.length;
+  if (e.d && !enGroupe) { // perçage : trou d'un composant à moins de 3 mm, ou de 14 pixels ; il en prend le diamètre
+    const m = $('plan').getScreenCTM(), max = Math.max(3, 14 / (m && m.a || 4)), k = trousLibres().map(q => ({ q, e: Math.hypot(q.x - x, q.y - y) })).filter(k => k.e < max).sort((a, b) => a.e - b.e)[0];
+    if (drag) { if (drag.d0 === undefined) drag.d0 = e.d; e.d = k ? k.q.d : drag.d0; }
+    if (k) { guides = [['x', k.q.x], ['y', k.q.y]]; return [k.q.x, k.q.y]; }
+  }
   if (L && L.wheel && !enGroupe) {
     const k = meilleur(S.comps.filter(m => LIB[m.type].axe && monte(L, LIB[m.type])).map(m => { const t = montage(e, m); return { t, e: accroche(t, x + d.w / 2, y + d.h / 2) }; }));
     if (k) { guides = [k.t.g]; e.rot = k.t.rot; return [k.t.x, k.t.y]; }
@@ -1029,12 +1124,13 @@ function svgPoint(evt) { const svg = $('plan'), pt = svg.createSVGPoint(); pt.x 
 function under(t, p) {
   const l = t && t.dataset.id ? [t.dataset.id] : [], inside = c => { const d = dims(c); return p.x >= c.x && p.x <= c.x + d.w && p.y >= c.y && p.y <= c.y + d.h; };
   const size = c => { const d = dims(c); return d.w * d.h; };
-  if (!masque) S.comps.filter(c => inside(c) && !l.includes(c.id)).sort((a, b) => (a.face === 'dessous') - (b.face === 'dessous') || size(a) - size(b)).forEach(c => l.push(c.id));
+  if (!masque) S.comps.filter(c => !c.cache && inside(c) && !l.includes(c.id)).sort((a, b) => (a.face === 'dessous') - (b.face === 'dessous') || size(a) - size(b)).forEach(c => l.push(c.id));
   return l;
 }
 const doigts = new Map(); let pan = null, pince = null, tire = null;
 const milieu = () => { const [a, b] = [...doigts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
 $('plan').addEventListener('pointerdown', ev => {
+  if (ev.button === 2) return; // clic droit : menu
   doigts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
   $('plan').setPointerCapture(ev.pointerId);
   if (doigts.size === 2) { // deux doigts : zoom ; un déplacement commencé avec le premier est annulé
@@ -1043,12 +1139,13 @@ $('plan').addEventListener('pointerdown', ev => {
     pan = lasso = null; pince = milieu(); ev.preventDefault(); return;
   }
   if (doigts.size > 2) return;
-  if (trace) { trace.cur = surGrille(svgPoint(ev)); trace.appui = true; render(true); ev.preventDefault(); return; }
+  if (trace) { trace.cur = trace.part ? accrocheContour(svgPoint(ev)) : surGrille(svgPoint(ev)); trace.appui = true; render(true); ev.preventDefault(); return; }
   const po = ev.target.closest('[data-pt],[data-co]');
   if (po) { sel = po.dataset.pt ? 'pt:' + po.dataset.pt : 'co:' + po.dataset.co; tire = { cx: ev.clientX, cy: ev.clientY, parti: false }; render(true); ev.preventDefault(); return; }
   const t = ev.target.closest('[data-kind]'), p = svgPoint(ev), l = under(t, p);
   const plusieurs = multi || ev.shiftKey || ev.ctrlKey || ev.metaKey;
   if (!l.length && plusieurs) { lasso = { x: p.x, y: p.y, x2: p.x, y2: p.y, cx: ev.clientX, cy: ev.clientY, avant: choix() }; ev.preventDefault(); return; }
+  const ar = l.length ? -1 : coteSous(p); if (ar >= 0) { sel = selCote(ar); render(true); return; }
   if (!l.length) { sel = t ? 'chassis' : null; render(true); if (zo) { pan = { x: ev.clientX, y: ev.clientY }; $('plan').style.cursor = 'grabbing'; } return; }
   // un élément déjà sélectionné le reste (on peut le glisser même s'il est recouvert) ; un clic sans glisser passe au suivant
   const ids = choix(), dedans = l.find(id => ids.includes(id));
@@ -1067,7 +1164,7 @@ $('plan').addEventListener('pointermove', ev => {
   if (doigts.has(ev.pointerId)) doigts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
   const glisser = (dx, dy) => { if (!zo) return; const a = $('plan').getScreenCTM().a; zo.x -= dx / a; zo.y -= dy / a; borner(); poserCadre(); };
   if (pince) { if (doigts.size !== 2) return; const m = milieu(); glisser(m.x - pince.x, m.y - pince.y); zoomer(m.d / pince.d, svgPoint({ clientX: m.x, clientY: m.y })); pince = m; return; }
-  if (trace) { if (trace.appui || ev.pointerType === 'mouse') { const c = surGrille(svgPoint(ev)); if (!trace.cur || c.x !== trace.cur.x || c.y !== trace.cur.y) { trace.cur = c; render(true); } } return; }
+  if (trace) { if (trace.appui || ev.pointerType === 'mouse') { const c = trace.part ? accrocheContour(svgPoint(ev)) : surGrille(svgPoint(ev)); if (!trace.cur || c.x !== trace.cur.x || c.y !== trace.cur.y) { trace.cur = c; render(true); } } return; }
   if (tire) {
     if (!tire.parti) { if (Math.hypot(ev.clientX - tire.cx, ev.clientY - tire.cy) < 4) return; tire.parti = true; snapshot(); tire.vb = vb; }
     const q = ptSel(), p = svgPoint(ev); if (!q) return;
@@ -1078,7 +1175,7 @@ $('plan').addEventListener('pointermove', ev => {
   if (lasso) {
     const q = svgPoint(ev); lasso.x2 = q.x; lasso.y2 = q.y; if (Math.hypot(ev.clientX - lasso.cx, ev.clientY - lasso.cy) < 4) return; lasso.trace = true;
     const x0 = Math.min(lasso.x, q.x), x1 = Math.max(lasso.x, q.x), y0 = Math.min(lasso.y, q.y), y1 = Math.max(lasso.y, q.y);
-    choisir(lasso.avant.concat(S.comps.concat(S.holes, S.slots).filter(e => { const b = boite(e), mx = b.x + b.w / 2, my = b.y + b.h / 2; return mx > x0 && mx < x1 && my > y0 && my < y1; }).map(e => e.id))); render(true); return;
+    choisir(lasso.avant.concat(S.comps.filter(c => !c.cache).concat(S.holes, S.slots).filter(e => { const b = boite(e), mx = b.x + b.w / 2, my = b.y + b.h / 2; return mx > x0 && mx < x1 && my > y0 && my < y1; }).map(e => e.id))); render(true); return;
   }
   if (pan) { glisser(ev.clientX - pan.x, ev.clientY - pan.y); pan = { x: ev.clientX, y: ev.clientY }; return; }
   if (!drag) { $('plan').style.cursor = under(ev.target.closest('[data-kind]'), svgPoint(ev)).length ? 'grab' : zo ? 'move' : ''; return; } 
@@ -1097,13 +1194,14 @@ $('zMoins').addEventListener('click', () => zoomer(1 / 1.4));
 $('zNiv').addEventListener('click', () => { zo = null; poserCadre(); });
 document.addEventListener('keydown', ev => {
   if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  if (trace) { const k = ev.key; if (k === 'Escape') tracer(false); else if (k === 'Enter') finirTrace(); else if (k === 'Backspace') { trace.pts.pop(); render(true); } else return; ev.preventDefault(); return; }
-  const qp = ptSel();
+  if (trace) { const k = ev.key; if (k === 'Escape') tracer(false); else if (k === 'Enter') finirTrace(); else if (k === 'Backspace') { if (!(trace.part && trace.part.but && trace.pts.length < 2)) trace.pts.pop(); render(true); } else return; ev.preventDefault(); return; }
+  const qp = ptSel(), ar = arSel();
+  if ((ar >= 0 || (qp && qp.k === 'co')) && (ev.key === 'Delete' || ev.key === 'Backspace')) { ev.preventDefault(); redessiner(ar >= 0 ? ar : qp.i); return; }
   if (qp && (ev.key === 'Delete' || ev.key === 'Backspace') && qp.k === 'pt') { ev.preventDefault(); retirerPoint(qp.i); return; }
   if (qp && qp.k === 'pt' && /^Arrow/.test(ev.key)) { ev.preventDefault(); const d = ev.shiftKey ? 5 : 1, m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[ev.key]; modifierContour(() => { qp.p.x += m[0]; qp.p.y += m[1]; }); return; }
-  if (ev.key === 'Escape' && (qp || sel === 'chassis')) { sel = null; render(true); return; }
+  if (ev.key === 'Escape' && (qp || ar >= 0 || sel === 'chassis')) { sel = null; render(true); return; }
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); doUndo(); return; }
-  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); choisir(S.comps.concat(S.holes, S.slots).map(e => e.id)); render(true); return; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); choisir((masque ? [] : S.comps.filter(c => !c.cache)).concat(S.holes, S.slots).map(e => e.id)); render(true); return; }
   if (ev.key === 'Escape' && findSel()) { sel = null; render(true); return; }
   if (!ev.ctrlKey && !ev.metaKey && !ev.altKey) {
     if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); zoomer(1.4); return; }
@@ -1137,12 +1235,14 @@ $('fix').addEventListener('change', e => { snapshot(); S.fix = e.target.checked;
 $('addHole').addEventListener('click', () => { snapshot(); const [cx, cy] = center(); const h = { id: nid('h'), x: Math.round(cx), y: Math.round(cy), d: num($('holeD').value, 3.2) }; S.holes.push(h); sel = h.id; changed(); });
 $('addSlot').addEventListener('click', () => { snapshot(); const [w, h] = $('slotD').value.split('x').map(Number), [cx, cy] = center(); const t = { id: nid('s'), x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w, h }; S.slots.push(t); sel = t.id; changed(); });
 $('tracer').addEventListener('click', () => tracer(!trace));
+$('retracer').addEventListener('click', () => { if (trace && trace.part) tracer(false); else redessiner(); });
+$('selPanel').addEventListener('click', ev => { const b = ev.target.closest('[data-ar]'), i = arSel(); if (!b || i < 0) return; if (b.dataset.ar === 'refaire') redessiner(i); else { snapshot(); versLibre(); sel = 'co:' + S.chassis.pts[i].id; changed(); } });
 $('trFin').addEventListener('click', finirTrace); $('trNon').addEventListener('click', () => tracer(false)); $('trMoins').addEventListener('click', () => { trace.pts.pop(); render(true); });
 $('selPanel').addEventListener('change', ev => { const k = ev.target.dataset.ct; if (!k) return; const v = num(ev.target.value, 0), q = ptSel();
   if (k === 'tous') modifierContour(() => S.chassis.pts.forEach(p => { p.r = Math.max(0, Math.min(200, v)); }));
   else if (q) modifierContour(() => { const c = G.cote(S.chassis.pts, q.i).c / 2; q.p[k] = k === 'r' ? Math.max(0, Math.min(200, v)) : k === 'f' ? Math.max(-R2(c), Math.min(R2(c), v)) : Math.max(-400, Math.min(800, v)); }); });
 $('selPanel').addEventListener('click', ev => { const b = ev.target.closest('[data-cb]'), q = ptSel(); if (!b || !q) return; const k = b.dataset.cb;
-  if (k === 'moins') retirerPoint(q.i); else if (k === 'plus') ajouterPoint(q.i); else modifierContour(() => { q.p.f = k === 'droit' ? 0 : R2(G.cote(S.chassis.pts, q.i).c / 2); }); });
+  if (k === 'refaire') redessiner(q.i); else if (k === 'moins') retirerPoint(q.i); else if (k === 'plus') ajouterPoint(q.i); else modifierContour(() => { q.p.f = k === 'droit' ? 0 : R2(G.cote(S.chassis.pts, q.i).c / 2); }); });
 $('selPanel').addEventListener('change', ev => { const f = ev.target.dataset.edit, e = findSel(); if (!f || !e) return; snapshot(); let v = num(ev.target.value, e[f]); if (f === 'cale') v = Math.max(LIB[e.type].entre && v ? ENTRE.min : 0, Math.min(40, v)); if (f === 'd') v = Math.max(1, Math.min(60, v)); if (f === 'w' || f === 'h') v = Math.max(2, Math.min(300, v)); avecRoues(e, () => { e[f] = v; }); changed(); });
 $('vueCote').addEventListener('click', () => { vueSens = 'cote'; elevation(); });
 $('vueFace').addEventListener('click', () => { vueSens = 'face'; elevation(); });
@@ -1157,14 +1257,19 @@ $('selPanel').addEventListener('click', ev => {
   else if (b.dataset.calestl) download('cale-' + e.type.replace('folle', '') + '-' + String(e.cale).replace('.', '-') + 'mm.stl', caleSTL(e.type, e.cale), 'model/stl');
 });
 ['libG', 'libD'].forEach(id => $(id).addEventListener('click', ev => { const b = ev.target.closest('[data-lib]'); if (b) addComp(b.dataset.lib); const c = ev.target.closest('[data-cale-lib]'); if (c) poserCale(c.dataset.caleLib); }));
-$('checks').addEventListener('click', ev => { const li = ev.target.closest('[data-goto]'); if (!li) return; sel = li.dataset.goto; render(true); });
+$('checks').addEventListener('click', ev => { const li = ev.target.closest('[data-goto]'); if (!li) return; const e = trouver(li.dataset.goto); if (e && e.cache) delete e.cache; if (e && e.type) masque = false; sel = li.dataset.goto; render(true); });
 $('aimant').value = String(pas);
 $('aimant').addEventListener('change', e => { pas = +e.target.value; try { localStorage.setItem('vauban-maquette-aimant', String(pas)); } catch (err) { /* stockage indisponible */ } render(true); });
 $('undo').addEventListener('click', doUndo);
 $('rot').addEventListener('click', rotateSel);
 $('flip').addEventListener('click', flipSel);
 $('al').addEventListener('click', () => ouvrirAligner(!multi));
-$('masq').addEventListener('click', () => masquer(!masque));
+$('masq').addEventListener('click', () => { const l = compsChoisis(); if (!masque && l.length) cacher(l); else masquer(!masque); });
+$('montrer').addEventListener('click', toutMontrer);
+$('plan').addEventListener('contextmenu', ouvrirMenu);
+document.addEventListener('pointerdown', ev => { if (!ev.target.closest('#menuPlan')) fermerMenu(); }, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') fermerMenu(); }, true);
+addEventListener('scroll', fermerMenu, { passive: true });
 $('alBar').addEventListener('click', ev => { const b = ev.target.closest('[data-al]'); if (b) aligner(b.dataset.al); });
 $('alRef').addEventListener('change', () => { alChoisi = true; majAligner(choix().length); });
 // plein écran : celui du navigateur s'il existe, sinon (iPhone) l'outil recouvre simplement la page
@@ -1289,5 +1394,5 @@ try { const raw = localStorage.getItem('vauban-maquette-designer'); if (raw) sta
 S = TEMPLATES.deuxroues();
 if (start) { try { load(start); undo = []; } catch (e) { setState(TEMPLATES.deuxroues(), true); } } else setState(S, true);
 
-window.MD_TEST = { ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
+window.MD_TEST = { montage, casterState, redessiner, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
 })();
