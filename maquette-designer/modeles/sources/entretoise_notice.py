@@ -1,7 +1,7 @@
 # Notice d'assemblage de l'entretoise : python3 entretoise_notice.py (cadquery, vtk, Pillow, playwright) -> ../assemblage-entretoise-driver.pdf
 import io,os,tempfile,base64,vtk,numpy as np
 from PIL import Image,ImageDraw,ImageFont
-from entretoise_driver import p,box,cyl,H,T,SH,DR,DX,DY,X0,Y0,X1,Y1,cq
+from entretoise_driver import p,box,cyl,H,HB,T,SH,DR,DX,DY,X0,Y0,X1,Y1,cq
 tmp=tempfile.mkdtemp(); G=11.5   # G : ecart Uno - shield (approche)
 def U(*a):
     r=a[0]
@@ -29,8 +29,8 @@ for cx in(18.415,30.48,42.545,54.61):
 for cy in(13.335,24.765,36.195,47.625): cv=cv.union(box(3.03,cy-5,0,11,cy+5,7.5).cut(box(2,cy-4.1,1.2,9.5,cy+4.1,6.3)).cut(box(2,cy-2.2,4,7,cy+2.2,9)))
 add('shield','blanc',cv); add('shield','or',pins)
 def hd(x0,x1,y,n):
-    h=box(x0,y-1.27,0,x1,y+1.27,8.5)
-    for i in range(n): xx=x0+1.27+(x1-x0-2.54)*i/(n-1); h=h.cut(box(xx-.45,y-.45,5,xx+.45,y+.45,9))
+    h=box(x0,y-1.27,0,x1,y+1.27,HB)
+    for i in range(n): xx=x0+1.27+(x1-x0-2.54)*i/(n-1); h=h.cut(box(xx-.45,y-.45,5,xx+.45,y+.45,HB+1))
     return h
 add('shield','bleu',U(hd(17.53,42.93,50.8,10),hd(43.8,64.1,50.8,8),hd(26.67,46.99,2.54,8),hd(49.53,64.77,2.54,6)))
 add('shield','alu',box(1.8,0.2,0,10.9,5.5,4)); add('shield','puce',box(12.1,0,0,19.6,3.8,3.8)); add('shield','led',cyl(22.86,2.54,0,3.4,5))
@@ -112,7 +112,7 @@ def cot():
     zz=lambda z:36-z
     R=lambda c,x0,z0,x1,z1:f'<rect fill="{c}" stroke="#2f2826" stroke-width=".25" x="{x0}" y="{zz(z1)}" width="{x1-x0}" height="{z1-z0}"/>'
     o=R('#00737f',0,-14.7,68.58,-13.1)+R('#c8cace',-6.2,-13.1,10,-2.3)+R('#333',27,-13.1,47,-4.6)+R('#333',49.8,-13.1,64.8,-4.6)+R('#222',0,-1.6,68.58,0)
-    o+=R('#fff',3,0,11,7.5)+''.join(R('#fff',x-2.2,0,x+2.8,8) for x in(18.415,30.48,42.545,54.61))+R('#ff8c1a',13.3,0,17.2,10)+R('#ff8c1a',11.2,10,19.5,18)+R('#ff8c1a',18.5,0,27,18)+R('#ff8c1a',63,0,69,10)+R('#ff8c1a',62.4,10,69.6,18)+R('#ff8c1a',X0,18,X1,23)+R('#0d5c9e',DX-30,23,DX+30,24.6)+R('#fff',DX-30,24.6,DX-21,30.4)+R('#73bf61',DX-14.1,24.6,DX-6.5,34.6)+R('#73bf61',DX+19,24.6,DX+26.7,34.6)+R('#c8cace',DX+2,24.6,DX+8.4,32.3)
+    o+=R('#fff',3,0,11,7.5)+''.join(R('#fff',x-2.2,0,x+2.8,8) for x in(18.415,30.48,42.545,54.61))+R('#ff8c1a',13.3,0,17.2,10)+R('#ff8c1a',11.2,10,17.2,18)+R('#ff8c1a',18.5,0,27,18)+R('#ff8c1a',63,0,69,10)+R('#ff8c1a',62.4,10,69.6,18)+R('#ff8c1a',X0,18,X1,23)+R('#0d5c9e',DX-30,23,DX+30,24.6)+R('#fff',DX-30,24.6,DX-21,30.4)+R('#73bf61',DX-14.1,24.6,DX-6.5,34.6)+R('#73bf61',DX+19,24.6,DX+26.7,34.6)+R('#c8cace',DX+2,24.6,DX+8.4,32.3)
     l=lambda z,x0,x1:f'<line class="r" x1="{x0}" y1="{zz(z)}" x2="{x1}" y2="{zz(z)}"/>'
     o+=l(0,69,75)+l(18,70,75)+l(23,70,75)+cote(74,zz(18),74,zz(0),'18',-1)+cote(74,zz(23),74,zz(18),'')+f'<text x="78.5" y="{zz(19.7)}">5</text>'
     return f'<svg viewBox="-9 -1 94 54" style="width:104mm;display:block;margin:0 auto">{o}</svg>'

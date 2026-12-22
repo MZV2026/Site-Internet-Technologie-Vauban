@@ -6,6 +6,7 @@ import cadquery as cq, math
 # repere = coin bas-gauche du shield (mm), z=0 dessus du shield
 H=18.0; T=5.0                       # hauteur libre, epaisseur cadre
 DX,DY=36.8,30.8                     # centre driver
+HB=11.6                             # hauteur des connecteurs bleus : 11,4 mm releves sur la photo du 22 decembre 2026 (pas des broches 2,54)
 SH=[(15.24,50.8),(66.04,35.56),(66.04,7.62)]
 DR=[(DX+a,DY+b) for a,b in[(0,-20),(30,-10),(-30,-10),(-20,20),(20,20)]]
 def box(x0,y0,z0,x1,y1,z1): return cq.Workplane("XY").box(x1-x0,y1-y0,z1-z0,centered=False).translate((x0,y0,z0))
@@ -19,9 +20,10 @@ p=p.union(box(DR[0][0]-3.1,8,H,DR[0][0]+3.1,DR[0][1]+.2,H+T)).union(cyl(*DR[0],H
 for x,y in SH[1:]:
     p=p.union(cyl(x,y,2.5,6,H-2)).union(cyl(x,y,10,7.2,H-9.5))
     p=p.union(cyl(x,y,0,6,2.6).intersect(box(64.4,y-3.4,-1,72,y+3.4,4)))
-# colonne gauche : etroite entre A3 et le connecteur bleu, puis evasee
+# colonne gauche : etroite entre A3 et le connecteur bleu, puis evasee vers A3 seulement
+# (cote connecteur bleu, l'ancien epaulement x=19,5 a z=10 butait dessus : essai du 22 decembre 2026)
 x,y=SH[0]
-p=p.union(box(13.3,48.75,0,17.2,53.2,H+1)).union(box(11.2,48.75,10,19.5,53.2,H+1))
+p=p.union(box(13.3,48.75,0,17.2,53.2,H+1)).union(box(11.2,48.75,10,17.2,53.2,H+1))
 # pied d'appui
 p=p.union(box(18.5,5.6,0,27,9.4,H+1))
 # tetons de centrage
@@ -50,7 +52,7 @@ def controle():
     for cx in(18.415,30.48,42.545,54.61):
         for cy in(15.24,29.21,43.18): plugs=add(plugs,box(cx-2.2,cy-4.9,8.01,cx+2.8,cy+4.9,15))
     parts['fiches']=plugs
-    hd=box(17.53,49.53,0,42.93,52.07,8.5).union(box(43.6,49.53,0,64.0,52.07,8.5)).union(box(26.67,1.27,0,46.99,3.81,8.5)).union(box(49.53,1.27,0,64.77,3.81,8.5)).union(box(62.23,24.13,0,67.31,31.75,6)).union(box(62.8,4.8,0,64.14,6.6,.6)).union(box(60.33,4.8,0,61.59,6.6,.6)).union(box(12.06,-.2,0,19.68,3.81,4)).union(box(1.8,-1,0,10.9,5.56,5)).union(cyl(22.86,2.54,0,4,5)).union(box(13,4.95,0,16.51,7.75,.6))
+    hd=box(17.53,49.53,0,42.93,52.07,HB).union(box(43.6,49.53,0,64.0,52.07,HB)).union(box(26.67,1.27,0,46.99,3.81,HB)).union(box(49.53,1.27,0,64.77,3.81,HB)).union(box(62.23,24.13,0,67.31,31.75,6)).union(box(62.8,4.8,0,64.14,6.6,.6)).union(box(60.33,4.8,0,61.59,6.6,.6)).union(box(12.06,-.2,0,19.68,3.81,4)).union(box(1.8,-1,0,10.9,5.56,5)).union(cyl(22.86,2.54,0,4,5)).union(box(13,4.95,0,16.51,7.75,.6))
     parts['headers']=hd
     d=box(DX-30,DY-20,H+T,DX+30,DY+20,H+T+1.6)
     for x,y in DR: d=d.union(cyl(x,y,H+T,4.2,1.6))

@@ -302,6 +302,7 @@ window.MODELES = [
       ['Sur le driver', '5 vis M2 × 8 autotaraudeuses'],
       ['Place pour les câbles', '18 mm entre le shield et le cadre'],
       ['Matière', '≈ 11 g en PETG plein'],
+      ['Version', '22 décembre 2026 : patte dégagée du connecteur bleu du shield, après un premier essai'],
       ['Impression', 'cadre à plat, colonnes vers le haut, comme dans le fichier, sans supports']
     ],
     note: 'Avant d\'imprimer, mesurer la hauteur d\'une fiche Grove branchée sur le shield, câble plié compris : elle doit rester sous 18 mm.',
