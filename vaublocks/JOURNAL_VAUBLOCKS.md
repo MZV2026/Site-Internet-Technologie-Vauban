@@ -82,12 +82,21 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 22 décembre 2026 (15 h) — Encadré « À savoir » contextuel
+
+- Accord de l'enseignant après aperçu. L'encadré affiche maintenant :
+  - **les alertes de sécurité du montage**, toujours visibles : servomoteur standard (alimentation séparée de 5 à 6 V), moteurs (batterie LiPo sur le contrôleur, à débrancher en fin de séance) ;
+  - **un seul conseil, choisi selon ce que fait l'élève** : montage vide, module pas branché, programme vide, ligne ATTENTION dans le code, pas encore téléversé, téléversement en cours, échec (programme qui ne se compile pas, pas de serveur, aucune carte choisie, carte occupée, carte qui ne répond pas), puis moniteur, nombres de 0 à 1023 ou « change un seuil et observe » ; en mode Scène, deux conseils de démarrage ;
+  - **les autres astuces repliées** sous « Toutes les astuces » (bibliothèques complétées : écran LCD, DHT22) ; « Pour le professeur » replié à part.
+- Le conseil se met à jour quand le montage, les blocs ou l'état du téléversement changent (fonction `majConseil`). Vérifié avec un Blockly simulé ; à confirmer dans la vraie page.
+
 ## 22 décembre 2026 (après-midi) — DHT22 et détecteur de bruit validés ; boutons sur une ligne
 
 - **Validés sur la carte** : DHT22 (température ; humidité redescendue après le souffle, il fallait laisser sécher le capteur) et capteur de son.
 - Le capteur de son s'appelle maintenant **« Détecteur de bruit »** (VAUBLOCKS et VauMaker, `grove-modules.js`), son bloc « niveau de bruit de … », groupe « Bruit » du catalogue.
 - **Téléverser / Vider** de nouveau sur une seule ligne : le bouton devient « 🧹 Vider » (l'infobulle dit « Vider la carte : … »), le bouton Téléverser prend la place restante.
-- Proposition faite à l'enseignant pour l'encadré « À savoir » (trop long) : astuces affichées selon ce que fait l'élève, le reste replié. En attente de son accord.
+- Proposition faite à l'enseignant pour l'encadré « À savoir » (trop long) : astuces affichées selon ce que fait l'élève, le reste replié. Acceptée (voir l'entrée suivante).
 
 ## 22 décembre 2026 — Moniteur coupé en bas, menu des capteurs coupé ; essai du DHT22
 
