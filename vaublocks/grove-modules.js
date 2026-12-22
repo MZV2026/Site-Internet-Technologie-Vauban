@@ -10,7 +10,7 @@ button:{name:'Bouton',wiki:'https://wiki.seeedstudio.com/Grove-Button/',ref:'101
 pir:{name:'Détecteur PIR',wiki:'https://wiki.seeedstudio.com/Grove-PIR_Motion_Sensor/',ref:'101020020',kind:'D',w:40,h:20,dir:'in',cat:'Capteurs Grove'},
 pirmini:{name:'Détecteur PIR miniature',wiki:'https://www.seeedstudio.com/Grove-mini-PIR-motion-sensor-p-2930.html',ref:'101020353',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
 line:{name:'Capteur suiveur de ligne',wiki:'https://wiki.seeedstudio.com/Grove-Line_Finder/',ref:'101020172',kind:'D',w:20,h:20,dir:'in',cat:'Capteurs Grove'},
-// barrette HW-871 (Funduino) : 5 capteurs TCRT5000, carte 96,5 × 20,3 mm (photo fournisseur), 5 sorties numériques OUT1 à OUT5 ; noir = niveau bas ;
+// barrette HW-871 (Funduino) : 5 capteurs TCRT5000, carte 96 × 20 mm (mesurée par l'enseignant), 5 sorties numériques OUT1 à OUT5 ; noir = niveau bas ;
 // 7 broches au milieu du bord arrière : GND, 5V, OUT1 … OUT5 vu de dessus
 // pas de prise Grove : 3 câbles Grove → Dupont sur Dn, Dn+2 et Dn+4 (cables), fiches dessinées à gauche aux hauteurs plugs
 line5:{name:'Barrette suiveuse 5 capteurs',ref:'HW-871 (Funduino)',kind:'D',w:126,h:40,dir:'in',cat:'Capteurs Grove',pins:5,cables:[0,2,4],plugs:[7,20,33],plugY:20,noLib:true},
@@ -100,18 +100,18 @@ function plugH(w,h){return '<rect x="'+(w/2-4.5)+'" y="'+(h-5.6)+'" width="9" he
 const DRAW={
 // suiveur de ligne Grove (20 × 20 mm) : capteur infrarouge, vis de réglage et voyant
 line:()=>pcb(20,20)+plugV(20)+'<rect x="11.8" y="6.6" width="5.2" height="6.6" rx="0.6" fill="#1f2226" stroke="#0e1012" stroke-width="0.3"/><circle cx="14.4" cy="8.4" r="1.3" fill="#5c7fd6"/><circle cx="14.4" cy="11.4" r="1.3" fill="#3a3f45" stroke="#111" stroke-width="0.2"/><circle cx="14.2" cy="15.6" r="1.5" fill="#d9dee2" stroke="#5f666c" stroke-width="0.3"/><path d="M13.2 15.6h2" stroke="#5f666c" stroke-width="0.4"/><rect x="13.4" y="3.8" width="1.8" height="1.2" rx="0.3" fill="#ff5a4d"/>',
-line5:()=>{const C=['#f2c230','#f4f4f4','#1b1b1b','#d32f2f'],X=28,Y=6,cx=X+48.25,px=k=>cx+(k-3)*2.54;let g='';
-// carte 96,5 × 20,3 mm vue de dessus (capteurs dessous, tournés vers le sol) : rangée de 7 broches au milieu du bord arrière,
+line5:()=>{const C=['#f2c230','#f4f4f4','#1b1b1b','#d32f2f'],X=28,Y=6,cx=X+48,px=k=>cx+(k-3)*2.54;let g='';
+// carte 96 × 20 mm, 2 fentes de 21 × 4 mm à 65 mm de centre à centre (mesures de l'enseignant) ; axe des fentes à 4 mm du bord arrière et
+// place des capteurs relevés sur sa photo. Vue de dessus (capteurs dessous, tournés vers le sol) : rangée de 7 broches au milieu du bord arrière,
 // de gauche à droite GND, 5V, OUT1 … OUT5 (sur la photo prise côté capteurs, l'ordre apparaît inversé : OUT5 … OUT1, 5V, GND)
 // 3 fiches Grove : Dn → OUT1, OUT2 et l'alimentation ; Dn+2 → OUT3, OUT4 ; Dn+4 → OUT5
 const cible=[[2,3,0,1],[4,5],[6]];
 [7,20,33].forEach((y,n)=>{g+='<rect x="1.6" y="'+(y-4.5)+'" width="4" height="9" rx="0.4" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>';
  cible[n].forEach((k,j)=>{const ys=y-3+j*2,yl=32.6+(6-k)*0.92,x=px(k),d='M5.6 '+ys+'C15 '+ys+' 15 '+yl+' 24 '+yl+'H'+(x-1.4)+'Q'+x+' '+yl+' '+x+' '+(yl-1.4)+'V29.6';
   g+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.9"/><path d="'+d+'" fill="none" stroke="'+C[j]+'" stroke-width="0.6"/>';});});
-g+='<rect x="'+X+'" y="'+Y+'" width="96.5" height="20.3" rx="1" fill="#2a6fb8" stroke="#174a82" stroke-width="0.5"/>';
-[[X+5,X+25],[X+71.5,X+91.5]].forEach(([a,b])=>{g+='<rect x="'+a+'" y="'+(Y+15)+'" width="'+(b-a)+'" height="3" rx="1.5" fill="#fff"/>';});
-[X+29,X+67.5].forEach(x=>{g+='<circle cx="'+x+'" cy="'+(Y+16.5)+'" r="1.3" fill="#fff"/>';});
-[0,1,2,3,4].forEach(k=>{const x=X+8+k*20.1;g+='<rect x="'+(x-3)+'" y="'+(Y+1.8)+'" width="6" height="10.2" rx="0.8" fill="#1f2226" stroke="#0e1012" stroke-width="0.3"/><circle cx="'+x+'" cy="'+(Y+4.6)+'" r="1.7" fill="#5c7fd6"/><circle cx="'+x+'" cy="'+(Y+9.2)+'" r="1.7" fill="#3a3f45" stroke="#111" stroke-width="0.2"/><text x="'+(x+5)+'" y="'+(Y+8.4)+'" font-size="3" fill="#fff" text-anchor="middle" font-weight="700">'+(k+1)+'</text>';});
+g+='<rect x="'+X+'" y="'+Y+'" width="96" height="20" rx="1" fill="#2a6fb8" stroke="#174a82" stroke-width="0.5"/>';
+[X+5,X+70].forEach(a=>{g+='<rect x="'+a+'" y="'+(Y+14)+'" width="21" height="4" rx="2" fill="#fff"/>';});
+[4.2,24,48,72,91.8].forEach((d,k)=>{const x=X+d;g+='<rect x="'+(x-3)+'" y="'+(Y+0.3)+'" width="6" height="10.2" rx="0.8" fill="#1f2226" stroke="#0e1012" stroke-width="0.3"/><circle cx="'+x+'" cy="'+(Y+3.1)+'" r="1.7" fill="#5c7fd6"/><circle cx="'+x+'" cy="'+(Y+7.7)+'" r="1.7" fill="#3a3f45" stroke="#111" stroke-width="0.2"/><text x="'+(k<4?x+5:x-5)+'" y="'+(Y+6.6)+'" font-size="3" fill="#fff" text-anchor="middle" font-weight="700">'+(k+1)+'</text>';});
 g+='<rect x="'+(cx-9.2)+'" y="'+(Y+17.2)+'" width="18.4" height="2.6" fill="#0c0d0f" stroke="#555" stroke-width="0.2"/>';
 ['GND','5V','OUT1','OUT2','OUT3','OUT4','OUT5'].forEach((t,k)=>{g+='<path d="M'+px(k)+' '+(Y+18.5)+'V29.6" stroke="#d9a520" stroke-width="0.7"/><text transform="translate('+(px(k)+0.6)+' '+(Y+16.6)+') rotate(-90)" font-size="1.7" fill="#fff">'+t+'</text>';});
 return g;},

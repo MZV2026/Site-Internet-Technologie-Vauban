@@ -80,6 +80,10 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+## 22 décembre 2026 — Barrette 5 capteurs : dessin aux cotes mesurées (fait depuis le fil VauMaker)
+
+- Mesures et photo de l'enseignant : carte **96 × 20 mm** (au lieu de 96,5 × 20,3), fentes de 21 × 4 mm à 65 mm de centre à centre ; petits trous ronds retirés ; capteurs au ras du bord avant et espacés comme sur la carte. Dessin seulement : broches, fils et code ne changent pas. `grove-modules.js?v=20261222a`.
+
 ## 21 décembre 2026 (23 h) — Catégories par module, interrupteur HAUT / BAS, liens et note pour le service informatique
 
 - **Liste des blocs trop longue** (on n'atteignait pas le bas de « Capteurs Grove » ou « Actionneurs Grove ») : quand une de ces catégories contient plus de 7 blocs et plusieurs modules, elle s'ouvre maintenant sur **une sous-catégorie par module** (ex. Capteurs Grove ▸ Interrupteur, Capteur de son…). Vérifié avec un Blockly simulé (9 modules) : à confirmer dans la vraie page.
