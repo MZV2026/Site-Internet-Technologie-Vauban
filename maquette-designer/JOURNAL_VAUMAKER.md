@@ -30,6 +30,19 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 
 # Journal — du plus récent au plus ancien
 
+## 22 décembre 2026 — Trois roues en silicone, collier du WT751 vérifié avec la vraie roue (Claude)
+
+- **Règle demandée par l'enseignant** : journal mis à jour en une fois, en fin de journée.
+- **Roue Cytron G25T1** (rouge) : 43 × 30 mm, 50 g, moyeu à collerette pour axe de 4 mm, intérieur de 25 mm environ (enseignant). Remplace la « roue imprimée Ø 42 mm » relevée sur photo ; un projet qui l'utilisait prend la nouvelle roue tout seul. Se monte seulement avec le support arrière du WT751.
+- **Roue Cytron 3222** (bleu clair) : 32 × 22 mm, 21,5 g, axe 3 mm, creux de 17 mm (cotes données par l'enseignant).
+- **Roue JSumo** (orange) : Ø 33 mm, 21 mm de large, pneu de 18 mm, jante Ø 27 mm, axe 3 mm, creux Ø 18 × 14,5 mm (plan fourni par l'enseignant).
+- **Attention pour ces deux roues** : le creux est prévu pour que le moteur entre dedans. Avec les supports FIT0564 et G16, dont la face avant est au ras du châssis, l'axe de 10 mm n'atteint le moyeu que si le creux est tourné vers l'extérieur (indiqué dans la fiche de chaque roue).
+- **Collier du WT751** : pièce inchangée, STL identique. Avec la vraie roue à 2 mm du bord, l'axe arrive au ras de sa face extérieure ; aucune collision. Sous le châssis : 5,7 mm entre le collier et le sol ; dessus : 3,5 mm sous la plaque.
+- Les roues colorées gardent leur couleur dans les vues de côté et de face ; leur vraie masse sert au calcul d'équilibre.
+- Les fiches Cytron n'ont pas pu être lues (site inaccessible aux outils) : cotes confirmées par des revendeurs (MakerPH pour la G25T1, RobotShop pour la JSumo).
+- Fiches des supports FIT0564, G16 et WT751 : « imprimé et validé » ; garde au sol sans diamètre en double.
+- `designer.js?v=20261222f`. Reste à mesurer avant d'imprimer le collier : diamètre du corps noir du WT751 (24,4 mm prévus).
+
 ## 22 décembre 2026 — Roues folles redessinées, support arrière du WT751, dessous plus visible (Claude)
 
 - **Imprimés et validés par l'enseignant** : supports FIT0564 / Cytron 570, Cytron G16 et WT751 (état `valide` dans la galerie).

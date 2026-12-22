@@ -1,5 +1,5 @@
 # support arriere du moteur WT751 : collier en deux moities serre sur le corps du moteur, la roue imprimee enveloppe le reducteur
-# x largeur, y vers l'arriere (0 = bord du chassis, cote roue), z hauteur (0 = chassis) ; roue de l'enseignant relevee sur photo : environ 42 x 25 mm
+# x largeur, y vers l'arriere (0 = bord du chassis, cote roue), z hauteur (0 = chassis) ; roue Cytron G25T1 : 43 x 30 mm, interieur 25 mm
 from csg import *
 from build import inside
 from simplif import simplifier
@@ -30,7 +30,7 @@ if __name__=='__main__':
         M.append((np.c_[A[:,0],-A[:,2]+dy,A[:,1]],T))          # imprime debout, axe du moteur vertical
     A=np.vstack([M[0][0],M[1][0]]);T=np.vstack([M[0][1],M[1][1]+len(M[0][0])]);b,v,lo,hi=check(A,T);print('ensemble ouvertes',b,'vol',round(v),lo.round(1),hi.round(1));stl(A,T,OUT+'support-wt751-arriere.stl')
     q=rng.uniform([-30,-32,-8],[30,45,45],(3000000,3));x,y,z=q.T;a=inside(embase(),q);c=inside(chapeau(),q);r=np.hypot(x,z-ZA)
-    mot=(r<12.5)&(y<1.5)|(r<12.2)&(y>=1.5)&(y<36);roue=(r<21)&(r>13)&(y<-2)&(y>-27);vis=np.zeros(len(x),bool)
+    mot=(r<12.5)&(y<1.5)|(r<12.2)&(y>=1.5)&(y<36);roue=(r<21.5)&(r>12.6)&(y<-2)&(y>-32);vis=np.zeros(len(x),bool)
     for s in(1,-1):
         for yy in YV:
             d=np.hypot(x-s*XV,y-yy);vis|=(d<1.5)&(z>-6)&(z<19)|(d<2.8)&(z>19)&(z<22)|(d<3.2)&(z<-3)&(z>-5.4)

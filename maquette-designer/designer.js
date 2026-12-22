@@ -106,7 +106,7 @@ function wtSVG() {
 }
 function wtarSVG() { // moteur serré par l'arrière : collier de 46 × 20 mm au ras du bord, réducteur et axe devant
   const C = 23, r = (w, y, h, f, st) => '<rect x="' + (C - w / 2) + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="0.8" fill="' + f + '" stroke="' + st + '" stroke-width="0.35"/>';
-  return r(4, -26.5, 5, '#c9ced3', '#7d848b') + r(25, -21.7, 23.2, '#a9b0b6', '#6f777e') + r(24.4, 1.5, 30.8, '#2b2d31', '#111') + r(22, 30, 5.9, '#283593', '#141b4d') + r(46, 0, 20, '#2f7fc1', '#1b5688') + r(31.6, 0, 20, '#5a9fd6', '#1b5688') +
+  return r(4, -31.7, 10, '#c9ced3', '#7d848b') + r(25, -21.7, 23.2, '#a9b0b6', '#6f777e') + r(24.4, 1.5, 30.8, '#2b2d31', '#111') + r(22, 30, 5.9, '#283593', '#141b4d') + r(46, 0, 20, '#2f7fc1', '#1b5688') + r(31.6, 0, 20, '#5a9fd6', '#1b5688') +
     [4, 42].flatMap(x => [5, 15].map(y => '<circle cx="' + x + '" cy="' + y + '" r="1.6" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>')).join('') + '<text x="23" y="11.6" font-size="4.6" font-weight="bold" fill="#fff" text-anchor="middle">WT751</text>';
 }
 const supHoles = ys => ys.flatMap(y => [[4.75, y, 3.2], [31.75, y, 3.2]]);
@@ -117,6 +117,12 @@ function smallWheelSVG(D, w, tyre, hub) { // w : largeur totale ; tyre : largeur
   return g + '<rect x="' + (D / 2 - 3) + '" y="' + (y0 + 1) + '" width="6" height="' + (tyre - 2) + '" rx="0.8" fill="' + (hub || '#f1f1f1') + '" stroke="#9e9e9e" stroke-width="0.3"/>';
 }
 // roues folles à bille, dessinées d'après les plans : socle à deux vis (entraxe e), bille de diamètre b
+// roue en silicone vue de dessus : pneu de largeur p, jante de diamètre j qui dépasse un peu de chaque côté
+function siliconeSVG(D, l, p, j, col, bord, jante) {
+  const y = (l - p) / 2, e = y || 0.9; let g = y ? '<rect x="' + (D - j) / 2 + '" y="0" width="' + j + '" height="' + l + '" rx="0.8" fill="' + jante + '" stroke="#5f676d" stroke-width="0.3"/>' : '';
+  g += '<rect x="0" y="' + y + '" width="' + D + '" height="' + p + '" rx="1.6" fill="' + col + '" stroke="' + bord + '" stroke-width="0.4"/>' + (y ? '' : [0.3, l - 0.3 - e].map(v => '<rect x="' + (D - j) / 2 + '" y="' + v + '" width="' + j + '" height="' + e + '" rx="0.4" fill="' + jante + '"/>').join(''));
+  return g + '<rect x="' + D * 0.14 + '" y="' + (y + 1.6) + '" width="' + D * 0.1 + '" height="' + (p - 3.2) + '" rx="' + D * 0.05 + '" fill="#fff" opacity="0.28"/>';
+}
 const trouSVG = (x, y, d) => '<circle cx="' + x + '" cy="' + y + '" r="' + d / 2 + '" fill="#fff" stroke="#6f777e" stroke-width="0.3"/>';
 const billeSVG = (x, y, b, f) => '<circle cx="' + x + '" cy="' + y + '" r="' + b / 2 + '" fill="' + f + '" stroke="#5f676d" stroke-width="0.35"/><circle cx="' + (x - b / 7) + '" cy="' + (y - b / 7) + '" r="' + b / 9 + '" fill="#fff" opacity="0.85"/>';
 function pololuSVG(w, h, e, b) { // corps rond, deux oreilles de rayon 2,8 mm
@@ -150,18 +156,21 @@ const EXTRA = {
   tt: { name: 'Motoréducteur TT 1:48 + patte en T', cat: 'Motorisation', w: 70, h: 23.6, face: 'dessus', arbre: 5, axe: 11.22, dessus: 22.44, sous: 5, flanc: true, saillie: [10, 6], bouts: [[16.1, -5]], stl: 'stl/patte-t-moteur-tt.stl', stlNom: 'la patte en T',
     slots: [[32.45, 18.4, 12.5, 5.4]], src: 'axe double, plan coté ; posé sur le châssis, tenu par une patte en T imprimée : fente de 12,5 × 5,4 mm, 2 vis M3 × 25 à travers le moteur', draw: mir => ttSVG(mir) },
   supwt: { name: 'Support imprimé + WT751 (Ø 25 mm)', cat: 'Motorisation', w: 47.5, h: 61, face: 'dessus', arbre: 4, axe: 16, dessus: 28.5, saillie: [10, 0], bouts: [[23.75, -5]], stl: 'stl/support-wt751.stl',
-    holes: [[4.75, 6, 3.2], [42.75, 6, 3.2], [4.75, 22, 3.2], [42.75, 22, 3.2]], src: 'Gotronic 25891, 133 tr/min, axe 4 mm ; support 47,5 × 28 × 20,5 mm, 4 vis M3 ; plan du constructeur', draw: () => wtSVG() },
-  supwtar: { name: 'Support arrière imprimé + WT751 (roue autour du moteur)', cat: 'Motorisation', w: 46, h: 36, face: 'dessous', arbre: 'wt', axe: 15, dessus: 30.8, saillie: [27, 0], bouts: [[23, -14.5]], stl: 'stl/support-wt751-arriere.stl', stlNom: 'les deux moitiés du collier',
-    holes: [[4, 5, 3.2], [42, 5, 3.2], [4, 15, 3.2], [42, 15, 3.2]], src: 'collier de 46 × 20 mm serré sur l\'arrière du moteur, 4 vis M3 × 25 à travers le châssis de 3 mm ; pour la roue imprimée qui entoure le réducteur ; à essayer', draw: () => wtarSVG() },
+    holes: [[4.75, 6, 3.2], [42.75, 6, 3.2], [4.75, 22, 3.2], [42.75, 22, 3.2]], src: 'Gotronic 25891, 133 tr/min, axe 4 mm ; support 47,5 × 28 × 20,5 mm, 4 vis M3 ; plan du constructeur ; support imprimé et validé', draw: () => wtSVG() },
+  supwtar: { name: 'Support arrière imprimé + WT751 (roue autour du moteur)', cat: 'Motorisation', w: 46, h: 36, face: 'dessous', arbre: 'wt', axe: 15, dessus: 30.8, saillie: [32, 0], bouts: [[23, -17]], stl: 'stl/support-wt751-arriere.stl', stlNom: 'les deux moitiés du collier',
+    holes: [[4, 5, 3.2], [42, 5, 3.2], [4, 15, 3.2], [42, 15, 3.2]], src: 'collier de 46 × 20 mm serré sur l\'arrière du moteur, 4 vis M3 × 25 à travers le châssis de 3 mm ; pour la roue Cytron G25T1, qui entoure le réducteur ; à essayer', draw: () => wtarSVG() },
   supfit: { name: 'Support imprimé + FIT0564 ou 570 tr/min', cat: 'Motorisation', w: 36.5, h: 44, face: 'dessous', axe: 6, dessus: 14, arbre: 3, saillie: [8, 0], bouts: [[18.25, -5]], stl: 'stl/support-fit0564-cytron-570rpm.stl', holes: supHoles([8, 34]),
-    src: 'support 36,5 × 42,2 × 14 mm, 4 vis M3 ; moteur FIT0564 (Gotronic 38116) ou Cytron 570 tr/min, plan DFRobot ; support à valider par un essai', draw: () => supportSVG(42.2, [8, 34], [13, 11], [15.5, 26.7], 'FIT0564') },
+    src: 'support 36,5 × 42,2 × 14 mm, 4 vis M3 ; moteur FIT0564 (Gotronic 38116) ou Cytron 570 tr/min, plan DFRobot ; support imprimé et validé', draw: () => supportSVG(42.2, [8, 34], [13, 11], [15.5, 26.7], 'FIT0564') },
   supg16: { name: 'Support imprimé + Cytron G16 680 tr/min', cat: 'Motorisation', w: 36.5, h: 35, face: 'dessous', axe: 7.75, dessus: 17.5, arbre: 3, saillie: [8, 0], bouts: [[18.25, -5]], stl: 'stl/support-cytron-g16-680rpm.stl', holes: supHoles([5.5, 20.5]),
-    src: 'support 36,5 × 26 × 17,5 mm, 4 vis M3 ; cotes du moteur tirées d\'un modèle équivalent (NFP-GM16-030) : à mesurer', draw: () => supportSVG(26, [5.5, 20.5], [15.5, 11], [12, 18.6], 'G16') },
+    src: 'support 36,5 × 26 × 17,5 mm, 4 vis M3 ; cotes du moteur tirées d\'un modèle équivalent (NFP-GM16-030) ; support imprimé et validé', draw: () => supportSVG(26, [5.5, 20.5], [15.5, 11], [12, 18.6], 'G16') },
   // roues disponibles dans la classe (cotes Gotronic) ; arbre : Ø de l'axe moteur accepté (mm)
   wheel28: { name: 'Roue Solarbotics RW2 Ø 28 mm (axe 3 mm)', cat: 'Motorisation', w: 28, h: 17, face: 'dessous', wheel: true, arbre: 3, src: 'Gotronic 25370 : pneu 28 × 12 mm, 17 mm avec le moyeu ; axe 3 mm serré par une vis', draw: () => smallWheelSVG(28, 17, 12) },
   wheel32: { name: 'Roue blanche 1088 Ø 32 mm (axe 3 mm)', cat: 'Motorisation', w: 32, h: 7, face: 'dessous', wheel: true, arbre: 3, src: 'Pololu 1088, Gotronic 32876 : 32 × 7 mm, axe 3 mm à méplat', draw: () => smallWheelSVG(32, 7) },
   wheel42: { name: 'Roue FIT0085 Ø 42 mm (axe 3 mm)', cat: 'Motorisation', w: 42, h: 19, face: 'dessous', wheel: true, arbre: 3, src: 'Gotronic 31780 : 42 × 19 mm, axe 3 mm à méplat', draw: () => smallWheelSVG(42, 19) },
-  wheelwt: { name: 'Roue imprimée Ø 42 mm autour du WT751', cat: 'Motorisation', w: 42, h: 25, face: 'dessous', wheel: true, arbre: 'wt', src: 'roue imprimée de la classe, moyeu vissé sur l\'axe de 4 mm ; environ 42 × 25 mm relevés sur photo : à mesurer', draw: () => '<rect x="0" y="0" width="42" height="25" rx="2" fill="#c2185b" stroke="#7d0f3a" stroke-width="0.4"/><rect x="4.5" y="0.6" width="33" height="1.6" fill="#1d1f22"/><rect x="4.5" y="22.8" width="33" height="1.6" fill="#1d1f22"/><path d="M3 6H39M3 12.5H39M3 19H39" stroke="#d8487f" stroke-width="0.5"/>' },
+  // roues en silicone des robots sumo : jante visible des deux côtés ; col : couleur du pneu, reprise dans la vue de côté
+  wheelwt: { name: 'Roue silicone Cytron G25T1 Ø 43 mm (autour du WT751)', cat: 'Motorisation', w: 43, h: 30, face: 'dessous', wheel: true, arbre: 'wt', col: '#d32f2f', src: '43 × 30 mm, 50 g, moyeu à collerette pour axe de 4 mm ; le réducteur Ø 25 mm entre dans la roue : à monter avec le support arrière', draw: () => siliconeSVG(43, 30, 30, 33, '#d32f2f', '#8e1b1b', '#26282c') },
+  wheel3222: { name: 'Roue silicone Cytron 3222 bleue Ø 32 mm (axe 3 mm)', cat: 'Motorisation', w: 32, h: 22, face: 'dessous', wheel: true, arbre: 3, col: '#4fb3e8', src: '32 × 22 mm, 21,5 g, aluminium et silicone, axe 3 mm ; creux de 17 mm pour le moteur. Avec les supports au ras du bord : creux tourné vers l\'extérieur', draw: () => siliconeSVG(32, 22, 19, 26, '#4fb3e8', '#1f7fb5', '#c9ced3') },
+  wheel3320: { name: 'Roue silicone JSumo orange Ø 33 mm (axe 3 mm)', cat: 'Motorisation', w: 33, h: 21, face: 'dessous', wheel: true, arbre: 3, col: '#e8731c', src: 'plan JSumo : Ø 33 mm, 21 mm de large (pneu 18 mm), jante alu Ø 27 mm, axe 3 mm, creux Ø 18 × 14,5 mm pour le moteur. Avec les supports au ras du bord : creux tourné vers l\'extérieur', draw: () => siliconeSVG(33, 21, 18, 27, '#e8731c', '#a14a08', '#c9ced3') },
   wheel43: { name: 'Roue FIT0494 Ø 43 mm (axe 3 mm)', cat: 'Motorisation', w: 43, h: 9, face: 'dessous', wheel: true, arbre: 3, src: 'Gotronic 31781 : 43 × 9 mm, axe 3 mm à méplat', draw: () => smallWheelSVG(43, 9) },
   wheel64: { name: 'Roue bleue TAM6427B Ø 64 mm (moyeu 3 ou 4 mm à ajouter)', cat: 'Motorisation', w: 64, h: 27, face: 'dessous', wheel: true, arbre: [3, 4], src: 'Gotronic 31730 : 64 × 27 mm, livrée sans moyeu ; moyeu hexagonal alu à prévoir : Ø 3 mm (Pololu 2682) ou Ø 4 mm pour le WT751 (Pololu 2684)', draw: () => smallWheelSVG(64, 27, 27, '#2f6fd0') },
   wheel60: { name: 'Roue pour servomoteur FS90R Ø 60 mm', cat: 'Motorisation', w: 60, h: 8, face: 'dessous', wheel: true, arbre: 4.86, src: 'Gotronic 35105 : 60 × 8 mm, se visse sur l\'axe cannelé du servomoteur', draw: () => smallWheelSVG(60, 8) },
@@ -274,7 +283,7 @@ const BANQUES = { libG: ['Cartes', 'Alimentation', 'Modules Grove'], libD: ['Mot
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
 const FN = [['Lumière', ['g_light']], ['Température et humidité', ['g_temp', 'g_dht']], ['Eau, sol et son', ['g_moist', 'g_water', 'g_sound']], ['Présence et mouvement', ['g_pir', 'g_pirmini']], ['Distance et obstacles', ['g_ultra']], ['Suivi de ligne', ['g_line', 'ligne3', 'ligne5', 'supligne5']],
   ['Appui et contact', ['g_button', 'g_switch', 'g_microsw', 'g_touch']], ['Réglage et direction', ['g_pot', 'g_joy']], ['Signal lumineux', ['g_led', 'g_ledbar']], ['Affichage', ['g_disp4', 'g_lcd']], ['Signal sonore', ['g_buzzer']], ['Commutation', ['g_relay']], ['Commande de moteurs', ['g_mdrv']],
-  ['Moteurs', ['tt', 'g_servo', 'g_cservo', 'servostd', 'cservostd']], ['Moteurs avec support imprimé', ['supfit', 'supg16', 'supwt', 'supwtar', 'supservo', 'supcservo', 'supcservostd']], ['Roues', ['wheel28', 'wheel32', 'wheel42', 'wheelwt', 'wheel43', 'wheel60', 'wheel64', 'wheel', 'wheel69', 'wheel70', 'wheel80']], ['Direction', ['train9', 'trainmg']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
+  ['Moteurs', ['tt', 'g_servo', 'g_cservo', 'servostd', 'cservostd']], ['Moteurs avec support imprimé', ['supfit', 'supg16', 'supwt', 'supwtar', 'supservo', 'supcservo', 'supcservostd']], ['Roues', ['wheel28', 'wheel32', 'wheel3222', 'wheel3320', 'wheel42', 'wheelwt', 'wheel43', 'wheel60', 'wheel64', 'wheel', 'wheel69', 'wheel70', 'wheel80']], ['Direction', ['train9', 'trainmg']], ['Roues folles', ['folle950', 'folle952', 'follen20', 'follew420', 'caster']]];
 const fnOf = k => FN.findIndex(([, l]) => l.includes(k));
 
 // ---------- état ----------
@@ -405,11 +414,11 @@ function entretoiseSTL(h) {
 function zone(c, x, y, w, h) { const a = toWorld(c, x, y), b = toWorld(c, x + w, y + h); return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) }; }
 // ---------- équilibre ----------
 // masses approximatives en grammes (modules Grove : 8 g)
-const MASSE = { uno: 50, aa22: 107, aa4: 107, lipo45: 55, lipo25: 53, tt: 32, supwt: 100, supwtar: 104, supfit: 28, supg16: 28, g_servo: 9, g_cservo: 9, supservo: 13, supcservo: 13, supcservostd: 46, ligne3: 22, ligne5: 15, supligne5: 26, caster: 25, folle950: 4, folle952: 6, follen20: 10, follew420: 20, servostd: 55, cservostd: 40, train9: 95, trainmg: 140 };
+const MASSE = { uno: 50, aa22: 107, aa4: 107, lipo45: 55, lipo25: 53, tt: 32, supwt: 100, supwtar: 104, wheelwt: 50, wheel3222: 21.5, wheel3320: 22, supfit: 28, supg16: 28, g_servo: 9, g_cservo: 9, supservo: 13, supcservo: 13, supcservostd: 46, ligne3: 22, ligne5: 15, supligne5: 26, caster: 25, folle950: 4, folle952: 6, follen20: 10, follew420: 20, servostd: 55, cservostd: 40, train9: 95, trainmg: 140 };
 const haute = c => { const L = LIB[c.type]; if (L.entre) return entretoise(c).h + ENTRE.sous; return L.dessus || L.haut && L.haut + (c.cale || 0) || (L.flanc ? 12.1 : HAUT[c.type] || 10); };
 function centreGravite() {
   const t = S.chassis.t, m = G.plateArea(plate()) * t / 1000 * 1.24; const o = G.centroide(G.outlinePoly(S.chassis)); let M = m, X = m * o[0], Y = m * o[1], Z = m * t / 2;
-  S.comps.filter(tient).forEach(c => { const L = LIB[c.type], d = dims(c), k = L.wheel ? L.w * L.h * 0.018 : MASSE[c.type] || 8, mo = L.wheel && motorOf(c), z = mo ? (mo.face === 'dessous' ? -LIB[mo.type].axe : t + LIB[mo.type].axe) : haute(c) / 2 * (c.face === 'dessous' ? -1 : 1) + (c.face === 'dessous' ? 0 : t);
+  S.comps.filter(tient).forEach(c => { const L = LIB[c.type], d = dims(c), k = MASSE[c.type] || (L.wheel ? L.w * L.h * 0.018 : 8), mo = L.wheel && motorOf(c), z = mo ? (mo.face === 'dessous' ? -LIB[mo.type].axe : t + LIB[mo.type].axe) : haute(c) / 2 * (c.face === 'dessous' ? -1 : 1) + (c.face === 'dessous' ? 0 : t);
     M += k; X += k * (c.x + d.w / 2); Y += k * (c.y + d.h / 2); Z += k * z; });
   return { x: X / M, y: Y / M, z: Z / M };
 }
@@ -545,7 +554,7 @@ function supportInfo(e) {
   const L = LIB[e.type]; if (!L.stl) return '';
   if (L.avant) return '<br><a href="' + L.stl + '" download style="color:#006a70;font-weight:600">Télécharger ' + L.stlNom + ' (STL)</a>';
   const g = D => { const v = groundClearance(e, D); return 'Ø ' + D + ' : ' + (v > 0 ? fmt(v) + '\u00a0mm' : 'impossible'); };
-  const ds = Object.keys(LIB).filter(k => LIB[k].wheel && monte(LIB[k], L)).map(k => LIB[k].w).sort((a, b) => a - b);
+  const ds = Object.keys(LIB).filter(k => LIB[k].wheel && monte(LIB[k], L)).map(k => LIB[k].w).filter((v, i, l) => l.indexOf(v) === i).sort((a, b) => a - b);
   return '<br>Garde au sol ' + (e.face === 'dessous' ? (L.stlNom ? 'sous le moteur' : 'sous le support') : L.sous ? 'sous la patte' : 'sous le châssis, sans les têtes de vis') + ' selon la roue : ' + ds.map(g).join(' · ') +
     '<br><a href="' + L.stl + '" download style="color:#006a70;font-weight:600">Télécharger ' + (L.stlNom || 'le support') + ' (STL)</a>';
 }
@@ -604,9 +613,9 @@ function elevation() {
       const R = L.w / 2, cx = u + w / 2, profil = (c.rot % 180 === 0) === (ax === 'x');
       top = Math.max(top, ...prof.map(q => monde(cx, a.za, q)[1] + R));
       const faces = Math.abs(nw * (prof[1] - prof[0])) < 0.1 ? [undefined] : prof.slice().sort((v, q) => (v - q) * (ax === 'x' ? 1 : -1)), pres = faces[faces.length - 1];
-      g += el(c, profil ? faces.map(q => cercle(cx, a.za, R - 0.6, 'fill="#2a2d31" fill-opacity="' + 0.3 / faces.length + '" stroke="' + (st || '#2a2d31') + '" stroke-width="1.2"', q)).join('') + cercle(cx, a.za, R * 0.62, 'fill="none" stroke="#2a2d31" stroke-width="0.4"', pres) + cercle(cx, a.za, 2, 'fill="#fff" stroke="#2a2d31" stroke-width="0.5"', pres)
-        : Math.abs(nw) < 0.002 ? rect(u, w, a.za - R, L.w, '#2a2d31', st, 1.5) // roue vue par la tranche ; inclinée, on prend le contour du cylindre
-          : '<path d="M' + enveloppe(Array.from({ length: 48 }, (_, i) => i * Math.PI / 24).flatMap(v => [u, u + w].map(x => { const m = monde(x, a.za + R * Math.sin(v), (prof[0] + prof[1]) / 2 + R * Math.cos(v)); return [m[0], -m[1]]; }))).map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L') + 'Z" fill="#2a2d31" stroke="' + (st || '#4c4143') + '" stroke-width="0.35"/>');
+      g += el(c, profil ? faces.map(q => cercle(cx, a.za, R - 0.6, 'fill="' + (L.col || '#2a2d31') + '" fill-opacity="' + (L.col ? 0.6 : 0.3) / faces.length + '" stroke="' + (st || '#2a2d31') + '" stroke-width="1.2"', q)).join('') + cercle(cx, a.za, R * 0.62, 'fill="none" stroke="#2a2d31" stroke-width="0.4"', pres) + cercle(cx, a.za, 2, 'fill="#fff" stroke="#2a2d31" stroke-width="0.5"', pres)
+        : Math.abs(nw) < 0.002 ? rect(u, w, a.za - R, L.w, L.col || '#2a2d31', st, 1.5) // roue vue par la tranche ; inclinée, on prend le contour du cylindre
+          : '<path d="M' + enveloppe(Array.from({ length: 48 }, (_, i) => i * Math.PI / 24).flatMap(v => [u, u + w].map(x => { const m = monde(x, a.za + R * Math.sin(v), (prof[0] + prof[1]) / 2 + R * Math.cos(v)); return [m[0], -m[1]]; }))).map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L') + 'Z" fill="' + (L.col || '#2a2d31') + '" stroke="' + (st || '#4c4143') + '" stroke-width="0.35"/>');
       return;
     }
     if (L.avant) {
