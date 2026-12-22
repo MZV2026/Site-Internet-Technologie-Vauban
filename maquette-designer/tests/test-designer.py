@@ -206,6 +206,20 @@ with sync_playwright() as p:
     pg.evaluate("MD_TEST.setTemplate('suiveur')"); res["support HW-871"] = pg.evaluate("()=>{const S=MD_TEST.state();S.comps.splice(S.comps.findIndex(c=>c.type==='ligne3'),1);const c=MD_TEST.addComp('supligne5');return [c.x,c.y,Math.round(MD_TEST.reglage(c).sol*10)/10,MD_TEST.problems().map(p=>p.msg)]}")
     res["support HW-871 : STL"] = stl_ok(page_path.parent / "stl/support-ligne-5-capteurs.stl", 6)
     pg.evaluate("MD_TEST.setTemplate('suiveur')")
+    # barrette HW-871 seule : au ras du bord avant, 2 trous, entretoises calculées, hauteur choisie, fiche
+    pg.evaluate("()=>{const S=MD_TEST.state();S.comps.splice(S.comps.findIndex(c=>c.type==='ligne3'),1);MD_TEST.addComp('ligne5')}")
+    l5 = "MD_TEST.state().comps.find(c=>c.type==='ligne5')"
+    res["HW-871 seule"] = pg.evaluate("()=>{const c=%s,t=MD_TEST.plate().fixHoles.filter(h=>h.comp===c.id).map(h=>[h.x,h.y,h.d]);return [c.x,c.y,c.rot,c.face,t,MD_TEST.entretoise(c),MD_TEST.problems().map(p=>p.msg)]}" % l5)
+    res["HW-871 seule : fiche"] = "2 entretoises rondes de" in " ".join(pg.evaluate("MD_TEST.etapesAssemblage('')"))
+    pg.fill('[data-edit="cale"]', "5"); pg.press('[data-edit="cale"]', "Tab"); res["HW-871 : hauteur choisie"] = [pg.evaluate("MD_TEST.entretoise(%s).h" % l5), pg.evaluate("MD_TEST.problems().map(p=>p.msg)")]
+    pg.click('[data-cale="0"]'); res["HW-871 : hauteur calculée"] = pg.evaluate("MD_TEST.entretoise(%s).choisie" % l5) is False
+    with pg.expect_download() as dl: pg.click("[data-entrestl]")
+    f = out / dl.value.suggested_filename; dl.value.save_as(str(f)); res["HW-871 : entretoises STL"] = f.name + " · " + str(stl_ok(f, 2))
+    pg.evaluate("()=>{MD_TEST.setTemplate('vide');MD_TEST.addComp('ligne5')}"); q = pg.locator('#plan [data-id="%s"] > rect' % pg.evaluate("MD_TEST.selected()")).last.bounding_box(); gx, gy = q["x"] + q["width"] / 2, q["y"] + q["height"] * .4
+    for a, b_ in [(0, -150), (-150, -3)]: pg.mouse.move(gx + a, gy); pg.mouse.down(); pg.mouse.move(gx + b_, gy, steps=8); pg.mouse.up()
+    res["HW-871 glissée au bord : aimantée, percée"] = pg.evaluate("()=>{const c=%s;return [c.x,c.y,MD_TEST.plate().fixHoles.length,MD_TEST.problems().map(p=>p.msg)]}" % l5)
+    pg.evaluate("%s.x=170;MD_TEST.select(null)" % l5); res["HW-871 loin du bord : signalée"] = len([m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "deux fentes" in m])
+    pg.evaluate("MD_TEST.setTemplate('suiveur')")
     res["support ligne : STL"] = stl_ok(page_path.parent / "stl/support-ligne-3-capteurs.stl", 6)
     pg.evaluate("MD_TEST.setTemplate('suiveur')"); l3 = pg.evaluate("MD_TEST.state().comps.slice(-1)[0]"); res["barrette : réglage"] = pg.evaluate("MD_TEST.reglage(MD_TEST.state().comps.slice(-1)[0])")
     res["barrette : longueur du robot"] = pg.evaluate("()=>{const c=MD_TEST.state().comps;return Math.max(...c.map(k=>k.x+(k.rot%180?MD_TEST.LIB[k.type].h:MD_TEST.LIB[k.type].w)))}")

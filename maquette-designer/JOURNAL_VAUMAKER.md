@@ -30,6 +30,16 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 
 # Journal — du plus récent au plus ancien
 
+## 22 décembre 2026 — Barrette HW-871 seule, sur deux entretoises (Claude)
+
+- **Demande de l'enseignant** : barrette utilisable sans le support réglable, trous percés automatiquement quand on la met en bordure du châssis, fixée par 2 entretoises rondes, 2 vis et 2 écrous dans les fentes, pour que les soudures des broches ne touchent pas la plaque.
+- **Placement** : un clic dans la liste la met sous le bord avant, capteurs au ras du bord ; si une roue folle ou un moteur gêne, elle avance de 10 mm au plus. Elle s'aimante au bord quand on la glisse. Elle peut dépasser de la plaque, à condition que ses deux fentes restent dessous. 2 trous Ø 3,2 à 65 mm.
+- **Entretoises** (`ENTRE`, `entretoise()`) : hauteur calculée d'après les roues pour des capteurs à 3 mm du sol, arrondie à 0,5 mm (4 à 40 mm) ; modifiable (champ enregistré `cale`), avec un bouton pour revenir au calcul. Longueur de vis M3 indiquée. Ø 6,5 mm au plus, à cause des DEL de la carte à 3,3 mm de l'axe des fentes.
+- **STL des 2 entretoises** à la hauteur affichée ; vues de côté et de face ; mode d'emploi de la fiche de conception complété.
+- **Fiches des fils** : elles sortent à l'arrière sur 13 mm environ (photo) ; VauMaker demande 15 mm libres derrière la carte et les dessine en pointillé.
+- Gabarits : 18 mm sur « Suiveur de ligne », 7,5 mm sur les robots à moteurs TT. Avec une roue folle à l'avant, il faut la reculer (message affiché) ou prendre le support réglable.
+- `designer.js?v=20261222c`. Pas encore essayé en vrai.
+
 ## 22 décembre 2026 — Support réglable pour la barrette 5 capteurs HW-871 (Claude)
 
 - **Mesures de l'enseignant** : capteurs de 6 mm de haut, circuit d'un peu moins de 2 mm (1,8 mm pris dans le modèle).
