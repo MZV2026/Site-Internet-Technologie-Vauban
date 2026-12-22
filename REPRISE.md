@@ -1,6 +1,6 @@
 # Reprendre le travail dans un autre fil
 
-Mise à jour : 21 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md` et `vaublocks/JOURNAL_VAUBLOCKS.md`.
+Mise à jour : 22 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md`, `vaublocks/JOURNAL_VAUBLOCKS.md` et `maquette-designer/JOURNAL_VAUMAKER.md` (VauMaker, galerie 3D, supports imprimés ; journal séparé depuis le 22 décembre).
 
 ## Méthode
 
