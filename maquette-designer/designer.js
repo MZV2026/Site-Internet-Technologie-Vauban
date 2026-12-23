@@ -197,7 +197,7 @@ const EXTRA = {
   wheel64: { name: 'Roue bleue TAM6427B Ø 64 mm (moyeu 3 ou 4 mm à ajouter)', cat: 'Motorisation', w: 64, h: 27, face: 'dessous', wheel: true, arbre: [3, 4], src: 'Gotronic 31730 : 64 × 27 mm, livrée sans moyeu ; moyeu hexagonal alu à prévoir : Ø 3 mm (Pololu 2682) ou Ø 4 mm pour le WT751 (Pololu 2684)', draw: () => smallWheelSVG(64, 27, 27, '#2f6fd0') },
   wheel60: { name: 'Roue pour servomoteur FS90R Ø 60 mm', cat: 'Motorisation', w: 60, h: 8, face: 'dessous', wheel: true, arbre: 4.86, src: 'Gotronic 35105 : 60 × 8 mm, se visse sur l\'axe cannelé du servomoteur', draw: () => smallWheelSVG(60, 8) },
   wheel70: { name: 'Roue pour servomoteur FS5103R Ø 70 mm', cat: 'Motorisation', w: 70, h: 11, face: 'dessous', wheel: true, arbre: 5.8, src: 'Gotronic 25857 : 70 × 11 mm avec le pneu, pour servomoteur standard FS5103R ou FS5106R', draw: () => smallWheelSVG(70, 11, 11, '#3a3f44') },
-  wheel69: { name: 'Roue SRVT01N Ø 69 mm (servomoteur standard)', cat: 'Motorisation', w: 69, h: 7.6, face: 'dessous', wheel: true, arbre: 5.8, src: 'Gotronic 28029 : 69 × 7,62 mm, 11 g, se monte sur l\'axe des servomoteurs standards', draw: () => smallWheelSVG(69, 7.6, 7.6, '#3a3f44') },
+  wheel69: { name: 'Roue SRVT01N Ø 69 mm (servomoteur standard)', cat: 'Motorisation', w: 69, h: 7.6, face: 'dessous', wheel: true, arbre: 5.8, src: 'Gotronic 35900 : 69 × 7,62 mm, 11 g, se monte sur l\'axe des servomoteurs standards', draw: () => smallWheelSVG(69, 7.6, 7.6, '#3a3f44') },
   wheel80: { name: 'Roue silicone WH80 Ø 80 mm (moteur TT)', cat: 'Motorisation', w: 80, h: 20, face: 'dessous', wheel: true, arbre: 5, src: 'Gotronic 35680 : largeur 17 mm, 20 mm avec le support ; axe 5 mm à double méplat', draw: () => smallWheelSVG(80, 20, 17) },
   wheel: { name: 'Roue jaune DGR002 Ø 65 mm (moteur TT)', cat: 'Motorisation', w: 65, h: 26, face: 'dessous', wheel: true, arbre: 5, src: 'Gotronic 31074 : 65 × 26 mm, axe 5 mm à double méplat', draw: wheelSVG },
   caster: { name: 'Roue folle à bille Ø 25 mm (ancien modèle)', cat: 'Motorisation', cache: true, w: 25, h: 25, face: 'dessous', src: 'bille métal Ø 25 mm (RobotShop CW-25) : à mesurer', draw: casterSVG },
@@ -265,15 +265,16 @@ Object.keys(TYPES).forEach(k => {
 // servomoteurs couchés sur le flanc : axe de sortie horizontal, vers la roue (vue de dessus, axe vers le haut du dessin)
 // cotes du plan Feetech FS90R : pattes 32,3 mm, corps 22,5 × 23,4 mm, axe à 11 mm du bout des pattes, dépassant de 3 mm ; épaisseur 12,1 mm, axe à mi-épaisseur
 function servoCoucheSVG(body, edge, cont, mir) {
-  const st = ' fill="' + body + '" stroke="' + edge + '" stroke-width="0.4"', c = cont ? '#f57c00' : '#fff';
+  const st = ' fill="' + body + '" stroke="' + edge + '" stroke-width="0.4"', c = cont ? '#ffc166' : '#fff', m = mir ? ' transform="translate(32.2 0) scale(-1 1)"' : '';
   let g = ['#6b4a2f', '#8a5a34', '#e8a23a'].map((f, i) => '<path d="M27 ' + (24.6 + i * 1.2) + 'h7.5" stroke="' + f + '" stroke-width="1"/>').join('');
   g += '<rect x="8.6" y="-3" width="4.8" height="3.4" fill="#f4f4f4" stroke="#8d979e" stroke-width="0.3"/>' + [9.8, 11, 12.2].map(x => '<path d="M' + x + ' -2.8V0" stroke="#8d979e" stroke-width="0.25"/>').join('');
   g += '<rect x="4.9" y="0" width="14.4" height="5" rx="0.6"' + st + '/><rect x="0" y="8.5" width="32.3" height="2.5" rx="0.4"' + st + '/><rect x="4.9" y="4.3" width="22.5" height="23.4" rx="0.8"' + st + '/><path d="M4.9 22h22.5" stroke="' + edge + '" stroke-width="0.4"/>';
+  if (cont) g += '<rect x="6.6" y="20" width="19" height="6.6" rx="0.5" fill="#fff"/><path d="M6.6 21.2h19v4.9a.5 .5 0 0 1-.5 .5h-18a.5 .5 0 0 1-.5-.5z" fill="#15171a"/><text x="16.1" y="25.4"' + m + ' font-size="4.2" font-weight="bold" fill="#fff" text-anchor="middle">FS90R</text>'; // étiquette, comme sur le vrai
   return g + '<text x="16.1" y="17.6"' + (mir ? ' transform="translate(32.2 0) scale(-1 1)"' : '') + ' font-size="5" font-weight="bold" fill="' + c + '" text-anchor="middle">' + (cont ? '↻ 360°' : '∠ 180°') + '</text>';
 }
 Object.assign(LIB.g_servo, { w: 32.3, h: 27.7, axe: 6.05, arbre: 4.86, saillie: [3, 0], bouts: [[11, -2.5]], flanc: true, draw: mir => servoCoucheSVG('#1e88e5', '#0d5aa7', false, mir),
   src: 'DF9GMS (DFRobot SER0006), couché sur le flanc : épaisseur 12,5 mm ; pattes et axe repris du plan FS90R, à mesurer' });
-Object.assign(LIB.g_cservo, { w: 32.3, h: 27.7, face: 'dessous', axe: 6.05, arbre: 4.86, saillie: [3, 0], bouts: [[11, -2.5]], flanc: true, draw: mir => servoCoucheSVG('#26292d', '#0e1012', true, mir),
+Object.assign(LIB.g_cservo, { w: 32.3, h: 27.7, face: 'dessous', axe: 6.05, arbre: 4.86, saillie: [3, 0], bouts: [[11, -2.5]], flanc: true, draw: mir => servoCoucheSVG('#2440d0', '#12227e', true, mir),
   src: 'FS90R (Feetech), couché sur le flanc : épaisseur 12,1 mm, axe à 6 mm de la plaque ; plan du fabricant' });
 // servomoteurs standards couchés sur le flanc (MG946R, FS5106R) : pattes 54 mm, axe à 17 mm du bout des pattes, axe à mi-épaisseur
 // FS5106R : plan Feetech (spécification A/0 du 29/07/2021) : corps 40,15 × 20,15 × 37,2 mm, pattes 54 mm (trous Ø 4,5, entraxe 49,5 × 10),
@@ -311,7 +312,7 @@ LIB.supcservostd = { name: 'Support imprimé + servomoteur standard FS5106R', ca
 const appuiXY = c => { const L = LIB[c.type]; return toWorld(c, ...(L.appui || [L.w / 2, L.h / 2])); };
 // servomoteur couché dans son support imprimé : les pattes du servomoteur se vissent sur la face avant du portique
 function supServoSVG(cont, mir) {
-  let g = '<g transform="translate(7.6 0)">' + (cont ? servoCoucheSVG('#26292d', '#0e1012', true, mir) : servoCoucheSVG('#1e88e5', '#0d5aa7', false, mir)) + '</g>';
+  let g = '<g transform="translate(7.6 0)">' + (cont ? servoCoucheSVG('#2440d0', '#12227e', true, mir) : servoCoucheSVG('#1e88e5', '#0d5aa7', false, mir)) + '</g>';
   g += '<g fill="#2f7fc1" stroke="#1b5688" stroke-width="0.3"><path d="M7 11H1.5L0 12.5V17.5L1.5 19H7zM40.5 11H46L47.5 12.5V17.5L46 19H40.5z"/><rect x="6.75" y="11" width="34" height="8" fill-opacity="0.8"/></g>';
   g += [9.75, 37.75].map(x => '<path d="M' + x + ' 7.2V20.6" stroke="#9aa2a8" stroke-width="1.4"/><rect x="' + (x - 1.8) + '" y="7" width="3.6" height="1.5" rx="0.5" fill="#9aa2a8" stroke="#5f676d" stroke-width="0.25"/>').join('');
   g += [3.75, 43.75].map(x => '<circle cx="' + x + '" cy="15" r="1.6" fill="#fff" stroke="#1b5688" stroke-width="0.3"/>').join('');
@@ -835,7 +836,7 @@ function supportInfo(e) {
 
 // ---------- vue de côté / de face : le châssis est-il horizontal ? ----------
 // repère du robot : u le long de la vue, z = 0 sous la plaque, z vers le haut ; hauteurs des cartes et des piles approximatives
-const HAUT = { uno: 30, /* mesuré par l'enseignant : 30 à 45 mm avec le shield, selon les câbles ; compter 45 pour une coque */ aa22: 30, aa4: 16, lipo45: 13, lipo25: 12.7, ligne5: 7.8 }, TEINTE = { uno: '#00878f', aa22: '#3a3f44', aa4: '#3a3f44', lipo45: '#a6dd4d', lipo25: '#2a93d8', tt: '#f5c400', gm25: '#26282c', g_servo: '#1e88e5', g_cservo: '#26292d', servostd: '#26292d', cservostd: '#26292d' };
+const HAUT = { uno: 30, /* mesuré par l'enseignant : 30 à 45 mm avec le shield, selon les câbles ; compter 45 pour une coque */ aa22: 30, aa4: 16, lipo45: 13, lipo25: 12.7, ligne5: 7.8 }, TEINTE = { uno: '#00878f', aa22: '#3a3f44', aa4: '#3a3f44', lipo45: '#a6dd4d', lipo25: '#2a93d8', tt: '#f5c400', gm25: '#26282c', g_servo: '#1e88e5', g_cservo: '#2440d0', servostd: '#26292d', cservostd: '#26292d' };
 let vueSens = 'cote';
 function motorOf(w) { // moteur dont l'axe entre dans la roue w
   const d = dims(w);

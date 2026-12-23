@@ -79,13 +79,13 @@ ledbar:{name:'Bargraphe 10 DEL',wiki:'https://wiki.seeedstudio.com/Grove-LED_Bar
 rfid:{name:'Lecteur RFID 125 kHz',wiki:'https://wiki.seeedstudio.com/Grove-125KHz_RFID_Reader/',ref:'113020002',kind:'D',w:89,h:33,dir:'in',cat:'Capteurs Grove',pins:2,noPinMode:true}
 };
 // servomoteurs (vue de dessus, cotes Gotronic) : prise JR + câble adaptateur Grove au bout du cordon ; corps DF9GMS 22 × 12,5 mm, FS90R 23 × 12 mm, pattes de fixation (32 mm)
-// charte : servomoteur 180° = corps bleu, palonnier à un bras et graduations ; rotation continue = corps noir, roue et flèche circulaire orange
+// charte : servomoteur 180° = corps bleu, palonnier à un bras et graduations ; rotation continue FS90R = corps bleu foncé (couleur réelle, demande de l'enseignant), roue et flèche circulaire orange ; FS5106R = corps noir
 function servoSVG(body,edge,cont,bw,bh){const bx=30-bw/2,by=7-bh/2;
 let g='<rect x="1.6" y="2.5" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(7+d)+'" r="0.45" fill="#e0a11b"/>').join('')+
 '<path d="M5.6 6.2H14M5.6 7H14M5.6 7.8H14" stroke-width="0.6" stroke="#8a5a2b"/><path d="M5.6 6.2H14" stroke="#f0a020" stroke-width="0.6"/><path d="M5.6 7.8H14" stroke="#6d4c2f" stroke-width="0.6"/>'+
 '<rect x="14" y="3" width="32" height="8" rx="0.8" fill="'+body+'" stroke="'+edge+'" stroke-width="0.4"/><circle cx="16.2" cy="7" r="0.9" fill="#fff"/><circle cx="43.8" cy="7" r="0.9" fill="#fff"/>'+
 '<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" rx="1" fill="'+body+'" stroke="'+edge+'" stroke-width="0.4"/>';
-if(cont)g+='<circle cx="35" cy="7" r="5.4" fill="#eceff1" stroke="#90a4ae" stroke-width="0.4"/><circle cx="35" cy="7" r="1.3" fill="#90a4ae"/><path d="M31.6 4.4A4.3 4.3 0 1 1 30.8 8.2" fill="none" stroke="#f57c00" stroke-width="0.8"/><path d="M29.7 7.2l1.1 1.6 1.5-1.2" fill="none" stroke="#f57c00" stroke-width="0.7"/><text x="25" y="8" font-size="2.6" fill="#f57c00" text-anchor="middle" font-weight="700">360°</text>';
+if(cont)g+='<circle cx="35" cy="7" r="5.4" fill="#eceff1" stroke="#90a4ae" stroke-width="0.4"/><circle cx="35" cy="7" r="1.3" fill="#90a4ae"/><path d="M31.6 4.4A4.3 4.3 0 1 1 30.8 8.2" fill="none" stroke="#f57c00" stroke-width="0.8"/><path d="M29.7 7.2l1.1 1.6 1.5-1.2" fill="none" stroke="#f57c00" stroke-width="0.7"/><text x="25" y="8" font-size="2.6" fill="#ffc166" text-anchor="middle" font-weight="700">360°</text>';
 else g+='<path d="M29 7A6 6 0 0 1 41 7" fill="none" stroke="#fff" stroke-width="0.35" stroke-dasharray="0.6 0.8"/><rect x="34.2" y="0.6" width="1.6" height="7" rx="0.8" fill="#f5f5f5" stroke="#9e9e9e" stroke-width="0.3"/><circle cx="35" cy="7" r="1.8" fill="#f5f5f5" stroke="#9e9e9e" stroke-width="0.3"/><text x="25" y="8" font-size="2.6" fill="#fff" text-anchor="middle" font-weight="700">180°</text>';
 return g;}
 // servomoteur standard vu de dessus : prise et cordon à gauche, corps 40,7 × 20 mm, axe à 10 mm du bord droit
@@ -208,7 +208,7 @@ buzzer:()=>pcb(20,20)+plugV(20)+'<circle cx="13.2" cy="10" r="5.8" fill="#1f2226
 // relais : 42 × 20 mm vue de dessus (Gotronic 42 x 24 x 20, 24 = hauteur) ; carte 1×2 de 40 mm, le bornier à vis dépasse de 2 mm
 relay:()=>pcb(40,20)+plugV(20)+'<rect x="8.6" y="2.25" width="19" height="15.5" rx="0.8" fill="#2a6fdb" stroke="#123d82" stroke-width="0.4"/><text x="18.1" y="9.6" font-size="2.6" fill="#e8f0ff" text-anchor="middle" font-weight="700">RELAIS</text><text x="18.1" y="13.2" font-size="2.1" fill="#e8f0ff" text-anchor="middle">10 A</text><circle cx="7" cy="17.6" r="0.9" fill="#e53935"/><rect x="29.5" y="3.5" width="10" height="13" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[6.8,13.2].map(y=>'<circle cx="34.1" cy="'+y+'" r="2.1" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M32.7 '+y+'h2.8" stroke="#5f666c" stroke-width="0.5"/>').join(''),
 servo:()=>servoSVG('#1e88e5','#0d5aa7',false,22,12.5),
-cservo:()=>servoSVG('#26292d','#0e1012',true,23,12),
+cservo:()=>servoSVG('#2440d0','#12227e',true,23,12),
 servostd:()=>servoStdDessusSVG(false),
 cservostd:()=>servoStdDessusSVG(true),
 // cordon du servomoteur : du dessous de la platine jusqu'à la prise, en bas à gauche
