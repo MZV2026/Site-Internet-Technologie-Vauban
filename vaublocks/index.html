@@ -11,7 +11,8 @@
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
 <script src="grove-modules.js?v=20261223a"></script>
 <script src="vaublocks-scene.js?v=20261219a"></script>
-<script src="vaublocks-pont.js?v=20261219a"></script>
+<script src="vaublocks-pont.js?v=20261223a"></script>
+<script src="vaublocks-pont-programme.js?v=20261223a"></script>
 <script src="vaublocks-televerser.js?v=20261219c"></script>
 <script src="vaublocks-moniteur.js?v=20261221a"></script>
 <style>
@@ -91,6 +92,11 @@ body.mode-scene.scene-carte .config-wide.only-carte{display:block!important}body
 .pup-press{padding:6px 12px;font-size:12px;background:#fff;border:1px solid #9db6d8}.pup-press.on{background:#1565c0;color:#fff}.pup-chk{display:inline-flex;gap:5px;align-items:center;margin:0;font-size:12.5px;color:var(--ink)}
 .pup-led{width:26px;height:26px;border-radius:50%;background:#d9d2ca;display:grid;place-items:center;font-size:13px;transition:background .1s}.pup-led.on{background:#ff5a4e;box-shadow:0 0 12px #ff8a80}.pup-buzzer.on,.pup-relay.on{background:#f6c90e;box-shadow:0 0 12px #f6d65e}
 .pup-later small{color:var(--muted)}
+/* carte connectée : les commandes virtuelles ne servent plus, une petite étiquette par module suffit */
+.pupitre.reduit .pup-ctrls{gap:6px}.pupitre.reduit .pup-c{flex-direction:row;gap:8px;min-width:0;padding:4px 10px}.pupitre.reduit .pup-press,.pupitre.reduit input{display:none}.pupitre.reduit .pup-chk{display:none}
+.pupitre.reduit .joy-pad{width:28px;height:28px;border-width:1px;cursor:default;flex:none}.pupitre.reduit .joy-knob{width:10px;height:10px;margin:-5px 0 0 -5px;box-shadow:none}.pupitre.reduit .pup-led{width:18px;height:18px;font-size:10px}
+.pup-dot.att{background:#f0a020;box-shadow:0 0 0 3px #fdebc8}.pup-pont{display:flex;flex-direction:column;gap:8px;background:#fff6e3;border-left:4px solid #f0a020;border-radius:10px;padding:10px 12px}.pup-pont p{margin:0}.pup-pont button{align-self:flex-start;padding:7px 12px}
+.pup-prog{height:8px;border-radius:4px;background:#f1e3c6;overflow:hidden}.pup-prog i{display:block;height:100%;background:#2e9e4f;transition:width .15s}
 
 /* retour visuel des boutons : enfoncement, onde au clic, confirmation « ✓ » sur les actions principales */
 button{position:relative;overflow:hidden;transition:transform .08s ease,box-shadow .15s ease,background-color .15s ease,filter .15s ease}
@@ -186,7 +192,7 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 <div id="alertes"></div>
 <div id="conseil" class="tip conseil" aria-live="polite"></div>
 <details id="astuces" class="astuces"><summary>Toutes les astuces</summary><div class="astuces-in">
-<div class="tip only-scene t-capt"><span class="tip-ico" aria-hidden="true">🕹️</span><div><b>Piloter un lutin avec la carte</b><ol class="tip-steps"><li>Coche <kbd>🔌 Avec la carte</kbd> (Maquette, par exemple la manette joystick, ou Libre), puis branche les modules sur le schéma.</li><li>Les blocs <strong>Capteurs Grove</strong> (bleus) apparaissent : « position X de Joystick », « Bouton est appuyé »…</li><li>Sans carte, essaie avec le <strong>pupitre virtuel</strong> sous la scène. Avec la carte : <kbd>🔌 Connecter la carte</kbd> (Chrome ou Edge).</li></ol><p class="tip-small">Avant la première connexion, téléverser une fois sur la carte le <a href="pont/vaublocks_pont.ino" download>programme pont VAUBLOCKS</a> avec l’IDE Arduino (aucune bibliothèque à installer).</p></div></div>
+<div class="tip only-scene t-capt"><span class="tip-ico" aria-hidden="true">🕹️</span><div><b>Piloter un lutin avec la carte</b><ol class="tip-steps"><li>Coche <kbd>🔌 Avec la carte</kbd> (Maquette, par exemple la manette joystick, ou Libre), puis branche les modules sur le schéma.</li><li>Les blocs <strong>Capteurs Grove</strong> (bleus) apparaissent : « position X de Joystick », « Bouton est appuyé »…</li><li>Sans carte, essaie avec le <strong>pupitre virtuel</strong> sous la scène. Avec la carte : <kbd>🔌 Connecter la carte</kbd> (Chrome ou Edge).</li></ol><p class="tip-small">Si la carte contient un autre programme, un bouton <kbd>⬆ Installer le programme pont</kbd> apparaît sous la scène : ni Arduino IDE ni serveur nécessaires. (<a href="pont/vaublocks_pont.ino" download>Code du programme pont</a>)</p></div></div>
 <div class="tip only-scene t-steps"><span class="tip-ico" aria-hidden="true">🎭</span><div><b>Mode Scène</b><p>Comme dans Scratch : chaque lutin a ses propres scripts. Clique sur un lutin (sous la scène) pour voir et modifier les siens.</p><ol class="tip-steps"><li>Commence un script par un bloc <strong>Événements</strong> (par exemple « quand 🚩 est cliqué »).</li><li>Clique sur <kbd>🚩 Drapeau vert</kbd> pour tout lancer, sur <kbd>⏹ Stop</kbd> pour tout arrêter.</li><li>Un clic sur un groupe de blocs le lance tout seul.</li></ol><p class="tip-small">Sur la scène, x va de -240 à 240 et y de -180 à 180 (centre : 0, 0). Pense à <kbd>💾 Enregistrer</kbd> ton projet.</p></div></div>
 <div class="tip only-carte t-steps"><span class="tip-ico" aria-hidden="true">🏁</span><div><b>Exemple : robot suiveur de ligne</b><p>Montage et programme complets avec un correcteur PD : barrette 5 capteurs, contrôleur de 2 moteurs et bouton de départ.</p><button type="button" id="exPID">Ouvrir l'exemple</button><p class="tip-small">Règle ensuite <strong>Vbase</strong>, <strong>Kp</strong> et <strong>Kd</strong> sur la piste.</p></div></div>
 <div class="tip only-carte t-steps"><span class="tip-ico" aria-hidden="true">🏎️</span><div><b>Exemple : train avant directeur</b><p>Le joystick braque les deux roues avant, comme sur une voiture radiocommandée.</p><button type="button" id="exDir">Ouvrir l'exemple</button><p class="tip-small"><a href="../maquette-designer/modeles/#train-avant-df9gms">Pièces à imprimer et notice</a>. Les servomoteurs standards (MG946R, FS5106R) demandent leur propre alimentation de 5 à 6 V, avec la masse reliée à la carte.</p></div></div>
@@ -1211,7 +1217,8 @@ if(later.length)cats[1].contents.push({kind:'label',text:'Pas encore dans la sc�
 // valeurs du pupitre virtuel (utilisées quand la carte n'est pas connectée) : mêmes nombres que la carte (0 à 1023, 0 ou 1)
 const VIRT={a:[512,512,512,512,512,512,512,512],d:new Array(14).fill(0),out:{}};
 const pinNo=p=>+String(p).slice(1);
-const useCard=()=>window.VBPont&&VBPont.connected();
+const useCard=()=>!!(window.VBPont&&VBPont.etat()==='ok');   // vrai seulement quand le programme pont répond
+let pontPose=null;   // installation du programme pont en cours ou ratée : {t:texte, f:fraction, err:vrai/faux}
 const aRead=p=>{const n=pinNo(p);return useCard()?VBPont.a[n]:VIRT.a[n];};
 const dRead=p=>{const n=pinNo(p);return useCard()?VBPont.d[n]:VIRT.d[n];};
 function tempFromRaw(a){a=Math.max(1,Math.min(1022,a));const r=100000*(1023/a-1);return Math.round((1/(Math.log(r/100000)/4275+1/298.15)-273.15)*10)/10;}
@@ -1233,10 +1240,14 @@ function setSceneBoard(k){const prev=sceneBoard;sceneBoard=k;document.body.class
  $('status').textContent=k?'Scène avec la carte : les blocs Grove sont dans les catégories bleues':'Mode Scène · clique sur 🚩 pour lancer tes scripts';}
 document.querySelector('.scboard').addEventListener('change',e=>{if(e.target.name==='sceneBoard')setSceneBoard(e.target.value);});
 // pupitre : état de la liaison, commandes virtuelles des capteurs, voyants des actionneurs
-function drawPupitre(onlyLeds){const box=$('scPupitre');if(!box)return;const card=useCard();
+function drawPupitre(onlyLeds){const box=$('scPupitre');if(!box)return;const card=useCard(),lien=window.VBPont?VBPont.etat():'';
  if(onlyLeds){box.querySelectorAll('[data-out]').forEach(el=>el.classList.toggle('on',!!VIRT.out[el.dataset.out]));return;}
- const plugged=INSTS.filter(i=>i.port);let h='<div class="pup-head"><span class="pup-dot'+(card?' on':'')+'" aria-hidden="true"></span><strong>'+(card?'Carte connectée':'Carte non connectée')+'</strong>'+
- (card?'<span class="pup-note">les capteurs réels pilotent la scène</span><button type="button" id="pupDisc">Déconnecter</button>':'<span class="pup-note">pupitre virtuel ci-dessous</span><button type="button" class="primary" id="pupConn"'+(window.VBPont&&VBPont.supported()?'':' disabled title="Web Serial : Chrome ou Edge sur ordinateur"')+'>🔌 Connecter la carte</button>')+'</div>';
+ const pose=pontPose&&!pontPose.err;box.classList.toggle('reduit',card&&!pose);
+ const titre=pose?'Installation du programme pont':{ok:'Carte connectée',attente:'Vérification de la carte…',absent:'Carte branchée, mais pas prête'}[lien]||'Carte non connectée';
+ const plugged=INSTS.filter(i=>i.port);let h='<div class="pup-head"><span class="pup-dot'+(card&&!pose?' on':lien||pose?' att':'')+'" aria-hidden="true"></span><strong>'+titre+'</strong>'+
+ (pose?'':lien?(card?'<span class="pup-note">les capteurs réels pilotent la scène</span>':'')+'<button type="button" id="pupDisc">Déconnecter</button>':'<span class="pup-note">pupitre virtuel ci-dessous</span><button type="button" class="primary" id="pupConn"'+(window.VBPont&&VBPont.supported()?'':' disabled title="Web Serial : Chrome ou Edge sur ordinateur"')+'>🔌 Connecter la carte</button>')+'</div>';
+ if(pose)h+='<div class="pup-pont" role="status"><p id="pontMsg">'+pontPose.t+'</p><div class="pup-prog"><i id="pontFill" style="width:'+Math.round(pontPose.f*100)+'%"></i></div><p><small>Ne débranche pas la carte.</small></p></div>';
+ else if(lien==='absent'||pontPose)h+='<div class="pup-pont" role="status"><p id="pontMsg"></p><button type="button" class="primary" id="pontPoser">⬆ '+(pontPose?'Réessayer':'Installer le programme pont')+'</button></div>';
  if(!plugged.length)h+='<p class="pup-empty">Branche au moins un module dans le montage (en haut de la page) pour le piloter ici.</p>';
  h+='<div class="pup-ctrls">'+plugged.map(i=>{const t=i.type,lab='<span class="pup-lab">'+i.label+' <small>'+i.port+'</small></span>';
   if(t==='joy')return '<div class="pup-c pup-joy">'+lab+'<div class="joy-pad" data-joy="'+i.uid+'"><div class="joy-knob"></div></div><button type="button" class="pup-press" data-press-joy="'+i.uid+'">appuyer</button><span class="pup-val" data-val="'+i.uid+'"></span></div>';
@@ -1246,7 +1257,8 @@ function drawPupitre(onlyLeds){const box=$('scPupitre');if(!box)return;const car
   if(t==='temp')return '<div class="pup-c">'+lab+'<input type="range" min="-10" max="50" step="0.5" value="'+tempFromRaw(VIRT.a[pinNo(i.port)])+'" data-temp="'+i.uid+'"><span class="pup-val" data-val="'+i.uid+'"></span></div>';
   if(t==='led'||t==='buzzer'||t==='relay')return '<div class="pup-c">'+lab+'<span class="pup-led pup-'+t+(VIRT.out[i.port]?' on':'')+'" data-out="'+i.port+'">'+(t==='buzzer'?'🔊':t==='relay'?'⏻':'')+'</span></div>';
   return '<div class="pup-c pup-later">'+lab+'<small>pas encore dans la scène</small></div>';}).join('')+'</div>';
- box.innerHTML=h;box.querySelectorAll('input,button.pup-press').forEach(el=>{el.disabled=card&&!el.id;});updatePupVals();}
+ box.innerHTML=h;const pm=$('pontMsg');if(pm&&!pose)pm.textContent=pontPose?pontPose.t:'Cette carte contient un autre programme. Il faut y mettre le programme pont, qui envoie les valeurs des capteurs à la scène. Il remplacera le programme actuel de la carte.';
+ box.querySelectorAll('input,button.pup-press').forEach(el=>{el.disabled=card&&!el.id;});updatePupVals();}
 function updatePupVals(){const box=$('scPupitre');if(!box||!document.body.classList.contains('scene-carte'))return;
  INSTS.forEach(i=>{if(!i.port)return;const el=box.querySelector('[data-val="'+i.uid+'"]');if(!el)return;const t=i.type;let txt='';
   if(t==='joy'){const x=aRead(i.port),y=aRead(nextPin(i.port));txt='X '+x+' · Y '+y+(x>=1000?' · appuyé':'');const pad=box.querySelector('[data-joy="'+i.uid+'"] .joy-knob');if(pad&&!joyDrag){pad.style.left=Math.max(0,Math.min(100,(Math.min(x,800)-200)/6))+'%';pad.style.top=Math.max(0,Math.min(100,100-(y-200)/6))+'%';}}
@@ -1265,9 +1277,21 @@ document.addEventListener('pointerup',()=>{const box=$('scPupitre');if(joyDrag){
  if(box)box.querySelectorAll('.pup-press.on').forEach(b=>{b.classList.remove('on');const i=instOf(b.dataset.press||b.dataset.pressJoy);if(!i)return;if(b.dataset.press)VIRT.d[pinNo(i.port)]=0;else VIRT.a[pinNo(i.port)]=512;});});
 document.addEventListener('input',e=>{const el=e.target;if(!el.closest||!el.closest('#scPupitre'))return;const i=instOf(el.dataset.ana||el.dataset.temp||el.dataset.pir);if(!i)return;
  if(el.dataset.ana)VIRT.a[pinNo(i.port)]=+el.value;else if(el.dataset.temp)VIRT.a[pinNo(i.port)]=rawFromTemp(+el.value);else if(el.dataset.pir)VIRT.d[pinNo(i.port)]=el.checked?1:0;});
-document.addEventListener('click',async e=>{if(e.target.id==='pupConn'){try{await VBPont.connect();$('status').textContent='Carte connectée : bouge le joystick !';}catch(err){if(err&&err.name!=='NotFoundError')$('status').textContent='Connexion impossible : '+(err.message||err);}drawPupitre();}
- if(e.target.id==='pupDisc'){await VBPont.disconnect();drawPupitre();}});
-if(window.VBPont)VBPont.onChange(()=>{drawPupitre();if(VBPont.version())$('status').textContent='Carte connectée ('+VBPont.version()+')';});
+document.addEventListener('click',async e=>{const id=e.target.id;
+ if(id==='pupConn'){pontPose=null;try{await VBPont.connect();$('status').textContent='Vérification de la carte…';}catch(err){if(err&&err.name!=='NotFoundError')$('status').textContent='Connexion impossible : '+(err.message||err);}drawPupitre();}
+ if(id==='pupDisc'){pontPose=null;await VBPont.disconnect();drawPupitre();$('status').textContent='Carte déconnectée : le pupitre virtuel est de nouveau actif.';}
+ if(id==='pontPoser')poserPont();});
+// installe le programme pont depuis la page : déjà compilé (vaublocks-pont-programme.js), donc sans IDE Arduino ni serveur de compilation
+async function poserPont(){if(upEnCours)return;let port=VBPont.port();
+ try{if(!port)port=await VBTeleverser.choisirPort();}catch(e){return;}
+ upEnCours=true;const suivi=(t,f)=>{pontPose={t,f,err:false};const m=$('pontMsg'),b=$('pontFill');if(m&&b){m.textContent=t;b.style.width=Math.round(f*100)+'%';}else drawPupitre();};
+ try{suivi('Redémarrage de la carte…',0.03);await VBPont.disconnect();if(window.VBMoniteur&&VBMoniteur.ouvert())await VBMoniteur.fermer();
+  const carte=board==='nano'?($('nanoOld').checked?'nano_old':'nano'):'uno';
+  await VBTeleverser.flasher(port,VBTeleverser.lireHex(window.VB_PONT_HEX),carte,f=>suivi('Envoi à la carte… '+Math.round(f*100)+' %',f),k=>suivi('Nouvel essai ('+k+' sur 3)…',0.03));
+  suivi('✓ Programme pont installé. Connexion…',1);await new Promise(r=>setTimeout(r,300));await VBPont.connect(port);pontPose=null;$('status').textContent='Programme pont installé.';}
+ catch(e){pontPose={t:'Installation impossible : '+(e&&e.message||e),f:0,err:true};}
+ finally{upEnCours=false;drawPupitre();}}
+if(window.VBPont)VBPont.onChange(()=>{drawPupitre();if(VBPont.etat()==='ok')$('status').textContent='Carte connectée : bouge le joystick ou les capteurs !';else if(VBPont.etat()==='absent')$('status').textContent='Programme pont absent de la carte : installe-le sous la scène.';});
 
 $('reset').onclick=()=>{if(montageMode==='scene'){if(confirm('Recommencer un nouveau projet de scène ? Les lutins, arrière-plans et scripts actuels seront effacés (pense à enregistrer avant).')&&window.VBScene)VBScene.reset();return;}if(confirm('Effacer le programme ?')){ws.clear();generate(false);}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(generate(false));$('status').textContent='Code copié.';}catch(e){$('status').textContent='Copie non disponible dans ce contexte.';}};

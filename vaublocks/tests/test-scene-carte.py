@@ -59,6 +59,8 @@ with sync_playwright() as p:
     pg.evaluate("()=>__carte('A,780,505,300,0,0,0;D,1,0,0,0,0,0,0')"); pg.wait_for_timeout(200); frames(8)
     res["carte : x au centre puis joystick réel à droite ; bouton réel"] = [xa, pg.evaluate("Math.round(VBScene._test.project().sprites[0].x)"), pg.evaluate("VBScene._test.project().sprites[0].say")]
     res["carte : valeur affichée au pupitre"] = pg.inner_text('[data-val="%s"]' % joy)
+    res['carte : pupitre réduit, commandes virtuelles masquées, hauteur'] = [pg.evaluate("document.getElementById('scPupitre').classList.contains('reduit')"), not pg.locator('.pup-press').first.is_visible(), pg.locator('#scPupitre').bounding_box()['height']]
+    pg.locator('#scenePanel').screenshot(path='pupitre-reduit.png')
     pg.click('#scStop'); pg.wait_for_timeout(200)
     res["stop : ordres envoyés à la carte"] = pg.evaluate("window.__sent")
     pg.check('input[name="montageMode"][value="libre"]')
