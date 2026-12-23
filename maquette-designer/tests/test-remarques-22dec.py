@@ -4,6 +4,7 @@ from playwright.sync_api import sync_playwright
 page = pathlib.Path(sys.argv[1]).resolve(); out = pathlib.Path(sys.argv[2]); out.mkdir(exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome"); pg = b.new_page(viewport={"width": 1300, "height": 1000}); err = []
+    pg.add_init_script("try{localStorage.setItem('vm-persp-petit','1')}catch(e){}")  # vue 3D réduite : elle ne gêne pas les gestes du test
     pg.on("pageerror", lambda e: err.append(str(e))); pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_()); pg.goto(page.as_uri())
     E = pg.evaluate
     def gab(k): E("k=>{MD_TEST.setTemplate(k);document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'})}", k)
@@ -44,7 +45,7 @@ with sync_playwright() as p:
         print(nom, n, "triangles, arêtes ouvertes :", sum(1 for (a, b_), k in ar.items() if ar.get((b_, a)) != k), "volume", round(vol), "encombrement", [round(max(p[k] for p in P) - min(p[k] for p in P), 1) for k in range(3)])
     msg = lambda: [m["msg"] for m in E("MD_TEST.problems()")]; con = lambda: pg.locator("#conseils li").all_inner_texts()
     def attendre(): pg.wait_for_timeout(500)
-    gab("sumo"); attendre(); print("sumo :", msg(), E("(()=>{const q=MD_TEST.posture();return [q.chute,q.x.plat,q.y.plat]})()")); print(*con(), sep="\n  "); photo("sumo"); photo("sumo-3d", "#vue3")
+    gab("sumo"); attendre(); print("sumo :", msg(), E("(()=>{const q=MD_TEST.posture();return [q.chute,q.x.plat,q.y.plat]})()")); print(*con(), sep="\n  "); photo("sumo"); pg.click("#perspPetit"); attendre(); photo("sumo-3d", "#vue3")
     E("MD_TEST.addComp('g_mdrv')"); E("(()=>{const c=MD_TEST.state().comps.slice(-1)[0];c.rot=90;c.x=2;c.y=20;MD_TEST.select(null)})()")
     for k in ("lame100", "ultrad"): E("k=>{MD_TEST.addComp(k)}", k); print(k, E("(()=>{const c=MD_TEST.state().comps.slice(-1)[0];return [c.x,c.y,c.rot,c.face]})()"), msg())
     for y in (0, 80): E("MD_TEST.addComp('g_line')"); E("y=>{const c=MD_TEST.state().comps.slice(-1)[0];c.face='dessous';c.x=134;c.y=y;MD_TEST.select(null)}", y); print("  ", con())

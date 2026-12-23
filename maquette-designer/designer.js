@@ -1439,10 +1439,17 @@ $('mission').addEventListener('change', ev => { snapshot(); if (ev.target.value)
   ['pointerup', 'pointercancel'].forEach(k => cv.addEventListener(k, () => { g = null; }));
   document.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => { [cam.lacet, cam.site] = b.dataset.cam.split(',').map(Number); demander3D(); }));
 }
-{ // vue en perspective : à côté de la vue de côté, ou dans un coin du plan (choix gardé dans ce navigateur)
-  const p = $('persp'), placer = haut => { p.classList.toggle('haut', haut); (haut ? $('plan').parentElement : $('duo')).appendChild(p); $('perspLieu').textContent = haut ? '↓ Mettre en bas' : '↑ Mettre sur le plan'; };
-  let haut = false; try { haut = localStorage.getItem('vm-persp') === 'haut'; } catch (e) { /* stockage refusé */ }
-  placer(haut); $('perspLieu').addEventListener('click', () => { haut = !haut; placer(haut); try { localStorage.setItem('vm-persp', haut ? 'haut' : 'bas'); } catch (e) { /* stockage refusé */ } render(true); });
+{ // vue en perspective : dans le coin inférieur droit du plan, réductible, ou à côté de la vue de côté (choix gardés dans ce navigateur)
+  const p = $('persp'), lire = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, garder = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* stockage refusé */ } };
+  let bas = lire('vm-persp') === 'bas', petit = lire('vm-persp-petit') === '1';
+  const placer = () => {
+    p.classList.toggle('haut', !bas); p.classList.toggle('petit', petit && !bas); (bas ? $('duo') : $('plan').parentElement).appendChild(p);
+    $('perspLieu').textContent = bas ? '↑ Mettre sur le plan' : '↓'; $('perspLieu').title = bas ? 'Remettre la vue dans le coin du plan' : 'Mettre la vue sous le plan, à côté de la vue de côté'; $('perspLieu').setAttribute('aria-label', $('perspLieu').title); $('perspPetit').textContent = petit ? '▣ Vue 3D' : '–'; $('perspPetit').title = petit ? 'Ouvrir la vue en perspective' : 'Réduire la vue en perspective'; $('perspPetit').setAttribute('aria-label', $('perspPetit').title); $('perspPetit').setAttribute('aria-expanded', String(!petit)); $('perspPetit').hidden = bas;
+  };
+  placer();
+  $('perspLieu').addEventListener('click', () => { bas = !bas; garder('vm-persp', bas ? 'bas' : 'plan'); placer(); render(true); });
+  const efface = o => p.classList.toggle('efface', o); $('plan').addEventListener('pointerdown', () => efface(true)); ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, () => efface(false), true));
+  $('perspPetit').addEventListener('click', () => { petit = !petit; garder('vm-persp-petit', petit ? '1' : '0'); placer(); demander3D(); });
 }
 $('aimant').value = String(pas);
 $('aimant').addEventListener('change', e => { pas = +e.target.value; try { localStorage.setItem('vauban-maquette-aimant', String(pas)); } catch (err) { /* stockage indisponible */ } render(true); });

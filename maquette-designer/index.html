@@ -105,7 +105,8 @@
     }
     .fiche-a4{font-family:Arial,sans-serif;color:#000;font-size:8.5pt;line-height:1.25}.fiche-a4 h1{font-size:15pt;margin:0}.fiche-a4 .ss{font-size:8pt;color:#444;margin:1mm 0 3mm}.fiche-a4 .vue{border:0.3mm solid #999;border-radius:1.5mm;padding:1.5mm;margin:0 0 2.5mm;break-inside:avoid}.fiche-a4 .vue b{display:block;font-size:9pt;margin-bottom:1mm}.fiche-a4 .deux{display:grid;grid-template-columns:1fr 1fr;gap:3mm}.fiche-a4 table{border-collapse:collapse;width:100%}.fiche-a4 td,.fiche-a4 th{border:0.2mm solid #999;padding:0.6mm 1.2mm;text-align:left;vertical-align:top}.fiche-a4 th{background:#eee}.fiche-a4 ol{margin:0;padding-left:5mm}.fiche-a4 ol li{margin:0 0 0.8mm}.fiche-a4 h2{font-size:10pt;margin:0 0 1.2mm}
   .menu-plan{position:fixed;z-index:50;background:#fff;border:1px solid #cfd8dc;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.2);padding:5px;max-width:min(340px,92vw)}.menu-plan[hidden]{display:none}.menu-plan button{display:block;width:100%;min-height:40px;text-align:left;background:none;border:0;border-radius:7px;padding:8px 12px;font:inherit;color:#263238;cursor:pointer}.menu-plan button:hover,.menu-plan button:focus-visible{background:#e0f2f3}
-.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,34%);gap:10px;align-items:end;margin-top:8px}.duo:not(:has(.persp)){grid-template-columns:1fr}.persp canvas{width:100%;display:block;aspect-ratio:17/12;border-radius:12px;background:#fbf9f6;cursor:grab;touch-action:none}.persp .btns{gap:4px;margin-top:4px}.persp .btns button{padding:4px 7px;font-size:12px;min-height:30px}.persp.haut{position:absolute;left:8px;top:8px;width:min(230px,36%);background:rgba(255,255,255,.92);border:1px solid #dccfc3;border-radius:12px;padding:5px;z-index:3}@media (max-width:700px){.duo{grid-template-columns:1fr}.persp.haut .btns button:not(#perspLieu){display:none}}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,34%);gap:10px;align-items:end;margin-top:8px}.duo:not(:has(.persp)){grid-template-columns:1fr}.persp canvas{width:100%;display:block;aspect-ratio:17/12;border-radius:12px;background:#fbf9f6;cursor:grab;touch-action:none}.persp .btns{gap:4px;margin-top:4px}.persp .btns button{padding:4px 7px;font-size:12px;min-height:30px}.persp.haut{position:absolute;right:8px;bottom:8px;width:min(230px,36%);background:rgba(255,255,255,.92);border:1px solid #dccfc3;border-radius:12px;padding:5px;z-index:3}.persp.efface.haut{opacity:.25;pointer-events:none}.persp.haut .btns{flex-wrap:nowrap}.persp.haut .btns button{padding:4px 6px;font-size:11.5px}.persp.petit{width:auto;padding:0;border:0;background:none}.persp.petit canvas,.persp.petit button:not(#perspPetit){display:none}.persp.petit .btns{margin:0}
+@media (max-width:700px){.duo{grid-template-columns:1fr}.persp.haut .btns button:not(#perspPetit){display:none}}
 #conseils{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px}#conseils li{padding:6px 8px;border-radius:8px;background:#fff8dc;color:#5d4a00}#conseils li[data-goto]{cursor:pointer}#conseils li.ok{background:#e7f5f2;color:#126b5f}.mission{margin-top:10px}
 </style>
 </head>
@@ -186,7 +187,7 @@
           <strong id="vueEtat" class="etatvue" role="status"></strong></div>
         <div class="duo" id="duo"><svg id="vue" role="img"></svg>
           <div class="persp" id="persp"><canvas id="vue3" width="680" height="480" role="img" aria-label="Vue en perspective du robot" title="Fais glisser pour tourner autour du robot"></canvas>
-            <div class="btns" role="group" aria-label="Vue en perspective"><button type="button" data-cam="0.62,0.5">Avant</button><button type="button" data-cam="-2.5,0.5">Arrière</button><button type="button" data-cam="0.62,-0.6">Dessous</button><button type="button" id="perspLieu">↑ Mettre sur le plan</button></div></div></div>
+            <div class="btns" role="group" aria-label="Vue en perspective"><button type="button" data-cam="0.62,0.5">Avant</button><button type="button" data-cam="-2.5,0.5">Arrière</button><button type="button" data-cam="0.62,-0.6">Dessous</button><button type="button" id="perspLieu">↓ Mettre sous le plan</button><button type="button" id="perspPetit" aria-expanded="true">– Réduire</button></div></div></div>
         <p class="hint" id="vueInfo"></p>
       </section>
     </div>
@@ -225,6 +226,6 @@
 <script src="geometrie.js?v=20261216b"></script>
 <div id="menuPlan" class="menu-plan" role="menu" hidden></div>
 <script src="vue3d.js?v=1"></script>
-<script src="designer.js?v=20261223a"></script>
+<script src="designer.js?v=20261223c"></script>
 </body>
 </html>

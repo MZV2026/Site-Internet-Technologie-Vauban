@@ -13,10 +13,10 @@ with sync_playwright() as p:
     print(E(pose, ["lame100", None, None])); print(E(pose, ["g_sharp", 60, 0])); print("à plat :", con()); pg.click("#del")
     for k in ("sharpmet", "sharpimp"):
         print(E(pose, [k, None, None])); print("  ", [m["msg"] for m in E("MD_TEST.problems()")], pg.inner_text("#selPanel")[:420].replace("\n", " | "))
-        if k == "sharpmet": photo("sharp-metal", "#plan"); photo("sharp-metal-cote", "#duo"); pg.click("#del")
+        if k == "sharpmet": photo("sharp-metal", "#plan"); photo("sharp-metal-cote", ".vuebox"); pg.click("#del")
     for k in ("g_reflect", "g_sen17", "g_sen147"):
         for y in (1, 98 - E("k=>MD_TEST.LIB[k].h+0", k) + 0): print(E(pose, [k, 116, y]))
-        print("  ", pg.inner_text("#selPanel")[:380].replace("\n", " | ")); photo(k + "-cote", "#duo"); print("  ", con(), [m["msg"] for m in E("MD_TEST.problems()")])
+        print("  ", pg.inner_text("#selPanel")[:380].replace("\n", " | ")); photo(k + "-cote", ".vuebox"); print("  ", con(), [m["msg"] for m in E("MD_TEST.problems()")])
         if k != "g_reflect" and k != "g_sen17": break
         for _ in (0, 1): E("(()=>{const s=MD_TEST.state();MD_TEST.select(s.comps.slice(-1)[0].id)})()"); pg.click("#del")
     d = bytes(E("Array.from(new Uint8Array(MD_TEST.equerreSharpSTL()))")); n = struct.unpack("<I", d[80:84])[0]; ar = {}; P = []
@@ -24,8 +24,12 @@ with sync_playwright() as p:
         v = struct.unpack("<9f", d[96 + 50 * i:132 + 50 * i]); q = [tuple(round(c, 3) for c in v[k:k + 3]) for k in (0, 3, 6)]; P += q
         for k in range(3): e = (q[k], q[(k + 1) % 3]); ar[e] = ar.get(e, 0) + 1
     print("équerre Sharp : arêtes ouvertes", sum(1 for (a, c), k in ar.items() if ar.get((c, a)) != k), [round(max(p[k] for p in P) - min(p[k] for p in P), 1) for k in range(3)]); (out / "equerre-sharp.stl").write_bytes(d)
-    E("MD_TEST.select(null)"); E("document.querySelector('#plan').scrollIntoView({block:'start',behavior:'instant'})"); photo("page-A", ".stage")
-    pg.click("#perspLieu"); photo("page-B", ".stage"); pg.reload(); print("place gardée :", E("document.querySelector('#persp').className")); pg.click("#perspLieu")
+    E("MD_TEST.select(null)"); E("document.querySelector('#plan').scrollIntoView({block:'start',behavior:'instant'})"); photo("page-plan", ".stage")
+    r = lambda: E("(()=>{const a=document.querySelector('#persp').getBoundingClientRect(),b=document.querySelector('.planbox').getBoundingClientRect();return [Math.round(b.right-a.right),Math.round(b.bottom-a.bottom),Math.round(a.width),Math.round(a.height)]})()")
+    print("coin droit, bas, largeur, hauteur :", r()); pg.click("#perspPetit"); print("réduite :", r()); photo("page-reduite", ".stage"); pg.reload(); print("réduite gardée :", E("document.querySelector('#persp').className")); pg.click("#perspPetit"); pg.wait_for_timeout(300); print("rouverte :", r())
+    k = E("(()=>{const a=document.querySelector('#persp').getBoundingClientRect(),s=document.querySelector('#plan'),q=s.createSVGPoint();q.x=a.left+30;q.y=a.top+30;const z=q.matrixTransform(s.getScreenCTM().inverse()),c=MD_TEST.state().comps.find(c=>c.type==='lipo45');MD_TEST.select(c.id);const u=s.createSVGPoint();u.x=c.x+16;u.y=c.y+34;const v=u.matrixTransform(s.getScreenCTM());return [v.x,v.y,q.x,q.y,c.x]})()")
+    pg.mouse.move(k[0], k[1]); pg.mouse.down(); pg.mouse.move(k[2], k[3], steps=6); print("geste sous la vue : effacée", "efface" in E("document.querySelector('#persp').className")); pg.mouse.up(); print("  élément déplacé :", E("MD_TEST.state().comps.find(c=>c.type==='lipo45').x") > k[4] + 10, "· vue revenue :", "efface" not in E("document.querySelector('#persp').className")); pg.keyboard.press("Control+z")
+    pg.click("#perspLieu"); photo("page-dessous", ".stage"); pg.reload(); print("dessous gardée :", E("document.querySelector('#persp').parentElement.id")); pg.click("#perspLieu")
     for w in (1100, 860, 390):
-        pg.set_viewport_size({"width": w, "height": 900}); pg.wait_for_timeout(300); print(w, "débordement", E("document.documentElement.scrollWidth-innerWidth")); photo("large-%d" % w, ".vuebox")
+        pg.set_viewport_size({"width": w, "height": 900}); pg.wait_for_timeout(300); print(w, "débordement", E("document.documentElement.scrollWidth-innerWidth")); photo("large-%d" % w, ".stage")
     print("erreurs :", err); b.close()

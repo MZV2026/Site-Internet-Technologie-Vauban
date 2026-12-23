@@ -18,6 +18,7 @@ res = {}
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
     pg = b.new_page(viewport={"width": 1300, "height": 1000}, accept_downloads=True)
+    pg.add_init_script("try{localStorage.setItem('vm-persp-petit','1')}catch(e){}")  # vue 3D réduite : elle ne gêne pas les gestes du test
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_())
@@ -309,7 +310,7 @@ with sync_playwright() as p:
     m = b.new_page(viewport={"width": 390, "height": 860}); m.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_())
     m.goto(page_path.as_uri()); m.screenshot(path=str(out / "md-mobile.png"), full_page=False)
     res["téléphone : pas de défilement horizontal"] = m.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1")
-    c = b.new_context(viewport={"width": 390, "height": 860}, has_touch=True, is_mobile=True).new_page(); c.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_()); c.goto(page_path.as_uri())
+    c = b.new_context(viewport={"width": 390, "height": 860}, has_touch=True, is_mobile=True).new_page(); c.add_init_script("try{localStorage.setItem('vm-persp-petit','1')}catch(e){}"); c.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_()); c.goto(page_path.as_uri())
     c.evaluate("document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'})"); cd = c.context.new_cdp_session(c); bb = c.locator("#plan").bounding_box(); X, Y = bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2
     s0 = c.evaluate("JSON.stringify(MD_TEST.state())"); T = lambda t, d: cd.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": [{"x": X - d, "y": Y, "id": 1}, {"x": X + d, "y": Y, "id": 2}] if d else []})
     cd.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": X - 40, "y": Y, "id": 1}]}); T("touchStart", 40)
