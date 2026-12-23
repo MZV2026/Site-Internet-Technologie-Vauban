@@ -301,6 +301,7 @@ case 'sc_add':return n('A')+n('B');case 'sc_sub':return n('A')-n('B');case 'sc_m
 case 'sc_mod':{const a=n('A'),m=n('B');return m?((a%m)+m)%m:NaN;}case 'sc_round':return Math.round(n('NUM'));
 case 'sc_random':{const a=v('FROM'),c=v('TO'),lo=Math.min(toNum(a),toNum(c)),hi=Math.max(toNum(a),toNum(c));return Number.isInteger(lo)&&Number.isInteger(hi)&&!/[.,]/.test(String(a)+String(c))?lo+Math.floor(Math.random()*(hi-lo+1)):lo+Math.random()*(hi-lo);}
 case 'sc_gt':return cmp(v('A'),v('B'))>0;case 'sc_lt':return cmp(v('A'),v('B'))<0;case 'sc_eq':return cmp(v('A'),v('B'))===0;
+case 'vb_between':{const a=v('A'),m=v('B'),c=v('C'),ok=(x,o,y)=>{const d=cmp(x,y);return o==='LTE'?d<=0:o==='GT'?d>0:o==='GTE'?d>=0:d<0;};return ok(a===''?0:a,F.OP1,m===''?0:m)&&ok(m===''?0:m,F.OP2,c===''?0:c);}
 case 'sc_and':return toBool(v('A'))&&toBool(v('B'));case 'sc_or':return toBool(v('A'))||toBool(v('B'));case 'sc_not':return !toBool(v('A'));
 case 'sc_join':return String(v('A'))+String(v('B'));
 case 'sc_volume':return sp.volume;
@@ -454,7 +455,7 @@ cat('Son','sound_category',[b('sc_play'),b('sc_play_wait'),b('sc_stop_sounds'),b
 cat('Contrôle','loop_category',[b('sc_wait',{SECS:num(1)}),b('sc_repeat',{TIMES:num(10)}),b('sc_forever'),b('sc_if'),b('sc_ifelse'),b('sc_wait_until'),b('sc_repeat_until'),b('sc_stop')]),
 cat('Capteurs','sensing_category',[b('sc_touching'),b('sc_touching_color'),b('sc_distance'),b('sc_key_pressed'),b('sc_mouse_down'),b('sc_mouse_x'),b('sc_mouse_y'),b('sc_timer'),b('sc_reset_timer')]),
 cat('Opérateurs','logic_category',[b('sc_add',{A:num(''),B:num('')}),b('sc_sub',{A:num(''),B:num('')}),b('sc_mul',{A:num(''),B:num('')}),b('sc_div',{A:num(''),B:num('')}),b('sc_random',{FROM:num(1),TO:num(10)}),
-b('sc_gt',{A:num(''),B:num(50)}),b('sc_lt',{A:num(''),B:num(50)}),b('sc_eq',{A:num(''),B:num(50)}),b('sc_and'),b('sc_or'),b('sc_not'),b('sc_join',{A:txt('pomme '),B:txt('banane')}),b('sc_mod',{A:num(''),B:num(2)}),b('sc_round',{NUM:num('')})]),
+b('sc_gt',{A:num(''),B:num(50)}),b('sc_lt',{A:num(''),B:num(50)}),b('sc_eq',{A:num(''),B:num(50)}),b('vb_between',{A:num(0),B:num(''),C:num(50)}),b('sc_and'),b('sc_or'),b('sc_not'),b('sc_join',{A:txt('pomme '),B:txt('banane')}),b('sc_mod',{A:num(''),B:num(2)}),b('sc_round',{NUM:num('')})]),
 {kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}]};}
 
 // ---------- espace de blocs : un programme par lutin ----------
@@ -476,7 +477,7 @@ let h='<div class="sc-tabs" role="tablist">'+TABS.map(([k,ic,l])=>'<button type=
 h+='<div class="sc-lib" hidden></div><div class="sc-pane sc-pane-'+tab+'">';
 if(tab==='sprites'){
 h+='<div class="sc-grid">'+project.sprites.map(s=>thumb(costumeOf(s),'data-sp="'+s.id+'"',s.id===sp.id,s.name,many?'data-del-sp="'+s.id+'"':'')).join('')+'<button type="button" class="sc-add" data-lib="sprite" title="Ajouter un lutin">＋<span>Lutin</span></button></div>';
-h+='<div class="sc-sub">Lutin sélectionné</div><div class="sc-props"><label>nom <input data-prop="name" value="'+esc(sp.name)+'" maxlength="20"></label><label>x <input data-prop="x" type="number" step="1"></label><label>y <input data-prop="y" type="number" step="1"></label><label>direction <input data-prop="dir" type="number" step="15"></label><label>taille <input data-prop="size" type="number" step="10" min="5" max="500"></label><label class="sc-chk"><input data-prop="visible" type="checkbox"> visible</label></div>';
+h+='<div class="sc-sub">Lutin sélectionné</div><div class="sc-props"><label>nom <input data-prop="name" value="'+esc(sp.name)+'" maxlength="20"></label><label>x <input data-prop="x" type="number" step="1"></label><label>y <input data-prop="y" type="number" step="1"></label><label>direction <input data-prop="dir" type="number" step="15" title="Clique pour choisir la direction et le sens de rotation" aria-haspopup="dialog"></label><label>taille <input data-prop="size" type="number" step="10" min="5" max="500"></label><label class="sc-chk"><input data-prop="visible" type="checkbox"> visible</label></div>';
 h+='<div class="sc-sub">Costumes de « '+esc(sp.name)+' »</div><div class="sc-grid">'+sp.costumes.map((c,i)=>thumb(c,'data-cos="'+i+'"',i===sp.costume,c.name,sp.costumes.length>1?'data-del-cos="'+i+'"':'')).join('')+'<button type="button" class="sc-add" data-lib="costume" title="Ajouter un costume">＋<span>Costume</span></button></div>';}
 else if(tab==='backdrops'){
 h+='<p class="sc-hint">L’arrière-plan est le décor de toute la scène. Clique pour le choisir ; les blocs « basculer sur l’arrière-plan » le changent pendant le jeu.</p><div class="sc-grid sc-grid-bd">'+project.backdrops.map((c,i)=>thumb(c,'data-bd="'+i+'"',i===project.backdrop,c.name,project.backdrops.length>1?'data-del-bd="'+i+'"':'')).join('')+'<button type="button" class="sc-add" data-lib="backdrop" title="Ajouter un arrière-plan">＋<span>Arrière-plan</span></button></div>';}
@@ -485,7 +486,24 @@ h+='<div class="sc-sub sc-sub-row">Sons du lutin <select data-pick-sp aria-label
 h+='<div class="sc-sounds">'+(snds.length?'':'<span class="sc-hint">Aucun son pour ce lutin.</span>')+snds.map((x,i)=>'<div class="sc-snd"><button type="button" class="sc-play" data-play-snd="'+i+'" title="Écouter" aria-label="Écouter « '+esc(x.name)+' »">▶</button><span>'+esc(x.name)+'</span><button type="button" class="sc-x" data-del-snd="'+i+'" title="Retirer « '+esc(x.name)+' »" aria-label="Retirer « '+esc(x.name)+' »">✕</button></div>').join('')+'<button type="button" class="sc-add sc-add-snd" data-lib="sound" title="Ajouter un son">＋ Son</button></div>';
 h+='<p class="sc-hint">Chaque lutin a ses propres sons : les blocs « jouer le son » proposent ceux du lutin dont tu modifies les scripts.</p>';}
 h+='</div>';ui.body.innerHTML=h;lastProps=0;syncProps(true);}
-function syncProps(force){if(!ui.body)return;const sp=curSprite();ui.body.querySelectorAll('[data-prop]').forEach(el=>{if(el===document.activeElement&&!force)return;const p=el.dataset.prop;if(p==='visible')el.checked=sp.visible;else if(p==='name'){if(force)el.value=sp.name;}else el.value=Math.round(sp[p]);});}
+// direction du lutin : cadran à faire tourner et sens de rotation (à 360°, gauche-droite, ne pas tourner), comme dans Scratch
+const ROTS=[['all','à 360°','<path d="M18.5 12a6.5 6.5 0 1 1-2-4.7"/><path d="M17.2 3.6v4.2H13"/>'],['lr','gauche-droite','<path d="M12 4v16M9 8.5 5 12l4 3.5zM15 8.5l4 3.5-4 3.5z"/>'],['none','ne pas tourner','<circle cx="12" cy="12" r="7.5"/><path d="m6.8 6.8 10.4 10.4"/>']];
+let dirPop=null;
+function openDir(champ){if(!dirPop){let traits='';for(let a=0;a<360;a+=15)traits+='<line x1="70" y1="'+(a%90?18:15)+'" x2="70" y2="24" transform="rotate('+a+' 70 70)"/>';
+dirPop=document.createElement('div');dirPop.className='sc-dir';dirPop.setAttribute('role','dialog');dirPop.setAttribute('aria-label','Direction et sens de rotation du lutin');
+dirPop.innerHTML='<svg class="sc-dial" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="58" class="fond"/><path class="part"/><g class="traits">'+traits+'</g><g class="main"><line x1="70" y1="70" x2="70" y2="22"/><circle cx="70" cy="14" r="13"/><path d="M70 7.5l5.5 7h-3.5v6h-4v-6h-3.5z"/></g></svg><div class="sc-rots" role="radiogroup" aria-label="Sens de rotation">'+
+ROTS.map(([k,t,d])=>'<button type="button" role="radio" data-rot="'+k+'" title="'+t+'" aria-label="'+t+'"><svg viewBox="0 0 24 24">'+d+'</svg></button>').join('')+'</div><p class="sc-rot-nom"></p>';document.body.appendChild(dirPop);
+const dial=dirPop.querySelector('.sc-dial');let prise=false;const vise=e=>{const r=dial.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=r.top+r.height/2-e.clientY;if(Math.hypot(dx,dy)<6)return;const sp=curSprite();sp.dir=normDir(Math.round(Math.atan2(dx,dy)*180/Math.PI/15)*15);render();syncProps(true);};
+dial.addEventListener('pointerdown',e=>{prise=true;try{dial.setPointerCapture(e.pointerId);}catch(x){}vise(e);e.preventDefault();});dial.addEventListener('pointermove',e=>{if(prise)vise(e);});['pointerup','pointercancel'].forEach(n=>dial.addEventListener(n,()=>{prise=false;}));
+dirPop.addEventListener('click',e=>{const b=e.target.closest('[data-rot]');if(!b)return;curSprite().rot=b.dataset.rot;render();syncDir();});
+document.addEventListener('pointerdown',e=>{if(!dirPop.hidden&&!dirPop.contains(e.target)&&!(e.target.dataset&&e.target.dataset.prop==='dir'))closeDir();},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDir();});window.addEventListener('scroll',closeDir,true);window.addEventListener('resize',closeDir);}
+dirPop.hidden=false;syncDir();const r=champ.getBoundingClientRect(),w=dirPop.offsetWidth,h=dirPop.offsetHeight;dirPop.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2))+'px';dirPop.style.top=(r.top-h-8>=8?r.top-h-8:Math.min(window.innerHeight-h-8,r.bottom+8))+'px';}
+function closeDir(){if(dirPop)dirPop.hidden=true;}
+function syncDir(){if(!dirPop||dirPop.hidden)return;const sp=curSprite(),d=sp.dir,a=d*Math.PI/180;dirPop.querySelector('.main').setAttribute('transform','rotate('+d+' 70 70)');
+dirPop.querySelector('.part').setAttribute('d',Math.abs(d)<0.5?'':Math.abs(d)>179.5?'M70 70V12A58 58 0 0 1 70 128Z':'M70 70V12A58 58 0 0 '+(d>0?1:0)+' '+(70+58*Math.sin(a)).toFixed(1)+' '+(70-58*Math.cos(a)).toFixed(1)+'Z');
+dirPop.querySelectorAll('[data-rot]').forEach(b=>b.setAttribute('aria-checked',b.dataset.rot===sp.rot));dirPop.querySelector('.sc-rot-nom').textContent=(ROTS.find(x=>x[0]===sp.rot)||ROTS[0])[1];}
+function syncProps(force){if(!ui.body)return;const sp=curSprite();syncDir();ui.body.querySelectorAll('[data-prop]').forEach(el=>{if(el===document.activeElement&&!force)return;const p=el.dataset.prop;if(p==='visible')el.checked=sp.visible;else if(p==='name'){if(force)el.value=sp.name;}else el.value=Math.round(sp[p]);});}
 function openLib(kind){const box=ui.body.querySelector('.sc-lib');if(!box)return;if(!box.hidden&&box.dataset.kind===kind){box.hidden=true;return;}box.dataset.kind=kind;
 if(kind==='sound'){box.innerHTML='<div class="sc-lib-head"><strong>Ajouter un son</strong><button type="button" data-close title="Fermer">✕</button></div><p class="sc-lib-note">Sons créés par VAUBLOCKS (synthèse), libres de droits. Les instruments jouent aussi avec le bloc « jouer la note ». ▶ pour écouter, clic sur le nom pour l’ajouter.</p><div class="sc-sounds">'+
 ['Effets','Instruments','Musiques'].map(cat=>'<div class="sc-lib-cat">'+cat+'</div>'+LIB_SOUNDS.filter(L=>L[2]===cat).map(L=>'<div class="sc-snd"><button type="button" class="sc-play" data-prev-snd="'+L[0]+'" title="Écouter" aria-label="Écouter « '+esc(L[1])+' »">▶</button><button type="button" class="sc-snd-add" data-add-snd="'+L[0]+'">'+esc(L[1])+' <b>＋</b></button></div>').join('')).join('')+
@@ -524,7 +542,7 @@ else if(d.item!==undefined)addFromLib(ui.body.querySelector('.sc-lib').dataset.k
 else if(d.import!==undefined){const k=ui.body.querySelector('.sc-lib').dataset.kind;ui.file.dataset.kind=k;ui.file.accept=k==='sound'?'audio/*':'image/png,image/jpeg,image/gif,image/svg+xml,image/webp';ui.file.value='';ui.file.click();}}
 function propChange(e){const ps=e.target.closest('[data-pick-sp]');if(ps&&e.type==='change'){selectSprite(ps.value);return;}const el=e.target.closest('[data-prop]');if(!el)return;const sp=curSprite(),p=el.dataset.prop;
 if(p==='visible')sp.visible=el.checked;else if(p==='name'){const n=el.value.trim();if(n&&!project.sprites.some(s=>s!==sp&&s.name===n)){sp.name=n;if(e.type==='change')renderPanel();}}
-else{const v=toNum(el.value);if(p==='x')moveTo(sp,v,sp.y);else if(p==='y')moveTo(sp,sp.x,v);else if(p==='dir')sp.dir=normDir(v);else if(p==='size'){sp.size=Math.max(5,Math.min(500,v));}}render();}
+else{const v=toNum(el.value);if(p==='x')moveTo(sp,v,sp.y);else if(p==='y')moveTo(sp,sp.x,v);else if(p==='dir')sp.dir=normDir(v);else if(p==='size'){sp.size=Math.max(5,Math.min(500,v));}}render();syncDir();}
 
 // ---------- scène : souris, clavier, glisser-déposer ----------
 function stageXY(e){const r=ui.cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W-W/2,y:H/2-(e.clientY-r.top)/r.height*H};}
@@ -667,6 +685,9 @@ const CSS=`
 .sc-script-on{filter:drop-shadow(0 0 2px #ffb300) drop-shadow(0 0 4px #ffc400)}
 .stage-bar .sc-running{box-shadow:0 0 0 3px #b8ebe9}#scenePanel>h2 .sc-xy{font:12px 'Fira Sans',sans-serif;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stage-bar .sc-io{display:flex;gap:6px}.stage-bar .sc-io button{padding:7px 10px;font-size:12.5px}
+.sc-dir{position:fixed;z-index:940;width:176px;padding:12px 12px 8px;background:#fff;border:1px solid #d9d2ca;border-radius:14px;box-shadow:0 10px 28px rgba(40,30,20,.22);display:flex;flex-direction:column;align-items:center;gap:8px}.sc-dir[hidden]{display:none}
+.sc-dial{width:150px;height:150px;cursor:grab;touch-action:none}.sc-dial:active{cursor:grabbing}.sc-dial .fond{fill:#eaf7f6;stroke:#b8ebe9}.sc-dial .part{fill:#008e96;fill-opacity:.22}.sc-dial .traits line{stroke:#9cc9cb;stroke-width:1.5}.sc-dial .main line{stroke:#008e96;stroke-width:2}.sc-dial .main circle{fill:#008e96}.sc-dial .main path{fill:#fff}
+.sc-rots{display:flex;gap:4px}.sc-rots button{width:44px;height:36px;padding:0;display:grid;place-items:center;background:#f6f1eb;border:1px solid transparent}.sc-rots svg{width:22px;height:22px;fill:none;stroke:#6b5d55;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}.sc-rots button[aria-checked=true]{background:#d9f1f0;border-color:#008e96}.sc-rots button[aria-checked=true] svg{stroke:#006a70}.sc-rot-nom{margin:0;font-size:12px;color:var(--muted)}
 #spritesBody{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;position:relative}
 .sc-props{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#faf6f1;border-radius:10px;padding:8px 10px}
 .sc-props label{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:12px;color:var(--muted)}
@@ -705,7 +726,7 @@ if(on)sizeFull();else{ui.stage.style.width='';ui.stage.style.height='';}ui.cv.fo
 ui.file.addEventListener('change',()=>importFile(ui.file.dataset.kind,ui.file.files[0]));
 const pf=document.createElement('input');pf.type='file';pf.accept='.vaub,.sb3,application/json';pf.hidden=true;document.body.appendChild(pf);pf.addEventListener('change',()=>{if(pf.files[0])importProject(pf.files[0]);pf.value='';});
 o.flag.disabled=false;o.stop.disabled=false;o.flag.onclick=greenFlag;o.stop.onclick=stopAll;if(o.save)o.save.onclick=exportProject;if(o.open)o.open.onclick=()=>pf.click();
-ui.body.addEventListener('click',panelClick);ui.body.addEventListener('input',propChange);ui.body.addEventListener('change',propChange);
+ui.body.addEventListener('click',panelClick);ui.body.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.prop==='dir')openDir(e.target);});ui.body.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.prop==='dir')openDir(e.target);});ui.body.addEventListener('input',propChange);ui.body.addEventListener('change',propChange);
 bindStage();loadAll();renderPanel();render();return this;},
 toolbox,
 setGrove(g){grove=g;},
