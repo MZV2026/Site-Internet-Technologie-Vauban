@@ -204,7 +204,10 @@ Pour chacun : ajouter le module en mode Libre, le brancher, écrire le petit pro
 | 22 | Écran LCD (I2C) — **validé le 22/12** (avec le détecteur de bruit) | couleur bleu ; ligne 1 « Bonjour » ; ligne 2 « Lumière : » + luminosité | accents remplacés (é → e), ° affiché, fin de ligne effacée quand la valeur raccourcit ; version de l'écran : **V4** (21/12) |
 | 23 | Bargraphe 10 DEL (D7, utilise D7 et D8) — **validé le 22/12** | jauge avec la luminosité sur 0 à 1023 ; puis allumer la DEL n° 1 seule | la jauge monte bien ; **de quel côté** est la DEL n° 1 : **à droite, côté vert** (21/12) |
 | 24 | Relais (D4) — **validé le 22/12** | activer 2 s, désactiver 2 s, en boucle | le relais claque et sa DEL s'allume à chaque activation |
-| 25 | Suiveur de ligne Maker Reflect (A0, câble Grove → Dupont : jaune OUT, rouge VCC, noir GND) | afficher la réflexion toutes les 200 ms ; si « voit du noir » alors allumer la DEL | valeur sur le blanc : ___ · sur la ligne noire : ___ ; la DEL s'allume sur la ligne |
+| 25 | Suiveur de ligne Maker Reflect (A0, câble Grove → Dupont : jaune OUT, rouge VCC, noir GND) — **validé le 23/12** (analogique et « voit du noir ») | afficher la réflexion toutes les 200 ms ; si « voit du noir » alors allumer la DEL | valeur sur le blanc : ___ · sur la ligne noire : ___ ; la DEL s'allume sur la ligne |
+| 26 | Capteur de niveaux de gris Gravity SEN0147 (A1) — **validé le 23/12** | mode analogique : afficher le niveau de gris ; mode numérique (après étalonnage, fiche 📋 de « À savoir ») : DEL allumée sur la 1re couleur | valeurs sur le blanc et le noir ; la sortie suit les deux couleurs enregistrées |
+| 27 | Capteur de distance Sharp GP2Y0A41SK0F (A2, câble JST → Grove) — **validé le 23/12** | afficher la distance en cm et la valeur brute | distance cohérente de 4 à 30 cm |
+| 28 | Suiveur de ligne Gravity SEN0017 (D2) — à tester | si « voit du noir » alors allumer la DEL | DEL allumée au-dessus de la ligne noire, capteur à 1 ou 2 cm du sol |
 
 ## Ce qu'il faut me renvoyer
 

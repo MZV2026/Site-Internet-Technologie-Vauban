@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261222m"></script>
+<script src="grove-modules.js?v=20261223a"></script>
 <script src="vaublocks-scene.js?v=20261219a"></script>
 <script src="vaublocks-pont.js?v=20261219a"></script>
 <script src="vaublocks-televerser.js?v=20261219c"></script>
@@ -59,7 +59,7 @@ a.fiche{color:#00747b;font-weight:600;font-size:12px}.port-row a.fiche{font-size
 .info{padding:14px;font-size:13px;color:var(--muted)}.tips{padding:12px;display:flex;flex-direction:column;gap:10px}.tip{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#faf6f1;border-left:5px solid var(--tc,#008e96);font-size:13px;line-height:1.45;color:#4a3a33}.tip b{display:block;font-family:Asap,'Fira Sans',sans-serif;font-size:14px;color:#2f2420;margin-bottom:2px}.tip p{margin:2px 0}.tip-ico{flex:0 0 34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#fff;font-size:18px;box-shadow:0 1px 4px rgba(60,40,30,.12)}.t-steps{--tc:var(--c-dem);background:#eaf7f6}.t-capt{--tc:var(--c-capt);background:#edf3fb}.t-ctl{--tc:var(--c-ctl);background:#fbf5e6}.t-log{--tc:var(--c-log);background:#fcf0ea}.t-soon{--tc:#9a8f88;background:#f3f0ec}.tip-steps{margin:4px 0 0;padding-left:18px}.tip-steps li{margin:3px 0}.tip kbd{font:600 11.5px 'Fira Sans',sans-serif;background:#fff;border:1px solid #cfc5bb;border-bottom-width:2px;border-radius:6px;padding:1px 5px;white-space:nowrap}.tip-libs{margin:4px 0;padding-left:16px}.tip-libs li{margin:2px 0}.tip-libs span{font-weight:600;color:#b8203f}.tip-small{font-size:12px;color:#8a7b72}.tip-prof{font-size:12px;color:#8a7b72;padding:2px 4px}
 .conseil{background:#e9f6f5;border-left-color:#008e96;font-size:14px}.conseil[data-sorte="err"]{background:#fdecea;border-left-color:#c62828}.conseil[data-sorte="ok"]{background:#edf7ee;border-left-color:#2e9e4f}.conseil[data-sorte="att"]{background:#fff6e0;border-left-color:#d9a520}
 .conseil b{display:block;margin-bottom:2px}.conseil:empty{display:none}
-#alertes:empty{display:none}#alertes{display:flex;flex-direction:column;gap:8px}.alerte{display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-radius:12px;background:#fff3e0;border:1px solid #f0b357;font-size:13px;line-height:1.4;color:#5d3a0a}
+#alertes:empty{display:none}.fiche{border:1px solid #9cc7e8;background:#eef6fc;border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.4;color:#123a57}.fiche summary{cursor:pointer;font-weight:700}.fiche ol{margin:6px 0 4px 18px;padding:0}.fiche li{margin:2px 0}.fiche p{margin:4px 0 0}#alertes{display:flex;flex-direction:column;gap:8px}.alerte{display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-radius:12px;background:#fff3e0;border:1px solid #f0b357;font-size:13px;line-height:1.4;color:#5d3a0a}
 .astuces>summary{cursor:pointer;font-weight:700;font-size:13px;color:#6b5a52;padding:6px 4px;list-style:none}.astuces>summary::before{content:'▸ ';color:#008e96}.astuces[open]>summary::before{content:'▾ '}.astuces>summary::-webkit-details-marker{display:none}
 .astuces-in{display:flex;flex-direction:column;gap:10px;margin-top:6px}.tip-prof summary{cursor:pointer;font-weight:600}.tip-prof p{margin:4px 0 0}
 
@@ -253,8 +253,8 @@ const CATALOGUE=[
 // chaque famille est rangée par fonction (ordre des groupes = ordre d'affichage) ; dans un groupe, ordre alphabétique
 const FONCTIONS=[
 ['Lumière',['Capteur de luminosité']],['Température et humidité de l’air',['Capteur de température','Capteur de température et d’humidité (DHT22)']],
-['Présence et mouvement',['Détecteur PIR','Détecteur PIR miniature']],['Distance et obstacles',['Télémètre à ultrasons','Capteur IR réfléchissant']],
-['Suivi de ligne',['Capteur suiveur de ligne','Barrette suiveuse 3 capteurs','Barrette suiveuse 5 capteurs']],['Eau et sol',['Capteur d’humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de présence d’eau']],['Bruit',['Détecteur de bruit']],
+['Présence et mouvement',['Détecteur PIR','Détecteur PIR miniature']],['Distance et obstacles',['Télémètre à ultrasons','Capteur de distance infrarouge Sharp (4 à 30 cm)','Capteur IR réfléchissant']],
+['Suivi de ligne',['Capteur suiveur de ligne','Suiveur de ligne Maker Reflect','Suiveur de ligne Gravity SEN0017','Capteur de niveaux de gris Gravity SEN0147','Barrette suiveuse 3 capteurs','Barrette suiveuse 5 capteurs']],['Eau et sol',['Capteur d’humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de présence d’eau']],['Bruit',['Détecteur de bruit']],
 ['Appui et contact',['Bouton','Interrupteur','Microrupteur','Touche tactile']],['Réglage et direction',['Potentiomètre','Joystick']],
 ['Signal lumineux',['DEL','Bargraphe 10 DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD 2 × 16 (rétroéclairage couleur)','Afficheur 4 digits']],
 ['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Servomoteur standard 180° (MG946R)','Servomoteur standard à rotation continue (FS5106R)','Contrôleur de 2 moteurs (I²C)','Contrôleur + 2 moteurs TT','Contrôleur + 2 motoréducteurs FIT0564','Contrôleur + 2 motoréducteurs WT751']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
@@ -329,7 +329,7 @@ touch:[['vb_touch','est touchée :','Boolean','Vrai quand un doigt touche (ou fr
 water:[['vb_water_detect','détecte de l’eau :','Boolean','Vrai quand de l’eau relie les pistes du capteur (fuite, niveau atteint, pluie).']],
 reflect:[['vb_reflect_read','réflexion (valeur brute) de','Number','Valeur de 0 à 1023 qui MONTE quand la surface est plus foncée (noir) et baisse sur le blanc. Mesure-la sur le blanc et sur la ligne (moniteur série) pour choisir ton seuil.'],['vb_reflect_black','voit du noir :','Boolean','Vrai quand la valeur dépasse 512 (surface foncée). Pour un autre seuil, compare toi-même la valeur brute.']],
 sen17:[['vb_sen17_black','voit du noir :','Boolean','Vrai quand le capteur est au-dessus du noir (sa sortie est alors à 0). Place-le à 1 ou 2 cm du sol.']],
-sen147:[['vb_gris_read','niveau de gris (mode analogique) de','Number','Valeur de 0 à 1023 qui MONTE quand la surface est plus claire. Le capteur doit être en mode analogique : un appui court sur son bouton change de mode.'],['vb_gris_c1','voit la 1re couleur (mode numérique) :','Boolean','Mode numérique : appui long sur le bouton, montrer la 1re couleur (le blanc par exemple), puis la 2e (le noir). Vrai sur la 1re couleur, faux sur la 2e. Le réglage reste en mémoire.']],
+sen147:[['vb_gris_read','niveau de gris (mode analogique) de','Number','Valeur de 0 à 1023 qui MONTE quand la surface est plus claire. Le capteur doit être en mode analogique : un appui court sur son bouton change de mode.'],['vb_gris_c1','voit la 1re couleur (mode numérique) :','Boolean','Mode numérique : vrai sur la 1re couleur enregistrée (le blanc par exemple), faux sur la 2e (le noir). Il faut d’abord étalonner le capteur : marche à suivre dans l’encadré « À savoir » (📋 Étalonner le SEN0147).']],
 sharp:[['vb_sharp_cm','distance en cm (4 à 30) de','Number','Distance mesurée par le faisceau infrarouge, de 4 à 30 cm (30 = rien de plus près). En dessous de 4 cm la mesure n’est plus fiable.'],['vb_sharp_raw','valeur brute de','Number','Mesure analogique brute (0 à 1023) : elle MONTE quand l’objet se rapproche.']],
 moist:[['vb_moist_read','humidité du sol (valeur brute) de','Number','Valeur de 0 à 1023 qui BAISSE quand la terre est plus humide. Mesure d’abord la valeur dans la terre sèche et dans la terre arrosée (moniteur série) pour choisir ton seuil.']],
 sound:[['vb_sound_level','niveau de bruit de','Number','Niveau de bruit de 0 à 1023 (moyenne de 32 mesures, comme dans l’exemple du fabricant). Plus il y a de bruit, plus la valeur est grande.']],
@@ -993,9 +993,9 @@ if(montageKind()==='maquette')h+='<div class="montage-bar"><strong>Maquette :</s
 // survoler (ou parcourir au clavier) un élément affiche son dessin à l'échelle ; cliquer l'ajoute au montage
 if(montageKind()==='libre'){
 h+='<div class="catalogue">'+CATALOGUE.map(([fam,items],k)=>{const dispo=items.filter(([n,t])=>t).length,open=openFam===k;
-const byFn=items.every(([n])=>fonctionOf(n)>=0),sorted=items.slice().sort((a,b)=>(byFn?fonctionOf(a[0])-fonctionOf(b[0]):0)||a[0].localeCompare(b[0],'fr',{sensitivity:'base'}));
+const fo=n=>{const f=fonctionOf(n);return f<0?999:f;},byFn=items.some(([n])=>fonctionOf(n)>=0),sorted=items.slice().sort((a,b)=>(byFn?fo(a[0])-fo(b[0]):0)||a[0].localeCompare(b[0],'fr',{sensitivity:'base'}));
 return '<div class="cat-fam"><span>'+fam+'</span><button type="button" class="cat-btn" data-fam="'+k+'" aria-haspopup="true" aria-expanded="'+open+'">'+(dispo?'+ ajouter… ('+dispo+')':'à venir')+'</button>'+
-(open?'<div class="cat-pop" role="menu"><ul class="cat-list">'+sorted.map(([n,t],i)=>(byFn&&(i===0||fonctionOf(sorted[i-1][0])!==fonctionOf(n))?'<li class="cat-sub" role="presentation">'+FONCTIONS[fonctionOf(n)][0]+'</li>':'')+'<li><button type="button" role="menuitem" class="cat-item" data-prev="'+(t||'')+'" data-name="'+n+'"'+(!t||!canAdd(t)?' aria-disabled="true"':' data-add="'+t+'"')+'>'+n+(!t?' <small>à venir</small>':!canAdd(t)?' <small>'+addBlock(t)+'</small>':'')+'</button></li>').join('')+'</ul><div class="cat-prev" aria-live="polite">'+previewHTML(sorted.find(x=>x[1])||sorted[0])+'</div></div>':'')+'</div>';}).join('')+
+(open?'<div class="cat-pop" role="menu"><ul class="cat-list">'+sorted.map(([n,t],i)=>(byFn&&(i===0||fonctionOf(sorted[i-1][0])!==fonctionOf(n))?'<li class="cat-sub" role="presentation">'+(fonctionOf(n)>=0?FONCTIONS[fonctionOf(n)][0]:'Autres')+'</li>':'')+'<li><button type="button" role="menuitem" class="cat-item" data-prev="'+(t||'')+'" data-name="'+n+'"'+(!t||!canAdd(t)?' aria-disabled="true"':' data-add="'+t+'"')+'>'+n+(!t?' <small>à venir</small>':!canAdd(t)?' <small>'+addBlock(t)+'</small>':'')+'</button></li>').join('')+'</ul><div class="cat-prev" aria-live="polite">'+previewHTML(sorted.find(x=>x[1])||sorted[0])+'</div></div>':'')+'</div>';}).join('')+
 '<span class="cat-count">'+INSTS.length+' module'+(INSTS.length>1?'s':'')+' · libres : '+freeSlots('A')+' A, '+freeSlots('D')+' D, '+freeSlots('I')+' I²C'+(INSTS.length>ADVISED_MODULES?'<br><em>schéma chargé : en classe, 5 ou 6 modules suffisent souvent</em>':'')+'</span></div>';}
 $('montage').innerHTML=h;
 // le menu ouvert reste dans la fenêtre : décalé vers la gauche s'il dépasse à droite
@@ -1063,7 +1063,10 @@ function majConseil(){try{
  const al=[],types=INSTS.map(i=>i.type),bt=new Set(types.map(t=>blocksTypeOf(t)));
  if(types.some(t=>t==='servostd'||t==='cservostd'))al.push('Servomoteur standard : il lui faut sa propre alimentation de 5 à 6 V, masse reliée à la carte. L’USB de l’ordinateur ne suffit pas.');
  if(bt.has('mdrv'))al.push('Moteurs : ils sont alimentés par la batterie LiPo branchée sur le contrôleur (bornier Power In), pas par l’USB. Débranche la batterie à la fin de la séance.');
- $('alertes').innerHTML=al.map(t=>'<div class="alerte" role="note"><span aria-hidden="true">⚠️</span><span>'+t.replace(/^([^:]+) :/,'<b>$1</b> :')+'</span></div>').join('');
+ let fi='';const ouv=$('ficheSen147')&&$('ficheSen147').open;
+ // fiche repliée : étalonnage du capteur de niveaux de gris SEN0147 (wiki DFRobot), affichée dès qu'il est dans le montage
+ if(bt.has('sen147'))fi+='<details class="fiche" id="ficheSen147"'+(ouv?' open':'')+'><summary>📋 Étalonner le SEN0147 (mode numérique, 2 couleurs)</summary><ol><li><b>Appui long</b> sur le bouton : la DEL clignote lentement.</li><li>Capteur face à la <b>couleur 1</b> (blanc), <b>appui court</b> : la DEL s’éteint.</li><li><b>Appui court</b> : la DEL clignote vite.</li><li>Capteur face à la <b>couleur 2</b> (ligne noire), <b>appui court</b> : la DEL s’éteint.</li></ol><p>Ensuite : couleur 1 → sortie à 1 et DEL allumée ; couleur 2 → sortie à 0 et DEL éteinte. Le réglage reste en mémoire, même hors tension. Un appui court hors étalonnage passe du mode numérique au mode analogique.</p></details>';
+ $('alertes').innerHTML=al.map(t=>'<div class="alerte" role="note"><span aria-hidden="true">⚠️</span><span>'+t.replace(/^([^:]+) :/,'<b>$1</b> :')+'</span></div>').join('')+fi;
  if(montageMode==='scene'){let n=0;try{n=ws.getAllBlocks(false).filter(b=>!b.isShadow()).length;}catch(e){}
   if(!n)return conseil('info','Pour commencer','Glisse un bloc <strong>Événements</strong> (« quand 🚩 est cliqué ») puis des blocs dessous ; clique sur <kbd>🚩</kbd> pour lancer.');
   return conseil('info','Chaque lutin a ses scripts','Clique sur un lutin sous la scène pour voir et modifier les siens. <kbd>⏹ Stop</kbd> arrête tout.');}
@@ -1083,7 +1086,7 @@ function majConseil(){try{
  const code=($('code')&&$('code').textContent)||'';
  if(/ATTENTION/.test(code))return conseil('att','Le code signale un problème','Lis la ligne « ATTENTION » en haut du code : elle dit quel bloc corriger.');
  if(!dejaTeleverse)return conseil('info','Teste sur la carte','Branche la carte en USB, puis clique sur <kbd>⬆ Téléverser sur la carte</kbd>.');
- if(/Serial\.print/.test(code))return conseil('ok','Ta carte envoie des valeurs','Regarde-les dans le moniteur sous le bouton : <kbd>🗒 Texte</kbd> pour lire, <kbd>📈 Courbe</kbd> pour voir comment elles changent.');
+ if(/Serial\.print/.test(code))return conseil('ok','Ta carte envoie des valeurs','Clique sur <kbd>🖥 Voir la console série</kbd> sous le bouton : <kbd>🗒 Texte</kbd> pour lire, <kbd>📈 Courbe</kbd> pour voir comment elles changent.');
  if(/analogRead\(/.test(code))return conseil('ok','Des nombres de 0 à 1023','Ton capteur donne un nombre, pas des lux ni des degrés : affiche-le avec « afficher sur le moniteur série » pour choisir ton seuil.');
  return conseil('ok','Ça marche ?','Change un seuil ou une durée, téléverse et observe. Clic droit sur un bloc : <strong>❓ Aide sur ce bloc</strong>.');
 }catch(e){}}
