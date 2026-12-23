@@ -136,6 +136,8 @@
 @media (max-width:1180px){.header-brand{flex:0 1 230px}.head-nav a,.fichier.md button{font-size:13px;padding:7px 10px;min-height:36px}.head-nav a.modeles3d{padding:0 11px 0 4px}.modeles3d img{width:40px}}
 @media (min-width:1000px) and (max-width:1650px),(min-width:1000px) and (max-height:800px){.persp.haut:not(.petit){width:176px;padding:4px}.persp.haut [data-cam]{display:none}}
 @media (min-width:1000px) and (max-height:820px){.vuebox .hint{display:none}.vuebox{padding:10px}.vuebox .barre{margin:-10px -10px 8px;padding:5px 10px;min-height:0;gap:4px 6px}.vuehaut h2{font-size:13px}.vuehaut button{padding:5px 8px;font-size:12.5px}.etatvue{font-size:12px;line-height:1.25;padding:4px 8px}.selbox{padding:10px 12px}.selbox>h2{margin:-10px -12px 8px;padding:6px 12px;min-height:0;font-size:13px}}
+.fiche-comp{position:fixed;z-index:60;width:min(380px,92vw);background:#fff;border:1px solid #dccfc3;border-radius:14px;box-shadow:0 10px 30px rgba(40,30,20,.24);padding:12px;font-size:13px;line-height:1.4;color:var(--ink)}.fiche-comp strong{font:600 15px/1.25 Asap,'Fira Sans',sans-serif}.fiche-comp p{margin:8px 0 6px;color:#5f5853;font-size:12.5px}.fimg{display:grid;gap:8px;margin-top:8px}.fimg.deux{grid-template-columns:1fr 1fr}.fimg figure{margin:0;background:#fbf9f6;border-radius:10px;padding:6px;text-align:center}.fimg svg,.fimg img{display:block;width:100%;height:170px;object-fit:contain}.fimg.deux svg,.fimg.deux img{height:140px}.fimg figcaption{font-size:11.5px;color:#756a63;margin-top:3px}
+.lienfiche{color:#006a70;font-weight:600}.imgsel{float:right;width:84px;height:64px;object-fit:contain;margin:0 0 6px 8px;border-radius:8px;background:#fbf9f6}
 </style>
 </head>
 <body>
@@ -248,8 +250,10 @@
 <script src="../vaublocks/grove-modules.js?v=20261223a"></script>
 <script src="geometrie.js?v=20261216b"></script>
 <div id="menuPlan" class="menu-plan" role="menu" hidden></div>
+<div id="fiche" class="fiche-comp" hidden></div>
+<script src="fiches.js?v=1"></script>
 <script src="vue3d.js?v=2"></script>
 <script src="coque.js?v=1"></script>
-<script src="designer.js?v=20261223j"></script>
+<script src="designer.js?v=20261223k"></script>
 </body>
 </html>
