@@ -11,8 +11,8 @@
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
 <script src="grove-modules.js?v=20261223a"></script>
 <script src="vaublocks-scene.js?v=20261223b"></script>
-<script src="vaublocks-pont.js?v=20261223b"></script>
-<script src="vaublocks-pont-programme.js?v=20261223a"></script>
+<script src="vaublocks-pont.js?v=20261223c"></script>
+<script src="vaublocks-pont-programme.js?v=20261223c"></script>
 <script src="vaublocks-televerser.js?v=20261219c"></script>
 <script src="vaublocks-moniteur.js?v=20261221a"></script>
 <style>
@@ -1231,6 +1231,9 @@ const aRead=p=>{const n=pinNo(p);return useCard()?VBPont.a[n]:VIRT.a[n];};
 const dRead=p=>{const n=pinNo(p);return useCard()?VBPont.d[n]:VIRT.d[n];};
 // moyenne de k mesures : les capteurs qui « tremblent » (bruit, Sharp) sont lissés, comme dans le code Arduino
 const aMoy=(p,k)=>useCard()?VBPont.moy(pinNo(p),k):VIRT.a[pinNo(p)];
+// niveau de bruit dans la scène : amplitude du signal (0 = silence). Le programme pont n° 1 ne la donne pas : il faut le n° 2.
+const pontAncien=()=>useCard()&&VBPont.num()===1;
+const bruit=p=>useCard()?VBPont.ampl(pinNo(p)):VIRT.a[pinNo(p)];
 // distance Sharp : même formule que distanceSharp() du code Arduino (4 à 30 cm), et son inverse pour le pupitre virtuel
 function cmFromRaw(a){const v=a*5/1023;return v<0.35?30:Math.max(4,Math.min(30,Math.trunc(12.08*Math.pow(v,-1.058))));}
 function rawFromCm(c){return c>=30?60:Math.round(Math.pow(12.08/(c+0.5),1/1.058)*1023/5);}
@@ -1247,7 +1250,7 @@ const BRUTS=['pot','light','sound','moist','reflect','sen147'];   // capteurs à
 const virtPret={};
 function virtInit(i){const k=i.uid+':'+i.port;if(virtPret[i.uid]===k)return;virtPret[i.uid]=k;const t=i.type;
  if(TOR[t])VIRT.d[pinNo(i.port)]=1-TOR[t].on;else if(BARRES[t])pinsOf(i).forEach((p,j)=>{const milieu=j===(BARRES[t].poids.length-1)/2;VIRT.d[pinNo(p)]=milieu?BARRES[t].noir:1-BARRES[t].noir;});
- else if(t==='sharp')VIRT.a[pinNo(i.port)]=rawFromCm(30);else if(t==='sound'||t==='reflect')VIRT.a[pinNo(i.port)]=100;}
+ else if(t==='sharp')VIRT.a[pinNo(i.port)]=rawFromCm(30);else if(t==='sound')VIRT.a[pinNo(i.port)]=10;else if(t==='reflect')VIRT.a[pinNo(i.port)]=100;}
 function tempFromRaw(a){a=Math.max(1,Math.min(1022,a));const r=100000*(1023/a-1);return Math.round((1/(Math.log(r/100000)/4275+1/298.15)-273.15)*10)/10;}
 function rawFromTemp(t){const r=100000*Math.exp(4275*(1/(t+273.15)-1/298.15));return Math.round(1023/(r/100000+1));}
 let buzzOsc=null;
@@ -1259,7 +1262,7 @@ read(b){const i=instOf(b.fields&&b.fields.INST);if(!i||!i.port)return b.type.end
  case 'vb_button_pressed':case 'vb_pir_detect':case 'vb_pirmini_detect':case 'vb_micro_pressed':case 'vb_touch':case 'vb_line_black':return dRead(i.port)===1;
  case 'vb_water_detect':case 'vb_sen17_black':return dRead(i.port)===0;case 'vb_switch_on':return dRead(i.port)===((b.fields&&b.fields.LEVEL)==='LOW'?0:1);
  case 'vb_moist_read':case 'vb_reflect_read':case 'vb_gris_read':case 'vb_sharp_raw':return aRead(i.port);case 'vb_reflect_black':case 'vb_gris_c1':return aRead(i.port)>512;
- case 'vb_sound_level':return aMoy(i.port,6);case 'vb_sharp_cm':return cmFromRaw(aMoy(i.port,4));
+ case 'vb_sound_level':return bruit(i.port);case 'vb_sharp_cm':return cmFromRaw(aMoy(i.port,4));
  case 'vb_line3_pos':case 'vb_line5_pos':return posLigne(i,true);case 'vb_line3_count':case 'vb_line5_count':return noirs(i).reduce((a,x)=>a+x,0);
  case 'vb_line3_read':case 'vb_line5_read':return noirs(i)[+((b.fields&&b.fields.N)||1)-1]||0;
  case 'vb_pot_read':case 'vb_light_read':return aRead(i.port);case 'vb_temp_read':return tempFromRaw(aRead(i.port));}return 0;},
@@ -1280,6 +1283,7 @@ function drawPupitre(onlyLeds){const box=$('scPupitre');if(!box)return;const car
  (pose?'':lien?(card?'<span class="pup-note">les capteurs réels pilotent la scène</span>':'')+'<button type="button" id="pupDisc">Déconnecter</button>':'<span class="pup-note">pupitre virtuel ci-dessous</span><button type="button" class="primary" id="pupConn"'+(window.VBPont&&VBPont.supported()?'':' disabled title="Web Serial : Chrome ou Edge sur ordinateur"')+'>🔌 Connecter la carte</button>')+'</div>';
  if(pose)h+='<div class="pup-pont" role="status"><p id="pontMsg">'+pontPose.t+'</p><div class="pup-prog"><i id="pontFill" style="width:'+Math.round(pontPose.f*100)+'%"></i></div><p><small>Ne débranche pas la carte.</small></p></div>';
  else if(lien==='absent'||pontPose)h+='<div class="pup-pont" role="status"><p id="pontMsg"></p><button type="button" class="primary" id="pontPoser">⬆ '+(pontPose?'Réessayer':'Installer le programme pont')+'</button></div>';
+ else if(pontAncien()&&plugged.some(i=>i.type==='sound'))h+='<div class="pup-pont" role="status"><p>Le détecteur de bruit a besoin de la nouvelle version du programme pont.</p><button type="button" class="primary" id="pontPoser">⬆ Mettre à jour le programme pont</button></div>';
  if(!plugged.length)h+='<p class="pup-empty">Branche au moins un module dans le montage (en haut de la page) pour le piloter ici.</p>';
  h+='<div class="pup-ctrls">'+plugged.map(i=>{const t=i.type,lab='<span class="pup-lab">'+i.label+' <small>'+i.port+'</small></span>';
   if(t==='joy')return '<div class="pup-c pup-joy">'+lab+'<div class="joy-pad" data-joy="'+i.uid+'"><div class="joy-knob"></div></div><button type="button" class="pup-press" data-press-joy="'+i.uid+'">appuyer</button><span class="pup-val" data-val="'+i.uid+'"></span></div>';
@@ -1297,7 +1301,7 @@ function updatePupVals(){const box=$('scPupitre');if(!box||!document.body.classL
  INSTS.forEach(i=>{if(!i.port)return;const el=box.querySelector('[data-val="'+i.uid+'"]');if(!el)return;const t=i.type;let txt='';
   if(t==='joy'){const x=aRead(i.port),y=aRead(nextPin(i.port));txt='X '+x+' · Y '+y+(x>=1000?' · appuyé':'');const pad=box.querySelector('[data-joy="'+i.uid+'"] .joy-knob');if(pad&&!joyDrag){pad.style.left=Math.max(0,Math.min(100,(Math.min(x,800)-200)/6))+'%';pad.style.top=Math.max(0,Math.min(100,100-(y-200)/6))+'%';}}
   else if(TOR[t])txt=TOR[t].t[dRead(i.port)===TOR[t].on?0:1];
-  else if(BARRES[t])txt=noirs(i).map(x=>x?'■':'□').join(' ')+' · '+posLigne(i);else if(t==='sharp')txt=cmFromRaw(aMoy(i.port,4))+' cm';else if(t==='sound')txt=String(aMoy(i.port,6));else if(t==='temp')txt=tempFromRaw(aRead(i.port))+' °C';else txt=String(aRead(i.port));
+  else if(BARRES[t])txt=noirs(i).map(x=>x?'■':'□').join(' ')+' · '+posLigne(i);else if(t==='sharp')txt=cmFromRaw(aMoy(i.port,4))+' cm';else if(t==='sound')txt=pontAncien()?'—':bruit(i.port)+(useCard()?' (moyenne '+aMoy(i.port,8)+')':'');else if(t==='temp')txt=tempFromRaw(aRead(i.port))+' °C';else txt=String(aRead(i.port));
   el.textContent=txt;});}
 setInterval(()=>{if(document.body.classList.contains('scene-carte')&&montageMode==='scene')updatePupVals();},120);
 let joyDrag=null;

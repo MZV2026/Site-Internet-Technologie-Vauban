@@ -32,7 +32,12 @@ with sync_playwright() as p:
     tb = pg.evaluate("VB_TEST.sceneGroveCats()[0].contents.map(c=>c.type)"); ok("blocs proposés", len(tb), 14 - 1)
     pg.click('#pupConn'); pg.wait_for_function("VBPont.etat()==='ok'")
     carte([300, 300, 700, 100, 0, 0], [1, 1, 1, 0, 1, 0, 0])
-    ok("carte : bruit, Sharp brut / cm, réflexion / noir, gris / 1re couleur", [lit('vb_sound_level', m['sound']), lit('vb_sharp_raw', m['sharp']), lit('vb_sharp_cm', m['sharp']), lit('vb_reflect_read', m['reflect']), lit('vb_reflect_black', m['reflect']), lit('vb_gris_read', m['sen147']), lit('vb_gris_c1', m['sen147'])], [300, 300, int(12.08 * (300 * 5 / 1023) ** -1.058), 700, True, 100, False])
+    ok("ancien pont : mise à jour proposée, bruit non affiché", [pg.inner_text('#pontPoser'), pup(m['sound'])], ['⬆ Mettre à jour le programme pont', '—'])
+    def bruit(moy, ampl): pg.evaluate("v=>{window.__v=v;}", f'A,{moy},300,700,100,0,0;D,1,1,1,0,1,0,0;M,{ampl},2,2,2,2,2'); pg.wait_for_timeout(450); return lit('vb_sound_level', m['sound'])
+    ok("pont 2 : silence / voix / silence avec moyenne restée à 860", [bruit(450, 8), bruit(450, 494), bruit(860, 9)], [8, 494, 9])
+    ok("pont 2 : plus de message, valeur au pupitre", [pg.locator('#pontPoser').count(), pup(m['sound'])], [0, '9 (moyenne 860)'])
+    carte([300, 300, 700, 100, 0, 0], [1, 1, 1, 0, 1, 0, 0])
+    ok("carte : Sharp brut / cm, réflexion / noir, gris / 1re couleur", [lit('vb_sharp_raw', m['sharp']), lit('vb_sharp_cm', m['sharp']), lit('vb_reflect_read', m['reflect']), lit('vb_reflect_black', m['reflect']), lit('vb_gris_read', m['sen147']), lit('vb_gris_c1', m['sen147'])], [300, int(12.08 * (300 * 5 / 1023) ** -1.058), 700, True, 100, False])
     T = [('vb_switch_on', 'switch', {'LEVEL': 'HIGH'}), ('vb_switch_on', 'switch', {'LEVEL': 'LOW'}), ('vb_micro_pressed', 'microsw', {}), ('vb_touch', 'touch', {}), ('vb_water_detect', 'water', {}), ('vb_line_black', 'line', {}), ('vb_sen17_black', 'sen17', {})]
     ok("carte : tout détecté", [lit(t, m[k], **f) for t, k, f in T], [True, False, True, True, True, True, True])
     carte([0] * 6, [0, 0, 0, 1, 0, 1, 0]); ok("carte : rien détecté", [lit(t, m[k], **f) for t, k, f in T], [False, True, False, False, False, False, False])
