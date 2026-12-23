@@ -17,7 +17,13 @@ with sync_playwright() as p:
     with pg.expect_download() as dl: pg.click("#expSTL")
     print("STL avec lumières :", dl.value.suggested_filename)
     pg.click('[data-cam="0.62,-0.6"]'); photo("dessus-3d-dessous", "#vue3"); pg.click('[data-cam="0.62,0.5"]')
-    E("MD_TEST.setTemplate('sumo')"); u = E("(()=>{const c=MD_TEST.state().comps.find(c=>c.type==='uno');MD_TEST.select(c.id);return [c.x,c.y]})()"); print("bouton :", pg.inner_text("[data-support]")); pg.click("[data-support]")
+    E("MD_TEST.setTemplate('sumo')"); u = E("(()=>{const c=MD_TEST.state().comps.find(c=>c.type==='uno');MD_TEST.select(c.id);return [c.x,c.y]})()"); print("bouton :", pg.inner_text('[data-uno="mdrv"]')); pg.click('[data-uno="mdrv"]')
     print("empilé, même place :", E("(()=>{const c=MD_TEST.state().comps.find(c=>c.type==='unomdrv');return [c.x,c.y]})()") == u, pb()); print("  ", pan()); print("  ", con()); photo("pile-plan", "#plan"); photo("pile", "#duo"); photo("pile-3d", "#vue3")
+    pcb = "(()=>{const c=MD_TEST.state().comps.find(c=>/^uno/.test(c.type)),p=MD_TEST.LIB[c.type].pile||{ox:0,oy:0},q=MD_TEST.toWorld(c,p.ox,p.oy);return [c.type,Math.round(q[0]*100)/100,Math.round(q[1]*100)/100]})()"
+    for rot in (0, 90, 180, 270):
+        E("r=>{MD_TEST.setTemplate('sumo');const c=MD_TEST.state().comps.find(c=>c.type==='uno');c.rot=r;MD_TEST.select(c.id)}", rot); l = [E(pcb)]
+        for k in ("sup", "mdrv", "sup", "mdrv"): pg.click('[data-uno="%s"]' % k); l.append(E(pcb))
+        print("carte immobile", rot, len(set(tuple(q[1:]) for q in l)) == 1, [q[0] for q in l])
+    E("(()=>{MD_TEST.setTemplate('sumo');const c=MD_TEST.state().comps.find(c=>c.type==='uno');MD_TEST.select(c.id)})()"); pg.click('[data-uno="sup"]'); print("support :", pb(), E("(()=>{const c=MD_TEST.state().comps.find(c=>c.type==='unosup');return MD_TEST.plate().fixHoles.filter(h=>h.comp===c.id).map(h=>[h.x,h.y,h.d])})()")); print("  ", pan()); photo("sup-plan", "#plan"); photo("sup", "#duo"); photo("sup-3d", "#vue3"); pg.click('[data-uno="mdrv"]'); photo("suppile-3d", "#vue3"); photo("suppile", "#duo"); print("  ", pan())
     print("catalogue Cartes :", pg.locator('#libG [data-lib="unomdrv"]').count()); photo("liste", '#libG [data-lib="unomdrv"]')
     print("erreurs :", err); b.close()

@@ -288,6 +288,25 @@ window.MODELES = [
     note: 'Pour une autre roue ou une autre roue folle, VauMaker calcule l\'épaisseur et crée la cale.'
   },
   {
+    id: 'support-arduino-uno',
+    nom: 'Support pour carte Arduino Uno',
+    categorie: 'Fixation des cartes',
+    etat: 'a-tester',
+    usage: 'Se visse sur le châssis et porte la carte Uno, avec ou sans shield. Même disposition que le support en plastique du commerce.',
+    stl: '../stl/support-arduino-uno.stl',
+    apercu: 'apercus/support-arduino-uno.png',
+    fiche: [
+      ['Dimensions', '80,1 × 57,1 × 6 mm, dont une patte de 7,6 mm côté prise USB'],
+      ['Carte', 'Arduino Uno R3, à 4 mm du châssis'],
+      ['Sur le châssis', '2 vis M3 dans la patte et 2 vis M3 à tête fraisée sous la carte, à poser en premier'],
+      ['Sur la carte', '4 vis M3 × 6 autotaraudeuses'],
+      ['Matière', '≈ 12 g en PLA plein'],
+      ['Impression', 'à plat, comme dans le fichier, sans supports']
+    ],
+    note: 'Les 4 trous de fixation au châssis sont relevés sur une photo : à comparer au support du commerce avant de percer.',
+    docs: [['Fichier STEP (SolidWorks)', '../stl/support-arduino-uno.step']]
+  },
+  {
     id: 'entretoise-driver',
     nom: 'Entretoise pour driver moteur sur shield Grove',
     categorie: 'Fixation des cartes',
