@@ -675,7 +675,7 @@ function problems() {
 
 // ---------- coque imprimée : parois au ras du châssis, toit plat, ouvertures et colonnes de vis calculées (coque.js) ----------
 const COQUE_ACTIVE = true; // false : le cadre « Coque » est grisé avec la mention « Bientôt », et aucune coque n'est calculée
-const COQUE = { e: 2, toit: 2, col: 4, bord: 5.2, avant: 1.3, uno: 45, fils: 8 }; // paroi, toit, rayon des colonnes, axe des colonnes au bord, avant-trou M3 ; hauteur Uno + shield mesurée avec les câbles ; place des fils au-dessus des cartes empilées
+const COQUE = { e: 2, toit: 2, col: 4, bord: 5.2, avant: 1.4, uno: 45, fils: 8 }; // paroi, toit, rayon des colonnes, axe des colonnes au bord, avant-trou M3 ; hauteur Uno + shield mesurée avec les câbles ; place des fils au-dessus des cartes empilées
 let coqueCle = '', coqueInfo = null, coqueTri = null;
 const distBord = (x, y, P) => { let d = Infinity; P.forEach((p, i) => { d = Math.min(d, surSegment({ x, y }, p, P[(i + 1) % P.length]).e); }); return d; };
 function boitesCoque(c) { // volumes occupés au-dessus de la plaque : [x, y, w, h, bas, haut], x et y dans le repère du dessin
@@ -723,7 +723,7 @@ function coque() { // forme de la coque : hauteur, ouvertures, colonnes et remar
   return (coqueInfo = { O, I, H, auto, haut, ouv, vis, notes, L, W });
 }
 function coqueTriangles() { // [x, y, z] dans le repère du plan, z = 0 sur la plaque
-  const q = coque(); if (coqueTri) return coqueTri; const { O, I, H, ouv, vis } = q, rondP = (p, d, n) => Array.from({ length: n }, (_, i) => [p[0] + d * Math.cos(2 * Math.PI * (i + 0.5) / n), p[1] + d * Math.sin(2 * Math.PI * (i + 0.5) / n)]), cols = vis.map(p => rondP(p, COQUE.col, 16)), trous = vis.map(p => rondP(p, COQUE.avant, 12)), R = ouv.map(o => [[o.x, o.y], [o.x + o.w, o.y], [o.x + o.w, o.y + o.h], [o.x, o.y + o.h]]), prof = Math.min(H, 14);
+  const q = coque(); if (coqueTri) return coqueTri; const { O, I, H, ouv, vis } = q, rondP = (p, d, n) => Array.from({ length: n }, (_, i) => [p[0] + d * Math.cos(2 * Math.PI * (i + 0.5) / n), p[1] + d * Math.sin(2 * Math.PI * (i + 0.5) / n)]), cols = vis.map(p => rondP(p, COQUE.col, 16)), trous = vis.map(p => rondP(p, COQUE.avant / Math.cos(Math.PI / 24), 24)), R = ouv.map(o => [[o.x, o.y], [o.x + o.w, o.y], [o.x + o.w, o.y + o.h], [o.x, o.y + o.h]]), prof = Math.min(H, 14);
   const zs = [...new Set([0, prof, H, H + COQUE.toit].concat(...ouv.map(o => [o.z0, Math.min(o.z1, H)])).map(v => Math.round(v * 1000) / 1000))].sort((a, b) => a - b), mz = zs.slice(1).map((z, i) => (z + zs[i]) / 2);
   const plein = (x, y) => { const p = [x, y]; if (!G.pointInPoly(p, O)) return mz.map(() => false); const c = cols.some(P => G.pointInPoly(p, P)), t = c && trous.some(P => G.pointInPoly(p, P)), dedans = !c && G.pointInPoly(p, I), l = dedans ? [] : ouv.filter((o, i) => G.pointInPoly(p, R[i])); return mz.map(z => z > H || (!dedans && !(t && z < prof) && !l.some(o => z > o.z0 && z < o.z1))); };
   return (coqueTri = versDehors(window.VMCoque.parTranches([O, I].concat(R, cols, trous), zs, plein)));
@@ -765,6 +765,9 @@ function conseils() {
     if (!des(L => L.lame).length) o.push({ msg: 'Pour aller plus loin : une lame à l\'avant aide à soulever l\'adversaire.', bonus: true });
   }
   return o;
+}
+function majPastille(pbs) { // nombre d'alertes sur l'onglet 3, visible depuis toutes les étapes
+  const n = new Set(pbs.map(p => p.msg)).size, b = $('nbAlertes'); b.hidden = false; b.textContent = n ? '⚠ ' + n : '✓'; b.className = 'pastille' + (n ? pbs.some(p => p.block) ? ' bloque' : ' alerte' : ''); b.title = n ? n + ' point' + (n > 1 ? 's' : '') + ' à vérifier' : 'Tout est en place'; b.setAttribute('aria-label', b.title);
 }
 function majConseils() {
   const l = conseils(); $('mission').value = MISSIONS[S.mission] ? S.mission : ''; if (!l) { $('conseils').innerHTML = ''; return; }
@@ -864,7 +867,7 @@ function elevation() {
   const n = p ? po.n : [0, 0, 1], nu = n[iu], nw = n[1 - iu], nz = n[2], D0 = p ? -po.bas : seul ? seul.h : 25, k0 = Math.hypot(1 - nu * nu, nu * nw, nu * nz), eu = (1 - nu * nu) / k0, ew = -nu * nw / k0, ez = -nu * nz / k0;
   const PR = ax === 'x' ? chH() : S.chassis.L, du = W / 2 - eu * W / 2 - ew * PR / 2; let prof = [0, PR]; // profondeur de l'élément en cours de dessin
   const bz = S.comps.filter(tient).map(c => { const k = zone(c, 0, 0, LIB[c.type].w, LIB[c.type].h); return ax === 'x' ? [k.x, k.x + k.w] : [k.y, k.y + k.h]; }), m0 = Math.min(0, ...bz.map(q => q[0])) - 14, m1 = Math.max(W, ...bz.map(q => q[1])) + 14, serre = ctm && box / ctm.a < m1 - m0; // case trop étroite : le robot entier, un peu réduit
-  const ech = serre ? box / (m1 - m0) : ctm ? ctm.a : 3, x0 = serre ? m0 : ax === 'x' && ctm && $('persp').classList.contains('haut') ? (svg.getBoundingClientRect().left - ctm.e) / ech : W / 2 - box / ech / 2, lw = box / ech;
+  const ech = serre ? box / (m1 - m0) : ctm ? ctm.a : 3, x0 = serre ? m0 : ax === 'x' && ctm && $('persp').classList.contains('haut') && Math.abs(rp.left - svg.getBoundingClientRect().left) < 60 ? (svg.getBoundingClientRect().left - ctm.e) / ech : W / 2 - box / ech / 2, lw = box / ech;
   const monde = (u, z, w = PR / 2) => [du + eu * u + ew * w + ez * z, nu * u + nw * w + nz * z + D0]; // [position dans la vue, hauteur au-dessus du sol]
   const mat = w => ' transform="matrix(' + [eu, -nu, -ez, nz, du + ew * w, -(nw * w + D0)].map(v => v.toFixed(5)).join(' ') + ')"';
   let g = '', top = 0, bas = { z: 1e9 };
@@ -952,7 +955,7 @@ function elevation() {
   v.className = 'etatvue ' + (!p ? 'attente' : plat ? 'plat' : 'penche');
   v.textContent = !p ? (cote_ ? 'Place une roue au bout d\'un moteur et un deuxième appui (roue folle ou autre roue) pour vérifier l\'horizontalité.' : 'Place une roue motrice de chaque côté pour vérifier l\'horizontalité.')
     : plat ? '✓ Châssis horizontal' : (chute ? 'Il manque un appui : le robot bascule de ' : 'Le châssis penche de ') + fmt(deg) + '° vers ' + versOu(ax, p.phi);
-  $('vueInfo').textContent = (p ? 'Garde au sol la plus faible : ' + (bas.z > 0.05 ? fmt(bas.z) + ' mm' : '0 mm, ça touche le sol') + ' (' + bas.nom + '). ' : '') + (dehors.length ? 'Hors du châssis, ne compte pas : ' + [...new Set(dehors.map(c => LIB[c.type].name))].join(', ') + '. ' : '') + (absents.length ? 'Non représenté, hauteur inconnue ou pas de moteur en face : ' + [...new Set(absents)].join(', ') + '. ' : '') + 'Les nombres sont les hauteurs sous la plaque, en mm' + (p && Math.abs(nw) > 0.01 ? ', au milieu de sa profondeur' : '') + '. Hauteur des cartes et des piles approximative ; têtes de vis non comptées.';
+  $('vueInfo').textContent = (p ? 'Garde au sol la plus faible : ' + (bas.z > 0.05 ? fmt(bas.z) + ' mm' : '0 mm, ça touche le sol') + ' (' + bas.nom + '). ' : '') + (dehors.length ? 'Hors du châssis, ne compte pas : ' + [...new Set(dehors.map(c => LIB[c.type].name))].join(', ') + '. ' : '') + (absents.length ? 'Non représenté, hauteur inconnue ou pas de moteur en face : ' + [...new Set(absents)].join(', ') + '. ' : '') + (p && Math.abs(nw) > 0.01 ? 'Hauteurs lues au milieu de la profondeur.' : ''); $('vue').parentElement.parentElement.title = $('vueInfo').textContent; // info-bulle, quand la phrase est cachée sur un petit écran
   $('vueCote').setAttribute('aria-pressed', String(vueSens === 'cote')); $('vueFace').setAttribute('aria-pressed', String(vueSens === 'face'));
   svg.setAttribute('aria-label', (cote_ ? 'Vue de côté' : 'Vue de face') + ' du robot posé sur le sol. ' + v.textContent);
 }
@@ -1188,7 +1191,7 @@ function render(keepView) {
   S.comps.concat(S.holes, S.slots).forEach(e => { if (!bad.has(e.id)) return; const d = e.type ? dims(e) : e.d ? { w: e.d, h: e.d } : { w: e.w, h: e.h }, x = e.d ? e.x - e.d / 2 : e.x, y = e.d ? e.y - e.d / 2 : e.y;
     s += '<rect x="' + (x - 1.2) + '" y="' + (y - 1.2) + '" width="' + (d.w + 2.4) + '" height="' + (d.h + 2.4) + '" rx="1.5" fill="none" stroke="#e53935" stroke-width="0.5" stroke-dasharray="1.6 1" pointer-events="none"/>'; });
   svg.innerHTML = s;
-  panel(pbs);
+  panel(pbs); majPastille(pbs);
   elevation(); majConseils(); if (!drag && !tire) majCoque(); demander3D();
 }
 
@@ -1613,6 +1616,14 @@ $('mission').addEventListener('change', ev => { snapshot(); if (ev.target.value)
   const efface = o => p.classList.toggle('efface', o); $('plan').addEventListener('pointerdown', () => efface(true)); ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, () => efface(false), true));
   $('perspPetit').addEventListener('click', () => { petit = !petit; garder('vm-persp-petit', petit ? '1' : '0'); placer(); demander3D(); });
 }
+{ // étapes : quatre onglets, un seul panneau ouvert ; bibliothèque : électronique ou mécanique (choix gardés dans ce navigateur)
+  const lire = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, garder = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* stockage refusé */ } }, E = [...document.querySelectorAll('[data-etape]')], B = [...document.querySelectorAll('[data-banque]')];
+  const etape = (n, clic) => { if (!E.some(b => b.dataset.etape === n)) n = '2'; E.forEach(b => { const o = b.dataset.etape === n; b.setAttribute('aria-selected', String(o)); b.tabIndex = o ? 0 : -1; $('etape' + b.dataset.etape).hidden = !o; }); garder('vm-etape', n); if (clic) { $('panneaux').scrollTop = 0; if (innerWidth < 1000) $('panneaux').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
+  const banque = k => { if (!B.some(b => b.dataset.banque === k)) k = 'libG'; B.forEach(b => { const o = b.dataset.banque === k; b.setAttribute('aria-pressed', String(o)); $(b.dataset.banque).hidden = !o; }); garder('vm-banque', k); };
+  E.forEach((b, i) => { b.addEventListener('click', () => etape(b.dataset.etape, true)); b.addEventListener('keydown', ev => { const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!d) return; ev.preventDefault(); const c = E[(i + d + E.length) % E.length]; etape(c.dataset.etape); c.focus(); }); });
+  B.forEach(b => b.addEventListener('click', () => banque(b.dataset.banque)));
+  etape(lire('vm-etape') || '1'); banque(lire('vm-banque') || 'libG');
+}
 $('aimant').value = String(pas);
 $('aimant').addEventListener('change', e => { pas = +e.target.value; try { localStorage.setItem('vauban-maquette-aimant', String(pas)); } catch (err) { /* stockage indisponible */ } render(true); });
 $('undo').addEventListener('click', doUndo);
@@ -1757,5 +1768,5 @@ try { const raw = localStorage.getItem('vauban-maquette-designer'); if (raw) sta
 S = TEMPLATES.deuxroues();
 if (start) { try { load(start); undo = []; } catch (e) { setState(TEMPLATES.deuxroues(), true); } } else setState(S, true);
 
-window.MD_TEST = { depasse, conge, congeMax, boitesCoque, zone, coque, coqueSTL, coqueTriangles, toWorld, colonne, equerreSharpSTL: () => G.stlBinary(equerreSharp(), 'equerre'), conseils, lameSTL, lameH, equerreSTL: () => G.stlBinary(equerreTriangles(), 'equerre'), solides, cam, vue3, montage, casterState, redessiner, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
+window.MD_TEST = { COQUE, depasse, conge, congeMax, boitesCoque, zone, coque, coqueSTL, coqueTriangles, toWorld, colonne, equerreSharpSTL: () => G.stlBinary(equerreSharp(), 'equerre'), conseils, lameSTL, lameH, equerreSTL: () => G.stlBinary(equerreTriangles(), 'equerre'), solides, cam, vue3, montage, casterState, redessiner, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
 })();

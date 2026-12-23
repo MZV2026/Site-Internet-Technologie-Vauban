@@ -5,6 +5,10 @@ from playwright.sync_api import sync_playwright
 import http.server, threading, functools
 class _H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_GET(self): # tous les onglets ouverts à la fois : ces tests portent sur l'outil, test-page.py sur la mise en page
+        if not self.path.split("?")[0].endswith("maquette-designer/index.html"): return super().do_GET()
+        t = (pathlib.Path(self.directory) / "maquette-designer/index.html").read_text().replace("</style>", "#panneaux>section[hidden],#panneaux .lib[hidden]{display:block!important;visibility:visible!important;position:static!important;height:auto!important;width:auto!important;pointer-events:auto!important}html,body,main{height:auto!important;display:block!important}.md:not(.fichier){display:block!important}.panneaux,.selbox,.vuebox{overflow:visible!important;max-height:none!important}#plan{height:600px!important}@media (min-width:1000px){.persp.haut:not(.petit) [data-cam]{display:inline-block!important}}.banques{position:static!important}</style>", 1).encode()
+        self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(t))); self.end_headers(); self.wfile.write(t)
 _racine = pathlib.Path(sys.argv[1]).resolve().parents[1]; _srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_H, directory=str(_racine))); threading.Thread(target=_srv.serve_forever, daemon=True).start()
 WEB = "http://127.0.0.1:%d/" % _srv.server_port; adresse = lambda f: WEB + str(pathlib.Path(f).resolve().relative_to(_racine))
 page = pathlib.Path(sys.argv[1]).resolve(); out = pathlib.Path(sys.argv[2]); out.mkdir(exist_ok=True)
@@ -56,7 +60,7 @@ with sync_playwright() as p:
     for k in ("lame100", "ultrad"): E("k=>{MD_TEST.addComp(k)}", k); print(k, E("(()=>{const c=MD_TEST.state().comps.slice(-1)[0];return [c.x,c.y,c.rot,c.face]})()"), msg())
     for y in (0, 80): E("MD_TEST.addComp('g_line')"); E("y=>{const c=MD_TEST.state().comps.slice(-1)[0];c.face='dessous';c.x=134;c.y=y;MD_TEST.select(null)}", y); print("  ", con())
     attendre(); print("complet :", msg(), E("(()=>{const q=MD_TEST.posture();return [q.chute,q.x.plat]})()"), "lame", E("MD_TEST.lameH()")); photo("sumo-complet"); pg.click("#vueCote"); photo("sumo-cote", "#vue"); photo("complet-3d", "#vue3"); pg.click('[data-cam="0.62,-0.6"]'); attendre(); photo("complet-dessous", "#vue3"); pg.click('[data-cam="0.62,0.5"]'); attendre()
-    pg.click("#vueFace"); photo("sumo-face", "#vue"); photo("panneau", ".vuebox"); photo("verifier", ".suite")
+    pg.click("#vueFace"); photo("sumo-face", "#vue"); photo("panneau", ".vuebox"); photo("verifier", "#etape3")
     print("temps de la vue 3D (ms) :", E("(()=>{const t=performance.now();MD_TEST.vue3();return Math.round(performance.now()-t)})()"))
     stl("lame.stl", "MD_TEST.lameSTL(100,35.5)"); stl("equerre.stl", "MD_TEST.equerreSTL()")
     for k in ("deuxroues", "quatreroues", "rond", "suiveur", "dragster", "voiture"): gab(k); attendre(); photo("3d-" + k, "#vue3"); print(k, con())

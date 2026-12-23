@@ -5,6 +5,10 @@ from playwright.sync_api import sync_playwright
 import http.server, threading, functools
 class _H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_GET(self): # tous les onglets ouverts à la fois : ces tests portent sur l'outil, test-page.py sur la mise en page
+        if not self.path.split("?")[0].endswith("maquette-designer/index.html"): return super().do_GET()
+        t = (pathlib.Path(self.directory) / "maquette-designer/index.html").read_text().replace("</style>", "#panneaux>section[hidden],#panneaux .lib[hidden]{display:block!important;visibility:visible!important;position:static!important;height:auto!important;width:auto!important;pointer-events:auto!important}html,body,main{height:auto!important;display:block!important}.md:not(.fichier){display:block!important}.panneaux,.selbox,.vuebox{overflow:visible!important;max-height:none!important}#plan{height:600px!important}@media (min-width:1000px){.persp.haut:not(.petit) [data-cam]{display:inline-block!important}}.banques{position:static!important}</style>", 1).encode()
+        self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(t))); self.end_headers(); self.wfile.write(t)
 _racine = pathlib.Path(sys.argv[1]).resolve().parents[1]; _srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_H, directory=str(_racine))); threading.Thread(target=_srv.serve_forever, daemon=True).start()
 WEB = "http://127.0.0.1:%d/" % _srv.server_port; adresse = lambda f: WEB + str(pathlib.Path(f).resolve().relative_to(_racine))
 page = pathlib.Path(sys.argv[1]).resolve(); out = pathlib.Path(sys.argv[2]); out.mkdir(exist_ok=True)
@@ -30,12 +34,12 @@ with sync_playwright() as p:
         v = struct.unpack("<9f", d[96 + 50 * i:132 + 50 * i]); q = [tuple(round(c, 3) for c in v[k:k + 3]) for k in (0, 3, 6)]; P += q
         for k in range(3): e = (q[k], q[(k + 1) % 3]); ar[e] = ar.get(e, 0) + 1
     print("équerre Sharp : arêtes ouvertes", sum(1 for (a, c), k in ar.items() if ar.get((c, a)) != k), [round(max(p[k] for p in P) - min(p[k] for p in P), 1) for k in range(3)]); (out / "equerre-sharp.stl").write_bytes(d)
-    E("MD_TEST.select(null)"); E("document.querySelector('#plan').scrollIntoView({block:'start',behavior:'instant'})"); photo("page-plan", ".stage")
+    E("MD_TEST.select(null)"); E("document.querySelector('#plan').scrollIntoView({block:'start',behavior:'instant'})"); photo("page-plan", "main")
     r = lambda: E("(()=>{const a=document.querySelector('#persp').getBoundingClientRect(),b=document.querySelector('.planbox').getBoundingClientRect();return [Math.round(b.right-a.right),Math.round(b.bottom-a.bottom),Math.round(a.width),Math.round(a.height)]})()")
-    print("coin droit, bas, largeur, hauteur :", r()); pg.click("#perspPetit"); print("réduite :", r()); photo("page-reduite", ".stage"); pg.reload(); print("réduite gardée :", E("document.querySelector('#persp').className")); pg.click("#perspPetit"); pg.wait_for_timeout(300); print("rouverte :", r())
+    print("coin droit, bas, largeur, hauteur :", r()); pg.click("#perspPetit"); print("réduite :", r()); photo("page-reduite", "main"); pg.reload(); print("réduite gardée :", E("document.querySelector('#persp').className")); pg.click("#perspPetit"); pg.wait_for_timeout(300); print("rouverte :", r())
     k = E("(()=>{const a=document.querySelector('#persp').getBoundingClientRect(),s=document.querySelector('#plan'),q=s.createSVGPoint();q.x=a.left+30;q.y=a.top+30;const z=q.matrixTransform(s.getScreenCTM().inverse()),c=MD_TEST.state().comps.find(c=>c.type==='lipo45');MD_TEST.select(c.id);const u=s.createSVGPoint();u.x=c.x+16;u.y=c.y+34;const v=u.matrixTransform(s.getScreenCTM());return [v.x,v.y,q.x,q.y,c.x]})()")
     pg.mouse.move(k[0], k[1]); pg.mouse.down(); pg.mouse.move(k[2], k[3], steps=6); print("geste sous la vue : effacée", "efface" in E("document.querySelector('#persp').className")); pg.mouse.up(); print("  élément déplacé :", E("MD_TEST.state().comps.find(c=>c.type==='lipo45').x") > k[4] + 10, "· vue revenue :", "efface" not in E("document.querySelector('#persp').className")); pg.keyboard.press("Control+z")
-    pg.click("#perspLieu"); photo("page-dessous", ".stage"); pg.reload(); print("dessous gardée :", E("document.querySelector('#persp').parentElement.id")); pg.click("#perspLieu")
+    pg.click("#perspLieu"); photo("page-dessous", "main"); pg.reload(); print("dessous gardée :", E("document.querySelector('#persp').parentElement.id")); pg.click("#perspLieu")
     for w in (1100, 860, 390):
-        pg.set_viewport_size({"width": w, "height": 900}); pg.wait_for_timeout(300); print(w, "débordement", E("document.documentElement.scrollWidth-innerWidth")); photo("large-%d" % w, ".stage")
+        pg.set_viewport_size({"width": w, "height": 900}); pg.wait_for_timeout(300); print(w, "débordement", E("document.documentElement.scrollWidth-innerWidth")); photo("large-%d" % w, "main")
     print("erreurs :", err); b.close()

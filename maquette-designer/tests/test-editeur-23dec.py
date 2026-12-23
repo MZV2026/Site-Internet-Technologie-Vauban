@@ -5,6 +5,10 @@ from playwright.sync_api import sync_playwright
 import http.server, threading, functools
 class _H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_GET(self): # tous les onglets ouverts à la fois : ces tests portent sur l'outil, test-page.py sur la mise en page
+        if not self.path.split("?")[0].endswith("maquette-designer/index.html"): return super().do_GET()
+        t = (pathlib.Path(self.directory) / "maquette-designer/index.html").read_text().replace("</style>", "#panneaux>section[hidden],#panneaux .lib[hidden]{display:block!important;visibility:visible!important;position:static!important;height:auto!important;width:auto!important;pointer-events:auto!important}html,body,main{height:auto!important;display:block!important}.md:not(.fichier){display:block!important}.panneaux,.selbox,.vuebox{overflow:visible!important;max-height:none!important}#plan{height:600px!important}@media (min-width:1000px){.persp.haut:not(.petit) [data-cam]{display:inline-block!important}}.banques{position:static!important}</style>", 1).encode()
+        self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(t))); self.end_headers(); self.wfile.write(t)
 _racine = pathlib.Path(sys.argv[1]).resolve().parents[1]; _srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_H, directory=str(_racine))); threading.Thread(target=_srv.serve_forever, daemon=True).start()
 WEB = "http://127.0.0.1:%d/" % _srv.server_port; adresse = lambda f: WEB + str(pathlib.Path(f).resolve().relative_to(_racine))
 page = pathlib.Path(sys.argv[1]).resolve(); out = pathlib.Path(sys.argv[2]); out.mkdir(exist_ok=True)
@@ -43,5 +47,5 @@ with sync_playwright() as p:
     vue(); clic(0, 100, button="right"); print("menu du coin :", menu()); pg.locator("#menuPlan button", has_text="Ø 40").click(); print("Ø 40 :", ch())
     gab("vide"); pg.select_option("#congeD", "20"); pg.click("#conger"); print("bouton, tous les coins :", ch()); pg.select_option("#congeD", "0"); pg.click("#conger"); print("angle vif :", ch())
     E("MD_TEST.conge(0,500)"); print("limité :", ch(), E("MD_TEST.problems()")); gab("rond"); pg.click("#conger"); print("disque inchangé :", ch()[0]); gab("sumo"); vue(); clic(169, 1, button="right"); print("coin du sumo :", menu()[:3]); pg.keyboard.press("Escape")
-    gab("sumo"); E("MD_TEST.conge(1,40)"); E("MD_TEST.conge(2,40)"); pg.click("#addMaxi"); photo("ensemble"); photo("outils", ".choutils")
+    gab("sumo"); E("MD_TEST.conge(1,40)"); E("MD_TEST.conge(2,40)"); pg.click("#addMaxi"); photo("ensemble"); photo("outils", "#etape1")
     pg.set_viewport_size({"width": 390, "height": 800}); pg.wait_for_timeout(200); print("téléphone, débordement :", E("document.documentElement.scrollWidth-innerWidth")); print("erreurs :", err); b.close()

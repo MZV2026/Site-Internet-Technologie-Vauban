@@ -19,7 +19,7 @@ def piece():
     for x,y in UNO: p=p.union(cyl(x,y,0,5.2,APPUI))
     for i in range(7):                                                       # aerations, sous le regulateur
         p=p.cut(cq.Workplane("XY").slot2D(22,2.6).extrude(9).translate((16.5,8.7+i*6,-1)))
-    for x,y in UNO: p=p.union(cyl(x,y,0,5.2,APPUI)).cut(cyl(x,y,-1,2.6,9))     # vis M3 x 6 autotaraudeuses
+    for x,y in UNO: p=p.union(cyl(x,y,0,5.2,APPUI)).cut(cyl(x,y,-1,2.8,9))     # vis M3 x 6 autotaraudeuses ; 2,8 au lieu de 2,6 : retrait du PLA (avis de l'enseignant, 23 decembre 2026)
     for x,y in CH: p=p.cut(cyl(x,y,-1,3.3,9))
     for x,y in CH[2:]: p=p.cut(cq.Workplane("XY").circle(1.65).workplane(offset=1.6).circle(3.25).loft().translate((x,y,FOND-1.6)))   # tetes fraisees sous la carte
     return p
