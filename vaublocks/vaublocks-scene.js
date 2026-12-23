@@ -230,10 +230,13 @@ const libSound=id=>{const L=LIB_SOUNDS.find(x=>x[0]===id);return L?{name:L[1],id
 // ---------- état du projet ----------
 let ws=null,ui={},project=null,cur=null,threads=[],values={},keys=new Set(),mouse={x:0,y:0,down:false},timer0=now(),dirty=false,active=false,raf=0,lastStep=0,lastProps=0,statusFn=()=>{};
 let uid=0;const newId=p=>p+Date.now().toString(36)+(++uid);
+// les personnages de la bibliothèque sont dessinés grands : à la taille 100, ils sont affichés à 70 % du dessin (les objets ne changent pas)
+const ECH_PERSO=0.7,PERSOS=new Set(['Vauby','Margot','Léa','Tom','Stella','mBot','Robo','Drony','Rovi','Gloup','Roux','Pixel']);
+function libCostume(lib,name,svg){const c=mkCostume(name,svgURL(svg));if(PERSOS.has(lib.name))c.res=1/ECH_PERSO;return c;}
 function mkCostume(name,src,w,h){return {name,src,w:w||0,h:h||0};}
 function defaultProject(){return {sprites:[newSprite(LIB_SPRITES[0])],backdrops:[mkCostume('Blanc',svgURL(LIB_BACKDROPS[0][1]),W,H)],backdrop:0,vars:[],messages:['message1']};}
 function uniqueName(base,list){let n=base,k=2;while(list.some(x=>x.name===n))n=base+k++;return n;}
-function newSprite(lib,name){return {id:newId('s'),name:name||lib.name,x:0,y:0,dir:90,size:100,visible:true,rot:'all',costume:0,costumes:lib.costumes.map(([n,s])=>mkCostume(n,svgURL(s))),sounds:(lib.sounds||['pop']).map(libSound),volume:100,blocks:null};}
+function newSprite(lib,name){return {id:newId('s'),name:name||lib.name,x:0,y:0,dir:90,size:100,visible:true,rot:'all',costume:0,costumes:lib.costumes.map(([n,s])=>libCostume(lib,n,s)),sounds:(lib.sounds||['pop']).map(libSound),volume:100,blocks:null};}
 const spr=id=>project.sprites.find(s=>s.id===id);
 const curSprite=()=>spr(cur)||project.sprites[0];
 function costumeOf(sp){return sp.costumes[sp.costume]||sp.costumes[0];}
@@ -354,8 +357,8 @@ const HATS=['sc_flag','sc_key','sc_click','sc_receive'];
 function scriptsOf(sp){const st=sp===curSprite()&&ws&&active?liveBlocks():sp.blocks;return (st&&st.blocks&&st.blocks.blocks)||[];}
 let liveCache=null;
 function liveBlocks(){if(dirty||!liveCache){try{liveCache=Blockly.serialization.workspaces.save(ws);}catch(e){liveCache=null;}dirty=false;}return liveCache;}
-function startThread(sp,key,first,restart){const old=threads.find(t=>t.key===key&&!t.done);if(old){if(!restart)return;old.done=true;}threads.push({key,sp,gen:runStack(sp,first)});}
-function startHats(match,restart){project.sprites.forEach(sp=>scriptsOf(sp).forEach(b=>{if(HATS.includes(b.type)&&match(b,sp))startThread(sp,sp.id+':'+b.id,b.next&&b.next.block,restart);}));ensureLoop();}
+function startThread(sp,key,first,restart,root){const old=threads.find(t=>t.key===key&&!t.done);if(old){if(!restart)return;old.done=true;}threads.push({key,sp,root,gen:runStack(sp,first)});}
+function startHats(match,restart){project.sprites.forEach(sp=>scriptsOf(sp).forEach(b=>{if(HATS.includes(b.type)&&match(b,sp))startThread(sp,sp.id+':'+b.id,b.next&&b.next.block,restart,b.id);}));ensureLoop();}
 function broadcast(m){startHats(b=>b.type==='sc_receive'&&b.fields&&b.fields.MSG===m,true);}
 function stopAll(){stopSounds();if(grove)grove.reset();threads.forEach(t=>{t.done=true;});threads=[];project.sprites.forEach(s=>{s.say='';});render();updateRunning();}
 function greenFlag(){ac();stopAll();if(ui.cv)ui.cv.focus();timer0=now();startHats(b=>b.type==='sc_flag',true);updateRunning();}
@@ -363,7 +366,11 @@ function step(){const list=threads.slice();for(const th of list){if(th.done)cont
 threads=threads.filter(t=>!t.done);}
 function frame(t){raf=0;if(!active)return;if(t-lastStep>=1000/FPS-2){lastStep=t;step();render();updateRunning();if(t-lastProps>150){lastProps=t;syncProps();}}raf=requestAnimationFrame(frame);}
 function ensureLoop(){if(active&&!raf)raf=requestAnimationFrame(frame);}
-function updateRunning(){if(ui.flag)ui.flag.classList.toggle('sc-running',threads.length>0);}
+function updateRunning(){if(ui.flag)ui.flag.classList.toggle('sc-running',threads.length>0);showRunning();}
+// les scripts en cours du lutin affiché sont entourés de jaune, comme dans Scratch
+let glowing=new Set();
+function showRunning(){if(!ws||!ws.getBlockById)return;const els=new Set();if(active){const sp=curSprite();threads.forEach(t=>{if(t.done||t.sp!==sp||!t.root)return;const b=ws.getBlockById(t.root),el=b&&b.getSvgRoot&&b.getSvgRoot();if(el)els.add(el);});}
+glowing.forEach(el=>{if(!els.has(el))el.classList.remove('sc-script-on');});els.forEach(el=>{if(!el.classList.contains('sc-script-on'))el.classList.add('sc-script-on');});glowing=els;}
 
 // ---------- blocs ----------
 const KEYS=[['espace',' '],['flèche haut','ArrowUp'],['flèche bas','ArrowDown'],['flèche droite','ArrowRight'],['flèche gauche','ArrowLeft'],['n’importe laquelle','any']].concat('abcdefghijklmnopqrstuvwxyz0123456789'.split('').map(c=>[c,c]));
@@ -487,7 +494,7 @@ const items=kind==='backdrop'?LIB_BACKDROPS.map(([n,s],i)=>({n,src:svgURL(s),i})
 box.innerHTML='<div class="sc-lib-head"><strong>'+(kind==='backdrop'?'Choisir un arrière-plan':kind==='costume'?'Ajouter un costume':'Choisir un lutin')+'</strong><button type="button" data-close title="Fermer">✕</button></div><div class="sc-grid">'+items.map(it=>'<div class="sc-th"><button type="button" data-item="'+it.i+'"><img src="'+esc(it.src)+'" alt=""><span>'+esc(it.n)+'</span></button></div>').join('')+
 '<button type="button" class="sc-add sc-import" data-import title="Importer une image (PNG, JPG, SVG) depuis l’ordinateur">📁<span>Importer…</span></button></div>';box.hidden=false;box.scrollIntoView({block:'nearest',behavior:'smooth'});}
 function addFromLib(kind,i){if(kind==='backdrop'){const [n,s]=LIB_BACKDROPS[i];const c=mkCostume(uniqueName(n,project.backdrops),svgURL(s),W,H);project.backdrops.push(c);project.backdrop=project.backdrops.length-1;loadImg(c);}
-else if(kind==='costume'){const sp=curSprite();LIB_SPRITES[i].costumes.forEach(([n,s])=>{const c=mkCostume(uniqueName(n,sp.costumes),svgURL(s));sp.costumes.push(c);loadImg(c);});sp.costume=sp.costumes.length-1;sp._mk=null;}
+else if(kind==='costume'){const sp=curSprite();LIB_SPRITES[i].costumes.forEach(([n,s])=>{const c=libCostume(LIB_SPRITES[i],uniqueName(n,sp.costumes),s);sp.costumes.push(c);loadImg(c);});sp.costume=sp.costumes.length-1;sp._mk=null;}
 else{const sp=newSprite(LIB_SPRITES[i],uniqueName(LIB_SPRITES[i].name,project.sprites));sp.x=Math.round(Math.random()*200-100);sp.y=Math.round(Math.random()*120-60);project.sprites.push(sp);sp.costumes.forEach(loadImg);selectSprite(sp.id);}
 renderPanel();render();}
 function importFile(kind,file){if(!file)return;
@@ -653,11 +660,12 @@ cur=spr(d.current)?d.current:project.sprites[0].id;values=d.values||{};loadAll()
 
 // ---------- styles du mode Scène ----------
 const CSS=`
-#scenePanel.sc-full{position:fixed;inset:0;z-index:950;border-radius:0;margin:0;display:flex;flex-direction:column;background:#1f1a17}#scenePanel.sc-full>h2{border-radius:0}#scenePanel>h2 .sc-fullbtn{margin-left:auto;padding:5px 10px;font-size:16px;line-height:1;background:#fff;border:1px solid #e2d9cf}#scenePanel>h2 .sc-fullbtn:hover{border-color:#008e96;color:#006a70}
+#scenePanel.sc-full{position:fixed;inset:0;z-index:950;border-radius:0;margin:0;display:flex;flex-direction:column;background:#1f1a17}#scenePanel.sc-full>h2{border-radius:0}#scenePanel.sc-full>h2 .sc-xy{margin-right:4px}#scenePanel>h2 .sc-fullbtn{margin-left:12px;padding:5px 10px;font-size:16px;line-height:1;background:#fff;border:1px solid #e2d9cf}#scenePanel>h2 .sc-fullbtn:hover{border-color:#008e96;color:#006a70}
 #scenePanel.sc-full .stage-bar{background:#fff}#scenePanel.sc-full .stage{margin:12px auto;aspect-ratio:auto;box-shadow:0 8px 30px rgba(0,0,0,.45)}.stage-bar .sc-fullbtn{padding:6px 10px;font-size:16px;line-height:1}
 #stage canvas{display:block;width:100%;height:100%;cursor:default;outline:none;background:#fff}
 .stage-bar{flex-wrap:wrap;row-gap:6px}.stage-bar button{white-space:nowrap}.stage-bar .sc-io{margin-left:auto}
-.stage-bar .sc-running{box-shadow:0 0 0 3px #b8ebe9}.stage-bar .sc-xy{font:12px 'Fira Sans',sans-serif;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc-script-on{filter:drop-shadow(0 0 2px #ffb300) drop-shadow(0 0 4px #ffc400)}
+.stage-bar .sc-running{box-shadow:0 0 0 3px #b8ebe9}#scenePanel>h2 .sc-xy{font:12px 'Fira Sans',sans-serif;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stage-bar .sc-io{display:flex;gap:6px}.stage-bar .sc-io button{padding:7px 10px;font-size:12.5px}
 #spritesBody{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;position:relative}
 .sc-props{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#faf6f1;border-radius:10px;padding:8px 10px}
@@ -711,7 +719,7 @@ onWsEvent(e){if(!active)return;if(!e.isUiEvent){dirty=true;if(e.type===Blockly.E
 if(e.type===Blockly.Events.CLICK&&e.targetType==='block'&&e.blockId){const blk=ws.getBlockById(e.blockId);if(!blk)return;const root=blk.getRootBlock(),key='clic:'+root.id,old=threads.find(t=>t.key===key&&!t.done);
 if(old){old.done=true;threads=threads.filter(t=>!t.done);updateRunning();return;}
 let json;try{json=Blockly.serialization.blocks.save(root,{addNextBlocks:true});}catch(err){return;}if(root.outputConnection){statusFn('Valeur : '+fmt(ev(curSprite(),json)));return;}
-startThread(curSprite(),key,HATS.includes(json.type)?json.next&&json.next.block:json,true);ensureLoop();updateRunning();}},
+startThread(curSprite(),key,HATS.includes(json.type)?json.next&&json.next.block:json,true,root.id);ensureLoop();updateRunning();}},
 // accès pour les tests automatiques
 _test:{importSb3:(b,n)=>importSb3(b,n),dirty:()=>{dirty=true;},project:()=>project,greenFlag,stopAll,step,render,keys,mouse,touchingColor,touchingSprite,values:()=>values,select:selectSprite,cur:()=>cur,addFromLib}
 };

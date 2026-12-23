@@ -31,7 +31,7 @@ with sync_playwright() as p:
     res["pupitre : joystick et bouton"] = [pg.locator('.joy-pad').count(), pg.locator('[data-press]').count()]
     # programme du lutin : drapeau → répéter indéfiniment { si X du joystick > 600 alors ajouter 5 à x ; si bouton appuyé alors dire « Hop » }
     N = lambda v: {"shadow": {"type": "math_number", "fields": {"NUM": v}}}
-    jx = {"type": "vb_joy_x", "id": "jx", "fields": {"INST": joy}}
+    jx = {"type": "vb_joy_axe", "id": "jx", "fields": {"INST": joy, "AXE": "X"}}
     cond1 = {"type": "sc_gt", "id": "g", "inputs": {"A": {"block": jx}, "B": N(600)}}
     if1 = {"type": "sc_if", "id": "i1", "inputs": {"COND": {"block": cond1}, "DO": {"block": {"type": "sc_change_x", "id": "cx", "inputs": {"DX": N(5)}}}}}
     if2 = {"type": "sc_if", "id": "i2", "inputs": {"COND": {"block": {"type": "vb_button_pressed", "id": "bp", "fields": {"INST": btn}}}, "DO": {"block": {"type": "sc_say", "id": "sy", "inputs": {"MSG": {"shadow": {"type": "text", "fields": {"TEXT": "Hop"}}}}}}}}
