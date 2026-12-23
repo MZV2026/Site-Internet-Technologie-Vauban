@@ -69,14 +69,14 @@ Remarques : ……………………………………………………
 
 | Position | X | Y |
 |---|---|---|
-| Au repos (centre) | | |
-| Poussé à fond à droite | | |
-| Poussé à fond à gauche | | |
-| Poussé à fond vers le haut | | |
-| Poussé à fond vers le bas | | |
+| Au repos (centre) | 508 | 513 |
+| Poussé à fond à droite | 777 | 513 |
+| Poussé à fond à gauche | 245 | 513 |
+| Poussé à fond vers le haut | 508 | 770 |
+| Poussé à fond vers le bas | 508 | 251 |
 | Enfoncé (clic) | | |
 
-- [ ] X augmente vers la droite ? ……   - [ ] Y augmente vers le haut ? ……
+- [x] X augmente vers la droite : oui   - [x] Y augmente vers le haut : oui (manette, 23 décembre)
 - [ ] Le clic donne-t-il 1023 sur X ? ……
 
 ---
@@ -177,13 +177,13 @@ Remarques : ……………………………………………………
 
 ## Essai 14 — Mode Scène « avec la carte » (programme pont)
 
-1. Téléverser **une fois** `vaublocks/pont/vaublocks_pont.ino` (lien dans l'aide du mode Scène).
+1. Rien à préparer dans l'IDE Arduino : le programme pont s'installe depuis la page (étape 3).
 2. VAUBLOCKS dans **Chrome ou Edge** › 🎭 Scène › 🔌 Avec la carte : **Maquette** › *Manette joystick* ; brancher joystick et bouton comme sur la vraie manette.
-3. **🔌 Connecter la carte** sous la scène, choisir le port.
+3. **🔌 Connecter la carte** sous la scène, choisir le port ; si la carte contient un autre programme, **⬆ Installer le programme pont**.
 
-- [ ] « Carte connectée » s'affiche et les valeurs du joystick bougent au pupitre
+- [x] (23 décembre) « Carte connectée » s'affiche et les valeurs du joystick bougent au pupitre
 - [ ] Un script « si position X de Joystick > 600 alors ajouter 5 à x » déplace le lutin dans le bon sens
-- [ ] Le bouton de la manette est vu (« Bouton est appuyé »)
+- [x] (23 décembre) Le bouton de la manette est vu (« Bouton est appuyé »)
 - [ ] ⏹ Stop éteint une DEL allumée par la scène
 
 ---

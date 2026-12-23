@@ -7,10 +7,10 @@
 
 Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno R3 + Grove Base Shield V2) : câblage graphique, modules Grove, blocs, génération du code, tests et charte graphique. Les entrées antérieures au 11 décembre 2026 ont été déplacées depuis le journal du site, sans modification.
 
-## Tâches restantes VAUBLOCKS (mise à jour : 21 décembre 2026)
+## Tâches restantes VAUBLOCKS (mise à jour : 23 décembre 2026)
 
 1. **Maquette « Manette joystick »** : essai dans l'interface réelle (vrai Blockly) avec la manette en main.
-2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **à essayer avec la vraie manette** (sens et plage des axes du joystick).
+2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **essayé avec la vraie manette le 23 décembre** : valeurs, sens des axes et les deux boutons validés. Reste à confirmer sur la manette : le déplacement du lutin après la correction du 23 décembre au soir.
 3. **Essai sur carte Arduino** — **essais 1 à 13 et 15 à 18 validés le 21 décembre** sur la Uno avec le téléversement intégré : DEL, luminosité, joystick X/Y, température, PIR miniature, ultrasons, bouton, potentiomètre, buzzer, afficheur 4 digits, contrôleur de moteurs, microrupteur, interrupteur, touche tactile, puis DHT22 et détecteur de bruit le 22 décembre. Reste (protocole `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md`) : servomoteur avec vitesse sur un servomoteur de meilleure qualité (le DF9GMS saccade même avec l'exemple « balayage »), RFID, présence d'eau, humidité du sol, écran LCD, bargraphe (sens validé), manette en mode Scène.
 4. **En attente de l'enseignant** : liste des maquettes (mode Maquettes) et photos.
 5. **micro:bit V2 + BitMaker V2** : environnement MakeCode à construire (reporté par l'enseignant).
@@ -66,7 +66,7 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - Scripts propres à l’arrière-plan.
 - Éditeur de dessin (costumes et arrière-plans) et éditeur de sons : on importe des images et des sons.
 - Effets graphiques et effets sonores, « demander et attendre ».
-- Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules autres que joystick, bouton, potentiomètre, luminosité, température, détecteurs PIR, DEL, buzzer et relais (télémètre, servomoteurs, moteurs, afficheur, RFID, suiveurs de ligne…). **Non testé sur une vraie carte.**
+- Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules autres que joystick, bouton, potentiomètre, luminosité, température, détecteurs PIR, DEL, buzzer et relais (télémètre, servomoteurs, moteurs, afficheur, RFID, suiveurs de ligne…). Joystick et bouton essayés sur une vraie Uno le 23 décembre.
 
 # Journal — du plus récent au plus ancien
 
@@ -82,6 +82,19 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 23 décembre 2026 (après-midi) — Manette en mode Scène : programme pont installé depuis la page, joystick réparé
+
+- **Programme pont installé depuis la page** (demande de l'enseignant) : à la connexion, si la carte contient un autre programme (pas de ligne « A,…;D,… » valable en 4,5 s), le pupitre propose « ⬆ Installer le programme pont ». Le programme est déjà compilé dans `vaublocks-pont-programme.js`, donc **sans IDE Arduino ni serveur de compilation**. Après un changement de `pont/vaublocks_pont.ino`, relancer `pont/compiler-pont.sh`.
+- « Carte connectée » ne s'affiche plus que si le pont répond. À la déconnexion, la lecture est terminée avant de fermer le port (il pouvait rester occupé).
+- **Pupitre réduit** quand la carte est connectée : une petite étiquette par module.
+- **Valeurs relevées par l'enseignant sur la vraie manette** (joystick sur A0, bouton sur D2) : repos X 508 / Y 513 ; droite X 777 ; gauche X 245 ; haut Y 770 ; bas Y 251. X augmente vers la droite, Y vers le haut. Seuils 400 et 600 adaptés. Bouton poussoir et clic du joystick : fonctionnent.
+- **Défaut corrigé** : le bloc « position [X / Y] de … » (créé le 21 décembre) arrêtait le script en mode Scène (`getFieldValue` appelé sur un bloc enregistré). Les tests utilisaient encore l'ancien bloc `vb_joy_x`.
+- **Script en cours en surbrillance** jaune, comme dans Scratch (`showRunning`).
+- **Coordonnées de la souris dans le titre « Scène »** : la scène ne descend plus au passage de la souris.
+- **Personnages de la bibliothèque affichés à 70 %** (`ECH_PERSO`) ; objets inchangés ; les projets déjà enregistrés gardent leur taille.
+- Tests : nouveaux `test-scene-blockly.py` (**vrai Blockly 12.3.1**, valeurs réelles de la manette) et `test-pont-installation.py` ; programme pont compilé vérifié sur une Uno simulée (simavr).
+- **À confirmer sur la manette** : déplacement du lutin. **À décider** : le clic du joystick met X à 1023, donc « si X > 600 » fait aussi partir le lutin à droite.
 
 ## 22 décembre (soir) et 23 décembre 2026 — Nouveaux capteurs hors Grove, écran LCD, position de la ligne, essais
 
