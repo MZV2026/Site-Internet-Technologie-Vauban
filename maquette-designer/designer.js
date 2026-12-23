@@ -674,6 +674,7 @@ function problems() {
 }
 
 // ---------- coque imprimée : parois au ras du châssis, toit plat, ouvertures et colonnes de vis calculées (coque.js) ----------
+const COQUE_ACTIVE = true; // false : le cadre « Coque » est grisé avec la mention « Bientôt », et aucune coque n'est calculée
 const COQUE = { e: 2, toit: 2, col: 4, bord: 5.2, avant: 1.3, uno: 45, fils: 8 }; // paroi, toit, rayon des colonnes, axe des colonnes au bord, avant-trou M3 ; hauteur Uno + shield mesurée avec les câbles ; place des fils au-dessus des cartes empilées
 let coqueCle = '', coqueInfo = null, coqueTri = null;
 const distBord = (x, y, P) => { let d = Infinity; P.forEach((p, i) => { d = Math.min(d, surSegment({ x, y }, p, P[(i + 1) % P.length]).e); }); return d; };
@@ -729,7 +730,8 @@ function coqueTriangles() { // [x, y, z] dans le repère du plan, z = 0 sur la p
 }
 function coqueSTL() { const h = coque().H + COQUE.toit, T = versDehors(coqueTriangles().map(f => f.map(p => [p[0], p[1], h - p[2]]))); return G.stlBinary(T, 'coque'); } // toit sur le plateau
 function majCoque() {
-  const p = $('coquePanel'); if (!S.coque) { p.innerHTML = '<p class="hint" style="margin-top:0">Une coque imprimée qui suit le contour du châssis. Place d\'abord tous les composants.</p><div class="btns"><button type="button" class="main" data-coque="creer">Créer la coque</button></div>'; return; }
+  const p = $('coquePanel'); if (!COQUE_ACTIVE) { p.innerHTML = '<p class="hint" style="margin-top:0">Une coque imprimée qui suit le contour du châssis.</p><div class="btns"><button type="button" class="main" disabled>Bientôt</button></div>'; return; }
+  if (!S.coque) { p.innerHTML = '<p class="hint" style="margin-top:0">Une coque imprimée qui suit le contour du châssis. Place d\'abord tous les composants.</p><div class="btns"><button type="button" class="main" data-coque="creer">Créer la coque</button></div>'; return; }
   const q = coque(), noms = [...new Set(q.ouv.map(o => o.nom))], g = Math.abs(volume(coqueTriangles())) / 1000 * 1.24;
   p.innerHTML = q.notes.map(n => '<p class="coque-note">⚠ ' + n + '</p>').join('') + '<div class="row"><label class="f">Hauteur intérieure (mm)<input type="number" min="10" max="200" step="1" data-coque-h value="' + q.H + '"></label><label class="f">Dans la vue 3D<select data-coque-vue><option value="voile">transparente</option><option value="pleine">pleine</option><option value="non">cachée</option></select></label></div>' +
     (q.H !== q.auto ? '<div class="btns"><button type="button" data-coque="auto">Remettre la hauteur calculée (' + q.auto + ' mm)</button></div>' : '') +
@@ -1671,7 +1673,7 @@ function load(o) {
   snapshot();
   const st = { name: o.name || 'mon-robot', chassis: { ...forme(o.chassis), L: +o.chassis.L || 150, W: +o.chassis.W || 100, r: +o.chassis.r || 0, t: +o.chassis.t || 3 },
     holes: (o.holes || []).map(h => ({ id: nid('h'), x: +h.x, y: +h.y, d: +h.d || 3.2 })), slots: (o.slots || []).map(t => ({ id: nid('s'), x: +t.x, y: +t.y, w: +t.w, h: +t.h })),
-    comps: o.comps.filter(c => LIB[c.type]).map(c => ({ id: nid('c'), type: c.type, x: +c.x, y: +c.y, rot: [0, 90, 180, 270].includes(c.rot) ? c.rot : 0, face: c.face === 'dessous' ? 'dessous' : 'dessus', ...(c.mir && LIB[c.type].flanc ? { mir: true } : {}), ...(+c.cale > 0 ? { cale: Math.min(40, +c.cale) } : {}) })), fix: o.fix !== false, ...(MISSIONS[o.mission] ? { mission: o.mission } : {}), ...(o.coque ? { coque: { h: Math.max(0, Math.min(200, +o.coque.h || 0)), vue: ['voile', 'pleine', 'non'].includes(o.coque.vue) ? o.coque.vue : 'voile' } } : {}) };
+    comps: o.comps.filter(c => LIB[c.type]).map(c => ({ id: nid('c'), type: c.type, x: +c.x, y: +c.y, rot: [0, 90, 180, 270].includes(c.rot) ? c.rot : 0, face: c.face === 'dessous' ? 'dessous' : 'dessus', ...(c.mir && LIB[c.type].flanc ? { mir: true } : {}), ...(+c.cale > 0 ? { cale: Math.min(40, +c.cale) } : {}) })), fix: o.fix !== false, ...(MISSIONS[o.mission] ? { mission: o.mission } : {}), ...(COQUE_ACTIVE && o.coque ? { coque: { h: Math.max(0, Math.min(200, +o.coque.h || 0)), vue: ['voile', 'pleine', 'non'].includes(o.coque.vue) ? o.coque.vue : 'voile' } } : {}) };
   setState(st, true);
 }
 // sauvegarde automatique dans ce navigateur
