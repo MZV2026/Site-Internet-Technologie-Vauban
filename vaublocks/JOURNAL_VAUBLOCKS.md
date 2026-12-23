@@ -91,8 +91,9 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - **Bloc « compris entre »** (`vb_between`) dans les Opérateurs de la scène.
 - **Direction du lutin** : cadran et sens de rotation (à 360°, gauche-droite, ne pas tourner) en cliquant sur « direction ».
 - **2e série de capteurs dans la scène**, sans changer le programme pont : interrupteur, microrupteur, touche tactile, bruit, eau, humidité du sol, suiveur Grove, Maker Reflect, SEN0017, SEN0147, Sharp, barrettes 3 et 5 capteurs. Mêmes règles que le code Arduino. Seuls les modules du montage apparaissent (blocs et pupitre). Bruit et Sharp lissés sur les dernières mesures (25 par seconde).
-- Tests : nouveau `test-scene-capteurs.py`, `test-scene-blockly.py` complété. **À essayer sur la carte**, d'abord bruit, Sharp et SEN0017.
-- **Suite proposée** : télémètre à ultrasons dans la scène (programme pont à compléter).
+- Tests : nouveau `test-scene-capteurs.py`, `test-scene-blockly.py` complété. **À essayer sur la carte**, d'abord Sharp et SEN0017 (bruit validé le soir même).
+- **Détecteur de bruit en mode Scène : corrigé et validé sur la carte par l'enseignant.** Avec le pont n° 1 (une mesure toutes les 40 ms), la valeur montait à 860 et ne redescendait plus, alors qu'une fois téléversé le programme donnait environ 450 au repos et des pics qui redescendent. **Programme pont n° 2** : mesure en continu ; envoie la moyenne (`A`) et l'écart entre maximum et minimum (`M`). Dans la scène, « niveau de bruit » = cet écart (proche de 0 en silence). La page propose la mise à jour si la carte a encore le pont n° 1 (seulement avec un détecteur de bruit). Cause exacte du blocage à 860 non établie.
+- **Suite proposée** : même mesure du bruit dans le programme téléversé (il garde la moyenne de 32 mesures, environ 450 au repos) ; télémètre à ultrasons dans la scène (programme pont à compléter).
 
 ## 23 décembre 2026 (après-midi) — Manette en mode Scène : programme pont installé depuis la page, joystick réparé
 
