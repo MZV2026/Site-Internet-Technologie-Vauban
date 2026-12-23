@@ -3,7 +3,7 @@
 window.VM_FICHES = {
   photos: {},
   // rendus 3D de nos pièces imprimées (galerie des modèles)
-  rendus: { supfit: 'support-fit0564', supg16: 'support-g16', supwt: 'support-wt751', supwtar: 'support-wt751-arriere', supgmar: 'support-wt751-arriere', supfitar: 'support-arriere-petits', supg16ar: 'support-arriere-petits', tt: 'patte-tt', supservo: 'support-servo', supcservo: 'support-servo', supcservostd: 'support-servo-standard', ligne3: 'support-ligne-3', train9: 'train-avant-df9gms', trainmg: 'train-avant-mg946r', unosup: 'support-arduino-uno', unomdrvsup: 'support-arduino-uno', unomdrv: 'entretoise-driver' },
+  rendus: { supfit: 'support-fit0564', supg16: 'support-g16', supwt: 'support-wt751', supwtar: 'support-wt751-arriere', supgmar: 'support-wt751-arriere', supfitar: 'support-arriere-petits', supg16ar: 'support-arriere-petits', tt: 'patte-tt', supservo: 'support-servo', supcservo: 'support-servo', supcservostd: 'support-servo-standard', ligne3: 'support-ligne-3', train9: 'train-avant-df9gms', trainmg: 'train-avant-mg946r', unosup: 'support-arduino-uno', unomdrvsup: 'support-arduino-uno', unomdrv: 'entretoise-driver', lame100: 'lame-100', lame150: 'lame-150' },
   // pages vérifiées ; les modules Grove prennent leur lien dans vaublocks/grove-modules.js
   liens: {
     uno: 'https://www.gotronic.fr/art-module-grove-base-shield-sld12148p-19068.htm', unomdrv: 'https://www.gotronic.fr/art-commande-i2c-de-2-moteurs-cc-grove-108020103-29016.htm',

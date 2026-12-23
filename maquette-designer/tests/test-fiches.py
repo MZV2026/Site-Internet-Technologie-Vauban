@@ -11,7 +11,7 @@ with sync_playwright() as p:
     T = E("Object.entries(MD_TEST.LIB).filter(([k,l])=>!l.cache).map(([k,l])=>[k,!!MD_TEST.lienDe(k),MD_TEST.imageDe(k)?MD_TEST.imageDe(k).u:''])"); print(len(T), "composants, avec lien :", sum(t[1] for t in T), ", avec image :", sum(bool(t[2]) for t in T)); print("sans lien :", [t[0] for t in T if not t[1]])
     print("images absentes :", [t[2] for t in T if t[2] and not (racine / "maquette-designer" / t[2]).exists()])
     pg.click('[data-etape="2"]')
-    for banque, k in (("libG", "g_ultra"), ("libG", "unosup"), ("libD", "supwtar"), ("libD", "ligne5"), ("libG", "ligne5"), ("libD", "wheel42")):
+    for banque, k in (("libG", "g_ultra"), ("libG", "unosup"), ("libD", "supwtar"), ("libD", "ligne5"), ("libG", "ligne5"), ("libD", "wheel42"), ("libG", "lame150"), ("libD", "lame150")):
         pg.click('[data-banque="%s"]' % banque); q = pg.locator('#%s [data-lib="%s"]' % (banque, k))
         if not q.count(): continue
         q.scroll_into_view_if_needed(); pg.mouse.move(5, 5); pg.wait_for_timeout(350); q.hover(); pg.wait_for_timeout(700); r = E("(()=>{const r=document.querySelector('#fiche').getBoundingClientRect();return [r.left>=0,r.top>=0,r.right<=innerWidth,r.bottom<=innerHeight]})()"); print(k, pg.locator("#fiche").is_visible(), all(r), pg.locator("#fiche a").count()); pg.screenshot(path=str(out / (k + ".png")))
