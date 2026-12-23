@@ -43,6 +43,10 @@ Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des mod�
 # Journal — du plus récent au plus ancien
 
 
+## 23 décembre 2026 — VAUBLOCKS : capteurs hors Grove, position de la ligne, essais (Claude, fil « Réalisation du site technologie »)
+
+- Écran LCD corrigé d'après photo ; Maker Reflect, Gravity SEN0017 / SEN0147 (avec fiche d'étalonnage) et Sharp GP2Y0A41SK0F ajoutés ; catalogue de nouveau rangé par fonction ; position de la ligne de -80 à 80 (100 / -100 = ligne perdue) ; boutons rééquilibrés ; 7 modules de plus validés. Détail dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md).
+
 ## 22 décembre 2026 (17 h) — VAUBLOCKS : contours Grove fidèles, cotes mesurées, console repliée (Claude, fil « Réalisation du site technologie »)
 
 - Oreilles et demi-cercles découpés alternés sur toutes les cartes Grove ; télémètre, humidité du sol, RFID, barrette 3 capteurs et joystick aux cotes de l'enseignant ; console série repliée par défaut ; bargraphe validé. Détail dans [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md).

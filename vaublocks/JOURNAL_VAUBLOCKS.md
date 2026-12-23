@@ -83,6 +83,19 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+## 22 décembre (soir) et 23 décembre 2026 — Nouveaux capteurs hors Grove, écran LCD, position de la ligne, essais
+
+- **Écran LCD** (photo V2.0 de l'enseignant) : connecteur couché près du coin bas gauche, câble sortant vers la gauche (nouvelle propriété `plugIn` : distance au bord où le câble entre dans une prise posée sur la carte) ; trous oreille / demi-cercle en alternance inversée par rapport aux autres cartes ; `flat:true` pour rester à l'horizontale.
+- **Nouveaux capteurs hors Grove** (fil commun `fils3` : câble Grove → fiche 3 broches) :
+  - **Maker Reflect** (Cytron) : 18,1 × 8,4 mm, broches 5,6 mm hors carte, trou à 11,1 / 7,0 mm des bords (fiche Cytron) ; blocs « réflexion (valeur brute) » et « voit du noir » (> 512) ;
+  - **Gravity SEN0017** (DFRobot) : 28 × 10 mm, carte noire, sortie numérique BAS sur le noir ; bloc « voit du noir » ;
+  - **Gravity SEN0147** (DFRobot) : 37 × 10 mm, carte noire (photo), blocs « niveau de gris (mode analogique) » et « voit la 1re couleur (mode numérique) » ; **fiche repliée « 📋 Étalonner le SEN0147 »** dans « À savoir » dès que le capteur est dans le montage ;
+  - **Sharp GP2Y0A41SK0F** : plan Sharp CY13044j02 (boîtier 29,5 × 13, pattes R 3,75 à 37 mm d'entraxe, prise JST de 10,1 mm **centrée**, fils qui descendent à la verticale) ; blocs « distance en cm (4 à 30) » (fonction `distanceSharp`, moyenne de 10 mesures, courbe de la fiche Sharp) et « valeur brute ».
+- **Catalogue des capteurs de nouveau rangé par fonction** : les nouveaux capteurs étaient absents de `FONCTIONS`, ce qui repassait tout le menu en ordre alphabétique ; un élément oublié va désormais dans « Autres ».
+- **Position de la ligne** (barrette 5 capteurs) : de -80 à 80 (capteur n° 1 seul : 80, n° 2 : 40…), 100 / -100 réservés à la ligne perdue, y compris tout blanc dès le départ (barrette 3 capteurs : même règle au départ). Vérifié en simulation.
+- **Boutons** : « Téléverser sur la carte » réduit, « 🧹 Vider la carte » de nouveau en toutes lettres.
+- **Validés sur la carte** : présence d'eau, humidité du sol (air ≈ 740, eau ≈ 540), relais, Maker Reflect (analogique et commutation), SEN0147, Sharp, barrettes 3 et 5 capteurs. **Reste à tester** : SEN0017, RFID, servomoteur avec vitesse (meilleur servomoteur), manette en mode Scène.
+
 ## 22 décembre 2026 (17 h) — Oreilles et encoches Grove, cotes mesurées, console série repliée, bargraphe validé
 
 - **Contour des cartes Grove** (photos Seeed fournies par l'enseignant) : les trous de fixation, au milieu de chaque case de 20 mm sur le bord, **alternent** en faisant le tour de la carte entre une oreille percée qui dépasse et un demi-cercle découpé (`trousGrove`, `bordGrove` ; 20 × 20 : oreilles en haut et en bas, encoches à gauche et à droite ; 40 × 20 : haut oreille puis encoche, droite oreille, etc.). Écran LCD redessiné avec le même contour (six oreilles de la photo).
