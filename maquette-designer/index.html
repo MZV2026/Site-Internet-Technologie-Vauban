@@ -108,6 +108,7 @@
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,34%);gap:10px;align-items:end;margin-top:8px}.duo:not(:has(.persp)){grid-template-columns:1fr}.persp canvas{width:100%;display:block;aspect-ratio:17/12;border-radius:12px;background:#fbf9f6;cursor:grab;touch-action:none}.persp .btns{gap:4px;margin-top:4px}.persp .btns button{padding:4px 7px;font-size:12px;min-height:30px}.persp.haut{position:absolute;right:8px;bottom:8px;width:min(230px,36%);background:rgba(255,255,255,.92);border:1px solid #dccfc3;border-radius:12px;padding:5px;z-index:3}.persp.efface.haut{opacity:.25;pointer-events:none}.persp.haut .btns{flex-wrap:nowrap}.persp.haut .btns button{padding:4px 6px;font-size:11.5px}.persp.petit{width:auto;padding:0;border:0;background:none}.persp.petit canvas,.persp.petit button:not(#perspPetit){display:none}.persp.petit .btns{margin:0}
 @media (max-width:700px){.duo{grid-template-columns:1fr}.persp.haut .btns button:not(#perspPetit){display:none}}
 #conseils{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px}#conseils li{padding:6px 8px;border-radius:8px;background:#fff8dc;color:#5d4a00}#conseils li[data-goto]{cursor:pointer}#conseils li.ok{background:#e7f5f2;color:#126b5f}.mission{margin-top:10px}
+.coque-note{margin:0 0 6px;padding:6px 8px;border-radius:8px;background:#fff1e6;color:#7a3c00;font-size:13px}
 </style>
 </head>
 <body>
@@ -218,6 +219,11 @@
         <div class="btns" style="margin-top:10px"><button type="button" class="main" id="expFiche" title="Une page A4 : titre, vue de dessus, vue de côté, vue de face, liste des pièces et, si coché, mode d'emploi d'assemblage">Imprimer la fiche de conception</button></div>
         <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="ficheNotice" checked> Fiche : ajouter le mode d'emploi d'assemblage</label>
       </section>
+
+      <section class="box">
+        <h2><span class="num">4</span>Coque</h2>
+        <div id="coquePanel"></div>
+      </section>
     </div>
   </div>
 </main>
@@ -225,7 +231,8 @@
 <script src="../vaublocks/grove-modules.js?v=20261223a"></script>
 <script src="geometrie.js?v=20261216b"></script>
 <div id="menuPlan" class="menu-plan" role="menu" hidden></div>
-<script src="vue3d.js?v=1"></script>
-<script src="designer.js?v=20261223f"></script>
+<script src="vue3d.js?v=2"></script>
+<script src="coque.js?v=1"></script>
+<script src="designer.js?v=20261223g"></script>
 </body>
 </html>

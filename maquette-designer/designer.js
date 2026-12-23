@@ -409,7 +409,8 @@ function placeTransform(c) {
     default: return 'translate(' + c.x + ' ' + c.y + ')';
   }
 }
-function fixHoles() {
+function fixHoles() { return trousPieces().concat(S.coque ? coque().vis.map((p, i) => ({ id: 'coque_' + i, comp: 'coque', x: p[0], y: p[1], d: 3.2 })) : []); }
+function trousPieces() {
   if (!S.fix) return [];
   const out = [];
   S.comps.forEach(c => (LIB[c.type].holes || []).forEach(([x, y, d], i) => { const p = toWorld(c, x, y); out.push({ id: c.id + '_f' + i, comp: c.id, x: p[0], y: p[1], d }); }));
@@ -672,6 +673,71 @@ function problems() {
   return list;
 }
 
+// ---------- coque imprimée : parois au ras du châssis, toit plat, ouvertures et colonnes de vis calculées (coque.js) ----------
+const COQUE = { e: 2, toit: 2, col: 4, bord: 5.2, avant: 1.3, uno: 45, fils: 8 }; // paroi, toit, rayon des colonnes, axe des colonnes au bord, avant-trou M3 ; hauteur Uno + shield mesurée avec les câbles ; place des fils au-dessus des cartes empilées
+let coqueCle = '', coqueInfo = null, coqueTri = null;
+const distBord = (x, y, P) => { let d = Infinity; P.forEach((p, i) => { d = Math.min(d, surSegment({ x, y }, p, P[(i + 1) % P.length]).e); }); return d; };
+function boitesCoque(c) { // volumes occupés au-dessus de la plaque : [x, y, w, h, bas, haut], x et y dans le repère du dessin
+  const L = LIB[c.type], t = S.chassis.t;
+  if (L.wheel) { const m = motorOf(c); if (!m) return []; const z = m.face === 'dessous' ? -LIB[m.type].axe - t : LIB[m.type].axe, R = L.w / 2; if (z + R <= 0) return []; const d = z < 0 ? Math.sqrt(R * R - z * z) : R; return [[R - d - 2, -1, 2 * d + 4, L.h + 2, 0, z + R + 2]]; }
+  if (c.face === 'dessous') return [];
+  const usb = (x, y, z) => [x - 6.2, y + 9.4, 16, 12.1, z, z + 13];
+  if (c.type === 'uno') return [[0, 0, L.w, L.h, 0, COQUE.uno], usb(0, 0, 3)];
+  if (L.pile) return [[0, 0, L.w, L.h, 0, 6], [L.pile.ox, L.pile.oy, 68.6, 53.3, 0, L.pile.mdrv ? L.dessus + COQUE.fils : COQUE.uno + L.pile.dz], usb(L.pile.ox, L.pile.oy, 2.5 + L.pile.dz)];
+  if (L.pieces) return L.pieces(0).map(q => [q[0], q[1], q[2], q[3], q[4], q[4] + q[5]]);
+  if (L.debout) return [[0, 13.6, 50, 18, 0, 31], [4.9, 0, 40.4, 13.6, 8, 30]];
+  const M = MOT3D[c.type], o = [[0, 0, L.w, L.h, 0, (L.cat === 'Modules Grove' ? 15 : L.dessus || (L.flanc ? 12.1 : HAUT[c.type] || 10)) + 2]];
+  if (M && M.c) { const x = L.bouts[0][0]; o.push([x - M.c[0], M.c[1], 2 * M.c[0], M.c[2] - M.c[1], L.axe - M.c[0], L.axe + M.c[0]]); }
+  return o;
+}
+function coque() { // forme de la coque : hauteur, ouvertures, colonnes et remarques
+  const cle = JSON.stringify([S.chassis, S.comps, S.holes, S.slots, S.fix, S.coque]); if (cle === coqueCle) return coqueInfo; coqueCle = cle; coqueTri = null;
+  const O = G.outlinePoly(S.chassis), X = O.map(p => p[0]), Y = O.map(p => p[1]), ret = e => window.VMCoque.retrait(O, e, G.area, distBord), I = ret(COQUE.e), J = ret(COQUE.e + 0.6), dans = (p, P) => G.pointInPoly(p, P);
+  const boites = [], ouv = [], notes = [];
+  S.comps.forEach(c => boitesCoque(c).forEach(q => { const k = zone(c, q[0], q[1], q[2], q[3]); boites.push({ c, x: k.x, y: k.y, w: k.w, h: k.h, z0: Math.max(0, q[4]), z1: q[5] }); }));
+  const pts = b => { const o = [], nx = Math.max(2, Math.ceil(b.w / 1.2)), ny = Math.max(2, Math.ceil(b.h / 1.2)); for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) if (i % 6 === 0 || j % 6 === 0 || i === nx || j === ny) o.push([b.x + 0.01 + (b.w - 0.02) * i / nx, b.y + 0.01 + (b.h - 0.02) * j / ny]); return o; };
+  boites.forEach(b => { const P = pts(b).filter(p => dans(p, O)); b.dedans = P.length > 0; b.paroi = P.some(p => !dans(p, J)); });
+  const percer = (b, nom) => { // jeu de 1 mm, et prolongée vers l'extérieur
+    const v = [[b.x + b.w / 2, b.y - 5], [b.x + b.w + 5, b.y + b.h / 2], [b.x + b.w / 2, b.y + b.h + 5], [b.x - 5, b.y + b.h / 2]].map(p => (dans(p, O) ? 1 : 6)); // haut, droite, bas, gauche
+    ouv.push({ nom, x: b.x - v[3], y: b.y - v[0], w: b.w + v[1] + v[3], h: b.h + v[0] + v[2], z0: b.z0 < 4 ? 0 : b.z0 - 1, z1: b.z1 + 1 });
+  };
+  boites.filter(b => b.paroi).forEach(b => percer(b, LIB[b.c.type].name));
+  S.comps.filter(c => LIB[c.type].wheel).forEach(c => { const m = motorOf(c); if (!m || m.face === 'dessous') return; const p = toWorld(m, ...LIB[m.type].bouts[0]), d = dims(c), q = [c.x + d.w / 2, c.y + d.h / 2], z = LIB[m.type].axe, b = { x: Math.min(p[0], q[0]) - 4, y: Math.min(p[1], q[1]) - 4, w: Math.abs(p[0] - q[0]) + 8, h: Math.abs(p[1] - q[1]) + 8, z0: z - 4, z1: z + 4 }; if (pts(b).some(a => dans(a, O) && !dans(a, J))) percer(b, 'axe de la roue'); });
+  S.comps.filter(c => c.face !== 'dessous' && (c.type === 'uno' || LIB[c.type].pile)).forEach(c => { // câble USB : jusqu'à la paroi en face de la prise
+    const o = optUno(c.type), y = o.oy + 15.5, dz = LIB[c.type].pile ? o.dz : 0.5; let d = 0; while (d < 250 && dans(toWorld(c, o.ox - 6.2 - d, y), O)) d++;
+    if (d) { const k = zone(c, o.ox - 6.2 - d - 5, y - 8, 11, 16); ouv.push({ nom: 'prise USB', x: k.x, y: k.y, w: k.w, h: k.h, z0: 0, z1: dz + 19 }); }
+    const v = zone(c, o.ox - 6.2 - d, y - 6, d || 0.1, 12), g = boites.find(b => b.c !== c && !LIB[b.c.type].wheel && b.z1 > dz + 4 && b.z0 < dz + 16 && b.x < v.x + v.w && b.x + b.w > v.x && b.y < v.y + v.h && b.y + b.h > v.y);
+    if (d > 3 && g) notes.push('« ' + LIB[g.c.type].name + ' » est entre la prise USB et la paroi : le câble ne passera pas. Déplace-le ou tourne la carte.');
+  });
+  const utiles = boites.filter(b => b.dedans), auto = Math.ceil(Math.max(15, ...utiles.map(b => b.z1)) + 2), H = S.coque && S.coque.h ? S.coque.h : auto, haut = utiles.reduce((a, b) => (!a || b.z1 > a.z1 ? b : a), null);
+  ouv.forEach(o => { if (H - o.z1 < 5) o.z1 = H; }); // pas de bande trop fine sous le toit
+  if (H < auto) notes.push('Hauteur trop faible pour « ' + LIB[haut.c.type].name + ' » : il faut ' + auto + ' mm.');
+  // colonnes de vis : le long du bord, loin des composants (dessus et dessous), des trous et des découpes, puis les plus écartées possible
+  const pris = trousPieces().concat(S.holes), fentes = S.slots.concat(fixSlots()), sousP = S.comps.filter(c => c.face === 'dessous' && !LIB[c.type].wheel).map(c => ({ x: c.x, y: c.y, w: dims(c).w, h: dims(c).h })), loin = (p, b, d) => Math.hypot(Math.max(b.x - p[0], 0, p[0] - b.x - b.w), Math.max(b.y - p[1], 0, p[1] - b.y - b.h)) >= d;
+  const K = ret(COQUE.bord), cand = []; K.forEach((p, i) => { const q = K[(i + 1) % K.length], n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3)); for (let k = 0; k < n; k++) cand.push([cent(p[0] + (q[0] - p[0]) * k / n), cent(p[1] + (q[1] - p[1]) * k / n)]); });
+  const bons = cand.filter(p => distBord(p[0], p[1], O) > COQUE.bord - 0.1 && boites.every(b => loin(p, b, COQUE.col + 0.8)) && ouv.every(b => loin(p, b, COQUE.col + 0.5)) && sousP.every(b => loin(p, b, 3.4)) && fentes.every(b => loin(p, b, COQUE.col + 1)) && pris.every(h => Math.hypot(h.x - p[0], h.y - p[1]) >= h.d / 2 + COQUE.col + 1.5));
+  let vis = []; const dd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); if (bons.length) { const m = [(Math.min(...X) + Math.max(...X)) / 2, (Math.min(...Y) + Math.max(...Y)) / 2]; vis = [bons.reduce((a, b) => (dd(b, m) > dd(a, m) + 0.01 ? b : a))]; while (vis.length < 4) { const n = bons.map(p => [Math.min(...vis.map(v => dd(p, v))), p]).reduce((a, b) => (b[0] > a[0] + 0.01 ? b : a)); if (n[0] < 25) break; vis.push(n[1]); } }
+  if (vis.length < 3) notes.push('Seulement ' + vis.length + ' place' + (vis.length > 1 ? 's' : '') + ' libre' + (vis.length > 1 ? 's' : '') + ' au bord pour visser la coque : écarte les composants des bords ou agrandis le châssis.');
+  const L = Math.max(...X) - Math.min(...X), W = Math.max(...Y) - Math.min(...Y); if (Math.min(L, W) > 210 || Math.max(L, W) > 220) notes.push('Coque de ' + fmt(L) + ' × ' + fmt(W) + ' mm : vérifie qu\'elle tient sur le plateau de l\'imprimante.');
+  return (coqueInfo = { O, I, H, auto, haut, ouv, vis, notes, L, W });
+}
+function coqueTriangles() { // [x, y, z] dans le repère du plan, z = 0 sur la plaque
+  const q = coque(); if (coqueTri) return coqueTri; const { O, I, H, ouv, vis } = q, rondP = (p, d, n) => Array.from({ length: n }, (_, i) => [p[0] + d * Math.cos(2 * Math.PI * (i + 0.5) / n), p[1] + d * Math.sin(2 * Math.PI * (i + 0.5) / n)]), cols = vis.map(p => rondP(p, COQUE.col, 16)), trous = vis.map(p => rondP(p, COQUE.avant, 12)), R = ouv.map(o => [[o.x, o.y], [o.x + o.w, o.y], [o.x + o.w, o.y + o.h], [o.x, o.y + o.h]]), prof = Math.min(H, 14);
+  const zs = [...new Set([0, prof, H, H + COQUE.toit].concat(...ouv.map(o => [o.z0, Math.min(o.z1, H)])).map(v => Math.round(v * 1000) / 1000))].sort((a, b) => a - b), mz = zs.slice(1).map((z, i) => (z + zs[i]) / 2);
+  const plein = (x, y) => { const p = [x, y]; if (!G.pointInPoly(p, O)) return mz.map(() => false); const c = cols.some(P => G.pointInPoly(p, P)), t = c && trous.some(P => G.pointInPoly(p, P)), dedans = !c && G.pointInPoly(p, I), l = dedans ? [] : ouv.filter((o, i) => G.pointInPoly(p, R[i])); return mz.map(z => z > H || (!dedans && !(t && z < prof) && !l.some(o => z > o.z0 && z < o.z1))); };
+  return (coqueTri = versDehors(window.VMCoque.parTranches([O, I].concat(R, cols, trous), zs, plein)));
+}
+function coqueSTL() { const h = coque().H + COQUE.toit, T = versDehors(coqueTriangles().map(f => f.map(p => [p[0], p[1], h - p[2]]))); return G.stlBinary(T, 'coque'); } // toit sur le plateau
+function majCoque() {
+  const p = $('coquePanel'); if (!S.coque) { p.innerHTML = '<p class="hint" style="margin-top:0">Une coque imprimée qui suit le contour du châssis. Place d\'abord tous les composants.</p><div class="btns"><button type="button" class="main" data-coque="creer">Créer la coque</button></div>'; return; }
+  const q = coque(), noms = [...new Set(q.ouv.map(o => o.nom))], g = Math.abs(volume(coqueTriangles())) / 1000 * 1.24;
+  p.innerHTML = q.notes.map(n => '<p class="coque-note">⚠ ' + n + '</p>').join('') + '<div class="row"><label class="f">Hauteur intérieure (mm)<input type="number" min="10" max="200" step="1" data-coque-h value="' + q.H + '"></label><label class="f">Dans la vue 3D<select data-coque-vue><option value="voile">transparente</option><option value="pleine">pleine</option><option value="non">cachée</option></select></label></div>' +
+    (q.H !== q.auto ? '<div class="btns"><button type="button" data-coque="auto">Remettre la hauteur calculée (' + q.auto + ' mm)</button></div>' : '') +
+    '<div class="info" style="margin:8px 0"><strong>' + fmt(q.L) + ' × ' + fmt(q.W) + ' × ' + fmt(q.H + COQUE.toit) + ' mm</strong>, parois de 2 mm, ≈ ' + Math.round(g) + ' g en PLA plein' + (q.haut ? '<br>Élément le plus haut : ' + LIB[q.haut.c.type].name : '') + '<br>Ouvertures : ' + (noms.length ? noms.join(' ; ') : 'aucune') + '<br>Fixation : ' + q.vis.length + ' vis M3 × ' + (S.chassis.t + 9 <= 12 ? 12 : 16) + ' par-dessous ; trous ajoutés au châssis<br>Impression : à l\'envers, toit sur le plateau, comme dans le fichier</div>' +
+    '<div class="btns"><button type="button" class="main" data-coque="stl">Télécharger la coque (STL)</button><button type="button" class="danger" data-coque="enlever">Enlever la coque</button></div>';
+  p.querySelector('[data-coque-vue]').value = S.coque.vue || 'voile';
+}
+
 // ---------- conseils : ce qui manque au robot pour sa mission (n'empêche pas de fabriquer) ----------
 const MISSIONS = { sumo: 'Robot sumo', suiveur: 'Suiveur de ligne', dragster: 'Dragster' };
 const ADVERSAIRE = ['ultrad', 'sharpimp', 'sharpmet'], LIGNE1 = ['g_line', 'g_reflect', 'g_sen17', 'g_sen147']; // capteurs qui voient l'adversaire ; petits capteurs de ligne
@@ -741,6 +807,7 @@ function solides() {
     if (c.type === 'g_ultra') [12.8, 37.2].forEach(x => cyl(P(x, 11, pose(3, 12)), P(x, 11, pose(3, 12) + 12), 7.8, '#c9ced2')); if (c.type === 'tt') { const z = dn ? -L.axe : t + L.axe; if (L.axe) cyl(P(L.bouts[0][0], -4, z), P(L.bouts[0][0], L.h, z), 2.6, '#f4f0dc'); }
   });
   // robot posé au sol, puis repère direct (y du plan vers le bas)
+  if (S.coque && S.coque.vue !== 'non') out.push({ t: coqueTriangles().map(f => f.map(p => [p[0], p[1], p[2] + t])), c: rvb('#35a7b5'), trame: S.coque.vue !== 'pleine' });
   const po = posture(), n = po ? po.n : [0, 0, 1], l = Math.hypot(n[0], n[2]), e = [n[2] / l, 0, -n[0] / l], f = [n[1] * e[2] - n[2] * e[1], n[2] * e[0] - n[0] * e[2], n[0] * e[1] - n[1] * e[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   out.forEach(s => { s.t = s.t.map(q => q.map(p => [dot(p, e), -dot(p, f), dot(p, n)])); }); let bas = Infinity; out.forEach(s => s.t.forEach(q => q.forEach(p => { bas = Math.min(bas, p[2]); }))); out.forEach(s => s.t.forEach(q => q.forEach(p => { p[2] -= bas; })));
   return out;
@@ -872,6 +939,7 @@ function elevation() {
     prof = tout; note(u, w, z, z + H, dn ? L.name : '');
     g += el(c, s);
   });
+  if (S.coque && S.coque.vue !== 'non') { const q = coque(); prof = [0, PR]; g += '<g opacity="0.22" pointer-events="none">' + rect(0, W, t, q.H + COQUE.toit, '#35a7b5', '#0b5f69') + '</g>'; note(0, W, t, t + q.H + COQUE.toit, ''); }
   prof = [0, PR]; const plaque = rect(0, W, 0, t, '#d9bd94', sel === 'chassis' ? '#008e96' : '#6f5440');
   const E = 7, hv = top + 10, d1 = monde(0, 0), d2 = monde(W, 0), sol = '<rect x="' + x0 + '" y="0" width="' + lw + '" height="' + E + '" fill="#d8d0c8"/><path d="M' + x0 + ' 0h' + lw + '" stroke="#6f655e" stroke-width="0.6"/>';
   const niveau = p && !plat ? '<path d="M' + Math.min(d1[0], d2[0]) + ' ' + (-Math.max(d1[1], d2[1])) + 'H' + Math.max(d1[0], d2[0]) + '" stroke="#c62828" stroke-width="0.5" stroke-dasharray="3 1.6"/>' : '';
@@ -1081,7 +1149,7 @@ function render(keepView) {
     s += '<rect x="' + (x - 1.2) + '" y="' + (y - 1.2) + '" width="' + (d.w + 2.4) + '" height="' + (d.h + 2.4) + '" rx="1.5" fill="none" stroke="#e53935" stroke-width="0.5" stroke-dasharray="1.6 1" pointer-events="none"/>'; });
   svg.innerHTML = s;
   panel(pbs);
-  elevation(); majConseils(); demander3D();
+  elevation(); majConseils(); if (!drag && !tire) majCoque(); demander3D();
 }
 
 // ---------- panneaux ----------
@@ -1575,6 +1643,8 @@ function ficheConception(avecNotice) {
 $('expFiche').addEventListener('click', () => { ficheConception($('ficheNotice').checked); window.print(); });
 window.addEventListener('afterprint', () => { $('printSheet').className = ''; });
 $('expSTL').addEventListener('click', exportSTL);
+$('coquePanel').addEventListener('click', ev => { const b = ev.target.closest('[data-coque]'); if (!b) return; const k = b.dataset.coque; if (k === 'stl') { download((S.name || 'robot') + '-coque.stl', coqueSTL(), 'model/stl'); return; } snapshot(); if (k === 'creer') S.coque = { h: 0, vue: 'voile' }; else if (k === 'auto') S.coque.h = 0; else delete S.coque; changed(); });
+$('coquePanel').addEventListener('change', ev => { const d = ev.target.dataset; snapshot(); if ('coqueH' in d) { const v = Math.max(10, Math.min(200, num(ev.target.value, coque().H))); S.coque.h = v === coque().auto ? 0 : v; } else if ('coqueVue' in d) S.coque.vue = ev.target.value; changed(); });
 $('expSVG').addEventListener('click', exportSVG);
 $('expPrint').addEventListener('click', () => { printSheet(); window.print(); });
 // enregistrer tout le projet sur l'ordinateur (fenêtre « Enregistrer sous » de Windows dans Chrome et Edge, sinon dossier Téléchargements)
@@ -1601,7 +1671,7 @@ function load(o) {
   snapshot();
   const st = { name: o.name || 'mon-robot', chassis: { ...forme(o.chassis), L: +o.chassis.L || 150, W: +o.chassis.W || 100, r: +o.chassis.r || 0, t: +o.chassis.t || 3 },
     holes: (o.holes || []).map(h => ({ id: nid('h'), x: +h.x, y: +h.y, d: +h.d || 3.2 })), slots: (o.slots || []).map(t => ({ id: nid('s'), x: +t.x, y: +t.y, w: +t.w, h: +t.h })),
-    comps: o.comps.filter(c => LIB[c.type]).map(c => ({ id: nid('c'), type: c.type, x: +c.x, y: +c.y, rot: [0, 90, 180, 270].includes(c.rot) ? c.rot : 0, face: c.face === 'dessous' ? 'dessous' : 'dessus', ...(c.mir && LIB[c.type].flanc ? { mir: true } : {}), ...(+c.cale > 0 ? { cale: Math.min(40, +c.cale) } : {}) })), fix: o.fix !== false, ...(MISSIONS[o.mission] ? { mission: o.mission } : {}) };
+    comps: o.comps.filter(c => LIB[c.type]).map(c => ({ id: nid('c'), type: c.type, x: +c.x, y: +c.y, rot: [0, 90, 180, 270].includes(c.rot) ? c.rot : 0, face: c.face === 'dessous' ? 'dessous' : 'dessus', ...(c.mir && LIB[c.type].flanc ? { mir: true } : {}), ...(+c.cale > 0 ? { cale: Math.min(40, +c.cale) } : {}) })), fix: o.fix !== false, ...(MISSIONS[o.mission] ? { mission: o.mission } : {}), ...(o.coque ? { coque: { h: Math.max(0, Math.min(200, +o.coque.h || 0)), vue: ['voile', 'pleine', 'non'].includes(o.coque.vue) ? o.coque.vue : 'voile' } } : {}) };
   setState(st, true);
 }
 // sauvegarde automatique dans ce navigateur
@@ -1614,5 +1684,5 @@ try { const raw = localStorage.getItem('vauban-maquette-designer'); if (raw) sta
 S = TEMPLATES.deuxroues();
 if (start) { try { load(start); undo = []; } catch (e) { setState(TEMPLATES.deuxroues(), true); } } else setState(S, true);
 
-window.MD_TEST = { toWorld, colonne, equerreSharpSTL: () => G.stlBinary(equerreSharp(), 'equerre'), conseils, lameSTL, lameH, equerreSTL: () => G.stlBinary(equerreTriangles(), 'equerre'), solides, cam, vue3, montage, casterState, redessiner, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
+window.MD_TEST = { boitesCoque, zone, coque, coqueSTL, coqueTriangles, toWorld, colonne, equerreSharpSTL: () => G.stlBinary(equerreSharp(), 'equerre'), conseils, lameSTL, lameH, equerreSTL: () => G.stlBinary(equerreTriangles(), 'equerre'), solides, cam, vue3, montage, casterState, redessiner, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
 })();
