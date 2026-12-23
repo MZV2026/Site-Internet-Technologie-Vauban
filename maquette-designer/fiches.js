@@ -12,10 +12,10 @@ window.VM_FICHES = {
     wheel28: 'https://pololu.com/product/642/pictures', wheel42: 'https://www.dfrobot.com/product-353.html', wheel43: 'https://core-electronics.com.au/n20-abs-rubber-wheel-43x9mm-pair.html', wheel70: 'https://www.gotronic.fr/art-roue-pour-servomoteur-fs5103r-25857.htm', wheelwt: 'https://www.makerph.com/product/g25t1-silicone-wheel-set-43mm-x-30mm',
     folle950: 'https://www.pololu.com/product/950/pictures', folle952: 'https://www.pololu.com/product/952/pictures', follew420: 'https://opencircuit.shop/product/w420-steel-ball-universal-wheel-castor', follen20: 'https://opencircuit.shop/product/mbot-n20-vacuum-steel-ball-universal-wheel',
     lipo25: 'https://breizh-modelisme.com/products/batterie-lipo-2s-7-4v-1000mah-25c-jst-vplp009f', ultrad: 'https://www.gotronic.fr/art-telemetre-a-ultrasons-grove-101020010-18976.htm', sharpmet: 'https://www.gotronic.fr/art-support-pour-capteurs-sharp-mpsh02-19347.htm', sharpimp: 'https://www.gotronic.fr/art-capteur-de-mesure-sharp-gp2y0a41sk0f-18338.htm',
-    // liens donnés par l'enseignant le 23/12/2026 (GM25 : page du modèle 580 tr/min, l'image donnée étant celle du 980 tr/min)
+    // liens donnés par l'enseignant le 23/12/2026
     tt: 'https://www.gotronic.fr/art-kit-eco-roue-motoreducteur-mt01-30608.htm',
-    gm25: 'https://makerph.com/product/12v-580rpm-3-5-kgf-cm-hp-dc-gear-motor',
-    supgmar: 'https://makerph.com/product/12v-580rpm-3-5-kgf-cm-hp-dc-gear-motor',
+    gm25: 'https://www.cytron.io/p-12v-580rpm-3.5kgfcm-high-power-brushed-dc-geared-motor',
+    supgmar: 'https://www.cytron.io/p-12v-580rpm-3.5kgfcm-high-power-brushed-dc-geared-motor',
     supg16: 'https://www.cytron.io/p-6v-680rpm-g16-dc-micro-metal-gearmotor-enclosed-gear?r=1',
     supg16ar: 'https://www.cytron.io/p-6v-680rpm-g16-dc-micro-metal-gearmotor-enclosed-gear?r=1',
     servostd: 'https://www.cytron.io/p-mg946r-metal-gear-servo?r=1',

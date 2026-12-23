@@ -13,9 +13,10 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 ## Tâches restantes VauMaker (mise à jour : 23 décembre 2026)
 
 1. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; redessinées le 22 décembre d'après les plans ; vérifier au premier montage l'entraxe de la WL-BTU-N20 (15 mm ± 1) et de la W420 (40 ou 40,6 mm).
-2. **Modèles 3D à imprimer** (16 dans la galerie, 3 validés : FIT0564, G16, WT751). À imprimer et essayer : entretoise du driver corrigée, support de la Uno, support arrière du WT751 / GM25, support arrière FIT0564 / G16, support des servomoteurs, patte en T, cales, supports des barrettes 3 et 5 capteurs. Aussi, téléchargées depuis VauMaker : lame de sumo, équerres du télémètre et du Sharp, entretoises des petits capteurs de ligne. Passer ensuite leur état à `valide` dans `maquette-designer/modeles/modeles.js`.
+2. **Modèles 3D à imprimer** (16 dans la galerie, 3 validés : FIT0564, G16, WT751). À imprimer et essayer : entretoise du driver corrigée, support de la Uno, support arrière du WT751 / GM25, support arrière FIT0564 / G16, support des servomoteurs, patte en T, cales, supports des barrettes 3 et 5 capteurs. Aussi, téléchargées depuis VauMaker : coque, lame de sumo, équerres du télémètre et du Sharp, entretoises des petits capteurs de ligne. Passer ensuite leur état à `valide` dans `maquette-designer/modeles/modeles.js`.
     - **Mesures attendues** : 3 entraxes des trous de fixation du support de la Uno (48,2, 38,4 et 62 mm relevés sur photo) ; équerre métal du GM25 (hauteur de l'axe, trous, sens de la semelle) ; trous de l'équerre MPSH02 du Sharp ; épaisseur du SEN0017 (8 mm supposés) ; moteurs N20 de l'enseignant ; portée réelle du SEN0147 posé sur le châssis.
-    - **En cours** : coque imprimée à partir du châssis (voir l'entrée du 23 décembre).
+    - **Coque** : première version en ligne le 23 décembre, à imprimer (pas avant début janvier). Suite : style (pente, arrondis, aérations, prénom en relief), puis base à finir dans Tinkercad.
+    - **À confirmer** : couleur réelle du DF9GMS ; liens Cytron et AliExpress des fiches.
 3. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support imprimé pour servomoteur standard (FS5106R, MG946R) — **fait le 17 décembre pour le FS5106R, pas encore imprimé** ; premier essai d'impression du train avant directeur ;
     - support réglable pour la barrette bleue 5 capteurs et la Maker Line (HW-871 : fait le 22 décembre, à imprimer ; Maker Line : attend l'entraxe et le diamètre des trous ; fait pour la barrette 3 capteurs) ;
@@ -31,6 +32,21 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 7. Le dépôt est partagé avec d'autres fils (site complet, VAUBLOCKS, Concours Robotique Francfort) : récupérer `main` avant toute modification.
 
 # Journal — du plus récent au plus ancien
+
+## 23 décembre 2026 (soir) — Coque, page en onglets, éditeur, fiches des composants, FS90R en bleu (Claude)
+
+- **Coque imprimée, première version** : suit le contour du châssis, ouvertures pour les roues, le capteur avant et la prise USB, vissée au châssis ; STL calculé dans l'outil. Code : `coque()`, `coqueTriangles()`, `boitesCoque()`, maillage dans `coque.js`. **Jamais imprimée.** Pour la griser avec la mention « Bientôt » : `COQUE_ACTIVE = false` dans `designer.js` (l'enseignant se réserve ce choix après ses essais).
+- **Avant-trous à Ø 2,8 mm** (coque et support de la Uno), au lieu de 2,6 : demande de l'enseignant, retrait du PLA. Le support de la Uno est à retélécharger avant impression.
+- **Page réorganisée** (demande de l'enseignant) : quatre onglets (Châssis, Composants, Fabrication, Coque), tout sur un seul écran, plan toujours visible, élément sélectionné et vue de côté à droite.
+- **Éditeur** : traits de repère et cadre maximal en pointillés, copier-coller au clic droit, congés (coins arrondis) au clic droit.
+- **Fiche au survol des composants** (`fiches.js`) : dessin agrandi, dimensions, vue 3D pour la plupart de nos pièces imprimées, lien vers la page du vendeur pour les éléments achetés (76 composants sur 78, les deux autres étant les lames imprimées). Sur tablette, l'image et le lien sont dans « Élément sélectionné ».
+    - **Décision de l'enseignant** : pas de photos dans l'outil ; un lien pour les éléments vendus, nos propres images pour nos pièces.
+    - Liens Cytron et AliExpress donnés par l'enseignant, non ouverts par Claude : à essayer d'un clic. La page du support de la Uno (Technologie Services 275979) indique un produit qui n'est plus disponible.
+- **FS90R en bleu foncé** avec une étiquette (couleur réelle, demande de l'enseignant), dans VauMaker et VAUBLOCKS (`grove-modules.js`). DF9GMS bleu clair : couleur réelle à confirmer. FS5106R et MG946R restent noirs.
+- **Roue SRVT01N** : code Gotronic corrigé, 35900 (28029 est le numéro de la page).
+- **Vue 3D des lames de sumo** : `modeles/apercus/lame-100.png` et `lame-150.png`, source `modeles/sources/lame_apercu.py`.
+- **Tests** : nouveaux `test-coque.py`, `test-coque.js`, `test-editeur-23dec.py`, `test-page.py`, `test-fiches.py`. Les tests de la page passent par un petit serveur http local : avec `file://`, Chrome perd parfois la sauvegarde au rechargement.
+- **Impressions** : pas avant une dizaine de jours (enseignant).
 
 ## 23 décembre 2026 — Capteurs hors Grove, cartes empilées, support de la Uno, vue en perspective (Claude)
 
