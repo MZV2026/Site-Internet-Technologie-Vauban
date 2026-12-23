@@ -10,10 +10,12 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 
 À savoir : l'adresse reste `maquette-designer/` ; `vaublocks/grove-modules.js` sert aussi à VauMaker (changer son numéro `?v=` dans les deux pages) ; tests dans `maquette-designer/tests/` (mode d'emploi en tête de chaque fichier).
 
-## Tâches restantes VauMaker (mise à jour : 22 décembre 2026)
+## Tâches restantes VauMaker (mise à jour : 23 décembre 2026)
 
 1. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; redessinées le 22 décembre d'après les plans ; vérifier au premier montage l'entraxe de la WL-BTU-N20 (15 mm ± 1) et de la W420 (40 ou 40,6 mm).
-2. **Modèles 3D à imprimer** : supports FIT0564, G16 et WT751 validés le 22 décembre ; imprimer et essayer le support arrière du WT751, le support des servomoteurs, la patte en T, les deux cales et l'entretoise du driver moteur (mesurer avant la hauteur d'une fiche Grove branchée), puis passer leur état à `valide` dans `maquette-designer/modeles/modeles.js` ; compléter la galerie au fil des modèles.
+2. **Modèles 3D à imprimer** (16 dans la galerie, 3 validés : FIT0564, G16, WT751). À imprimer et essayer : entretoise du driver corrigée, support de la Uno, support arrière du WT751 / GM25, support arrière FIT0564 / G16, support des servomoteurs, patte en T, cales, supports des barrettes 3 et 5 capteurs. Aussi, téléchargées depuis VauMaker : lame de sumo, équerres du télémètre et du Sharp, entretoises des petits capteurs de ligne. Passer ensuite leur état à `valide` dans `maquette-designer/modeles/modeles.js`.
+    - **Mesures attendues** : 3 entraxes des trous de fixation du support de la Uno (48,2, 38,4 et 62 mm relevés sur photo) ; équerre métal du GM25 (hauteur de l'axe, trous, sens de la semelle) ; trous de l'équerre MPSH02 du Sharp ; épaisseur du SEN0017 (8 mm supposés) ; moteurs N20 de l'enseignant ; portée réelle du SEN0147 posé sur le châssis.
+    - **En cours** : coque imprimée à partir du châssis (voir l'entrée du 23 décembre).
 3. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support imprimé pour servomoteur standard (FS5106R, MG946R) — **fait le 17 décembre pour le FS5106R, pas encore imprimé** ; premier essai d'impression du train avant directeur ;
     - support réglable pour la barrette bleue 5 capteurs et la Maker Line (HW-871 : fait le 22 décembre, à imprimer ; Maker Line : attend l'entraxe et le diamètre des trous ; fait pour la barrette 3 capteurs) ;
@@ -29,6 +31,31 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 7. Le dépôt est partagé avec d'autres fils (site complet, VAUBLOCKS, Concours Robotique Francfort) : récupérer `main` avant toute modification.
 
 # Journal — du plus récent au plus ancien
+
+## 23 décembre 2026 — Capteurs hors Grove, cartes empilées, support de la Uno, vue en perspective (Claude)
+
+- **Quatre capteurs de VAUBLOCKS ajoutés** : Sharp GP2Y0A41SK0F, Maker Reflect, SEN0017, SEN0147. Dessin partagé (`grove-modules.js`), recadré sur la carte seule.
+    - Petits capteurs de ligne : une entretoise ronde Ø 6,5 mm, de hauteur calculée d'après les roues (`LIB[...].colonne`). Distance visée : Maker Reflect 3 mm (1 à 40), SEN0017 12 mm (10 à 20), SEN0147 10 mm (à régler par un essai).
+    - **SEN0147** (mesuré par l'enseignant) : le capteur dépasse de 6,5 mm sous la carte ; posé sur le châssis, trou de vis et lumière de 9 × 7 mm (9 mm dans la longueur) percés automatiquement (`LIB[...].perce`).
+    - Sharp debout : équerre métal Gotronic MPSH02 (46 × 19 × 17 mm, trous dessinés d'après la photo, non percés) ou équerre imprimée de 46 × 19 × 18 mm (STL depuis l'outil).
+- **Cartes empilées** (rubrique Cartes) : Uno, shield et contrôleur de moteurs I2C sur l'entretoise imprimée. Mesuré à la règle : cadre à 40,6 mm ; environ 52 mm avec les borniers, fils en plus.
+- **Support de la carte Uno** : `stl/support-arduino-uno.stl` et `.step`, source `modeles/sources/support_uno.py` (cadquery), 16e fiche de la galerie. D'après le plan et la photo de l'enseignant ; carte à 4 mm du châssis. **Relevé sur la photo, à vérifier** : les 4 trous de fixation. Dans VauMaker, deux boutons ajoutent ou enlèvent le support et le contrôleur sans déplacer la carte (`typeUno`).
+- **Vue en perspective** : dans le coin inférieur droit du plan (choix de l'enseignant), réductible, ou sous le plan ; choix gardé dans le navigateur ; elle s'efface pendant qu'on déplace un élément.
+- **Tests** : `test-capteurs-23dec.py`, `test-sen147-pile.py`.
+
+## 22 décembre 2026 (soir) — Robot sumo, conseils, lame, 3D et retours de l'enseignant (Claude)
+
+- **Support arrière FIT0564 / G16** `stl/support-arriere-fit0564-g16.stl` (source `build8.py`) pour les roues à creux 3222 et JSumo ; le FIT0564 ne va pas dans la 3222.
+- **WT751** redessiné argenté. **Moteur Cytron GM25 580 tr/min** (carter noir) ajouté : dans le même collier arrière que le WT751, ou avec son équerre métal (cotes supposées, perçage à la main).
+- **Retours corrigés** : sans ses roues, le robot retombe et penche ; éléments identiques jamais empilés à l'ajout ; alertes regroupées, avec un bouton pour retirer les doublons ; une roue ajoutée va sur le premier moteur libre compatible.
+- **Masquer un seul composant** : bouton ou clic droit. **Perçages** au-dessus du composant pendant la pose, aimantés à ses trous et au bon diamètre. **Côté du châssis** à supprimer et redessiner ; bouton « Redessiner une partie » (`redessiner`, `remplacerPartie`).
+- **Gabarit robot sumo** de base (170 × 100 mm), à compléter par l'élève. Décision de l'enseignant : ne pas imposer le règlement du concours, les élèves doivent le lire.
+- **Conseils à l'élève** pour les missions sumo, suiveur et dragster (`conseils`, `S.mission`) : ils n'empêchent pas d'exporter.
+- **Lame de sumo** (100 ou 150 mm) à 1 mm du sol et **télémètre debout** sur équerre : STL calculés dans l'outil. **À tester.**
+- **Vue 3D** sans bibliothèque : `vue3d.js` (rendu) et `solides()` dans `designer.js`.
+- **Entretoise du driver** : la première impression butait sur le connecteur bleu du shield (11,4 mm de haut et non 8,5). Patte dégagée de 2,3 mm, STL, STEP et plan refaits. **À réimprimer.**
+- **Hauteur Uno + shield** donnée par l'enseignant : 30 à 45 mm selon les câbles.
+- **Test** : `test-remarques-22dec.py`.
 
 ## 22 décembre 2026 — Trois roues en silicone, collier du WT751 vérifié avec la vraie roue (Claude)
 
