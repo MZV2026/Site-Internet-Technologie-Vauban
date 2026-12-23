@@ -182,7 +182,7 @@ Remarques : ……………………………………………………
 3. **🔌 Connecter la carte** sous la scène, choisir le port ; si la carte contient un autre programme, **⬆ Installer le programme pont**.
 
 - [x] (23 décembre) « Carte connectée » s'affiche et les valeurs du joystick bougent au pupitre
-- [ ] Un script « si position X de Joystick > 600 alors ajouter 5 à x » déplace le lutin dans le bon sens
+- [x] (23 décembre) Un script « si position X de Joystick > 600 alors ajouter 5 à x » déplace le lutin dans le bon sens
 - [x] (23 décembre) Le bouton de la manette est vu (« Bouton est appuyé »)
 - [ ] ⏹ Stop éteint une DEL allumée par la scène
 

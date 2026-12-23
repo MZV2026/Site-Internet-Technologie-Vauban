@@ -389,7 +389,7 @@ this.setStyle(TYPES[type].cat==='Capteurs Grove'?'capteur_blocks':'actionneur_bl
 // --- fin modules Grove ---
 // aimantation : les groupes de blocs se calent sur la grille (pas de 40 px, points visibles) ; bouton « ranger » = alignement en colonne
 // zoom stable : pas de zoom à la molette ni au pavé tactile (la molette fait défiler) ; commandes du zoom en boutons nets (voir #wsTools)
-const ZOOM0=.9;
+const ZOOM0=.82;   // un cran de zoom (÷ 1,1) sous l’ancienne valeur 0,9
 // zone de défilement : Blockly ajoute une hauteur d'écran vide au-dessus et à gauche des blocs ; on la retire
 // (le haut de l'ascenseur = le haut du programme). Inspiré du greffon Blockly « fixed-edges ».
 const VbMetrics=Blockly.MetricsManager?class extends Blockly.MetricsManager{getScrollMetrics(enCoord,vue,contenu){const m=super.getScrollMetrics(enCoord,vue,contenu);

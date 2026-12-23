@@ -10,7 +10,7 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 ## Tâches restantes VAUBLOCKS (mise à jour : 23 décembre 2026)
 
 1. **Maquette « Manette joystick »** : essai dans l'interface réelle (vrai Blockly) avec la manette en main.
-2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **essayé avec la vraie manette le 23 décembre** : valeurs, sens des axes et les deux boutons validés. Reste à confirmer sur la manette : le déplacement du lutin après la correction du 23 décembre au soir.
+2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **essayé avec la vraie manette le 23 décembre** : valeurs, sens des axes et les deux boutons validés. Déplacement du lutin confirmé le 23 décembre au soir.
 3. **Essai sur carte Arduino** — **essais 1 à 13 et 15 à 18 validés le 21 décembre** sur la Uno avec le téléversement intégré : DEL, luminosité, joystick X/Y, température, PIR miniature, ultrasons, bouton, potentiomètre, buzzer, afficheur 4 digits, contrôleur de moteurs, microrupteur, interrupteur, touche tactile, puis DHT22 et détecteur de bruit le 22 décembre. Reste (protocole `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md`) : servomoteur avec vitesse sur un servomoteur de meilleure qualité (le DF9GMS saccade même avec l'exemple « balayage »), RFID, présence d'eau, humidité du sol, écran LCD, bargraphe (sens validé), manette en mode Scène.
 4. **En attente de l'enseignant** : liste des maquettes (mode Maquettes) et photos.
 5. **micro:bit V2 + BitMaker V2** : environnement MakeCode à construire (reporté par l'enseignant).
@@ -87,7 +87,7 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 - **Clic du joystick** : laissé tel quel (décision de l'enseignant) ; X passe à 1023, l'élève écrit « 600 < X < 1000 ».
 - **Pleine largeur** dans les trois modes ; en mode Scène, l'éditeur descend jusqu'au bas du cadre « Lutins » et « À savoir » passe dessous.
-- **Bibliothèque de blocs réduite** (`ECH_BIBLIO` = 0,7 ; blocs du programme à 0,9).
+- **Bibliothèque de blocs réduite** (`ECH_BIBLIO` = 0,7 ; blocs du programme à 0,82, un cran de moins qu'avant).
 - **Bloc « compris entre »** (`vb_between`) dans les Opérateurs de la scène.
 - **Direction du lutin** : cadran et sens de rotation (à 360°, gauche-droite, ne pas tourner) en cliquant sur « direction ».
 - **2e série de capteurs dans la scène**, sans changer le programme pont : interrupteur, microrupteur, touche tactile, bruit, eau, humidité du sol, suiveur Grove, Maker Reflect, SEN0017, SEN0147, Sharp, barrettes 3 et 5 capteurs. Mêmes règles que le code Arduino. Seuls les modules du montage apparaissent (blocs et pupitre). Bruit et Sharp lissés sur les dernières mesures (25 par seconde).
@@ -105,7 +105,7 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - **Coordonnées de la souris dans le titre « Scène »** : la scène ne descend plus au passage de la souris.
 - **Personnages de la bibliothèque affichés à 70 %** (`ECH_PERSO`) ; objets inchangés ; les projets déjà enregistrés gardent leur taille.
 - Tests : nouveaux `test-scene-blockly.py` (**vrai Blockly 12.3.1**, valeurs réelles de la manette) et `test-pont-installation.py` ; programme pont compilé vérifié sur une Uno simulée (simavr).
-- **À confirmer sur la manette** : déplacement du lutin. **À décider** : le clic du joystick met X à 1023, donc « si X > 600 » fait aussi partir le lutin à droite.
+- Déplacement du lutin **confirmé par l'enseignant sur la vraie manette** le soir même. À savoir : le clic du joystick met X à 1023, donc « si X > 600 » fait aussi partir le lutin à droite.
 
 ## 22 décembre (soir) et 23 décembre 2026 — Nouveaux capteurs hors Grove, écran LCD, position de la ligne, essais
 
