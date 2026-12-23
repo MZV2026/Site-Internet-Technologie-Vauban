@@ -1,11 +1,17 @@
 # Coque dans VauMaker, sur les gabarits et un sumo complet : python3 maquette-designer/tests/test-coque.py maquette-designer/index.html /tmp/sortie
 import sys, pathlib, struct
 from playwright.sync_api import sync_playwright
+# page servie en adresse web locale : avec file://, Chrome perd parfois la mémoire du navigateur au rechargement
+import http.server, threading, functools
+class _H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+_racine = pathlib.Path(sys.argv[1]).resolve().parents[1]; _srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_H, directory=str(_racine))); threading.Thread(target=_srv.serve_forever, daemon=True).start()
+WEB = "http://127.0.0.1:%d/" % _srv.server_port; adresse = lambda f: WEB + str(pathlib.Path(f).resolve().relative_to(_racine))
 page = pathlib.Path(sys.argv[1]).resolve(); out = pathlib.Path(sys.argv[2]); out.mkdir(exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome"); pg = b.new_page(viewport={"width": 1300, "height": 1000}, accept_downloads=True); err = []
     pg.add_init_script("try{localStorage.setItem('vm-persp','bas')}catch(e){}")
-    pg.on("pageerror", lambda e: err.append(str(e))); pg.on("console", lambda m: err.append(m.text) if "vue 3D" in m.text else None); pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_()); pg.goto(page.as_uri()); E = pg.evaluate
+    pg.on("pageerror", lambda e: err.append(str(e))); pg.on("console", lambda m: err.append(m.text) if "vue 3D" in m.text else None); pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(WEB) else r.continue_()); pg.goto(adresse(page)); E = pg.evaluate
     photo = lambda n, s: (pg.wait_for_timeout(700), pg.locator(s).screenshot(path=str(out / (n + ".png"))))
     def stl(d):
         n = struct.unpack("<I", d[80:84])[0]; ar = {}; vol = 0; P = []

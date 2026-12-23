@@ -1,6 +1,12 @@
 # Test de Maquette Designer dans Chrome (sans réseau) : python3 maquette-designer/tests/test-designer.py maquette-designer/index.html
 import sys, pathlib, struct, json
 from playwright.sync_api import sync_playwright
+# page servie en adresse web locale : avec file://, Chrome perd parfois la mémoire du navigateur au rechargement
+import http.server, threading, functools
+class _H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+_racine = pathlib.Path(sys.argv[1]).resolve().parents[1]; _srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_H, directory=str(_racine))); threading.Thread(target=_srv.serve_forever, daemon=True).start()
+WEB = "http://127.0.0.1:%d/" % _srv.server_port; adresse = lambda f: WEB + str(pathlib.Path(f).resolve().relative_to(_racine))
 page_path = pathlib.Path(sys.argv[1]).resolve()
 out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "/tmp")
 def stl_ok(path, dec=3):
@@ -21,10 +27,10 @@ with sync_playwright() as p:
     pg.add_init_script("try{localStorage.setItem('vm-persp-petit','1')}catch(e){}")  # vue 3D réduite : elle ne gêne pas les gestes du test
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
-    pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_())
+    pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(WEB) else r.continue_())
     # le plan est ramené à l'écran à chaque gabarit : le test ne dépend plus de la hauteur de la page
     pg.add_init_script("addEventListener('load',()=>{const f=MD_TEST.setTemplate;MD_TEST.setTemplate=k=>{const r=f(k);document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'});return r;};})")
-    pg.goto(page_path.as_uri())
+    pg.goto(adresse(page_path))
     for k in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "voiture", "sumo", "vide"]:
         pg.evaluate("k=>MD_TEST.setTemplate(k)", k)
         pbs = pg.evaluate("MD_TEST.problems().map(p=>p.msg)")
@@ -246,7 +252,7 @@ with sync_playwright() as p:
     res["tracé point par point"] = r + [ch(), pg.evaluate("MD_TEST.trace()"), pg.evaluate("MD_TEST.problems().length")]
     tire('#plan [data-pt] >> nth=2', 20, 0); res["point glissé"] = ch(); tire('#plan [data-co] >> nth=4', -15, 0); res["côté bombé vers l'extérieur (contour recalé)"] = ch()
     pg.fill('#selPanel [data-ct="f"]', "-10"); pg.keyboard.press("Tab"); res["côté creusé"] = ch(); pg.click('#selPanel [data-cb="droit"]'); pg.click('#selPanel [data-cb="plus"]'); res["point ajouté"] = len(ch()[3]); pg.keyboard.press("Delete"); res["point retiré"] = len(ch()[3])
-    pg.mouse.click(*XY(60, 20)); pg.fill('#selPanel [data-ct="tous"]', "12"); pg.keyboard.press("Tab"); res["coins arrondis"] = [p[2] for p in ch()[3]]; pg.locator("#plan").screenshot(path=str(out / "md-libre.png")); pg.locator("#selPanel").screenshot(path=str(out / "md-libre-fiche.png"))
+    pg.mouse.click(*XY(60, 20)); pg.fill('#selPanel [data-conge="tous"]', "24"); pg.keyboard.press("Tab"); res["coins arrondis"] = [p[2] for p in ch()[3]]; pg.locator("#plan").screenshot(path=str(out / "md-libre.png")); pg.locator("#selPanel").screenshot(path=str(out / "md-libre-fiche.png"))
     with pg.expect_download() as d: pg.click("#expSTL")
     d.value.save_as(str(out / "libre.stl")); res["contour libre : STL"] = stl_ok(out / "libre.stl", 1); av = ch(); pg.reload(); res["contour libre retrouvé après rechargement"] = ch() == av
     pg.select_option("#shape", "circle"); pg.select_option("#shape", "libre"); r = ch(); pg.click("#undo"); res["disque converti en points"] = [r[0], r[1], r[2], len(r[3]), ch()[0]]
@@ -307,10 +313,10 @@ with sync_playwright() as p:
     # sauvegarde automatique : rechargement
     pg.reload(); res["projet retrouvé après rechargement"] = pg.evaluate("MD_TEST.state().comps.length") == n0 + 1
     # téléphone
-    m = b.new_page(viewport={"width": 390, "height": 860}); m.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_())
-    m.goto(page_path.as_uri()); m.screenshot(path=str(out / "md-mobile.png"), full_page=False)
+    m = b.new_page(viewport={"width": 390, "height": 860}); m.route("**/*", lambda r: r.abort() if not r.request.url.startswith(WEB) else r.continue_())
+    m.goto(adresse(page_path)); m.screenshot(path=str(out / "md-mobile.png"), full_page=False)
     res["téléphone : pas de défilement horizontal"] = m.evaluate("document.documentElement.scrollWidth<=window.innerWidth+1")
-    c = b.new_context(viewport={"width": 390, "height": 860}, has_touch=True, is_mobile=True).new_page(); c.add_init_script("try{localStorage.setItem('vm-persp-petit','1')}catch(e){}"); c.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_()); c.goto(page_path.as_uri())
+    c = b.new_context(viewport={"width": 390, "height": 860}, has_touch=True, is_mobile=True).new_page(); c.add_init_script("try{localStorage.setItem('vm-persp-petit','1')}catch(e){}"); c.route("**/*", lambda r: r.abort() if not r.request.url.startswith(WEB) else r.continue_()); c.goto(adresse(page_path))
     c.evaluate("document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'})"); cd = c.context.new_cdp_session(c); bb = c.locator("#plan").bounding_box(); X, Y = bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2
     s0 = c.evaluate("JSON.stringify(MD_TEST.state())"); T = lambda t, d: cd.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": [{"x": X - d, "y": Y, "id": 1}, {"x": X + d, "y": Y, "id": 2}] if d else []})
     cd.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": X - 40, "y": Y, "id": 1}]}); T("touchStart", 40)

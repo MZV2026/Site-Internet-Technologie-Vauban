@@ -1,11 +1,17 @@
 # Masquer un composant, perçage aimanté, côté redessiné, robot sans roues, gabarit sumo : python3 maquette-designer/tests/test-remarques-22dec.py maquette-designer/index.html /tmp/sortie
 import sys, pathlib
 from playwright.sync_api import sync_playwright
+# page servie en adresse web locale : avec file://, Chrome perd parfois la mémoire du navigateur au rechargement
+import http.server, threading, functools
+class _H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+_racine = pathlib.Path(sys.argv[1]).resolve().parents[1]; _srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_H, directory=str(_racine))); threading.Thread(target=_srv.serve_forever, daemon=True).start()
+WEB = "http://127.0.0.1:%d/" % _srv.server_port; adresse = lambda f: WEB + str(pathlib.Path(f).resolve().relative_to(_racine))
 page = pathlib.Path(sys.argv[1]).resolve(); out = pathlib.Path(sys.argv[2]); out.mkdir(exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome"); pg = b.new_page(viewport={"width": 1300, "height": 1000}); err = []
     pg.add_init_script("try{localStorage.setItem('vm-persp-petit','1')}catch(e){}")  # vue 3D réduite : elle ne gêne pas les gestes du test
-    pg.on("pageerror", lambda e: err.append(str(e))); pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith("file:") else r.continue_()); pg.goto(page.as_uri())
+    pg.on("pageerror", lambda e: err.append(str(e))); pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(WEB) else r.continue_()); pg.goto(adresse(page))
     E = pg.evaluate
     def gab(k): E("k=>{MD_TEST.setTemplate(k);document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'})}", k)
     def ecran(x, y): return E("([x,y])=>{const s=document.querySelector('#plan'),p=s.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(s.getScreenCTM());return [q.x,q.y]}", [x, y])
@@ -19,7 +25,7 @@ with sync_playwright() as p:
     gab("vide"); print("plaque seule : pas de posture", E("MD_TEST.posture()") is None)
     # masquer un seul composant
     gab("deuxroues"); n = pg.locator("#plan .comp").count(); clic(120, 60, button="right"); print("menu :", pg.locator("#menuPlan button").all_inner_texts())
-    photo("menu", "body"); pg.locator("#menuPlan button").first.click(); print("un de moins :", pg.locator("#plan .comp").count() == n - 1, pg.inner_text("#montrer")); photo("masque-un")
+    photo("menu", "body"); pg.locator("#menuPlan button", has_text="Masquer").first.click(); print("un de moins :", pg.locator("#plan .comp").count() == n - 1, pg.inner_text("#montrer")); photo("masque-un")
     pg.click("#montrer"); print("réaffiché :", pg.locator("#plan .comp").count() == n)
     clic(120, 60); print("bouton :", pg.inner_text("#masq")); pg.click("#masq"); print("masqué au bouton :", pg.locator("#plan .comp").count() == n - 1); pg.keyboard.press("Control+z"); print("annulé :", pg.locator("#plan .comp").count() == n)
     # perçage aimanté sur un module Grove

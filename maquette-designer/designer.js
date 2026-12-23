@@ -962,6 +962,7 @@ function el(tag, attrs, html) { const e = document.createElementNS(NS, tag); for
 function bbox() {
   let x0 = 0, y0 = 0, x1 = S.chassis.L, y1 = chH();
   S.comps.forEach(c => { const d = dims(c); x0 = Math.min(x0, c.x); y0 = Math.min(y0, c.y); x1 = Math.max(x1, c.x + d.w); y1 = Math.max(y1, c.y + d.h); });
+  reperes().forEach(e => { const b = boite(e); x0 = Math.min(x0, b.x + 10); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h - 10); });
   return { x0: x0 - 26, y0: y0 - 16, x1: x1 + 16, y1: y1 + 26 };
 }
 function chassisPath() { const c = S.chassis; if (c.shape === 'circle') return 'M' + c.L + ' ' + c.L / 2 + 'A' + c.L / 2 + ' ' + c.L / 2 + ' 0 1 1 0 ' + c.L / 2 + 'A' + c.L / 2 + ' ' + c.L / 2 + ' 0 1 1 ' + c.L + ' ' + c.L / 2 + 'Z'; return G.pathOf(G.outlinePoly(c)); }
@@ -1002,7 +1003,7 @@ function recaler() {
   if (!estLibre()) return; const P = G.outlinePoly(S.chassis), X = P.map(p => p[0]), Y = P.map(p => p[1]), dx = Math.min(...X), dy = Math.min(...Y);
   S.chassis.L = R2(Math.max(...X) - dx); S.chassis.W = R2(Math.max(...Y) - dy);
   if (Math.abs(dx) < 0.005 && Math.abs(dy) < 0.005) return;
-  [S.chassis.pts, S.comps, S.holes, S.slots].forEach(l => l.forEach(e => { e.x = R2(e.x - dx); e.y = R2(e.y - dy); }));
+  [S.chassis.pts, S.comps, S.holes, S.slots, reperes()].forEach(l => l.forEach(e => { e.x = R2(e.x - dx); e.y = R2(e.y - dy); }));
   if (vb) { vb.x0 -= dx; vb.x1 -= dx; vb.y0 -= dy; vb.y1 -= dy; } if (zo) { zo.x -= dx; zo.y -= dy; }
 }
 function modifierContour(f) { snapshot(); f(); recaler(); changed(); }
@@ -1026,7 +1027,28 @@ function coteProche(p, sauf = -1) { let r = { i: -1, e: Infinity }; const P = pt
 const px = () => { const m = $('plan').getScreenCTM(); return 1 / (m && m.a || 4); };
 function coteSous(p) { const r = coteProche(p); return r.e < 9 * px() ? r.i : -1; }
 const ligneSVG = (l, c, e, t) => '<path d="M' + l.map(q => q[0] + ' ' + q[1]).join('L') + '" fill="none" stroke="' + c + '" stroke-width="' + e * px() + '" stroke-linecap="round"' + (t ? ' stroke-dasharray="' + 5 * px() + '"' : '') + ' pointer-events="none"/>';
-function coteChoisi() { const i = arSel(); return i < 0 || trace ? '' : ligneSVG(traitCote(ptsContour(), i), '#f57c00', 5); }
+function coteChoisi() { const i = arSel(), k = cnSel(); if (k >= 0 && !trace) { const p = ptsContour()[k]; return '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + 9 * px() + '" fill="#f57c00" fill-opacity="0.35" stroke="#f57c00" stroke-width="' + 2 * px() + '" pointer-events="none"/>'; } return i < 0 || trace ? '' : ligneSVG(traitCote(ptsContour(), i), '#f57c00', 5); }
+// coins : un congé (arrondi) se donne par son diamètre
+const arcCoin = r => r * (1 - Math.SQRT1_2);
+function rayonCoin(i) { return ptsContour()[i] ? ptsContour()[i].r || 0 : 0; }
+function coinSous(p) { // coin entre deux côtés droits, à moins de 12 pixels (du sommet ou de son arrondi)
+  if (S.chassis.shape === 'circle') return -1; const P = ptsContour(), n = P.length; let b = { i: -1, e: 12 * px() };
+  P.forEach((q, i) => { const a = P[(i + n - 1) % n], z = P[(i + 1) % n]; if (Math.abs(a.f) > 0.05 || Math.abs(q.f) > 0.05) return; const u = [a.x - q.x, a.y - q.y], v = [z.x - q.x, z.y - q.y], lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1, w = [u[0] / lu + v[0] / lv, u[1] / lu + v[1] / lv], lw = Math.hypot(...w); if (lw < 0.05) return;
+    const s = Math.sqrt(Math.max(0, 1 - lw * lw / 4)), d = q.r ? q.r * (1 / Math.max(0.05, s) - 1) : 0, m = [q.x + w[0] / lw * d, q.y + w[1] / lw * d], e = Math.min(Math.hypot(p.x - q.x, p.y - q.y), Math.hypot(p.x - m[0], p.y - m[1])); if (e < b.e) b = { i, e }; });
+  return b.i;
+}
+const selCoin = i => (estLibre() ? 'pt:' + S.chassis.pts[i].id : 'cn:' + i);
+const cnSel = () => { const m = /^cn:(\d)$/.exec(sel || ''); return m && !estLibre() && S.chassis.shape !== 'circle' ? +m[1] : -1; };
+function congeMax(i) { // plus grand diamètre possible : l'arrondi s'arrête à la moitié du plus petit des deux côtés
+  const P = ptsContour(), n = P.length, q = P[i], a = P[(i + n - 1) % n], z = P[(i + 1) % n], u = [a.x - q.x, a.y - q.y], v = [z.x - q.x, z.y - q.y], lu = Math.hypot(...u), lv = Math.hypot(...v), th = Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / (lu * lv || 1)))); return Math.floor(Math.min(lu, lv) * Math.tan(th / 2) + 0.01);
+}
+function conge(i, d) { // i : un coin, ou 'tous'
+  const R = k => Math.max(0, Math.min(d, congeMax(k))) / 2;
+  if (i === 'tous' && !estLibre()) { if (S.chassis.shape === 'circle') return; const q = Math.min(...[0, 1, 2, 3].map(R)); modifierContour(() => { S.chassis.shape = q > 0 ? 'rrect' : 'rect'; if (q > 0) S.chassis.r = R2(q); sel = 'chassis'; }); return; }
+  const l = i === 'tous' ? ptsContour().map((_, k) => R2(R(k))) : null, v = l ? 0 : R2(R(i));
+  modifierContour(() => { versLibre(); if (l) S.chassis.pts.forEach((p, k) => { p.r = l[k]; }); else { S.chassis.pts[i].r = v; sel = 'pt:' + S.chassis.pts[i].id; } });
+}
+const champConge = i => '<div class="row one"><label class="f">Congé de ce coin : diamètre (mm), ' + congeMax(i) + ' au plus<input type="number" min="0" max="' + congeMax(i) + '" step="1" data-conge="' + i + '" value="' + R2(rayonCoin(i) * 2) + '"></label></div><div class="btns">' + [0, 10, 20, 40].filter(d => d <= congeMax(i)).map(d => '<button type="button" data-cg="' + i + '" data-d="' + d + '">' + (d ? 'Ø ' + d : 'Angle vif') + '</button>').join('') + '</div><div class="btns"><button type="button" data-cgt="' + i + '">Même congé à tous les coins</button></div>';
 function versLibre() { if (!estLibre()) { S.chassis.pts = ptsContour().map(p => ({ ...p })); S.chassis.shape = 'libre'; } }
 // poignées : ronds = points, losanges = milieu des côtés
 function poignees() {
@@ -1090,6 +1112,22 @@ function traceSVG() {
   $('trFin').disabled = T ? !T.but : n < 3; $('trMoins').disabled = T && T.but ? n < 2 : !n;
   return '<g class="trace" pointer-events="none">' + s + '</g>';
 }
+let trait = null, bout = null; // trait pointillé en cours ; bout de repère en train d'être déplacé
+function empriseRobot() { const B = [{ x: 0, y: 0, w: S.chassis.L, h: chH() }].concat(S.comps.map(boite)), x = Math.min(...B.map(b => b.x)), y = Math.min(...B.map(b => b.y)); return { x, y, w: R2(Math.max(...B.map(b => b.x + b.w)) - x), h: R2(Math.max(...B.map(b => b.y + b.h)) - y) }; }
+function depasse(e) { const r = empriseRobot(), b = boite(e), o = [[b.x - r.x, 'à gauche'], [r.x + r.w - b.x - b.w, 'à droite'], [b.y - r.y, 'en haut'], [r.y + r.h - b.y - b.h, 'en bas']].filter(q => q[0] > 0.05).map(q => 'de ' + fmt(R2(q[0])) + ' mm ' + q[1]); o.w = r.w; o.h = r.h; return o; }
+function reperesSVG(ch) {
+  const u = px(), dash = 7 * u + ' ' + 4 * u; let s = '';
+  reperes().forEach(e => { const on = ch.includes(e.id), b = boite(e), maxi = e.g === 'maxi', col = maxi && depasse(e).length ? '#c62828' : on ? '#008e96' : '#5e35b1', d = maxi ? 'M' + b.x + ' ' + b.y + 'h' + b.w + 'v' + b.h + 'h' + -b.w + 'z' : 'M' + e.x + ' ' + e.y + 'l' + e.w + ' ' + e.h;
+    s += '<g data-kind="repere" data-id="' + e.id + '" style="cursor:grab"><path d="' + d + '" fill="none" stroke="transparent" stroke-width="' + 12 * u + '" pointer-events="stroke"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (on ? 2.4 : 1.6) * u + '" stroke-dasharray="' + dash + '" pointer-events="none"/></g>';
+    if (maxi || on) s += '<text x="' + (maxi ? b.x + 4 * u : e.x + e.w / 2) + '" y="' + (maxi ? b.y - 5 * u : e.y + e.h / 2 - 6 * u) + '" font-size="' + 12 * u + '" fill="' + col + '" stroke="#fbf9f6" stroke-width="' + 3 * u + '" paint-order="stroke" pointer-events="none">' + (maxi ? 'maxi ' + fmt(R2(b.w)) + ' × ' + fmt(R2(b.h)) : fmt(R2(Math.hypot(e.w, e.h)))) + ' mm</text>';
+    if (on && ch.length === 1) s += [[e.x, e.y], [e.x + e.w, e.y + e.h]].map((q, i) => '<g data-bout="' + i + '" style="cursor:move"><circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + 15 * u + '" fill="transparent"/><circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + 6 * u + '" fill="#fff" stroke="#008e96" stroke-width="' + 2.5 * u + '"/></g>').join(''); });
+  if (trait && trait.b) { if (trait.a) s += '<path d="M' + trait.a.x + ' ' + trait.a.y + 'L' + trait.b.x + ' ' + trait.b.y + '" stroke="#5e35b1" stroke-width="' + 2 * u + '" stroke-dasharray="' + dash + '" pointer-events="none"/><text x="' + trait.b.x + '" y="' + (trait.b.y - 12 * u) + '" font-size="' + 12 * u + '" fill="#5e35b1" text-anchor="middle" pointer-events="none">' + fmt(R2(Math.hypot(trait.b.x - trait.a.x, trait.b.y - trait.a.y))) + ' mm</text>'; s += [trait.a, trait.b].filter(Boolean).map(q => '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + 4 * u + '" fill="#5e35b1" pointer-events="none"/>').join(''); }
+  return s;
+}
+const accrocheRepere = (p, sauf) => { // coins du châssis et bouts des autres repères, sinon la grille
+  const l = ptsContour().map(q => [q.x, q.y]).concat(reperes().filter(e => e !== sauf).flatMap(e => [[e.x, e.y], [e.x + e.w, e.y + e.h]])).map(q => ({ x: q[0], y: q[1], e: Math.hypot(q[0] - p.x, q[1] - p.y) })).sort((a, b) => a.e - b.e)[0]; return l && l.e < 10 * px() ? { x: l.x, y: l.y } : surGrille(p); };
+function modeTrait(o) { trait = o ? { a: null, b: null, appui: false } : null; if (o && trace) tracer(false); if (o) sel = null; $('addTrait').setAttribute('aria-pressed', String(!!o)); $('addTrait').textContent = o ? 'Touche le départ, puis l\'arrivée' : '┄ Trait pointillé'; $('plan').style.cursor = o ? 'crosshair' : ''; render(true); }
+function finTrait() { const { a, b } = trait; if (!a || !b || Math.hypot(a.x - b.x, a.y - b.y) < 1) return; snapshot(); const e = { id: nid('g'), g: 'trait', x: a.x, y: a.y, w: R2(b.x - a.x), h: R2(b.y - a.y) }; (S.reperes = reperes()).push(e); modeTrait(false); sel = e.id; changed(); }
 const surGrille = p => { const st = pas || 1; return { x: Math.round(p.x / st) * st, y: Math.round(p.y / st) * st }; };
 function tracePose() {
   const t = trace, c = t.cur; if (!c) return; const a = t.pts[0], n = t.pts.length, d = $('plan').getScreenCTM().a;
@@ -1098,9 +1136,9 @@ function tracePose() {
   if (!t.pts.some(p => p.x === c.x && p.y === c.y)) t.pts.push({ x: c.x, y: c.y }); render(true);
 }
 function panneauContour(q) {
-  if (!q) return '<div class="info"><strong>Contour libre</strong><br>' + S.chassis.pts.length + ' points · ' + fmt(S.chassis.L) + ' × ' + fmt(S.chassis.W) + ' mm<br>Fais glisser un <strong>rond</strong> pour déplacer un point, un <strong>losange</strong> pour arrondir un côté. Touche-les pour entrer des valeurs.<br><em>Arrondir l\'avant</em> : touche le losange du côté avant puis « Demi-cercle » ou une courbure ; ou touche un coin et donne un rayon.</div><div class="row one" style="margin-top:8px"><label class="f">Arrondir tous les coins (mm)<input type="number" min="0" max="200" step="1" data-ct="tous" placeholder="rayon"></label></div>';
+  if (!q) return '<div class="info"><strong>Contour libre</strong><br>' + S.chassis.pts.length + ' points · ' + fmt(S.chassis.L) + ' × ' + fmt(S.chassis.W) + ' mm<br>Fais glisser un <strong>rond</strong> pour déplacer un point, un <strong>losange</strong> pour arrondir un côté. Touche-les pour entrer des valeurs.<br><em>Arrondir l\'avant</em> : touche le losange du côté avant puis « Demi-cercle » ou une courbure ; ou touche un coin et donne le diamètre du congé.</div><div class="row one" style="margin-top:8px"><label class="f">Congé dans tous les coins, diamètre (mm)<input type="number" min="0" max="400" step="1" data-conge="tous" placeholder="diamètre"></label></div>';
   const g = G.cote(S.chassis.pts, q.i), av = G.cote(S.chassis.pts, (q.i + S.chassis.pts.length - 1) % S.chassis.pts.length), n = (k, v, t, x) => '<label class="f">' + t + '<input type="number" step="1" data-ct="' + k + '" value="' + R2(v) + '"' + (x || '') + '></label>';
-  if (q.k === 'pt') return '<div class="info"><strong>Point ' + (q.i + 1) + ' du contour</strong></div><div class="row" style="margin-top:8px">' + n('x', q.p.x, 'X (mm)') + n('y', q.p.y, 'Y (mm)') + '</div><div class="row one">' + n('r', q.p.r, 'Arrondi du coin, rayon (mm)', ' min="0" max="200"') + '</div>' + (g.f || av.f ? '<p class="hint">L\'arrondi du coin ne s\'applique qu\'entre deux côtés droits.</p>' : '') + '<div class="btns"><button type="button" class="danger" data-cb="moins"' + (S.chassis.pts.length < 4 ? ' disabled' : '') + '>Retirer ce point</button></div>';
+  if (q.k === 'pt') return '<div class="info"><strong>Point ' + (q.i + 1) + ' du contour</strong></div><div class="row" style="margin-top:8px">' + n('x', q.p.x, 'X (mm)') + n('y', q.p.y, 'Y (mm)') + '</div>' + (g.f || av.f ? '<p class="hint">Un congé n\'est possible qu\'entre deux côtés droits.</p>' : champConge(q.i)) + '<div class="btns"><button type="button" class="danger" data-cb="moins"' + (S.chassis.pts.length < 4 ? ' disabled' : '') + '>Retirer ce point</button></div>';
   return '<div class="info"><strong>Côté ' + (q.i + 1) + ' du contour</strong><br>' + fmt(g.c) + ' mm entre les deux points</div><div class="row one" style="margin-top:8px">' + n('f', g.f, 'Courbure, hauteur de l\'arc (mm) : + vers l\'extérieur, − vers l\'intérieur') + '</div><div class="btns"><button type="button" data-cb="plus">Ajouter un point au milieu</button>' + (g.f ? '<button type="button" data-cb="droit">Rendre droit</button>' : '') + '<button type="button" data-cb="demi">Demi-cercle</button><button type="button" class="danger" data-cb="refaire">Supprimer ce côté et le redessiner</button></div>';
 }
 function render(keepView) {
@@ -1108,7 +1146,7 @@ function render(keepView) {
   { const l = choix(), k = id => { const e = trouver(id); return e && e.type && (masque || e.cache); }; if (l.some(k)) choisir(l.filter(id => !k(id))); } // un composant caché ne reste pas sélectionné
   const svg = $('plan'), b = bbox(), vus = masque ? [] : S.comps.filter(k => !k.cache), voirTrou = k => masque || (trouver(k.comp) || {}).cache;
   if (!keepView || !vb) { vb = b; zo = null; }
-  else if (!drag && !(tire && tire.parti)) vb = { x0: Math.min(vb.x0, b.x0), y0: Math.min(vb.y0, b.y0), x1: Math.max(vb.x1, b.x1), y1: Math.max(vb.y1, b.y1) };
+  else if (!drag && !bout && !trait && !(tire && tire.parti)) vb = { x0: Math.min(vb.x0, b.x0), y0: Math.min(vb.y0, b.y0), x1: Math.max(vb.x1, b.x1), y1: Math.max(vb.y1, b.y1) };
   poserCadre();
   const c = S.chassis, H = chH(), ch = choix();
   let s = '<defs><pattern id="g10" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#e6ddd3" stroke-width="0.25"/></pattern>' +
@@ -1135,7 +1173,7 @@ function render(keepView) {
   fixSlots().forEach(f => { s += '<rect x="' + f.x + '" y="' + f.y + '" width="' + f.w + '" height="' + f.h + '" rx="0.3" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   fixHoles().forEach(f => { s += '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   if (ch.length === 1 && (trouver(ch[0]) || {}).d) trousLibres().forEach(q => { haut = '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + (q.d / 2 + 0.9) + '" fill="none" stroke="#f57c00" stroke-width="0.6" pointer-events="none"/>' + haut; });
-  s += haut + coteChoisi() + poignees() + traceSVG();
+  s += haut + coteChoisi() + poignees() + traceSVG() + reperesSVG(ch);
   // contour de l'élément sélectionné sous la plaque, dessiné par-dessus tout
   ch.map(trouver).filter(se => se.face === 'dessous').forEach(se => { const d = dims(se); s += '<rect x="' + se.x + '" y="' + se.y + '" width="' + d.w + '" height="' + d.h + '" fill="#008e96" fill-opacity="0.12" stroke="#008e96" stroke-width="1" stroke-dasharray="3 1.5" pointer-events="none"/>'; });
   if (lasso) s += '<rect class="lasso" x="' + Math.min(lasso.x, lasso.x2) + '" y="' + Math.min(lasso.y, lasso.y2) + '" width="' + Math.abs(lasso.x2 - lasso.x) + '" height="' + Math.abs(lasso.y2 - lasso.y) + '" fill="#008e96" fill-opacity="0.1" stroke="#008e96" stroke-width="0.5" stroke-dasharray="2 1" pointer-events="none"/>';
@@ -1172,40 +1210,58 @@ function majMasque() { // avec une sélection : ne cache qu'elle ; sans sélecti
   $('masq').setAttribute('aria-pressed', String(masque)); $('masq').textContent = masque ? '👁 Afficher' : k > 1 ? '👁 Masquer les ' + k : k ? '👁 Masquer ce composant' : '👁 Tout masquer';
   $('montrer').hidden = masque || !n; $('montrer').textContent = '👁 Réafficher (' + n + ')';
 }
+const nomDe = x => (x.type ? LIB[x.type].name : x.g ? (x.g === 'maxi' ? 'Cadre maxi (repère)' : 'Trait pointillé (repère)') : x.d ? 'Perçage' : 'Découpe');
+// copier et coller (clic droit, Ctrl + C et Ctrl + V) ; la copie sert aussi dans un autre projet
+let presse = null;
+function copier(ids) { const l = ids.map(trouver).filter(Boolean); if (l.length) presse = JSON.stringify(l); }
+function coller(p) {
+  if (!presse) return; const l = JSON.parse(presse), B = l.map(boite), x0 = Math.min(...B.map(b => b.x)), y0 = Math.min(...B.map(b => b.y)), x1 = Math.max(...B.map(b => b.x + b.w)), y1 = Math.max(...B.map(b => b.y + b.h)), st = pas || 1;
+  let dx = 10, dy = 10; if (p) { dx = Math.round((p.x - (x0 + x1) / 2) / st) * st; dy = Math.round((p.y - (y0 + y1) / 2) / st) * st; }
+  snapshot(); if (masque && l.some(e => e.type)) masque = false; const n = [];
+  const occupe = () => l.some(e => (e.type ? S.comps : e.g ? reperes() : e.d ? S.holes : S.slots).some(o => o.type === e.type && Math.hypot(o.x - e.x - dx, o.y - e.y - dy) < 1)); for (let k = 0; k < 40 && occupe(); k++) { dx += 8; dy += 8; }
+  l.forEach(e => { e.x = cent(e.x + dx); e.y = cent(e.y + dy); delete e.cache; e.id = nid(e.type ? 'c' : e.g ? 'g' : e.d ? 'h' : 's'); if (e.g && !S.reperes) S.reperes = []; (e.type ? S.comps : e.g ? S.reperes : e.d ? S.holes : S.slots).push(e); n.push(e.id); });
+  choisir(n); changed();
+}
 // menu du clic droit (appui long sur une tablette)
 function fermerMenu() { $('menuPlan').hidden = true; }
 function ouvrirMenu(ev) {
   ev.preventDefault(); if (trace || (drag && drag.moved)) return;
   if (drag) { undo.pop(); drag = null; guides = []; $('plan').classList.remove('dragging'); } doigts.clear(); pan = lasso = tire = null;
-  const p = svgPoint(ev), l = under(ev.target.closest('[data-kind]'), p).slice(0, 4), a = l.length ? -1 : coteSous(p), m = $('menuPlan'), it = [];
+  const p = svgPoint(ev), l = under(ev.target.closest('[data-kind]'), p).slice(0, 4), a = l.length || coinSous(p) >= 0 ? -1 : coteSous(p), m = $('menuPlan'), it = [];
   l.forEach(id => { const e = trouver(id); if (e && e.type) it.push(['Masquer «\u00a0' + LIB[e.type].name + '\u00a0»', () => cacher([e])]); });
-  if (l.length) { const e = trouver(l[0]), nom = e.type ? LIB[e.type].name : e.d ? 'ce perçage' : 'cette découpe'; it.push(['Supprimer ' + (e.type ? '«\u00a0' + nom + '\u00a0»' : nom), () => { sel = e.id; removeSel(); }]); }
+  if (l.length) { const e = trouver(l[0]), nom = e.type ? '«\u00a0' + LIB[e.type].name + '\u00a0»' : e.g ? 'ce repère' : e.d ? 'ce perçage' : 'cette découpe', ids = choix(), n = ids.includes(e.id) ? ids.length : 1; it.unshift([n > 1 ? 'Copier les ' + n + ' éléments choisis' : 'Copier ' + nom, () => copier(n > 1 ? ids : [e.id])]); if (presse) it.splice(1, 0, ['Coller ici', () => coller(p)]); it.push(['Supprimer ' + nom, () => { sel = e.id; removeSel(); }]); }
+  else if (presse) it.push(['Coller ici', () => coller(p)]);
+  const cn = l.length ? -1 : coinSous(p); if (cn >= 0) { [10, 20, 40].forEach(d => it.push(['Congé de Ø ' + d + ' mm dans ce coin', () => conge(cn, d)])); it.push(['Congé : autre diamètre…', () => { sel = selCoin(cn); render(true); const i = $('selPanel').querySelector('[data-conge]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); i.select(); } }]); if (rayonCoin(cn) > 0) it.push(['Remettre ce coin à angle vif', () => conge(cn, 0)]); }
   if (a >= 0) it.push(['Supprimer ce côté et le redessiner', () => redessiner(a)]);
   if (!masque && S.comps.some(c => !c.cache)) it.push(['Masquer tous les composants', () => masquer(true)]);
   if (masque || S.comps.some(c => c.cache)) it.push(['Tout réafficher', toutMontrer]);
   if (!it.length) return;
-  if (a >= 0) sel = selCote(a); else if (l.length && !choix().includes(l[0])) sel = l[0]; render(true);
+  if (cn >= 0) sel = selCoin(cn); else if (a >= 0) sel = selCote(a); else if (l.length && !choix().includes(l[0])) sel = l[0]; render(true);
   m.innerHTML = ''; it.forEach(([t, f]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = t; b.addEventListener('click', () => { fermerMenu(); f(); }); m.appendChild(b); });
   m.hidden = false; m.style.left = Math.max(4, Math.min(ev.clientX, innerWidth - m.offsetWidth - 6)) + 'px'; m.style.top = Math.max(4, Math.min(ev.clientY, innerHeight - m.offsetHeight - 6)) + 'px';
 }
 let plus = [], plusDe = null, multi = false, lasso = null;
-const trouver = id => S.comps.find(x => x.id === id) || S.holes.find(x => x.id === id) || S.slots.find(x => x.id === id) || null;
+const reperes = () => S.reperes || [];
+const trouver = id => reperes().find(x => x.id === id) || S.comps.find(x => x.id === id) || S.holes.find(x => x.id === id) || S.slots.find(x => x.id === id) || null;
 const choix = () => (findSel() ? [sel].concat(plusDe === sel ? plus.filter(id => id !== sel && trouver(id)) : []) : []);
 function choisir(ids) { ids = [...new Set(ids)]; sel = ids.length ? ids[ids.length - 1] : null; plus = ids.slice(0, -1); plusDe = sel; }
-const boite = e => { if (e.type) { const d = dims(e); return { x: e.x, y: e.y, w: d.w, h: d.h }; } return e.d ? { x: e.x - e.d / 2, y: e.y - e.d / 2, w: e.d, h: e.d } : { x: e.x, y: e.y, w: e.w, h: e.h }; };
+const boite = e => { if (e.g) return { x: Math.min(e.x, e.x + e.w), y: Math.min(e.y, e.y + e.h), w: Math.abs(e.w), h: Math.abs(e.h) }; if (e.type) { const d = dims(e); return { x: e.x, y: e.y, w: d.w, h: d.h }; } return e.d ? { x: e.x - e.d / 2, y: e.y - e.d / 2, w: e.d, h: e.d } : { x: e.x, y: e.y, w: e.w, h: e.h }; };
 // une roue montée sur un moteur se déplace avec lui : c'est le moteur qu'on bouge
 const porteur = e => (e.type && LIB[e.type].wheel && motorOf(e)) || e;
 const porteurs = l => [...new Set(l.map(porteur))];
 function decaler(e, dx, dy) { avecRoues(e, () => { e.x = cent(e.x + dx); e.y = cent(e.y + dy); }); }
-function findSel() { return S.comps.find(x => x.id === sel) || S.holes.find(x => x.id === sel) || S.slots.find(x => x.id === sel) || null; }
+function findSel() { return reperes().find(x => x.id === sel) || S.comps.find(x => x.id === sel) || S.holes.find(x => x.id === sel) || S.slots.find(x => x.id === sel) || null; }
 function panel(pbs) {
   const e = findSel(), p = $('selPanel');
   ['rot', 'flip', 'del'].forEach(k => { $(k).disabled = !e; });
-  $('rot').disabled = !e || !e.type && !e.w; $('flip').disabled = !e || !e.type; $('ret').disabled = !e || !e.type || !LIB[e.type].flanc;
+  $('rot').disabled = !e || !e.type && !e.w || !!e.g; $('flip').disabled = !e || !e.type; $('ret').disabled = !e || !e.type || !LIB[e.type].flanc;
   const nb = choix().length; if (nb > 1) ['rot', 'flip', 'ret'].forEach(k => { $(k).disabled = true; });
   majAligner(nb); majMasque();
-  if (nb > 1) p.innerHTML = '<div class="info"><strong>' + nb + ' éléments sélectionnés</strong><br>' + choix().map(id => { const x = trouver(id); return x.type ? LIB[x.type].name : x.d ? 'Perçage' : 'Découpe'; }).join('<br>') + '</div><p class="hint">Fais-les glisser ensemble, ou utilise « Aligner » au-dessus du plan.</p>';
+  if (nb > 1) p.innerHTML = '<div class="info"><strong>' + nb + ' éléments sélectionnés</strong><br>' + choix().map(id => { const x = trouver(id); return nomDe(x); }).join('<br>') + '</div><p class="hint">Fais-les glisser ensemble, ou utilise « Aligner » au-dessus du plan.</p>';
   else if (estLibre() && (sel === 'chassis' || ptSel())) p.innerHTML = panneauContour(ptSel());
+  else if (cnSel() >= 0) p.innerHTML = '<div class="info"><strong>Un coin du châssis</strong></div><div style="margin-top:8px">' + champConge(cnSel()) + '</div>';
+  else if (e && e.g) { const b = boite(e), x = depasse(e); p.innerHTML = '<div class="info"><strong>' + nomDe(e) + '</strong><br>Aide au dessin : il n\'est ni découpé, ni exporté, ni imprimé.' + (e.g === 'maxi' ? '<br>' + (x.length ? '⚠ Le robot dépasse ' + x.join(', ') + '.' : '✓ Le robot (' + fmt(x.w) + ' × ' + fmt(x.h) + ' mm, vu de dessus) tient dans le cadre.') : '<br>Longueur : ' + fmt(R2(Math.hypot(e.w, e.h))) + ' mm') + '</div>' +
+      (e.g === 'maxi' ? '<div class="row" style="margin-top:8px"><label class="f">Longueur maxi (mm)<input type="number" min="5" max="600" step="1" data-rep="w" value="' + R2(b.w) + '"></label><label class="f">Largeur maxi (mm)<input type="number" min="5" max="600" step="1" data-rep="h" value="' + R2(b.h) + '"></label></div><div class="btns"><button type="button" data-repc="1">Centrer sur le robot</button></div>' : '<div class="row" style="margin-top:8px"><label class="f">Longueur (mm)<input type="number" min="1" max="800" step="1" data-rep="l" value="' + R2(Math.hypot(e.w, e.h)) + '"></label></div><p class="hint">Fais glisser un bout pour le déplacer.</p>'); }
   else if (arSel() >= 0) { const g = G.cote(ptsContour(), arSel()); p.innerHTML = '<div class="info"><strong>Un côté du châssis</strong><br>' + (g.f ? 'Côté courbe, ' : '') + fmt(g.c) + ' mm entre ses deux extrémités</div><div class="btns" style="margin-top:8px"><button type="button" class="danger" data-ar="refaire">Supprimer ce côté et le redessiner</button><button type="button" data-ar="libre">Arrondir ou modifier ce côté</button></div>'; }
   else if (!e) p.innerHTML = '<span class="sel-empty">Clique sur un élément du plan pour le modifier.</span>';
   else if (e.type) { const L = LIB[e.type], d = dims(e);
@@ -1273,7 +1329,7 @@ function addComp(k) {
 }
 function removeSel() {
   const l = choix(); if (!l.length) return; snapshot();
-  ['comps', 'holes', 'slots'].forEach(k => { S[k] = S[k].filter(x => !l.includes(x.id)); }); sel = null; changed();
+  ['comps', 'holes', 'slots', 'reperes'].forEach(k => { if (S[k]) S[k] = S[k].filter(x => !l.includes(x.id)); }); sel = null; changed();
 }
 function rotateSel() {
   const e = findSel(); if (!e) return; snapshot();
@@ -1352,7 +1408,7 @@ function trousLibres() {
 }
 // position aimantée : roue et moteur l'un sur l'autre (toujours, quel que soit le pas), axes de deux moteurs, puis bords et milieu du châssis, puis points de la grille
 function aimante(e, x, y) {
-  guides = [];
+  guides = []; if (e.g) { const q = surGrille({ x, y }); return [q.x, q.y]; }
   const L = e.type && LIB[e.type], d = L ? dims(e) : e.d ? { w: 0, h: 0 } : { w: e.w, h: e.h }, axes = { x: [], y: [] };
   const enGroupe = drag && drag.groupe.length;
   if (e.d && !enGroupe) { // perçage : trou d'un composant à moins de 3 mm, ou de 14 pixels ; il en prend le diamètre
@@ -1408,11 +1464,14 @@ $('plan').addEventListener('pointerdown', ev => {
   }
   if (doigts.size > 2) return;
   if (trace) { trace.cur = trace.part ? accrocheContour(svgPoint(ev)) : surGrille(svgPoint(ev)); trace.appui = true; render(true); ev.preventDefault(); return; }
+  if (trait) { const q = accrocheRepere(svgPoint(ev)); if (!trait.a) trait.a = q; else trait.deux = true; trait.b = q; trait.appui = true; render(true); ev.preventDefault(); return; }
+  const bo = ev.target.closest('[data-bout]'); if (bo && findSel() && findSel().g) { snapshot(); bout = { e: findSel(), i: +bo.dataset.bout, bouge: false }; ev.preventDefault(); return; }
   const po = ev.target.closest('[data-pt],[data-co]');
   if (po) { sel = po.dataset.pt ? 'pt:' + po.dataset.pt : 'co:' + po.dataset.co; tire = { cx: ev.clientX, cy: ev.clientY, parti: false }; render(true); ev.preventDefault(); return; }
   const t = ev.target.closest('[data-kind]'), p = svgPoint(ev), l = under(t, p);
   const plusieurs = multi || ev.shiftKey || ev.ctrlKey || ev.metaKey;
   if (!l.length && plusieurs) { lasso = { x: p.x, y: p.y, x2: p.x, y2: p.y, cx: ev.clientX, cy: ev.clientY, avant: choix() }; ev.preventDefault(); return; }
+  const cn = l.length ? -1 : coinSous(p); if (cn >= 0) { sel = selCoin(cn); render(true); return; }
   const ar = l.length ? -1 : coteSous(p); if (ar >= 0) { sel = selCote(ar); render(true); return; }
   if (!l.length) { sel = t ? 'chassis' : null; render(true); if (zo) { pan = { x: ev.clientX, y: ev.clientY }; $('plan').style.cursor = 'grabbing'; } return; }
   // un élément déjà sélectionné le reste (on peut le glisser même s'il est recouvert) ; un clic sans glisser passe au suivant
@@ -1433,6 +1492,8 @@ $('plan').addEventListener('pointermove', ev => {
   const glisser = (dx, dy) => { if (!zo) return; const a = $('plan').getScreenCTM().a; zo.x -= dx / a; zo.y -= dy / a; borner(); poserCadre(); };
   if (pince) { if (doigts.size !== 2) return; const m = milieu(); glisser(m.x - pince.x, m.y - pince.y); zoomer(m.d / pince.d, svgPoint({ clientX: m.x, clientY: m.y })); pince = m; return; }
   if (trace) { if (trace.appui || ev.pointerType === 'mouse') { const c = trace.part ? accrocheContour(svgPoint(ev)) : surGrille(svgPoint(ev)); if (!trace.cur || c.x !== trace.cur.x || c.y !== trace.cur.y) { trace.cur = c; render(true); } } return; }
+  if (trait) { if (trait.a && (trait.appui || ev.pointerType === 'mouse')) { const q = accrocheRepere(svgPoint(ev)); if (!trait.b || q.x !== trait.b.x || q.y !== trait.b.y) { trait.b = q; render(true); } } return; }
+  if (bout) { const q = accrocheRepere(svgPoint(ev), bout.e), e = bout.e; if (bout.i) { e.w = R2(q.x - e.x); e.h = R2(q.y - e.y); } else { e.w = R2(e.x + e.w - q.x); e.h = R2(e.y + e.h - q.y); e.x = q.x; e.y = q.y; } bout.bouge = true; render(true); return; }
   if (tire) {
     if (!tire.parti) { if (Math.hypot(ev.clientX - tire.cx, ev.clientY - tire.cy) < 4) return; tire.parti = true; snapshot(); tire.vb = vb; }
     const q = ptSel(), p = svgPoint(ev); if (!q) return;
@@ -1443,7 +1504,7 @@ $('plan').addEventListener('pointermove', ev => {
   if (lasso) {
     const q = svgPoint(ev); lasso.x2 = q.x; lasso.y2 = q.y; if (Math.hypot(ev.clientX - lasso.cx, ev.clientY - lasso.cy) < 4) return; lasso.trace = true;
     const x0 = Math.min(lasso.x, q.x), x1 = Math.max(lasso.x, q.x), y0 = Math.min(lasso.y, q.y), y1 = Math.max(lasso.y, q.y);
-    choisir(lasso.avant.concat(S.comps.filter(c => !c.cache).concat(S.holes, S.slots).filter(e => { const b = boite(e), mx = b.x + b.w / 2, my = b.y + b.h / 2; return mx > x0 && mx < x1 && my > y0 && my < y1; }).map(e => e.id))); render(true); return;
+    choisir(lasso.avant.concat(S.comps.filter(c => !c.cache).concat(S.holes, S.slots, reperes()).filter(e => { const b = boite(e), mx = b.x + b.w / 2, my = b.y + b.h / 2; return mx > x0 && mx < x1 && my > y0 && my < y1; }).map(e => e.id))); render(true); return;
   }
   if (pan) { glisser(ev.clientX - pan.x, ev.clientY - pan.y); pan = { x: ev.clientX, y: ev.clientY }; return; }
   if (!drag) { $('plan').style.cursor = under(ev.target.closest('[data-kind]'), svgPoint(ev)).length ? 'grab' : zo ? 'move' : ''; return; } 
@@ -1453,6 +1514,8 @@ $('plan').addEventListener('pointermove', ev => {
 });
 function endDrag() { if (!drag) return; if (!drag.moved) { undo.pop(); if (drag.apres) choisir(drag.apres); else if (drag.next) sel = drag.next; } drag = null; guides = []; $('plan').classList.remove('dragging'); render(true); }
 function lever(ev) { doigts.delete(ev.pointerId); pan = null;
+  if (trait && !pince) { trait.appui = false; if (ev.type === 'pointerup' && trait.a && trait.b) finTrait(); return; } // deux clics, ou un seul glissé
+  if (bout) { const { e, bouge } = bout; bout = null; if (!bouge) undo.pop(); else if (e.g === 'maxi') Object.assign(e, boite(e)); if (Math.hypot(e.w, e.h) < 1) S = JSON.parse(undo.pop()); changed(); return; }
   if (trace && !pince) { const a = trace.appui; trace.appui = false; if (a && ev.type === 'pointerup') tracePose(); if (trace && ev.pointerType !== 'mouse') { trace.cur = null; render(true); } return; }
   if (tire && !pince) { const b = tire.parti; tire = null; if (b) { recaler(); changed(); } return; } if (lasso) { if (!lasso.trace) sel = null; lasso = null; render(true); return; } if (pince) { if (!doigts.size) pince = null; return; } if (ev.type === 'pointercancel' && drag) drag.next = drag.apres = null; endDrag(); }
 ['pointerup', 'pointercancel'].forEach(t => $('plan').addEventListener(t, lever));
@@ -1462,13 +1525,16 @@ $('zMoins').addEventListener('click', () => zoomer(1 / 1.4));
 $('zNiv').addEventListener('click', () => { zo = null; poserCadre(); });
 document.addEventListener('keydown', ev => {
   if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (trait && ev.key === 'Escape') { modeTrait(false); return; }
   if (trace) { const k = ev.key; if (k === 'Escape') tracer(false); else if (k === 'Enter') finirTrace(); else if (k === 'Backspace') { if (!(trace.part && trace.part.but && trace.pts.length < 2)) trace.pts.pop(); render(true); } else return; ev.preventDefault(); return; }
   const qp = ptSel(), ar = arSel();
   if ((ar >= 0 || (qp && qp.k === 'co')) && (ev.key === 'Delete' || ev.key === 'Backspace')) { ev.preventDefault(); redessiner(ar >= 0 ? ar : qp.i); return; }
   if (qp && (ev.key === 'Delete' || ev.key === 'Backspace') && qp.k === 'pt') { ev.preventDefault(); retirerPoint(qp.i); return; }
   if (qp && qp.k === 'pt' && /^Arrow/.test(ev.key)) { ev.preventDefault(); const d = ev.shiftKey ? 5 : 1, m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[ev.key]; modifierContour(() => { qp.p.x += m[0]; qp.p.y += m[1]; }); return; }
-  if (ev.key === 'Escape' && (qp || ar >= 0 || sel === 'chassis')) { sel = null; render(true); return; }
+  if (ev.key === 'Escape' && (qp || ar >= 0 || cnSel() >= 0 || sel === 'chassis')) { sel = null; render(true); return; }
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); doUndo(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'c' && choix().length) { ev.preventDefault(); copier(choix()); return; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'v' && presse) { ev.preventDefault(); coller(); return; }
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); choisir((masque ? [] : S.comps.filter(c => !c.cache)).concat(S.holes, S.slots).map(e => e.id)); render(true); return; }
   if (ev.key === 'Escape' && findSel()) { sel = null; render(true); return; }
   if (!ev.ctrlKey && !ev.metaKey && !ev.altKey) {
@@ -1507,8 +1573,7 @@ $('retracer').addEventListener('click', () => { if (trace && trace.part) tracer(
 $('selPanel').addEventListener('click', ev => { const b = ev.target.closest('[data-ar]'), i = arSel(); if (!b || i < 0) return; if (b.dataset.ar === 'refaire') redessiner(i); else { snapshot(); versLibre(); sel = 'co:' + S.chassis.pts[i].id; changed(); } });
 $('trFin').addEventListener('click', finirTrace); $('trNon').addEventListener('click', () => tracer(false)); $('trMoins').addEventListener('click', () => { trace.pts.pop(); render(true); });
 $('selPanel').addEventListener('change', ev => { const k = ev.target.dataset.ct; if (!k) return; const v = num(ev.target.value, 0), q = ptSel();
-  if (k === 'tous') modifierContour(() => S.chassis.pts.forEach(p => { p.r = Math.max(0, Math.min(200, v)); }));
-  else if (q) modifierContour(() => { const c = G.cote(S.chassis.pts, q.i).c / 2; q.p[k] = k === 'r' ? Math.max(0, Math.min(200, v)) : k === 'f' ? Math.max(-R2(c), Math.min(R2(c), v)) : Math.max(-400, Math.min(800, v)); }); });
+  if (q) modifierContour(() => { const c = G.cote(S.chassis.pts, q.i).c / 2; q.p[k] = k === 'r' ? Math.max(0, Math.min(200, v)) : k === 'f' ? Math.max(-R2(c), Math.min(R2(c), v)) : Math.max(-400, Math.min(800, v)); }); });
 $('selPanel').addEventListener('click', ev => { const b = ev.target.closest('[data-cb]'), q = ptSel(); if (!b || !q) return; const k = b.dataset.cb;
   if (k === 'refaire') redessiner(q.i); else if (k === 'moins') retirerPoint(q.i); else if (k === 'plus') ajouterPoint(q.i); else modifierContour(() => { q.p.f = k === 'droit' ? 0 : R2(G.cote(S.chassis.pts, q.i).c / 2); }); });
 $('selPanel').addEventListener('change', ev => { const f = ev.target.dataset.edit, e = findSel(); if (!f || !e) return; snapshot(); let v = num(ev.target.value, e[f]); if (f === 'cale') v = Math.max(LIB[e.type].entre && v ? ENTRE.min : 0, Math.min(40, v)); if (f === 'd') v = Math.max(1, Math.min(60, v)); if (f === 'w' || f === 'h') v = Math.max(2, Math.min(300, v)); avecRoues(e, () => { e[f] = v; }); changed(); });
@@ -1661,6 +1726,12 @@ async function enregistrerProjet() {
 function annonce(t) { const el = $('checks'); if (!el) return; const li = document.createElement('li'); li.className = 'ok'; li.textContent = '💾 ' + t; el.prepend(li); }
 $('save').addEventListener('click', enregistrerProjet);
 // transformer le châssis actuel (gabarit, rectangle, disque) en contour modifiable
+$('addTrait').addEventListener('click', () => modeTrait(!trait));
+$('addMaxi').addEventListener('click', () => { if (trait) modeTrait(false); snapshot(); const r = empriseRobot(), w = Math.ceil((r.w + 10) / 10) * 10, h = Math.ceil((r.h + 10) / 10) * 10, e = { id: nid('g'), g: 'maxi', x: R2(r.x + (r.w - w) / 2), y: R2(r.y + (r.h - h) / 2), w, h }; (S.reperes = reperes()).push(e); sel = e.id; changed(); });
+$('conger').addEventListener('click', () => { const q = ptSel(), i = cnSel() >= 0 ? cnSel() : q && q.k === 'pt' ? q.i : 'tous'; conge(i, +$('congeD').value); });
+$('selPanel').addEventListener('change', ev => { const d = ev.target.dataset, e = findSel(); if ('conge' in d) { conge(d.conge === 'tous' ? 'tous' : +d.conge, Math.max(0, num(ev.target.value, 0))); return; }
+  if (!d.rep || !e || !e.g) return; snapshot(); const v = Math.max(1, Math.min(800, num(ev.target.value, 100))); if (d.rep === 'l') { const l = Math.hypot(e.w, e.h) || 1; e.w = R2(e.w * v / l); e.h = R2(e.h * v / l); } else { const k = d.rep === 'w' ? 'x' : 'y'; e[k] = R2(e[k] + (e[d.rep] - v) / 2); e[d.rep] = v; } changed(); });
+$('selPanel').addEventListener('click', ev => { const b = ev.target.closest('[data-cg],[data-cgt],[data-repc]'), e = findSel(); if (!b) return; if (b.dataset.cg) conge(+b.dataset.cg, +b.dataset.d); else if (b.dataset.cgt) conge('tous', rayonCoin(+b.dataset.cgt) * 2); else if (e && e.g) { snapshot(); const r = empriseRobot(); e.x = R2(r.x + (r.w - e.w) / 2); e.y = R2(r.y + (r.h - e.h) / 2); changed(); } });
 $('modForme').addEventListener('click', () => { const c = S.chassis; snapshot(); if (c.shape !== 'libre') { c.pts = enPoints(c); c.shape = 'libre'; } sel = 'chassis'; recaler(); changed(); });
 $('openBtn').addEventListener('click', () => $('openFile').click());
 $('openFile').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; f.text().then(t => { try { load(JSON.parse(t)); annonce('Projet ouvert : ' + f.name); } catch (e) { $('checks').innerHTML = '<li class="block">⛔ Fichier illisible : ce n\'est pas un projet VauMaker.</li>'; } }); ev.target.value = ''; });
@@ -1673,7 +1744,7 @@ function load(o) {
   snapshot();
   const st = { name: o.name || 'mon-robot', chassis: { ...forme(o.chassis), L: +o.chassis.L || 150, W: +o.chassis.W || 100, r: +o.chassis.r || 0, t: +o.chassis.t || 3 },
     holes: (o.holes || []).map(h => ({ id: nid('h'), x: +h.x, y: +h.y, d: +h.d || 3.2 })), slots: (o.slots || []).map(t => ({ id: nid('s'), x: +t.x, y: +t.y, w: +t.w, h: +t.h })),
-    comps: o.comps.filter(c => LIB[c.type]).map(c => ({ id: nid('c'), type: c.type, x: +c.x, y: +c.y, rot: [0, 90, 180, 270].includes(c.rot) ? c.rot : 0, face: c.face === 'dessous' ? 'dessous' : 'dessus', ...(c.mir && LIB[c.type].flanc ? { mir: true } : {}), ...(+c.cale > 0 ? { cale: Math.min(40, +c.cale) } : {}) })), fix: o.fix !== false, ...(MISSIONS[o.mission] ? { mission: o.mission } : {}), ...(COQUE_ACTIVE && o.coque ? { coque: { h: Math.max(0, Math.min(200, +o.coque.h || 0)), vue: ['voile', 'pleine', 'non'].includes(o.coque.vue) ? o.coque.vue : 'voile' } } : {}) };
+    comps: o.comps.filter(c => LIB[c.type]).map(c => ({ id: nid('c'), type: c.type, x: +c.x, y: +c.y, rot: [0, 90, 180, 270].includes(c.rot) ? c.rot : 0, face: c.face === 'dessous' ? 'dessous' : 'dessus', ...(c.mir && LIB[c.type].flanc ? { mir: true } : {}), ...(+c.cale > 0 ? { cale: Math.min(40, +c.cale) } : {}) })), fix: o.fix !== false, ...(Array.isArray(o.reperes) && o.reperes.length ? { reperes: o.reperes.slice(0, 100).map(e => ({ id: nid('g'), g: e.g === 'maxi' ? 'maxi' : 'trait', x: +e.x || 0, y: +e.y || 0, w: +e.w || 0, h: +e.h || 0 })).filter(e => Math.hypot(e.w, e.h) >= 1) } : {}), ...(MISSIONS[o.mission] ? { mission: o.mission } : {}), ...(COQUE_ACTIVE && o.coque ? { coque: { h: Math.max(0, Math.min(200, +o.coque.h || 0)), vue: ['voile', 'pleine', 'non'].includes(o.coque.vue) ? o.coque.vue : 'voile' } } : {}) };
   setState(st, true);
 }
 // sauvegarde automatique dans ce navigateur
@@ -1686,5 +1757,5 @@ try { const raw = localStorage.getItem('vauban-maquette-designer'); if (raw) sta
 S = TEMPLATES.deuxroues();
 if (start) { try { load(start); undo = []; } catch (e) { setState(TEMPLATES.deuxroues(), true); } } else setState(S, true);
 
-window.MD_TEST = { boitesCoque, zone, coque, coqueSTL, coqueTriangles, toWorld, colonne, equerreSharpSTL: () => G.stlBinary(equerreSharp(), 'equerre'), conseils, lameSTL, lameH, equerreSTL: () => G.stlBinary(equerreTriangles(), 'equerre'), solides, cam, vue3, montage, casterState, redessiner, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
+window.MD_TEST = { depasse, conge, congeMax, boitesCoque, zone, coque, coqueSTL, coqueTriangles, toWorld, colonne, equerreSharpSTL: () => G.stlBinary(equerreSharp(), 'equerre'), conseils, lameSTL, lameH, equerreSTL: () => G.stlBinary(equerreTriangles(), 'equerre'), solides, cam, vue3, montage, casterState, redessiner, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
 })();
