@@ -2,14 +2,14 @@
 // Web Serial : Chrome et Edge sur ordinateur. La carte envoie « A,a0,…,a5;D,d2,…,d8 » environ 25 fois par seconde.
 (function(){
 'use strict';
-const P={a:new Array(8).fill(0),d:new Array(14).fill(0),ok:false,port:null,writer:null,reader:null,listeners:new Set(),lastData:0,version:'',pont:false,t0:0,boucle:null};
+const P={h:Array.from({length:8},()=>[]),a:new Array(8).fill(0),d:new Array(14).fill(0),ok:false,port:null,writer:null,reader:null,listeners:new Set(),lastData:0,version:'',pont:false,t0:0,boucle:null};
 // une ligne du programme pont, complète : 6 valeurs analogiques puis D2 à D8 (un autre programme n'envoie pas cela)
 const LIGNE=/^A(,\d{1,4}){6};D(,[01]){7}$/;
 const reconnu=()=>{if(!P.pont){P.pont=true;emit();}};
 const emit=()=>P.listeners.forEach(f=>{try{f();}catch(e){}});
 function parse(l){l=l.trim();if(!l)return;if(l.startsWith('VAUBLOCKS-PONT')){P.version=l;P.pont=true;emit();return;}
 if(!LIGNE.test(l))return;
-const parts=l.split(';');parts.forEach(p=>{const v=p.split(',');if(v[0]==='A')v.slice(1).forEach((x,i)=>{const n=+x;if(isFinite(n))P.a[i]=n;});if(v[0]==='D')v.slice(1).forEach((x,i)=>{P.d[i+2]=x.trim()==='1'?1:0;});});P.lastData=performance.now();reconnu();}
+const parts=l.split(';');parts.forEach(p=>{const v=p.split(',');if(v[0]==='A')v.slice(1).forEach((x,i)=>{const n=+x;if(isFinite(n)){P.a[i]=n;const h=P.h[i];h.push(n);if(h.length>8)h.shift();}});if(v[0]==='D')v.slice(1).forEach((x,i)=>{P.d[i+2]=x.trim()==='1'?1:0;});});P.lastData=performance.now();reconnu();}
 async function readLoop(){const dec=new TextDecoderStream();const closed=P.port.readable.pipeTo(dec.writable).catch(()=>{});P.reader=dec.readable.getReader();let buf='';
 try{for(;;){const {value,done}=await P.reader.read();if(done)break;buf+=value;let k;while((k=buf.indexOf('\n'))>=0){parse(buf.slice(0,k));buf=buf.slice(k+1);}if(buf.length>500)buf='';}}catch(e){}
 finally{try{P.reader.releaseLock();}catch(e){}await closed;}}
@@ -23,9 +23,11 @@ version:()=>P.version,
 etat:()=>!P.ok?'':P.pont?'ok':performance.now()-P.t0<4500?'attente':'absent',
 port:()=>P.port,
 a:P.a,d:P.d,
+// moyenne des k dernières mesures d'une broche analogique (une mesure toutes les 40 ms, k = 8 au plus)
+moy:(n,k)=>{const h=P.h[n].slice(-k);return h.length?Math.round(h.reduce((x,y)=>x+y,0)/h.length):P.a[n];},
 onChange(f){P.listeners.add(f);},
 async connect(portConnu){if(!navigator.serial)throw new Error('Web Serial indisponible : utilise Chrome ou Edge sur ordinateur.');
-let port=portConnu;if(!port){const deja=navigator.serial.getPorts?await navigator.serial.getPorts():[];port=deja.length===1?deja[0]:await navigator.serial.requestPort();}if(window.VBMoniteur&&VBMoniteur.ouvert())await VBMoniteur.fermer();await port.open({baudRate:115200});P.port=port;P.writer=port.writable.getWriter();P.ok=true;P.version='';P.pont=false;P.t0=performance.now();P.a.fill(0);P.d.fill(0);emit();setTimeout(()=>{if(P.port===port)emit();},4600);
+let port=portConnu;if(!port){const deja=navigator.serial.getPorts?await navigator.serial.getPorts():[];port=deja.length===1?deja[0]:await navigator.serial.requestPort();}if(window.VBMoniteur&&VBMoniteur.ouvert())await VBMoniteur.fermer();await port.open({baudRate:115200});P.port=port;P.writer=port.writable.getWriter();P.ok=true;P.version='';P.pont=false;P.t0=performance.now();P.a.fill(0);P.d.fill(0);P.h.forEach(h=>{h.length=0;});emit();setTimeout(()=>{if(P.port===port)emit();},4600);
 port.addEventListener('disconnect',()=>{P.ok=false;P.writer=null;emit();});
 P.boucle=readLoop().then(()=>{if(P.port===port)P.ok=false;emit();});setTimeout(()=>send('?'),1800);},
 async disconnect(){P.ok=false;try{await send('R');}catch(e){}try{if(P.reader)await P.reader.cancel();}catch(e){}try{if(P.writer){P.writer.releaseLock();P.writer=null;}}catch(e){}// la lecture doit être terminée avant de fermer, sinon le port reste occupé (téléversement impossible ensuite)

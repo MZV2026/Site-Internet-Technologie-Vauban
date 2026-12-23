@@ -66,7 +66,7 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - Scripts propres à l’arrière-plan.
 - Éditeur de dessin (costumes et arrière-plans) et éditeur de sons : on importe des images et des sons.
 - Effets graphiques et effets sonores, « demander et attendre ».
-- Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules autres que joystick, bouton, potentiomètre, luminosité, température, détecteurs PIR, DEL, buzzer et relais (télémètre, servomoteurs, moteurs, afficheur, RFID, suiveurs de ligne…). Joystick et bouton essayés sur une vraie Uno le 23 décembre.
+- Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules qui demandent de compléter le programme pont : télémètre à ultrasons, DHT22, RFID, servomoteurs, moteurs, afficheur 4 digits, écran LCD, bargraphe. Joystick et bouton essayés sur une vraie Uno le 23 décembre.
 
 # Journal — du plus récent au plus ancien
 
@@ -82,6 +82,17 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 23 décembre 2026 (soir) — Page en pleine largeur, 2e série de capteurs dans la scène, direction du lutin
+
+- **Clic du joystick** : laissé tel quel (décision de l'enseignant) ; X passe à 1023, l'élève écrit « 600 < X < 1000 ».
+- **Pleine largeur** dans les trois modes ; en mode Scène, l'éditeur descend jusqu'au bas du cadre « Lutins » et « À savoir » passe dessous.
+- **Bibliothèque de blocs réduite** (`ECH_BIBLIO` = 0,7 ; blocs du programme à 0,9).
+- **Bloc « compris entre »** (`vb_between`) dans les Opérateurs de la scène.
+- **Direction du lutin** : cadran et sens de rotation (à 360°, gauche-droite, ne pas tourner) en cliquant sur « direction ».
+- **2e série de capteurs dans la scène**, sans changer le programme pont : interrupteur, microrupteur, touche tactile, bruit, eau, humidité du sol, suiveur Grove, Maker Reflect, SEN0017, SEN0147, Sharp, barrettes 3 et 5 capteurs. Mêmes règles que le code Arduino. Seuls les modules du montage apparaissent (blocs et pupitre). Bruit et Sharp lissés sur les dernières mesures (25 par seconde).
+- Tests : nouveau `test-scene-capteurs.py`, `test-scene-blockly.py` complété. **À essayer sur la carte**, d'abord bruit, Sharp et SEN0017.
+- **Suite proposée** : télémètre à ultrasons dans la scène (programme pont à compléter).
 
 ## 23 décembre 2026 (après-midi) — Manette en mode Scène : programme pont installé depuis la page, joystick réparé
 
