@@ -255,11 +255,11 @@ Object.keys(TYPES).forEach(k => {
   LIB['g_' + k] = { name: t.name, cat: t.servo ? 'Motorisation' : 'Modules Grove', w: t.w, h: t.h, face: 'dessus', saillie: [1.6, 1.6, 1.6], src: 'réf. ' + t.ref, draw: DRAW[k] };
 });
 // microrupteur (photos de l'enseignant) : boîtier de 11 mm debout sur la carte, levier et galet au-dessus. relief : [x, y, largeur, longueur, z, hauteur, couleur], z compté depuis le châssis
-Object.assign(LIB.g_microsw, { dessus: 23, src: LIB.g_microsw.src + ' ; le galet arrive à 23 mm du châssis, côté connecteur : posé à plat, il détecte un appui par le dessus', galet: [17.6, 5.8, 11.4, 20.9, 2.3],
+Object.assign(LIB.g_microsw, { dessus: 22, src: LIB.g_microsw.src + ' ; le galet arrive à 22 mm du châssis, côté connecteur : posé à plat, il détecte un appui par le dessus', galet: [17.6, 5.8, 11.4, 19.7, 2.3],
   relief: [[18, 6.2, 20.2, 6.6, 3, 9.5, '#1f2226'], [29.3, 8, 2, 3, 12.5, 1.5, '#e53935']]
     // levier incliné, en tranches fines qui se recouvrent : de la charnière (x 34,6) à l'axe du galet (x 17,6)
-    .concat(Array.from({ length: 34 }, (_, i) => [34.1 - i * 0.5, 7.1, 0.5, 4.5, 13 + i * 0.22, 0.8, '#c9ced3', 1]))
-    .concat([[15.3, 5.8, 4.6, 5.6, 18.6, 4.6, '#aab1b7']]) });
+    .concat(Array.from({ length: 34 }, (_, i) => [34.1 - i * 0.5, 7.1, 0.5, 4.5, 13 + i * 0.185, 0.8, '#c9ced3', 1]))
+    .concat([[15.3, 5.8, 4.6, 5.6, 17.4, 4.6, '#aab1b7']]) });
 // capteurs hors Grove : le dessin de VAUBLOCKS comprend les fils et la fiche ; ici, la carte seule, avec son trou de fixation
 // colonne : entretoise ronde sous le châssis ; sous = de la plaque au bas du capteur, sans entretoise ; vise, min, max = distance au sol (fabricants)
 [['reflect', 25, 1.8, 18.1, 8.4, [[11.1, 4.2, 3.2]], { sous: 4.2, vise: 3, min: 1, max: 40 }], ['sen17', 16, 1, 28, 10, [[13, 5, 3.2]], { sous: 8, vise: 12, min: 10, max: 20, mini: 7 }], ['sen147', 16, 1, 37, 10, [[19.9, 5, 3.2]], { sous: 8.1, vise: 10, mini: 7 }], ['sharp', 17, 0, 44.5, 18.6, [[3.75, 6.5, 3.2], [40.75, 6.5, 3.2]]]].forEach(([k, x, y, w, h, holes, colonne]) => {
