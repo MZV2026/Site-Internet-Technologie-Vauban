@@ -13,4 +13,5 @@ L = c(B); D = c(B); L.tasks[0].session = 5; D.planSubmitted = true; D.planSubmit
 r = F(B, B, D); assert.equal(r.planSubmitted, true); assert.deepEqual(F(D, D, D), D);
 { const S = c(B); S.planSubmitted = true; S.planSubmittedAt = 'x'; L = c(S); D = c(S); L.tasks[0].name = 'Titre'; D.game.name = 'Z'; r = F(S, L, D); assert.equal(r.planSubmitted, true); assert.equal(r.auditDone, true); } // simple correction pendant que l'autre poste écrit
 L = c(B); D = c(B); L.tests = { chrono: true }; D.tests = { fin: true }; assert.deepEqual(F(B, L, D).tests, { fin: true, chrono: true });
+{ const S = c(B); L = c(S); D = c(S); L.tasks[0].status = 'Terminé'; L.tasks.reverse(); D.planSubmitted = true; D.planSubmittedAt = 'x'; r = F(S, L, D); assert.equal(r.planSubmitted, true); assert.equal(r.tasks[2].status, 'Terminé'); } // avancement et ordre ne remettent pas le planning en cause
 console.log('fusion : OK');

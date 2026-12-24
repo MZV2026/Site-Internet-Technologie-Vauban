@@ -126,3 +126,16 @@ window.VERIFICATIONS = [
   { id: 'rejouer', nom: 'Nouvelle partie', attendu: 'Le personnage et les variables sont réinitialisés.' },
   { id: 'univers', nom: 'Univers du jeu', attendu: 'Personnages, objets, décors, couleurs et sons vont avec le thème choisi.' }
 ];
+
+// ---------- Avancement et charge de travail ----------
+window.ETATS = ['À faire', 'En cours', 'Terminé'];
+window.etatTache = t => window.ETATS.includes(t.status) ? t.status : 'À faire';
+window.estFinie = t => window.etatTache(t) === 'Terminé';
+// Par responsable : nombre de tâches, de tâches terminées et de séances occupées (une tâche sur 2 séances compte pour 2).
+window.chargeDeTravail = function (taches) {
+  return [['a', 'Élève 1'], ['b', 'Élève 2'], ['both', 'Les deux']].map(([id, nom]) => {
+    const l = taches.filter(t => t.owner === id);
+    return { id, nom, taches: l.length, finies: l.filter(window.estFinie).length, seances: l.reduce((s, t) => s + (t.session >= 1 ? +t.duration || 1 : 0), 0) };
+  });
+};
+window.tachesParSeance = taches => window.COLONNES_PLANNING.map((c, i) => taches.filter(t => t.session >= 1 && t.session <= i + 1 && i + 1 < +t.session + (+t.duration || 1)).length);
