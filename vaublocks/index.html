@@ -185,7 +185,7 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 <div class="toolbar"><button id="reset">Nouveau programme</button><span class="carte-only file-btns"><button type="button" id="projOpen" title="Ouvrir un programme VAUBLOCKS enregistré (.vaublocks)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H7.5a2 2 0 0 0-1.9 1.4L3 19z"/><path d="M3 19l2.6-7.6A2 2 0 0 1 7.5 10H22l-2.7 7.6A2 2 0 0 1 17.4 19z"/></svg>Ouvrir…</button><button type="button" id="projSave" title="Enregistrer le montage et le programme dans un fichier (.vaublocks)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg>Enregistrer</button><input type="file" id="projFile" accept=".vaublocks,.json,application/json" hidden></span><span class="status" id="status">Initialisation…</span></div>
 <section class="panel config-wide only-carte"><h2><b class="num" aria-hidden="true">1</b>Affectation des entrées / sorties — configuration matérielle</h2>
 <div id="montage"></div>
-<div class="wiring-wrap"><div id="wiring"></div><div class="wiring-side"><p><strong>Câblage :</strong> clique sur un module, puis sur le connecteur du shield où tu le branches.</p><p id="wiringMsg" aria-live="polite"></p><div class="ports-head"><h3 class="ports-title">Affectation des ports</h3><button type="button" id="toutRetirer" title="Retirer tous les modules et repartir d’une carte vierge">🗑 Carte vierge</button></div><label class="loupe-choix"><input type="checkbox" id="loupeOn" checked> 🔍 Loupe au passage de la souris sur la carte</label><p class="ports-hint">Ou choisis le connecteur dans la liste : le schéma suit.</p><div id="portTable"></div></div></div>
+<div class="wiring-wrap"><div id="wiring"></div><div class="wiring-side"><p><strong>Câblage :</strong> clique sur un module, puis sur le connecteur du shield où tu le branches.</p><p id="wiringMsg" aria-live="polite"></p><div class="ports-head"><h3 class="ports-title">Affectation des ports</h3><button type="button" id="toutRetirer" title="Retirer tous les modules et repartir d’une carte vierge">🗑 Carte vierge</button></div><label class="loupe-choix"><input type="checkbox" id="loupeOn"> 🔍 Loupe au passage de la souris sur la carte</label><p class="ports-hint">Ou choisis le connecteur dans la liste : le schéma suit.</p><div id="portTable"></div></div></div>
 <p class="note">L'élève branche chaque module sur le schéma, ou choisit le port dans les listes : les deux restent synchronisés. Les blocs bleus Grove proposés dépendent des modules du montage. VAUBLOCKS réutilise ensuite automatiquement ces ports dans les blocs et le code. Le contrôle des conflits sera renforcé avec le configurateur matériel.</p>
 </section>
 <div class="layout">
@@ -1086,8 +1086,9 @@ if(rot)$('wiring').querySelectorAll('[data-tourne] text').forEach(t=>{const m=t.
 if(lastCrossings)wiringMsg('Attention : aucune disposition sans croisement de câbles n\'a été trouvée pour ce montage.');
 }
 // loupe : au passage de la souris sur la carte et son shield, copie agrandie du schéma dans un disque au-dessus du pointeur (12 pixels par mm) ; les clics passent au travers
-(function(){const box=$('wiring'),D=230,PX=12;let lp=null,vu=null,ech=1,off=false;
- try{off=localStorage.getItem('vaublocks-loupe')==='0';}catch(e){}$('loupeOn').checked=!off;
+(function(){const box=$('wiring'),D=230,PX=12;let lp=null,vu=null,ech=1,off=true;  // coupée par défaut (demande de l'enseignant) ; le choix est gardé sur le poste
+
+ try{off=localStorage.getItem('vaublocks-loupe')!=='1';}catch(e){}$('loupeOn').checked=!off;
  $('loupeOn').addEventListener('change',e=>{off=!e.target.checked;try{localStorage.setItem('vaublocks-loupe',off?'0':'1');}catch(x){}if(off)cacher();});
  function cacher(){if(lp)lp.hidden=true;}
  function bouger(e){if(off||e.pointerType!=='mouse')return cacher();const svg=box.querySelector('svg');if(!svg)return cacher();
