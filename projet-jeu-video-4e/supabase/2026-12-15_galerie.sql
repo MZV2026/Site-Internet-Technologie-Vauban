@@ -83,6 +83,10 @@ alter table public.galerie_votes enable row level security;
 revoke all on public.galerie_votes from anon, authenticated;
 -- aucune politique : ni les visiteurs ni les élèves ne lisent ou n'écrivent cette table.
 
+-- Droits de la fonction de vote (rôle service). Depuis le 30 octobre 2026, Supabase ne les donne plus automatiquement aux nouvelles tables.
+grant select on public.galerie_reglages, public.galerie_jeux to service_role;
+grant select, insert on public.galerie_votes to service_role;
+
 -- 4. Résultats : visibles par tous seulement quand l'enseignant les affiche ; toujours visibles pour l'enseignant.
 create or replace function public.galerie_resultats()
 returns table (jeu uuid, nom text, classe text, voix bigint)

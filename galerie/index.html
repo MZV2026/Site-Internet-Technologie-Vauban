@@ -106,6 +106,7 @@ h2.classe small{font:500 14px 'Fira Sans',sans-serif;color:var(--muted)}
 
 <script>
 (function(){
+const FONCTION_VOTE='bright-endpoint'; // adresse donnée par Supabase à la fonction « galerie-vote » (24 décembre 2026)
 const SB='https://qeokvyybzodkluwaikre.supabase.co', CLE='sb_publishable_B0w1YPP51Dw5vJDIAviN1A_tZxbOBLi';
 const MOTEUR='https://cdn.jsdelivr.net/npm/@turbowarp/scaffolding@0.4.0/dist/scaffolding-min.js';
 const $=id=>document.getElementById(id);
@@ -160,7 +161,7 @@ async function voter(id,bouton){
   const j=jeux.find(x=>x.project_id===id);if(!j)return;
   if(!confirm('Voter pour « '+j.nom+' » ? Vous ne pourrez voter qu’une seule fois.'))return;
   bouton.disabled=true;bouton.textContent='Envoi…';
-  try{const r=await fetch(SB+'/functions/v1/galerie-vote',{method:'POST',headers:{'Content-Type':'application/json',apikey:CLE},body:JSON.stringify({jeu:id,jeton:jeton()})});
+  try{const r=await fetch(SB+'/functions/v1/'+FONCTION_VOTE,{method:'POST',headers:{'Content-Type':'application/json',apikey:CLE},body:JSON.stringify({jeu:id,jeton:jeton()})});
     const d=await r.json().catch(()=>({}));
     if(r.ok||d.erreur==='deja'){monVote=r.ok?id:(monVote||'deja');stock.set('ml_galerie_vote',monVote);if(!r.ok)alert(d.message);afficher();return}
     alert(d.message||'Le vote n’a pas pu être enregistré.');afficher();
