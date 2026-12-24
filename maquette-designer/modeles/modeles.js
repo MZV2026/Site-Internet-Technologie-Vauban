@@ -326,5 +326,62 @@ window.MODELES = [
     ],
     note: 'Avant d\'imprimer, mesurer la hauteur d\'une fiche Grove branchée sur le shield, câble plié compris : elle doit rester sous 18 mm.',
     docs: [['Plan d\'assemblage (PDF)', 'assemblage-entretoise-driver.pdf'], ['Fichier STEP (SolidWorks)', '../stl/entretoise-driver-moteur-grove.step']]
+  },
+  {
+    id: 'equerre-microrupteur',
+    nom: 'Équerre pour microrupteur (pare-chocs)',
+    categorie: 'Supports de capteurs',
+    etat: 'a-tester',
+    usage: 'Tient un microrupteur Grove debout à l\'avant du robot. Le galet dépasse de 20 mm et détecte un choc de face.',
+    stl: '../stl/equerre-microrupteur.stl',
+    apercu: 'apercus/equerre-microrupteur.png',
+    fiche: [
+      ['Dimensions', '49 × 18 × 29 mm'],
+      ['Capteur', 'Grove Micro Switch 102020143'],
+      ['Sur la carte', '3 vis M2 × 8 et 3 écrous M2'],
+      ['Sur le châssis', '2 vis M3 et 2 écrous M3'],
+      ['Perçages', '2 trous Ø 3,2 · entraxe 29 mm'],
+      ['Matière', '≈ 8 g en PETG plein'],
+      ['Impression', 'semelle à plat, sans supports']
+    ],
+    note: 'Trous des cartes placés selon le format Grove habituel : présenter une vraie carte sur la première pièce avant d\'en imprimer d\'autres.'
+  },
+  {
+    id: 'equerre-deux-microrupteurs',
+    nom: 'Équerre pour deux microrupteurs « moustaches »',
+    categorie: 'Supports de capteurs',
+    etat: 'a-tester',
+    usage: 'Tient deux microrupteurs Grove en miroir à l\'avant du robot : un choc à gauche, à droite ou de face se distingue dans le programme.',
+    stl: '../stl/equerre-deux-microrupteurs.stl',
+    apercu: 'apercus/equerre-deux-microrupteurs.png',
+    fiche: [
+      ['Dimensions', '96 × 18 × 32 mm'],
+      ['Capteurs', '2 × Grove Micro Switch 102020143'],
+      ['Galets', 'à 54 mm l\'un de l\'autre'],
+      ['Sur les cartes', '6 vis M2 × 8 et 6 écrous M2'],
+      ['Sur le châssis', '4 vis M3 et 4 écrous M3'],
+      ['Perçages', '4 trous Ø 3,2 · entraxes 24, 20 et 24 mm'],
+      ['Matière', '≈ 16 g en PETG plein'],
+      ['Impression', 'semelle à plat, sans supports']
+    ],
+    note: 'Imprimer d\'abord l\'équerre simple : les trous des cartes sont placés de la même façon.'
+  },
+  {
+    id: 'plaque-isolante',
+    nom: 'Plaque isolante shield de puissance / shield Grove',
+    categorie: 'Fixation des cartes',
+    etat: 'a-tester',
+    usage: 'Se glisse entre le shield de puissance Cytron SHIELD-MDD10 et le shield Grove : les soudures du dessus ne touchent ni les borniers ni les condensateurs.',
+    stl: '../../vaublocks/pieces/plaque-isolante-mdd10-grove.stl',
+    apercu: 'apercus/plaque-isolante.png',
+    fiche: [
+      ['Dimensions', '67 × 56,1 × 3,2 mm (plaque de 1,2 mm)'],
+      ['Cartes', 'Cytron SHIELD-MDD10 et Grove Base Shield V2'],
+      ['Maintien', 'les broches du shield Grove traversent les deux fentes'],
+      ['Matière', '≈ 6 g en PETG plein'],
+      ['Impression', 'plaque à plat, cadres vers le haut, sans supports']
+    ],
+    note: 'Cotes lues sur une photo. Avant de brancher la batterie : rien ne doit appuyer sur la plaque, et les broches du shield Grove doivent entrer d\'au moins 4 mm.',
+    docs: [['Gabarit à découper (PDF)', '../../vaublocks/pieces/gabarit-plaque-isolante.pdf']]
   }
 ];
