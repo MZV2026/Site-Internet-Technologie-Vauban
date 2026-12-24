@@ -40,6 +40,10 @@
   #plan .card>.row .tag{background:#eee!important;color:#222!important;padding:1mm 2mm!important}
 }
 @page{size:A4 portrait;margin:10mm}.footer{color:#8099b9;text-align:center;padding:28px 0;font-size:12px}@media(max-width:760px){.colonnes,.verifs{grid-template-columns:1fr}.saisie{flex-direction:column}.span8,.span6,.span4{grid-column:span 12}.top{align-items:flex-start;flex-direction:column}.gantt{grid-template-columns:230px repeat(6,60px)}}
+
+/* même largeur que « Mes séquences » (1760 px) et textes agrandis sur ordinateur */
+@media screen and (min-width:900px){.wrap{zoom:1.12;max-width:1571px}}
+@media screen and (min-width:1300px){.wrap{zoom:1.2;max-width:1467px}}
 </style></head><body><div class="wrap">
 <header class="top"><div class="brand"><div class="logo">🕹️</div><div><h1>MISSION LABYRINTHE <span style="color:#ffbd37">2D</span></h1><p>ESPACE DE CONCEPTION · PLANIFICATION · SUIVI</p></div></div><div class="row"><span class="pill">TECHNOLOGIE · 4e</span><button class="btn small" id="switch">Changer d'équipe</button></div></header>
 <section class="hero"><h2>Construis ton projet, étape après étape !</h2><p>Prévois les tâches, organise-les dans les séances et fais vivre ton planning pendant le projet.</p></section>

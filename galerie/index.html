@@ -121,7 +121,9 @@ const params=new URLSearchParams(location.search),essai=params.get('essai');
 
 async function charger(){
   try{
-    [jeux,reglages]=await Promise.all([api('/rest/v1/galerie_jeux?statut=eq.publie&select=project_id,nom,classe,fichier,depose_le&order=classe,nom'),api('/rest/v1/galerie_reglages?id=eq.1&select=vote_ouvert,resultats_visibles').then(r=>r[0]||{})]);
+    [jeux,reglages]=await Promise.all([api('/rest/v1/galerie_jeux?statut=eq.publie&select=project_id,nom,classe,fichier,depose_le&order=classe,nom'),api('/rest/v1/galerie_reglages?id=eq.1&select=*').then(r=>r[0]||{})]);
+    // le professeur a remis les votes à zéro depuis le vote de ce navigateur : il peut voter de nouveau
+    if(monVote&&reglages.votes_remis_le&&stock.get('ml_galerie_vote_le')!==reglages.votes_remis_le){monVote=null;try{localStorage.removeItem('ml_galerie_vote')}catch(e){}}
     resultats=null;
     if(reglages.resultats_visibles){const r=await api('/rest/v1/rpc/galerie_resultats',{method:'POST',body:'{}'});resultats={};r.forEach((x,k)=>{resultats[x.jeu]={voix:x.voix,rang:k+1}})}
   }catch(e){$('liste').innerHTML='<div class="vide">La galerie n’est pas encore ouverte. Revenez bientôt !</div>';$('etatTxt').textContent='Galerie en préparation';return}
@@ -163,7 +165,7 @@ async function voter(id,bouton){
   bouton.disabled=true;bouton.textContent='Envoi…';
   try{const r=await fetch(SB+'/functions/v1/'+FONCTION_VOTE,{method:'POST',headers:{'Content-Type':'application/json',apikey:CLE},body:JSON.stringify({jeu:id,jeton:jeton()})});
     const d=await r.json().catch(()=>({}));
-    if(r.ok||d.erreur==='deja'){monVote=r.ok?id:(monVote||'deja');stock.set('ml_galerie_vote',monVote);if(!r.ok)alert(d.message);afficher();return}
+    if(r.ok||d.erreur==='deja'){monVote=r.ok?id:(monVote||'deja');stock.set('ml_galerie_vote',monVote);stock.set('ml_galerie_vote_le',reglages.votes_remis_le||'');if(!r.ok)alert(d.message);afficher();return}
     alert(d.message||'Le vote n’a pas pu être enregistré.');afficher();
   }catch(e){alert('Connexion impossible : réessayez dans un instant.');afficher()}
 }
