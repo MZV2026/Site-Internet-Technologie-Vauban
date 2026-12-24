@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261223b"></script>
+<script src="grove-modules.js?v=20261224a"></script>
 <script src="vaublocks-scene.js?v=20261223b"></script>
 <script src="vaublocks-pont.js?v=20261224b"></script>
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
@@ -256,7 +256,7 @@ Blockly.defineBlocksWithJsonArray([
 // TYPES (caractéristiques des modules) : voir grove-modules.js
 // catalogue de conception (28 composants) et modules ajoutés depuis (barrettes 3 et 5 capteurs), avec le type VAUBLOCKS quand il est disponible
 const CATALOGUE=[
-['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur de distance infrarouge Sharp (4 à 30 cm)','sharp'],['Capteur suiveur de ligne','line'],['Suiveur de ligne Maker Reflect','reflect'],['Suiveur de ligne Gravity SEN0017','sen17'],['Capteur de niveaux de gris Gravity SEN0147','sen147'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Capteur IR réfléchissant'],['Capteur de température et d’humidité (DHT22)','dht'],['Capteur humidité du sol (résistif)'],['Capteur d’humidité du sol (capacitif)','moist'],['Capteur de présence d’eau','water'],['Détecteur de bruit','sound']]],
+['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur de distance infrarouge Sharp (4 à 30 cm)','sharp'],['Capteur suiveur de ligne','line'],['Suiveur de ligne Maker Reflect','reflect'],['Suiveur de ligne Gravity SEN0017','sen17'],['Capteur de niveaux de gris Gravity SEN0147','sen147'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Suiveur de ligne Maker Line','mline'],['Capteur IR réfléchissant'],['Capteur de température et d’humidité (DHT22)','dht'],['Capteur humidité du sol (résistif)'],['Capteur d’humidité du sol (capacitif)','moist'],['Capteur de présence d’eau','water'],['Détecteur de bruit','sound']]],
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur','switch'],['Microrupteur','microsw'],['Touche tactile','touch'],['Joystick','joy']]],
 ['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD 2 × 16 (rétroéclairage couleur)','lcd'],['Afficheur 4 digits','disp4'],['Bargraphe 10 DEL','ledbar']]],
 ['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Servomoteur standard 180° (MG946R)','servostd'],['Servomoteur standard à rotation continue (FS5106R)','cservostd'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
@@ -266,7 +266,7 @@ const CATALOGUE=[
 const FONCTIONS=[
 ['Lumière',['Capteur de luminosité']],['Température et humidité de l’air',['Capteur de température','Capteur de température et d’humidité (DHT22)']],
 ['Présence et mouvement',['Détecteur PIR','Détecteur PIR miniature']],['Distance et obstacles',['Télémètre à ultrasons','Capteur de distance infrarouge Sharp (4 à 30 cm)','Capteur IR réfléchissant']],
-['Suivi de ligne',['Capteur suiveur de ligne','Suiveur de ligne Maker Reflect','Suiveur de ligne Gravity SEN0017','Capteur de niveaux de gris Gravity SEN0147','Barrette suiveuse 3 capteurs','Barrette suiveuse 5 capteurs']],['Eau et sol',['Capteur d’humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de présence d’eau']],['Bruit',['Détecteur de bruit']],
+['Suivi de ligne',['Capteur suiveur de ligne','Suiveur de ligne Maker Reflect','Suiveur de ligne Gravity SEN0017','Capteur de niveaux de gris Gravity SEN0147','Barrette suiveuse 3 capteurs','Barrette suiveuse 5 capteurs','Suiveur de ligne Maker Line']],['Eau et sol',['Capteur d’humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de présence d’eau']],['Bruit',['Détecteur de bruit']],
 ['Appui et contact',['Bouton','Interrupteur','Microrupteur','Touche tactile']],['Réglage et direction',['Potentiomètre','Joystick']],
 ['Signal lumineux',['DEL','Bargraphe 10 DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD 2 × 16 (rétroéclairage couleur)','Afficheur 4 digits']],
 ['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Servomoteur standard 180° (MG946R)','Servomoteur standard à rotation continue (FS5106R)','Contrôleur de 2 moteurs (I²C)','Contrôleur + 2 moteurs TT','Contrôleur + 2 motoréducteurs FIT0564','Contrôleur + 2 motoréducteurs WT751']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
@@ -339,6 +339,7 @@ microsw:[['vb_micro_pressed','est enfoncé :','Boolean','Vrai quand le levier du
 switch:[['vb_switch_on','est sur','Boolean','Vrai quand l’interrupteur est sur la position choisie : HAUT (niveau 1, curseur poussé à gauche) ou BAS (niveau 0, curseur à droite). Il reste dans sa position : pas besoin de garder le doigt dessus.',{drops:[['LEVEL',[['HAUT','HIGH'],['BAS','LOW']]]]}]],
 touch:[['vb_touch','est touchée :','Boolean','Vrai quand un doigt touche (ou frôle) la pastille. Fonctionne aussi à travers une fine plaque de plastique ou de carton.']],
 water:[['vb_water_detect','détecte de l’eau :','Boolean','Vrai quand de l’eau relie les pistes du capteur (fuite, niveau atteint, pluie).']],
+mline:[['vb_mline_pos','position de la ligne sous','Number','Écart entre la ligne et le milieu du capteur : 0 = centrée, nombre positif = la ligne est à gauche (le robot doit tourner à gauche), nombre négatif = elle est à droite. De -80 à 80. 100 ou -100 = ligne perdue, du côté où elle a été vue en dernier (100 si rien n’a été vu depuis le départ).'],['vb_mline_cross','voit un croisement :','Boolean','Vrai quand les 5 capteurs voient la ligne en même temps : croisement ou ligne d’arrivée.'],['vb_mline_lost','a perdu la ligne :','Boolean','Vrai quand aucun des 5 capteurs ne voit la ligne.'],['vb_mline_raw','valeur brute de','Number','Mesure brute de 0 à 1023 : environ 100 quand la ligne est tout à gauche, 512 au milieu, 920 tout à droite ; plus de 972 sur un croisement.']],
 reflect:[['vb_reflect_read','réflexion (valeur brute) de','Number','Valeur de 0 à 1023 qui MONTE quand la surface est plus foncée (noir) et baisse sur le blanc. Mesure-la sur le blanc et sur la ligne (moniteur série) pour choisir ton seuil.'],['vb_reflect_black','voit du noir :','Boolean','Vrai quand la valeur dépasse 512 (surface foncée). Pour un autre seuil, compare toi-même la valeur brute.']],
 sen17:[['vb_sen17_black','voit du noir :','Boolean','Vrai quand le capteur est au-dessus du noir (sa sortie est alors à 0). Place-le à 1 ou 2 cm du sol.']],
 sen147:[['vb_gris_read','niveau de gris (mode analogique) de','Number','Valeur de 0 à 1023 qui MONTE quand la surface est plus claire. Le capteur doit être en mode analogique : un appui court sur son bouton change de mode.'],['vb_gris_c1','voit la 1re couleur (mode numérique) :','Boolean','Mode numérique : vrai sur la 1re couleur enregistrée (le blanc par exemple), faux sur la 2e (le noir). Il faut d’abord étalonner le capteur : marche à suivre dans l’encadré « À savoir » (📋 Étalonner le SEN0147).']],
@@ -528,13 +529,13 @@ let warnings=[],needs={};
 function warn(m){if(!warnings.includes(m))warnings.push(m);}
 function digitalPin(p){return p.slice(1);}
 // variables Blockly -> variables C++ globales (nom sans accent ni espace, type déduit des valeurs reçues)
-const C_RESERVED=new Set(['int','float','long','bool','char','void','if','else','for','while','do','return','true','false','setup','loop','delay','HIGH','LOW','INPUT','OUTPUT','A0','A1','A2','A3','A4','A5','map','constrain','min','max','abs','Servo','switch','case','break','const','new','delete','class','struct','unsigned','signed','double','byte','word','boolean','string','String','millis','pow','NOIR','NOIR3','chronoDebut','positionLigne','nombreNoirs','positionLigne3','nombreNoirs3','moteurs','round','tour','tour2','tour3','tour4','tour5','fin','fin2','fin3','fin4','fin5']);
+const C_RESERVED=new Set(['int','float','long','bool','char','void','if','else','for','while','do','return','true','false','setup','loop','delay','HIGH','LOW','INPUT','OUTPUT','A0','A1','A2','A3','A4','A5','map','constrain','min','max','abs','Servo','switch','case','break','const','new','delete','class','struct','unsigned','signed','double','byte','word','boolean','string','String','millis','pow','NOIR','NOIR3','chronoDebut','positionLigne','nombreNoirs','positionLigne3','nombreNoirs3','moteurs','positionMakerLine','lignePerdue','round','tour','tour2','tour3','tour4','tour5','fin','fin2','fin3','fin4','fin5']);
 let varInfo={},repNiv=0;
 function varOf(b){const id=b.getFieldValue('VAR'),map=ws.getVariableMap?ws.getVariableMap():ws,v=map&&map.getVariableById?map.getVariableById(id):null,name=v?(v.getName?v.getName():v.name):String(id);
 if(!varInfo[id]){let c=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'');if(!c)c='variable';if(/^[0-9]/.test(c))c='v_'+c;if(C_RESERVED.has(c))c+='_var';
 const taken=Object.values(varInfo).map(x=>x.c);let u=c,n=2;while(taken.includes(u))u=c+'_'+n++;varInfo[id]={name,c:u,kinds:new Set(),set:false,used:false};}
 varInfo[id].used=true;return varInfo[id];}
-const BOOL_BLOCKS=['vb_between','logic_compare','logic_boolean','logic_operation','logic_negate','vb_line_black','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_micro_pressed','vb_switch_on','vb_touch','vb_water_detect','vb_reflect_black','vb_sen17_black','vb_gris_c1','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in'];
+const BOOL_BLOCKS=['vb_between','logic_compare','logic_boolean','logic_operation','logic_negate','vb_line_black','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_micro_pressed','vb_switch_on','vb_touch','vb_water_detect','vb_reflect_black','vb_sen17_black','vb_gris_c1','vb_mline_cross','vb_mline_lost','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in'];
 function kindOf(b){if(!b)return 'int';if(BOOL_BLOCKS.includes(b.type))return 'bool';if(b.type==='vb_temp_read'||b.type==='vb_timer'||b.type==='vb_dht_temp'||b.type==='vb_dht_hum')return 'float';if(b.type==='vb_rfid_num')return 'long';
 // calculs : une division ou une puissance donne un nombre à virgule, sinon le résultat suit les nombres utilisés
 if(b.type==='math_arithmetic'||b.type==='math_constrain'){if(['DIVIDE','POWER'].includes(b.getFieldValue('OP')))return 'float';
@@ -585,6 +586,10 @@ if(b.type==='vb_sen17_black'){const i=pinOf(b);return i?'(digitalRead('+digitalP
 if(b.type==='vb_gris_read'||b.type==='vb_sharp_raw'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
 if(b.type==='vb_gris_c1'){const i=pinOf(b);return i?'(digitalRead('+i.port+') == HIGH)':'false';}
 if(b.type==='vb_sharp_cm'){const i=pinOf(b);if(!i)return '0';needs.sharp=true;return 'distanceSharp('+i.port+')';}
+if(b.type==='vb_mline_raw'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
+if(b.type==='vb_mline_pos'){const i=pinOf(b);if(!i)return '0';needs.mlinePos=true;return 'positionMakerLine('+i.port+')';}
+if(b.type==='vb_mline_cross'){const i=pinOf(b);return i?'(analogRead('+i.port+') > 972)':'false';}
+if(b.type==='vb_mline_lost'){const i=pinOf(b);if(!i)return 'false';needs.mlineLost=true;return 'lignePerdue('+i.port+')';}
 if(b.type==='vb_reflect_read'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
 if(b.type==='vb_reflect_black'){const i=pinOf(b);return i?'(analogRead('+i.port+') > 512)':'false';}
 if(b.type==='vb_moist_read'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
@@ -697,6 +702,8 @@ if(bars.length){glob+='\n// bargraphe 10 DEL (circuit MY9221) piloté directemen
  bars.forEach(i=>{const n=digitalPin(i.port);glob+='unsigned int bargraphe_'+n+' = 0;  // '+i.label+' : données = D'+n+', horloge = D'+(+n+1)+'\n';init+='  pinMode('+n+', OUTPUT);  // '+i.label+' : données\n  pinMode('+(+n+1)+', OUTPUT);  // '+i.label+' : horloge\n  barAfficher('+n+', '+(+n+1)+', 0);\n';});}
 if(needs.barNiveau)glob+='\n// nombre de DEL allumées (0 à 10) → état du bargraphe\nunsigned int barNiveau(float n) {\n  int k = constrain((int)(n + 0.5), 0, 10);\n  return (1u << k) - 1;\n}\n';
 if(needs.sharp)glob+='\n// distance du capteur Sharp GP2Y0A41SK0F en cm (courbe de la fiche Sharp, de 4 à 30 cm ; moyenne de 10 mesures)\n// Plus près que 4 cm, le capteur se trompe : sa mesure remonte (6, 7, 8...). On suit donc le mouvement de l\'objet :\n// 0 = mesure normale, 1 = il arrive à 4 cm, 2 = il est trop près (on garde 4), 3 = il repasse par 4 cm en reculant\nint distanceSharp(int broche) {\n  static byte etats[8];  // un état par broche (A0 à A7)\n  byte &etat = etats[broche - A0];\n  long somme = 0;\n  for (int i = 0; i < 10; i++) somme += analogRead(broche);\n  float volts = somme / 10 * 5.0 / 1023.0;\n  int cm = 30;  // rien de plus près que 30 cm\n  if (volts >= 0.35) cm = constrain(12.08 * pow(volts, -1.058), 4, 30);\n  if (cm > 10) etat = 0;\n  else if (cm <= 4) { if (etat == 0) etat = 1; else if (etat == 2) etat = 3; }\n  else if (cm >= 6) { if (etat == 1) etat = 2; else if (etat == 3) etat = 0; }\n  if (etat == 1 || etat == 2) return 4;\n  return cm;\n}\n';
+if(needs.mlinePos)glob+='\n// position de la ligne sous la Maker Line (sortie AN) : 0 = centrée, positif = à gauche, négatif = à droite (-80 à 80) ; 100 ou -100 = ligne perdue\nint positionMakerLine(int broche) {\n  static int position = 0;  // gardée en mémoire pour savoir de quel côté la ligne a été perdue\n  int v = analogRead(broche);\n  if (v > 972) position = 0;  // croisement : les 5 capteurs voient la ligne\n  else if (v >= 90 && v <= 934) position = constrain(map(v, 102, 921, 80, -80), -80, 80);\n  else if (v > 934) position = -100;  // perdue à droite\n  else if (v >= 52) position = 100;   // perdue à gauche\n  else position = (position < 0) ? -100 : 100;  // perdue, le capteur ne sait pas de quel côté\n  return position;\n}\n';
+if(needs.mlineLost)glob+='\n// vrai si aucun capteur de la Maker Line ne voit la ligne\nbool lignePerdue(int broche) {\n  int v = analogRead(broche);\n  return v < 90 || (v > 934 && v <= 972);\n}\n';
 if(needs.son)glob+='\n// niveau sonore : moyenne de 32 mesures (comme l\'exemple du fabricant)\nint niveauSonore(int broche) {\n  long somme = 0;\n  for (int i = 0; i < 32; i++) somme += analogRead(broche);\n  return somme / 32;\n}\n';
 const disps=plugged.filter(i=>i.type==='disp4'&&needs[i.uid]);
 if(disps.length){head+='#include "TM1637.h"  // bibliothèque Seeed « Grove 4-Digit Display » à installer\n';disps.forEach(i=>{const n=digitalPin(i.port);glob+='TM1637 afficheur_'+n+'('+n+', '+(+n+1)+');  // '+i.label+' : CLK = D'+n+', DIO = D'+(+n+1)+'\n';init+='  afficheur_'+n+'.init();\n  afficheur_'+n+'.set(BRIGHT_TYPICAL);\n';});
@@ -930,6 +937,7 @@ function moduleSVG(i,geo){const t=TYPES[i.type],r=geo.rot||0;
 // zone cliquable sur toute l'emprise du module (les grands modules ont des vides entre leurs pièces)
 let g='<rect width="'+t.w+'" height="'+t.h+'" fill="transparent"/>'+DRAW[i.type]();
 // module retourné (à gauche du shield) : les textes sont retournés une seconde fois pour rester lisibles
+if(geo.flip&&t.deuxSens)return '<rect width="'+t.w+'" height="'+t.h+'" fill="transparent"/>'+DRAW[i.type](true);
 if(geo.flip){g=g.replace(/<text x="([-\d.]+)"/g,(m,x)=>'<text transform="matrix(-1 0 0 1 '+(2*x)+' 0)" x="'+x+'"');return '<g transform="translate('+t.w+' 0) scale(-1 1)">'+g+'</g>';}
 if(r===-90)return '<g transform="matrix(0 -1 1 0 0 '+t.w+')">'+g+'</g>';
 if(r===90)return '<g transform="matrix(0 1 -1 0 '+t.h+' 0)">'+g+'</g>';
@@ -1086,6 +1094,7 @@ function majConseil(){try{
  if(bt.has('mdrv'))al.push('Moteurs : ils sont alimentés par la batterie LiPo branchée sur le contrôleur (bornier Power In), pas par l’USB. Débranche la batterie à la fin de la séance.');
  let fi='';const ouv=$('ficheSen147')&&$('ficheSen147').open;
  // fiche repliée : étalonnage du capteur de niveaux de gris SEN0147 (wiki DFRobot), affichée dès qu'il est dans le montage
+ if(bt.has('mline'))fi+='<details class="fiche" id="ficheMline"'+(ouv?' open':'')+'><summary>📋 Brancher et étalonner la Maker Line</summary><p><b>Câble Grove → 3 fils :</b> jaune sur <b>AN</b>, rouge sur <b>VCC</b>, noir sur <b>GND</b>. Les broches CAL et D1 à D5 restent libres.</p><ol><li>Fixe le capteur sur le robot à sa <b>hauteur définitive</b> (4 à 40 mm du sol), puis allume la carte.</li><li>Règle l’interrupteur : ligne <b>foncée</b> (DARK) ou <b>claire</b> (LIGHT).</li><li><b>Appuie 2 secondes</b> sur le bouton d’étalonnage : les 5 DEL clignotent une fois.</li><li>Fais passer les <b>5 capteurs</b> au-dessus de la ligne, sans changer la hauteur.</li><li><b>Appuie</b> de nouveau : DEL qui défilent = réussi ; clignotement rapide = raté, recommence en rapprochant le capteur du sol.</li></ol><p>Le réglage reste en mémoire, même hors tension. Ligne conseillée : 13 à 30 mm de large.</p></details>';
  if(bt.has('sen147'))fi+='<details class="fiche" id="ficheSen147"'+(ouv?' open':'')+'><summary>📋 Étalonner le SEN0147 (mode numérique, 2 couleurs)</summary><ol><li><b>Appui long</b> sur le bouton : la DEL clignote lentement.</li><li>Capteur face à la <b>couleur 1</b> (blanc), <b>appui court</b> : la DEL s’éteint.</li><li><b>Appui court</b> : la DEL clignote vite.</li><li>Capteur face à la <b>couleur 2</b> (ligne noire), <b>appui court</b> : la DEL s’éteint.</li></ol><p>Ensuite : couleur 1 → sortie à 1 et DEL allumée ; couleur 2 → sortie à 0 et DEL éteinte. Le réglage reste en mémoire, même hors tension. Un appui court hors étalonnage passe du mode numérique au mode analogique.</p></details>';
  $('alertes').innerHTML=al.map(t=>'<div class="alerte" role="note"><span aria-hidden="true">⚠️</span><span>'+t.replace(/^([^:]+) :/,'<b>$1</b> :')+'</span></div>').join('')+fi;
  if(montageMode==='scene'){let n=0;try{n=ws.getAllBlocks(false).filter(b=>!b.isShadow()).length;}catch(e){}
@@ -1225,7 +1234,7 @@ try{if(window.VBScene)VBScene.init({ws,stage:$('stage'),flag:$('scFlag'),stop:$(
 // --- mode Scène « avec la carte » : montage (Maquettes ou Libre), blocs Grove dans la scène, pupitre virtuel, liaison USB ---
 // sceneBoard : '' (sans carte), 'maquette' ou 'libre'. Les blocs Grove sont exécutés par la scène (vaublocks-scene.js) grâce à SCENE_GROVE.
 const SCENE_GROVE_BLOCKS=new Set(['vb_joy_axe','vb_joy_pressed','vb_button_pressed','vb_pot_read','vb_light_read','vb_temp_read','vb_pir_detect','vb_pirmini_detect','vb_led_on','vb_led_off','vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off',
- 'vb_switch_on','vb_micro_pressed','vb_touch','vb_water_detect','vb_line_black','vb_sen17_black','vb_sound_level','vb_moist_read','vb_reflect_read','vb_reflect_black','vb_gris_read','vb_gris_c1','vb_sharp_cm','vb_sharp_raw','vb_ultra_cm','vb_dht_temp','vb_dht_hum',
+ 'vb_switch_on','vb_micro_pressed','vb_touch','vb_water_detect','vb_line_black','vb_sen17_black','vb_sound_level','vb_moist_read','vb_reflect_read','vb_reflect_black','vb_gris_read','vb_gris_c1','vb_sharp_cm','vb_sharp_raw','vb_ultra_cm','vb_dht_temp','vb_dht_hum','vb_mline_pos','vb_mline_cross','vb_mline_lost','vb_mline_raw',
  'vb_line3_pos','vb_line3_count','vb_line3_read','vb_line5_pos','vb_line5_count','vb_line5_read']);
 function sceneGroveCats(){const present=[...new Set(INSTS.map(i=>blocksTypeOf(i.type)))],cats=[],later=[];
 ['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];present.filter(t=>TYPES[t]&&TYPES[t].cat===cat).forEach(t=>{const l=(GROVE_BLOCKS[t]||[]).filter(b=>SCENE_GROVE_BLOCKS.has(b[0]));if(!l.length&&GROVE_BLOCKS[t])later.push(TYPES[t].name);l.forEach(b=>bl.push({kind:'block',type:b[0]}));});
@@ -1262,10 +1271,13 @@ const BARRES={line3:{noir:1,poids:[1,0,-1],pas:50},line5:{noir:0,poids:[2,1,0,-1
 const noirs=i=>pinsOf(i).map(p=>dRead(p)===BARRES[i.type].noir?1:0);
 let ligneMem={};   // dernière position par barrette : sert à savoir de quel côté la ligne a été perdue
 function posLigne(i,garder){const B=BARRES[i.type],n=noirs(i),nb=n.reduce((a,b)=>a+b,0),p=nb?Math.trunc(B.pas*n.reduce((a,x,k)=>a+x*B.poids[k],0)/nb):((ligneMem[i.uid]||0)<0?-100:100);if(garder)ligneMem[i.uid]=p;return p;}
+// Maker Line : même calcul que positionMakerLine() et lignePerdue() du code Arduino
+const mlPerdue=v=>v<90||(v>934&&v<=972);
+function mlPos(i,garder){const v=aRead(i.port),p=v>972?0:!mlPerdue(v)?Math.max(-80,Math.min(80,Math.trunc((v-102)*-160/819)+80)):v>934?-100:v>=52?100:(ligneMem[i.uid]||0)<0?-100:100;if(garder)ligneMem[i.uid]=p;return p;}
 // capteurs « vrai / faux » : broche à l'état 1 ou 0 quand l'évènement a lieu, texte des deux états, commande du pupitre virtuel (bouton ou case)
 const TOR={button:{on:1,t:['1 (vrai)','0 (faux)'],b:1},microsw:{on:1,t:['1 (enfoncé)','0 (relâché)'],b:1},touch:{on:1,t:['1 (touché)','0 (rien)'],b:1},pir:{on:1,t:['1 (vrai)','0 (faux)'],c:'mouvement'},pirmini:{on:1,t:['1 (vrai)','0 (faux)'],c:'mouvement'},
  switch:{on:1,t:['1 (HAUT)','0 (BAS)'],c:'HAUT'},water:{on:0,t:['0 (eau)','1 (sec)'],c:'eau'},line:{on:1,t:['1 (noir)','0 (blanc)'],c:'noir'},sen17:{on:0,t:['0 (noir)','1 (blanc)'],c:'noir'}};
-const BRUTS=['pot','light','sound','moist','reflect','sen147'];   // capteurs à curseur 0 à 1023
+const BRUTS=['mline','pot','light','sound','moist','reflect','sen147'];   // capteurs à curseur 0 à 1023
 // état de départ au pupitre virtuel d'un module qu'on vient de brancher : rien n'est détecté
 const virtPret={};
 function virtInit(i){const k=i.uid+':'+i.port;if(virtPret[i.uid]===k)return;virtPret[i.uid]=k;const t=i.type;
@@ -1281,7 +1293,7 @@ read(b){const i=instOf(b.fields&&b.fields.INST);if(!i||!i.port)return b.type.end
  switch(b.type){case 'vb_joy_axe':return aRead((b.fields&&b.fields.AXE)==='Y'?nextPin(i.port):i.port);case 'vb_joy_x':return aRead(i.port);case 'vb_joy_y':return aRead(nextPin(i.port));case 'vb_joy_pressed':return aRead(i.port)>=1000;
  case 'vb_button_pressed':case 'vb_pir_detect':case 'vb_pirmini_detect':case 'vb_micro_pressed':case 'vb_touch':case 'vb_line_black':return dRead(i.port)===1;
  case 'vb_water_detect':case 'vb_sen17_black':return dRead(i.port)===0;case 'vb_switch_on':return dRead(i.port)===((b.fields&&b.fields.LEVEL)==='LOW'?0:1);
- case 'vb_moist_read':case 'vb_reflect_read':case 'vb_gris_read':case 'vb_sharp_raw':return aRead(i.port);case 'vb_reflect_black':case 'vb_gris_c1':return aRead(i.port)>512;
+ case 'vb_mline_pos':return mlPos(i,true);case 'vb_mline_cross':return aRead(i.port)>972;case 'vb_mline_lost':return mlPerdue(aRead(i.port));case 'vb_mline_raw':case 'vb_moist_read':case 'vb_reflect_read':case 'vb_gris_read':case 'vb_sharp_raw':return aRead(i.port);case 'vb_reflect_black':case 'vb_gris_c1':return aRead(i.port)>512;
  case 'vb_sound_level':return bruit(i.port);case 'vb_sharp_cm':return sharpCm(i.port);case 'vb_ultra_cm':return ultraCm(i.port);case 'vb_dht_temp':return (thLu(i.port)||{t:0}).t;case 'vb_dht_hum':return (thLu(i.port)||{h:0}).h;
  case 'vb_line3_pos':case 'vb_line5_pos':return posLigne(i,true);case 'vb_line3_count':case 'vb_line5_count':return noirs(i).reduce((a,x)=>a+x,0);
  case 'vb_line3_read':case 'vb_line5_read':return noirs(i)[+((b.fields&&b.fields.N)||1)-1]||0;
@@ -1323,7 +1335,7 @@ function updatePupVals(){const box=$('scPupitre');if(!box||!document.body.classL
  INSTS.forEach(i=>{if(!i.port)return;const el=box.querySelector('[data-val="'+i.uid+'"]');if(!el)return;const t=i.type;let txt='';
   if(t==='joy'){const x=aRead(i.port),y=aRead(nextPin(i.port));txt='X '+x+' · Y '+y+(x>=1000?' · appuyé':'');const pad=box.querySelector('[data-joy="'+i.uid+'"] .joy-knob');if(pad&&!joyDrag){pad.style.left=Math.max(0,Math.min(100,(Math.min(x,800)-200)/6))+'%';pad.style.top=Math.max(0,Math.min(100,100-(y-200)/6))+'%';}}
   else if(TOR[t])txt=TOR[t].t[dRead(i.port)===TOR[t].on?0:1];
-  else if(BARRES[t])txt=noirs(i).map(x=>x?'■':'□').join(' ')+' · '+posLigne(i);else if(t==='sharp')txt=sharpCm(i.port)+' cm';else if(t==='ultra')txt=pontAncien(t)?'—':ultraCm(i.port)+' cm'+(ultraCm(i.port)?'':' (pas de réponse)');else if(t==='dht'){const m=thLu(i.port);txt=pontAncien(t)?'—':m?virg(m.t)+' °C · '+virg(m.h)+' %':m===null?'pas de réponse':'mesure en cours…';}else if(t==='sound')txt=pontAncien(t)?'—':bruit(i.port)+(useCard()?' (moyenne '+aMoy(i.port,8)+')':'');else if(t==='temp')txt=tempFromRaw(aRead(i.port))+' °C';else txt=String(aRead(i.port));
+  else if(BARRES[t])txt=noirs(i).map(x=>x?'■':'□').join(' ')+' · '+posLigne(i);else if(t==='mline'){const v=aRead(i.port);txt=(v>972?'croisement':mlPerdue(v)?'ligne perdue':'position '+mlPos(i))+' ('+v+')';}else if(t==='sharp')txt=sharpCm(i.port)+' cm';else if(t==='ultra')txt=pontAncien(t)?'—':ultraCm(i.port)+' cm'+(ultraCm(i.port)?'':' (pas de réponse)');else if(t==='dht'){const m=thLu(i.port);txt=pontAncien(t)?'—':m?virg(m.t)+' °C · '+virg(m.h)+' %':m===null?'pas de réponse':'mesure en cours…';}else if(t==='sound')txt=pontAncien(t)?'—':bruit(i.port)+(useCard()?' (moyenne '+aMoy(i.port,8)+')':'');else if(t==='temp')txt=tempFromRaw(aRead(i.port))+' °C';else txt=String(aRead(i.port));
   el.textContent=txt;});}
 setInterval(()=>{if(document.body.classList.contains('scene-carte')&&montageMode==='scene')updatePupVals();},120);
 let joyDrag=null;

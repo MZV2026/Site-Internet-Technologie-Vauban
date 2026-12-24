@@ -18,6 +18,9 @@ line5:{name:'Barrette suiveuse 5 capteurs',ref:'HW-871 (Funduino)',kind:'D',w:12
 // suiveur de ligne Maker Reflect (Cytron, hors Grove) : carte 18,1 × 8,4 × 4,2 mm (fiche Cytron vérifiée par l'enseignant : broches 5,6 mm hors carte,
 // trou Ø 3 mm à 11,1 mm du bord côté broches et 7,0 mm du bord côté capteur), capteur IR à un bout, connecteur 3 broches
 // mâles au pas de 2,54 (OUT, VCC, GND) relié par un câble Grove → Dupont ; sortie ANALOGIQUE de 0 à VCC, plus haute sur une surface foncée (fiche Cytron)
+// Maker Line (Cytron, hors Grove) : carte 64 × 28,6 mm, fentes et encoches Ø 3, capteurs tous les 10 mm à 7,3 mm du bord avant (fiche Cytron, juillet 2019) ;
+// une seule broche : la sortie AN donne la position de la ligne
+mline:{name:'Suiveur de ligne Maker Line',wiki:'https://www.cytron.io/p-maker-line-simplifying-line-sensor-for-beginner',ref:'Cytron MAKER-LINE (hors Grove)',kind:'A',w:89,h:43,plugY:34,dir:'in',cat:'Capteurs Grove',noLib:true,deuxSens:true},
 reflect:{name:'Suiveur de ligne Maker Reflect',wiki:'https://www.gotronic.fr/art-suiveur-de-ligne-maker-reflect-37235.htm',ref:'Cytron MAKER-REFLECT (hors Grove)',kind:'A',w:44,h:12,dir:'in',cat:'Capteurs Grove',noLib:true},
 // suiveur de ligne DFRobot Gravity SEN0017 (hors Grove) : 28 × 10 mm (wiki DFRobot), prise Gravity 3 broches (signal, VCC, GND) reliée par un câble
 // Grove → Gravity ; sortie numérique : BAS sur le noir, HAUT sur le blanc ; hauteur idéale 1 à 2 cm
@@ -158,6 +161,18 @@ g+='<rect x="'+(cx-9.2)+'" y="'+(Y+17.2)+'" width="18.4" height="2.6" fill="#0c0
 return g;},
 // barrette 3 capteurs, avant du robot vers le haut, vue côté composants (photo de l'enseignant) : LED L, C, R ;
 // broches au bas de la carte, de gauche à droite VCC, L, C, R, GND ; potentiomètre à gauche des broches, comparateur à droite
+// Maker Line vue de dessus (capteurs dessous), avant du robot vers le haut ; broches au bas, de gauche à droite VCC, GND, AN, CAL, D1 … D5
+// droite : prise à droite (module placé à gauche du shield) ; la carte n'est jamais inversée, le capteur n° 1 reste à gauche
+mline:droite=>{const X=droite?1:24,Y=1,mx=v=>droite?89-v:v,px=k=>X+21.84+k*2.54,C=['#f2c230','#d32f2f','#1b1b1b'];let g='<rect x="'+(droite?83.4:1.6)+'" y="29.5" width="4" height="9" rx="0.4" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>'+[31,33,35,37].map(y=>'<circle cx="'+mx(3.6)+'" cy="'+y+'" r="0.45" fill="#e0a11b"/>').join('');
+(droite?[[31,38.4,2],[35,41.6,0],[37,40,1]]:[[31,41.6,2],[35,38.4,0],[37,40,1]]).forEach(([y0,yl,k],n)=>{const x=px(k),d='M'+mx(5.6)+' '+y0+'C'+mx(13)+' '+y0+' '+mx(13)+' '+yl+' '+mx(21)+' '+yl+'H'+(droite?x+1:x-1)+'Q'+x+' '+yl+' '+x+' '+(yl-1)+'V35.5';g+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.95"/><path d="'+d+'" fill="none" stroke="'+C[n]+'" stroke-width="0.65"/>';});
+[0,1,2].forEach(k=>{g+='<rect x="'+(px(k)-1.15)+'" y="28" width="2.3" height="8" fill="#1d1d1d" stroke="#555" stroke-width="0.15"/>';});
+const x2=X+64,y2=Y+28.6,e=Y+13;
+g+='<path d="M'+(X+0.8)+' '+Y+'H'+(x2-0.8)+'Q'+x2+' '+Y+' '+x2+' '+(Y+0.8)+'V'+(e-1.5)+'H'+(x2-4.5)+'A1.5 1.5 0 0 0 '+(x2-4.5)+' '+(e+1.5)+'H'+x2+'V'+(y2-0.8)+'Q'+x2+' '+y2+' '+(x2-0.8)+' '+y2+'H'+(X+0.8)+'Q'+X+' '+y2+' '+X+' '+(y2-0.8)+'V'+(e+1.5)+'H'+(X+4.5)+'A1.5 1.5 0 0 0 '+(X+4.5)+' '+(e-1.5)+'H'+X+'V'+(Y+0.8)+'Q'+X+' '+Y+' '+(X+0.8)+' '+Y+'Z" fill="#6a2c91" stroke="#3e1757" stroke-width="0.4" stroke-linejoin="round"/>';
+[1.5,45].forEach(a=>{g+='<rect x="'+(X+a)+'" y="'+(Y+24.1)+'" width="17.5" height="3" rx="1.5" fill="#fff" stroke="#c9a6e0" stroke-width="0.4"/>';});
+[12,22,32,42,52].forEach((d,k)=>{const x=X+d;g+='<circle cx="'+x+'" cy="'+(Y+3.4)+'" r="1" fill="#ffe9a8" stroke="#fff" stroke-width="0.25"/><rect x="'+(x-1.7)+'" y="'+(Y+5.6)+'" width="3.4" height="3.4" rx="0.3" fill="#1f2226" fill-opacity="0.55" stroke="#d9c2ea" stroke-width="0.25" stroke-dasharray="0.8 0.5"/><text x="'+(x+3.4)+'" y="'+(Y+8.4)+'" font-size="2.6" font-weight="700" fill="#fff" text-anchor="middle">'+(k+1)+'</text>';});
+g+='<text x="'+(X+3.6)+'" y="'+(Y+5)+'" font-size="1.4" fill="#fff" text-anchor="middle">ligne</text><text x="'+(X+3.6)+'" y="'+(Y+6.8)+'" font-size="1.4" fill="#fff" text-anchor="middle">claire /</text><text x="'+(X+3.6)+'" y="'+(Y+8.6)+'" font-size="1.4" fill="#fff" text-anchor="middle">foncée</text><text x="'+(X+60.2)+'" y="'+(Y+6)+'" font-size="1.4" fill="#fff" text-anchor="middle">étalon-</text><text x="'+(X+60.2)+'" y="'+(Y+7.8)+'" font-size="1.4" fill="#fff" text-anchor="middle">nage</text>';
+g+='<rect x="'+(X+7)+'" y="'+(Y+13.6)+'" width="50" height="4.6" rx="0.4" fill="#fff"/><text x="'+(X+32)+'" y="'+(Y+17)+'" font-size="2.8" font-weight="700" fill="#6a2c91" text-anchor="middle">Maker Line</text>';
+return g+['VCC','GND','AN','CAL','D1','D2','D3','D4','D5'].map((n,k)=>'<circle cx="'+px(k)+'" cy="'+(Y+27.2)+'" r="0.4" fill="#e8dca0"/><text transform="translate('+(px(k)+0.6)+' '+(Y+25.8)+') rotate(-90)" font-size="1.8" fill="#fff"'+(k<3?' font-weight="700"':' fill-opacity="0.6"')+'>'+n+'</text>').join('');},
 reflect:()=>{const X=25,Y=1.8,C={o:'#f2c230',v:'#d32f2f',g:'#1b1b1b'};let g=plugV(12);
 const fil=(y0,y1,c)=>{const d='M5.6 '+y0+'C11 '+y0+' 9 '+y1+' 14 '+y1;g+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.95"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="0.65"/>';};
 fil(3,3.46,C.o);fil(7,6,C.v);fil(9,8.54,C.g);

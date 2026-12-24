@@ -66,6 +66,9 @@ with sync_playwright() as p:
     def l(d): carte([540, 0, 0, 0, 0, 0], d + [0, 0]); return [lit('vb_line5_pos', l5), lit('vb_line5_count', l5), lit('vb_line5_read', l5, N='1')]
     ok("carte 5 capteurs (noir = 0) : n° 1 / milieu / n° 4 et 5 / tout noir", [l([0, 1, 1, 1, 1]), l([1, 1, 0, 1, 1]), l([1, 1, 1, 0, 0]), l([0] * 5)], [[80, 1, 1], [0, 1, 0], [-60, 2, 0], [0, 5, 1]])
     ok("humidité du sol", lit('vb_moist_read', m['moist']), 540)
+    m = montage(['mline', 'A0']); ml = m['mline']
+    def mk(v): carte([v, 0, 0, 0, 0, 0], [0] * 7); return [lit('vb_mline_pos', ml), lit('vb_mline_cross', ml), lit('vb_mline_lost', ml), pup(ml)]
+    ok("Maker Line : gauche / milieu / droite / perdue à droite / perdue / croisement", [mk(102), mk(512), mk(921), mk(947), mk(77), mk(1000)], [[80, False, False, 'position 80 (102)'], [0, False, False, 'position 0 (512)'], [-80, False, False, 'position -80 (921)'], [-100, False, True, 'ligne perdue (947)'], [100, False, True, 'ligne perdue (77)'], [0, True, False, 'croisement (1000)']])
     m = montage(['line3', 'D3']); l3 = m['line3']
     def t(d): carte([0] * 6, [0] + d + [0, 0, 0]); return [lit('vb_line3_pos', l3), lit('vb_line3_count', l3), lit('vb_line3_read', l3, N='3')]
     ok("carte 3 capteurs (noir = 1) : gauche / milieu / droite / perdue", [t([1, 0, 0]), t([0, 1, 0]), t([0, 0, 1]), t([0, 0, 0])], [[50, 1, 0], [0, 1, 0], [-50, 1, 1], [100, 0, 0]])
