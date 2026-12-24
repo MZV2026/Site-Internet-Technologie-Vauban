@@ -11,8 +11,8 @@
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
 <script src="grove-modules.js?v=20261223b"></script>
 <script src="vaublocks-scene.js?v=20261223b"></script>
-<script src="vaublocks-pont.js?v=20261224a"></script>
-<script src="vaublocks-pont-programme.js?v=20261224a"></script>
+<script src="vaublocks-pont.js?v=20261224b"></script>
+<script src="vaublocks-pont-programme.js?v=20261224b"></script>
 <script src="vaublocks-televerser.js?v=20261219c"></script>
 <script src="vaublocks-moniteur.js?v=20261221a"></script>
 <style>
@@ -68,6 +68,7 @@ a.fiche{color:#00747b;font-weight:600;font-size:12px}.port-row a.fiche{font-size
 .modesel{display:flex;gap:6px;margin:0 0 14px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 12px rgba(70,48,39,.06);flex-wrap:wrap;align-items:center}
 .boardsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 12px rgba(70,48,39,.06)}.boardsel .lbl{font:600 14px Asap,'Fira Sans',sans-serif;padding:0 8px 0 6px}.board-card{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:12px;background:#faf6f2;border:2px solid transparent;text-align:left;font-weight:500;box-shadow:none}.board-card svg{width:64px;height:50px;flex:none}.board-card b{display:block;font:600 14px 'Fira Sans',sans-serif}.board-card small{display:block;font-size:12px;color:var(--muted)}.board-card:hover{border-color:#cfe6e8}.board-card[aria-checked="true"]{border-color:#008e96;background:#e8f5f6}.board-card.soon small{color:#b8203f;font-weight:600}.board-card:focus-visible{outline:3px solid #fecc00;outline-offset:2px}.modesel .lbl{font:600 14px Asap,'Fira Sans',sans-serif;padding:0 8px 0 6px}
 .modesel label{position:relative;display:inline-flex;align-items:center;gap:8px;margin:0;padding:9px 16px;border-radius:10px;font:600 14px 'Fira Sans',sans-serif;color:var(--ink);cursor:pointer}
+.modesel .bientot{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px dashed #cfc4ba;border-radius:10px;background:#f4f1ee;color:#81766e;font:600 14px 'Fira Sans',sans-serif;cursor:not-allowed;opacity:1;box-shadow:none}.modesel .bientot small{font-weight:600;font-size:12px;padding:1px 8px;border-radius:99px;background:#e6dfd8;color:#665b53}
 .modesel label small{font-weight:400;color:var(--muted);font-size:12px}
 .modesel input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .modesel label:hover{background:#f1faf9}.modesel label:has(input:checked){background:var(--teal);color:#fff}.modesel label:has(input:checked) small{color:#d9f3f2}
@@ -154,7 +155,8 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 <div class="modesel" role="radiogroup" aria-label="Mode de travail"><span class="lbl">Je travaille avec :</span>
 <label><input type="radio" name="montageMode" value="scene"> 🎭 Scène <small>animations et jeux</small></label><span class="sep" aria-hidden="true"></span>
 <label><input type="radio" name="montageMode" value="maquette"> 🧩 Maquettes <small>montage imposé</small></label>
-<label><input type="radio" name="montageMode" value="libre" checked> 🔧 Libre <small>je choisis mes modules</small></label></div>
+<label><input type="radio" name="montageMode" value="libre" checked> 🔧 Libre <small>je choisis mes modules</small></label>
+<button type="button" class="bientot" disabled title="Mode avancé : le port se choisira directement dans les blocs">⚡ Avancé <small>Bientôt</small></button></div>
 <div class="scboard only-scene" role="radiogroup" aria-label="Scène avec une carte"><span class="lbl">🔌 Avec la carte Arduino :</span><label><input type="radio" name="sceneBoard" value="" checked> Non <small>scène seule</small></label><label><input type="radio" name="sceneBoard" value="maquette"> 🧩 Maquette <small>ex. manette joystick</small></label><label><input type="radio" name="sceneBoard" value="libre"> 🔧 Libre <small>mes modules</small></label></div>
 <div class="boardsel only-carte" role="radiogroup" aria-label="Choix de la carte"><span class="lbl">Ma carte :</span>
 <button type="button" class="board-card" data-board="uno" role="radio" aria-checked="true"><svg viewBox="0 0 76 60" aria-hidden="true"><rect x="2" y="12" width="12" height="11" rx="1" fill="#c9ced3" stroke="#7d848b"/><rect x="6" y="3" width="68" height="54" rx="3" fill="#00878f"/><rect x="8" y="5" width="64" height="50" rx="2.5" fill="#23272d"/><g fill="#f6f3ec"><rect x="24" y="9" width="5" height="9" rx="1"/><rect x="35" y="9" width="5" height="9" rx="1"/><rect x="46" y="9" width="5" height="9" rx="1"/><rect x="57" y="9" width="5" height="9" rx="1"/><rect x="24" y="23" width="5" height="9" rx="1"/><rect x="35" y="23" width="5" height="9" rx="1"/><rect x="46" y="23" width="5" height="9" rx="1"/><rect x="57" y="23" width="5" height="9" rx="1"/><rect x="24" y="37" width="5" height="9" rx="1"/><rect x="35" y="37" width="5" height="9" rx="1"/><rect x="46" y="37" width="5" height="9" rx="1"/><rect x="57" y="37" width="5" height="9" rx="1"/><rect x="11" y="8" width="8" height="9" rx="1"/><rect x="11" y="19" width="8" height="9" rx="1"/><rect x="11" y="30" width="8" height="9" rx="1"/><rect x="11" y="41" width="8" height="9" rx="1"/></g></svg><span><b>Arduino Uno</b><small>+ Grove Base Shield</small></span></button>
@@ -240,6 +242,7 @@ Blockly.defineBlocksWithJsonArray([
 {type:'vb_setup',message0:'Au démarrage de la carte',message1:'faire %1',args1:[{type:'input_statement',name:'DO'}],style:'start_blocks',tooltip:'Instructions exécutées une seule fois au démarrage.',hat:'cap'},
 {type:'vb_loop',message0:'Répéter indéfiniment %1',args0:[{type:'input_statement',name:'DO'}],style:'start_blocks',tooltip:'Instructions répétées en continu.',hat:'cap'},
 {type:'vb_delay',message0:'attendre %1 %2',args0:[{type:'field_number',name:'MS',value:1,min:0,max:60000,precision:0.01},{type:'field_dropdown',name:'UNIT',options:[['secondes','s'],['millisecondes','ms']]}],previousStatement:null,nextStatement:null,style:'loop_blocks'},
+{type:'vb_repeat',message0:'répéter %1 fois %2 %3',args0:[{type:'input_value',name:'TIMES',check:'Number'},{type:'input_dummy'},{type:'input_statement',name:'DO'}],previousStatement:null,nextStatement:null,style:'loop_blocks',tooltip:'Répète les blocs placés à l’intérieur le nombre de fois choisi, puis continue le programme.'},
 {type:'vb_wait_until',message0:'attendre jusqu’à ce que %1',args0:[{type:'input_value',name:'COND',check:'Boolean'}],previousStatement:null,nextStatement:null,style:'loop_blocks',tooltip:'Le programme s’arrête ici tant que la condition n’est pas vraie (par exemple : attendre que le bouton soit appuyé).'},
 {type:'vb_timer',message0:'chronomètre (en secondes)',output:'Number',style:'loop_blocks',tooltip:'Temps écoulé en secondes depuis le démarrage de la carte ou la dernière remise à zéro.'},
 {type:'vb_timer_reset',message0:'remettre le chronomètre à zéro',previousStatement:null,nextStatement:null,style:'loop_blocks'},
@@ -461,6 +464,7 @@ const AIDE_BLOCS={
 vb_setup:'Ce qui est placé ici s’exécute <b>une seule fois</b>, quand la carte démarre (branchement, téléversement ou bouton RESET). On y met les réglages de départ : éteindre une DEL, mettre une variable à 0…',
 vb_loop:'Ce qui est placé ici se répète <b>sans fin</b> tant que la carte est alimentée : la carte lit ses capteurs, décide, commande ses actionneurs, puis recommence.',
 vb_delay:'Met le programme en pause pendant la durée choisie, en <b>secondes</b> ou en <b>millisecondes</b> (1 s = 1000 ms). Pendant la pause, la carte ne lit plus ses capteurs.<br><i>Exemple : allumer la DEL, attendre 1 seconde, l’éteindre, attendre 1 seconde → clignotement.</i>',
+vb_repeat:'Répète les blocs placés à l’intérieur le <b>nombre de fois</b> choisi, puis passe à la suite. Le nombre est lu une seule fois, au début.<br><i>Exemple : répéter 3 fois (allumer la DEL, attendre 1 s, éteindre, attendre 1 s) → 3 clignotements.</i><br>Placé dans « Répéter indéfiniment », il recommence à chaque tour ; dans « Au démarrage de la carte », il ne se fait qu’une fois.',
 vb_wait_until:'Le programme reste bloqué sur ce bloc <b>tant que la condition est fausse</b>, puis continue dès qu’elle devient vraie.<br><i>Exemple : attendre jusqu’à ce que le bouton soit appuyé, puis démarrer les moteurs.</i>',
 vb_timer:'Donne le temps écoulé, en secondes, depuis le démarrage de la carte ou depuis la dernière remise à zéro. Pratique pour mesurer une durée sans bloquer le programme.',
 vb_between:'<b>Encadrement</b> : vrai quand les <b>deux</b> comparaisons sont vraies en même temps. Choisis les signes : &lt; (plus petit que), ≤ (plus petit ou égal), &gt; (plus grand que), ≥ (plus grand ou égal). La pointe du signe montre toujours le plus petit nombre.<br><i>Exemple : 18 ≤ température ≤ 22 → vrai pour 18, 20 ou 22, faux pour 25.</i>',
@@ -524,8 +528,8 @@ let warnings=[],needs={};
 function warn(m){if(!warnings.includes(m))warnings.push(m);}
 function digitalPin(p){return p.slice(1);}
 // variables Blockly -> variables C++ globales (nom sans accent ni espace, type déduit des valeurs reçues)
-const C_RESERVED=new Set(['int','float','long','bool','char','void','if','else','for','while','do','return','true','false','setup','loop','delay','HIGH','LOW','INPUT','OUTPUT','A0','A1','A2','A3','A4','A5','map','constrain','min','max','abs','Servo','switch','case','break','const','new','delete','class','struct','unsigned','signed','double','byte','word','boolean','string','String','millis','pow','NOIR','NOIR3','chronoDebut','positionLigne','nombreNoirs','positionLigne3','nombreNoirs3','moteurs']);
-let varInfo={};
+const C_RESERVED=new Set(['int','float','long','bool','char','void','if','else','for','while','do','return','true','false','setup','loop','delay','HIGH','LOW','INPUT','OUTPUT','A0','A1','A2','A3','A4','A5','map','constrain','min','max','abs','Servo','switch','case','break','const','new','delete','class','struct','unsigned','signed','double','byte','word','boolean','string','String','millis','pow','NOIR','NOIR3','chronoDebut','positionLigne','nombreNoirs','positionLigne3','nombreNoirs3','moteurs','round','tour','tour2','tour3','tour4','tour5','fin','fin2','fin3','fin4','fin5']);
+let varInfo={},repNiv=0;
 function varOf(b){const id=b.getFieldValue('VAR'),map=ws.getVariableMap?ws.getVariableMap():ws,v=map&&map.getVariableById?map.getVariableById(id):null,name=v?(v.getName?v.getName():v.name):String(id);
 if(!varInfo[id]){let c=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'');if(!c)c='variable';if(/^[0-9]/.test(c))c='v_'+c;if(C_RESERVED.has(c))c+='_var';
 const taken=Object.values(varInfo).map(x=>x.c);let u=c,n=2;while(taken.includes(u))u=c+'_'+n++;varInfo[id]={name,c:u,kinds:new Set(),set:false,used:false};}
@@ -650,6 +654,11 @@ if(b.type==='vb_timer_reset'){needs.timer=true;return ind+'chronoDebut = millis(
 if(b.type==='vb_stop')return ind+'while (true) {  // fin du programme\n'+ind+'}\n';
 if(b.type==='vb_serial'){needs.mon=true;const txt=String(b.getFieldValue('TXT')||'').replace(/\\/g,'\\\\').replace(/"/g,'\\"'),v=stmt(b,'V');if(!v)return ind+'Serial.println("'+txt+'");\n';return (txt?ind+'Serial.print("'+txt+' ");\n':'')+ind+'Serial.println('+valCode(v)+');\n';}
 if(b.type==='vb_delay'){const v=Math.max(0,Number(b.getFieldValue('MS'))||0),s=(b.getFieldValue('UNIT')||'ms')==='s';return ind+'delay('+Math.round(s?v*1000:v)+');'+(s?'  // '+String(v).replace('.',',')+' s':'')+'\n';}
+// « répéter … fois » : compteur tour, puis tour2, tour3… quand les boucles sont imbriquées ; le nombre de fois n'est calculé qu'une fois
+if(b.type==='vb_repeat'){const c=stmt(b,'TIMES');let n='0';if(c)n=valCode(c);else warn('Un bloc « répéter … fois » n\'a pas de nombre : il est ignoré.');
+const k=c?kindOf(c):'int',num=isNum(n);if(num)n=String(Math.round(+n));else if(k==='float')n='round('+(b0=>b0.type==='math_arithmetic'?sansPar(b0):n)(c)+')';
+const x=++repNiv>1?repNiv:'',t='tour'+x,f='fin'+x,ty=(num?+n>32767:k==='long')?'long':'int',corps=chain(stmt(b,'DO'),ind+'  ');repNiv--;
+return ind+'for ('+ty+' '+t+' = 0'+(num?'':', '+f+' = '+n)+'; '+t+' < '+(num?n:f)+'; '+t+'++) {\n'+corps+ind+'}\n';}
 if(b.type==='controls_if'){
 let s='',n=0;
 while(b.getInput('IF'+n)){s+=(n===0?ind+'if (':' else if (')+cond(stmt(b,'IF'+n))+') {\n'+chain(stmt(b,'DO'+n),ind+'  ')+ind+'}';n++;}
@@ -1021,7 +1030,7 @@ const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
  // liste trop longue pour être parcourue : une sous-catégorie par module (clic sur « Capteurs Grove » ▸ le module)
  const st=cat==='Capteurs Grove'?'capteur_category':'actionneur_category',sous=parMod.length>1&&bl.length>7;
  cats.push({kind:'category',name:cat,categorystyle:st,contents:!bl.length?[{kind:'label',text:'Ajoute d’abord un module au montage'}]:sous?parMod.map(([n,l])=>({kind:'category',name:n,categorystyle:st,contents:l})):bl});});
-ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','vb_between','logic_operation','logic_negate','logic_boolean','math_number'].map(type=>type==='logic_compare'?{kind:'block',type,inputs:{A:caseVide(),B:caseVide()}}:type==='vb_between'?{kind:'block',type,inputs:{A:caseVide(),B:caseVide(),C:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Calculs',categorystyle:'math_category',contents:[{kind:'block',type:'math_number'}].concat(['ADD','MINUS','MULTIPLY','DIVIDE'].map(OP=>({kind:'block',type:'math_arithmetic',fields:{OP},inputs:{A:caseVide(),B:caseVide()}})),[{kind:'block',type:'math_constrain',inputs:{VALUE:caseVide(),LOW:caseVide(),HIGH:caseVide()}}])},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:['vb_delay','vb_wait_until','vb_timer','vb_timer_reset','vb_serial','vb_stop'].map(type=>type==='vb_serial'?{kind:'block',type,inputs:{V:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
+ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','vb_between','logic_operation','logic_negate','logic_boolean','math_number'].map(type=>type==='logic_compare'?{kind:'block',type,inputs:{A:caseVide(),B:caseVide()}}:type==='vb_between'?{kind:'block',type,inputs:{A:caseVide(),B:caseVide(),C:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Calculs',categorystyle:'math_category',contents:[{kind:'block',type:'math_number'}].concat(['ADD','MINUS','MULTIPLY','DIVIDE'].map(OP=>({kind:'block',type:'math_arithmetic',fields:{OP},inputs:{A:caseVide(),B:caseVide()}})),[{kind:'block',type:'math_constrain',inputs:{VALUE:caseVide(),LOW:caseVide(),HIGH:caseVide()}}])},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:['vb_repeat','vb_delay','vb_wait_until','vb_timer','vb_timer_reset','vb_serial','vb_stop'].map(type=>type==='vb_repeat'?{kind:'block',type,inputs:{TIMES:ombre(10)}}:type==='vb_serial'?{kind:'block',type,inputs:{V:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
 }
 function refreshAll(){relabel();{const tr=$('toutRetirer');if(tr)tr.hidden=montageKind()!=='libre';}if(montageKind()==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();if(montageMode!=='scene')generate(false);else if(sceneBoard)drawPupitre();}
 $('wiring').addEventListener('click',wiringClick);
@@ -1216,14 +1225,14 @@ try{if(window.VBScene)VBScene.init({ws,stage:$('stage'),flag:$('scFlag'),stop:$(
 // --- mode Scène « avec la carte » : montage (Maquettes ou Libre), blocs Grove dans la scène, pupitre virtuel, liaison USB ---
 // sceneBoard : '' (sans carte), 'maquette' ou 'libre'. Les blocs Grove sont exécutés par la scène (vaublocks-scene.js) grâce à SCENE_GROVE.
 const SCENE_GROVE_BLOCKS=new Set(['vb_joy_axe','vb_joy_pressed','vb_button_pressed','vb_pot_read','vb_light_read','vb_temp_read','vb_pir_detect','vb_pirmini_detect','vb_led_on','vb_led_off','vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off',
- 'vb_switch_on','vb_micro_pressed','vb_touch','vb_water_detect','vb_line_black','vb_sen17_black','vb_sound_level','vb_moist_read','vb_reflect_read','vb_reflect_black','vb_gris_read','vb_gris_c1','vb_sharp_cm','vb_sharp_raw','vb_ultra_cm',
+ 'vb_switch_on','vb_micro_pressed','vb_touch','vb_water_detect','vb_line_black','vb_sen17_black','vb_sound_level','vb_moist_read','vb_reflect_read','vb_reflect_black','vb_gris_read','vb_gris_c1','vb_sharp_cm','vb_sharp_raw','vb_ultra_cm','vb_dht_temp','vb_dht_hum',
  'vb_line3_pos','vb_line3_count','vb_line3_read','vb_line5_pos','vb_line5_count','vb_line5_read']);
 function sceneGroveCats(){const present=[...new Set(INSTS.map(i=>blocksTypeOf(i.type)))],cats=[],later=[];
 ['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];present.filter(t=>TYPES[t]&&TYPES[t].cat===cat).forEach(t=>{const l=(GROVE_BLOCKS[t]||[]).filter(b=>SCENE_GROVE_BLOCKS.has(b[0]));if(!l.length&&GROVE_BLOCKS[t])later.push(TYPES[t].name);l.forEach(b=>bl.push({kind:'block',type:b[0]}));});
 cats.push({kind:'category',name:cat,categorystyle:cat==='Capteurs Grove'?'capteur_category':'actionneur_category',contents:bl.length?bl:[{kind:'label',text:INSTS.length?'Pas encore de module de ce type utilisable dans la scène':'Ajoute d’abord un module au montage'}]});});
 if(later.length)cats[1].contents.push({kind:'label',text:'Pas encore dans la scène : '+[...new Set(later)].join(', ')});return cats;}
 // valeurs du pupitre virtuel (utilisées quand la carte n'est pas connectée) : mêmes nombres que la carte (0 à 1023, 0 ou 1)
-const VIRT={cm:{},a:[512,512,512,512,512,512,512,512],d:new Array(14).fill(0),out:{}};
+const VIRT={cm:{},th:{},a:[512,512,512,512,512,512,512,512],d:new Array(14).fill(0),out:{}};
 const pinNo=p=>+String(p).slice(1);
 const useCard=()=>!!(window.VBPont&&VBPont.etat()==='ok');   // vrai seulement quand le programme pont répond
 let pontPose=null;   // installation du programme pont en cours ou ratée : {t:texte, f:fraction, err:vrai/faux}
@@ -1232,7 +1241,7 @@ const dRead=p=>{const n=pinNo(p);return useCard()?VBPont.d[n]:VIRT.d[n];};
 // moyenne de k mesures : les capteurs qui « tremblent » (bruit, Sharp) sont lissés, comme dans le code Arduino
 const aMoy=(p,k)=>useCard()?VBPont.moy(pinNo(p),k):VIRT.a[pinNo(p)];
 // niveau de bruit dans la scène : amplitude du signal (0 = silence). Le programme pont n° 1 ne la donne pas : il faut le n° 2.
-const pontAncien=t=>useCard()&&VBPont.num()<({sound:2,ultra:3}[t]||1);
+const pontAncien=t=>useCard()&&VBPont.num()<({sound:2,ultra:3,dht:4}[t]||1);
 const bruit=p=>useCard()?VBPont.ampl(pinNo(p)):VIRT.a[pinNo(p)];
 // distance Sharp : même formule que distanceSharp() du code Arduino (4 à 30 cm), et son inverse pour le pupitre virtuel
 function cmFromRaw(a){const v=a*5/1023;return v<0.35?30:Math.max(4,Math.min(30,Math.trunc(12.08*Math.pow(v,-1.058))));}
@@ -1244,6 +1253,9 @@ if(window.VBPont&&VBPont.surMesure)VBPont.surMesure(()=>INSTS.forEach(i=>{if(i.t
 const sharpCm=p=>{const e=useCard()?sharpEtat[pinNo(p)]||0:0;return e===1||e===2?4:e===3?cmFromRaw(aRead(p)):cmFromRaw(aMoy(p,4));};
 // télémètre à ultrasons : distance mesurée par le programme pont n° 3 (350 = rien de plus près, 0 = le capteur ne répond pas)
 const ultraCm=p=>useCard()?VBPont.cm(pinNo(p)):VIRT.cm[p]===undefined?350:VIRT.cm[p];
+// DHT22 : {t, h} mesurés par le programme pont n° 4 (une mesure toutes les 2 s) ; null = pas de réponse, undefined = pas encore de mesure
+const thLu=p=>useCard()?VBPont.th(pinNo(p)):VIRT.th[p]||(VIRT.th[p]={t:20,h:50});
+const virg=x=>x.toFixed(1).replace('.',',');
 function rawFromCm(c){return c>=30?60:Math.round(Math.pow(12.08/(c+0.5),1/1.058)*1023/5);}
 // barrettes suiveuses : broches, valeur lue sur le noir (NOIR / NOIR3 dans le code Arduino), poids des capteurs
 const BARRES={line3:{noir:1,poids:[1,0,-1],pas:50},line5:{noir:0,poids:[2,1,0,-1,-2],pas:40}};
@@ -1270,7 +1282,7 @@ read(b){const i=instOf(b.fields&&b.fields.INST);if(!i||!i.port)return b.type.end
  case 'vb_button_pressed':case 'vb_pir_detect':case 'vb_pirmini_detect':case 'vb_micro_pressed':case 'vb_touch':case 'vb_line_black':return dRead(i.port)===1;
  case 'vb_water_detect':case 'vb_sen17_black':return dRead(i.port)===0;case 'vb_switch_on':return dRead(i.port)===((b.fields&&b.fields.LEVEL)==='LOW'?0:1);
  case 'vb_moist_read':case 'vb_reflect_read':case 'vb_gris_read':case 'vb_sharp_raw':return aRead(i.port);case 'vb_reflect_black':case 'vb_gris_c1':return aRead(i.port)>512;
- case 'vb_sound_level':return bruit(i.port);case 'vb_sharp_cm':return sharpCm(i.port);case 'vb_ultra_cm':return ultraCm(i.port);
+ case 'vb_sound_level':return bruit(i.port);case 'vb_sharp_cm':return sharpCm(i.port);case 'vb_ultra_cm':return ultraCm(i.port);case 'vb_dht_temp':return (thLu(i.port)||{t:0}).t;case 'vb_dht_hum':return (thLu(i.port)||{h:0}).h;
  case 'vb_line3_pos':case 'vb_line5_pos':return posLigne(i,true);case 'vb_line3_count':case 'vb_line5_count':return noirs(i).reduce((a,x)=>a+x,0);
  case 'vb_line3_read':case 'vb_line5_read':return noirs(i)[+((b.fields&&b.fields.N)||1)-1]||0;
  case 'vb_pot_read':case 'vb_light_read':return aRead(i.port);case 'vb_temp_read':return tempFromRaw(aRead(i.port));}return 0;},
@@ -1287,11 +1299,11 @@ function drawPupitre(onlyLeds){const box=$('scPupitre');if(!box)return;const car
  if(onlyLeds){box.querySelectorAll('[data-out]').forEach(el=>el.classList.toggle('on',!!VIRT.out[el.dataset.out]));return;}
  const pose=pontPose&&!pontPose.err;box.classList.toggle('reduit',card&&!pose);
  const titre=pose?'Installation du programme pont':{ok:'Carte connectée',attente:'Vérification de la carte…',absent:'Carte branchée, mais pas prête'}[lien]||'Carte non connectée';
- const plugged=INSTS.filter(i=>i.port);plugged.forEach(virtInit);if(card)VBPont.ultras(plugged.filter(i=>i.type==='ultra').map(i=>pinNo(i.port)));let h='<div class="pup-head"><span class="pup-dot'+(card&&!pose?' on':lien||pose?' att':'')+'" aria-hidden="true"></span><strong>'+titre+'</strong>'+
+ const plugged=INSTS.filter(i=>i.port);plugged.forEach(virtInit);if(card)VBPont.modules(plugged.filter(i=>i.type==='ultra'||i.type==='dht').map(i=>[i.type==='dht'?'C':'U',pinNo(i.port)]));let h='<div class="pup-head"><span class="pup-dot'+(card&&!pose?' on':lien||pose?' att':'')+'" aria-hidden="true"></span><strong>'+titre+'</strong>'+
  (pose?'':lien?(card?'<span class="pup-note">les capteurs réels pilotent la scène</span>':'')+'<button type="button" id="pupDisc">Déconnecter</button>':'<span class="pup-note">pupitre virtuel ci-dessous</span><button type="button" class="primary" id="pupConn"'+(window.VBPont&&VBPont.supported()?'':' disabled title="Web Serial : Chrome ou Edge sur ordinateur"')+'>🔌 Connecter la carte</button>')+'</div>';
  if(pose)h+='<div class="pup-pont" role="status"><p id="pontMsg">'+pontPose.t+'</p><div class="pup-prog"><i id="pontFill" style="width:'+Math.round(pontPose.f*100)+'%"></i></div><p><small>Ne débranche pas la carte.</small></p></div>';
  else if(lien==='absent'||pontPose)h+='<div class="pup-pont" role="status"><p id="pontMsg"></p><button type="button" class="primary" id="pontPoser">⬆ '+(pontPose?'Réessayer':'Installer le programme pont')+'</button></div>';
- else if(plugged.some(i=>pontAncien(i.type)))h+='<div class="pup-pont" role="status"><p>Le '+(plugged.some(i=>i.type==='ultra')?'télémètre à ultrasons':'détecteur de bruit')+' a besoin de la nouvelle version du programme pont.</p><button type="button" class="primary" id="pontPoser">⬆ Mettre à jour le programme pont</button></div>';
+ else if(plugged.some(i=>pontAncien(i.type)))h+='<div class="pup-pont" role="status"><p>Le '+(t=>t.includes('dht')?'capteur DHT22':t.includes('ultra')?'télémètre à ultrasons':'détecteur de bruit')(plugged.map(i=>i.type).filter(pontAncien))+' a besoin de la nouvelle version du programme pont.</p><button type="button" class="primary" id="pontPoser">⬆ Mettre à jour le programme pont</button></div>';
  if(!plugged.length)h+='<p class="pup-empty">Branche au moins un module dans le montage (en haut de la page) pour le piloter ici.</p>';
  h+='<div class="pup-ctrls">'+plugged.map(i=>{const t=i.type,lab='<span class="pup-lab">'+i.label+' <small>'+i.port+'</small></span>';
   if(t==='joy')return '<div class="pup-c pup-joy">'+lab+'<div class="joy-pad" data-joy="'+i.uid+'"><div class="joy-knob"></div></div><button type="button" class="pup-press" data-press-joy="'+i.uid+'">appuyer</button><span class="pup-val" data-val="'+i.uid+'"></span></div>';
@@ -1300,6 +1312,7 @@ function drawPupitre(onlyLeds){const box=$('scPupitre');if(!box)return;const car
   if(BARRES[t])return '<div class="pup-c">'+lab+'<span class="pup-chk pup-noirs">noir : '+pinsOf(i).map((p,k)=>'<input type="checkbox" title="capteur n° '+(k+1)+'" aria-label="capteur n° '+(k+1)+' sur le noir" data-dig="'+i.uid+'" data-k="'+k+'" data-on="'+BARRES[t].noir+'"'+(VIRT.d[pinNo(p)]===BARRES[t].noir?' checked':'')+'>').join('')+'</span>'+val;
   if(t==='sharp')return '<div class="pup-c">'+lab+'<input type="range" min="4" max="30" value="'+cmFromRaw(VIRT.a[pinNo(i.port)])+'" data-cm="'+i.uid+'" aria-label="distance en cm">'+val;
   if(t==='ultra')return '<div class="pup-c">'+lab+'<input type="range" min="3" max="350" value="'+(VIRT.cm[i.port]||350)+'" data-us="'+i.uid+'" aria-label="distance en cm">'+val;
+  if(t==='dht'){const v=VIRT.th[i.port]||{t:20,h:50};return '<div class="pup-c">'+lab+'<input type="range" min="-10" max="50" step="0.5" value="'+v.t+'" data-dht="'+i.uid+'" data-k="t" aria-label="température en °C"><input type="range" min="0" max="100" value="'+v.h+'" data-dht="'+i.uid+'" data-k="h" aria-label="humidité en %">'+val;}
   if(BRUTS.includes(t))return '<div class="pup-c">'+lab+'<input type="range" min="0" max="1023" value="'+VIRT.a[pinNo(i.port)]+'" data-ana="'+i.uid+'">'+val;
   if(t==='temp')return '<div class="pup-c">'+lab+'<input type="range" min="-10" max="50" step="0.5" value="'+tempFromRaw(VIRT.a[pinNo(i.port)])+'" data-temp="'+i.uid+'"><span class="pup-val" data-val="'+i.uid+'"></span></div>';
   if(t==='led'||t==='buzzer'||t==='relay')return '<div class="pup-c">'+lab+'<span class="pup-led pup-'+t+(VIRT.out[i.port]?' on':'')+'" data-out="'+i.port+'">'+(t==='buzzer'?'🔊':t==='relay'?'⏻':'')+'</span></div>';
@@ -1310,7 +1323,7 @@ function updatePupVals(){const box=$('scPupitre');if(!box||!document.body.classL
  INSTS.forEach(i=>{if(!i.port)return;const el=box.querySelector('[data-val="'+i.uid+'"]');if(!el)return;const t=i.type;let txt='';
   if(t==='joy'){const x=aRead(i.port),y=aRead(nextPin(i.port));txt='X '+x+' · Y '+y+(x>=1000?' · appuyé':'');const pad=box.querySelector('[data-joy="'+i.uid+'"] .joy-knob');if(pad&&!joyDrag){pad.style.left=Math.max(0,Math.min(100,(Math.min(x,800)-200)/6))+'%';pad.style.top=Math.max(0,Math.min(100,100-(y-200)/6))+'%';}}
   else if(TOR[t])txt=TOR[t].t[dRead(i.port)===TOR[t].on?0:1];
-  else if(BARRES[t])txt=noirs(i).map(x=>x?'■':'□').join(' ')+' · '+posLigne(i);else if(t==='sharp')txt=sharpCm(i.port)+' cm';else if(t==='ultra')txt=pontAncien(t)?'—':ultraCm(i.port)+' cm'+(ultraCm(i.port)?'':' (pas de réponse)');else if(t==='sound')txt=pontAncien(t)?'—':bruit(i.port)+(useCard()?' (moyenne '+aMoy(i.port,8)+')':'');else if(t==='temp')txt=tempFromRaw(aRead(i.port))+' °C';else txt=String(aRead(i.port));
+  else if(BARRES[t])txt=noirs(i).map(x=>x?'■':'□').join(' ')+' · '+posLigne(i);else if(t==='sharp')txt=sharpCm(i.port)+' cm';else if(t==='ultra')txt=pontAncien(t)?'—':ultraCm(i.port)+' cm'+(ultraCm(i.port)?'':' (pas de réponse)');else if(t==='dht'){const m=thLu(i.port);txt=pontAncien(t)?'—':m?virg(m.t)+' °C · '+virg(m.h)+' %':m===null?'pas de réponse':'mesure en cours…';}else if(t==='sound')txt=pontAncien(t)?'—':bruit(i.port)+(useCard()?' (moyenne '+aMoy(i.port,8)+')':'');else if(t==='temp')txt=tempFromRaw(aRead(i.port))+' °C';else txt=String(aRead(i.port));
   el.textContent=txt;});}
 setInterval(()=>{if(document.body.classList.contains('scene-carte')&&montageMode==='scene')updatePupVals();},120);
 let joyDrag=null;
@@ -1323,8 +1336,8 @@ document.addEventListener('pointerdown',e=>{const box=$('scPupitre');if(!box||!b
 document.addEventListener('pointermove',e=>{if(joyDrag)joySet(e);});
 document.addEventListener('pointerup',()=>{const box=$('scPupitre');if(joyDrag){const i=instOf(joyDrag.uid);if(i){VIRT.a[pinNo(i.port)]=512;VIRT.a[pinNo(nextPin(i.port))]=512;}joyDrag=null;}
  if(box)box.querySelectorAll('.pup-press.on').forEach(b=>{b.classList.remove('on');const i=instOf(b.dataset.press||b.dataset.pressJoy);if(!i)return;if(b.dataset.press)VIRT.d[pinNo(i.port)]=0;else VIRT.a[pinNo(i.port)]=512;});});
-document.addEventListener('input',e=>{const el=e.target;if(!el.closest||!el.closest('#scPupitre'))return;const i=instOf(el.dataset.ana||el.dataset.temp||el.dataset.dig||el.dataset.cm||el.dataset.us);if(!i)return;
- if(el.dataset.ana)VIRT.a[pinNo(i.port)]=+el.value;else if(el.dataset.temp)VIRT.a[pinNo(i.port)]=rawFromTemp(+el.value);else if(el.dataset.us)VIRT.cm[i.port]=+el.value;else if(el.dataset.cm)VIRT.a[pinNo(i.port)]=rawFromCm(+el.value);else if(el.dataset.dig)VIRT.d[pinNo(pinsOf(i)[+el.dataset.k])]=el.checked?+el.dataset.on:1-el.dataset.on;});
+document.addEventListener('input',e=>{const el=e.target;if(!el.closest||!el.closest('#scPupitre'))return;const i=instOf(el.dataset.ana||el.dataset.temp||el.dataset.dig||el.dataset.cm||el.dataset.us||el.dataset.dht);if(!i)return;
+ if(el.dataset.ana)VIRT.a[pinNo(i.port)]=+el.value;else if(el.dataset.temp)VIRT.a[pinNo(i.port)]=rawFromTemp(+el.value);else if(el.dataset.dht)(VIRT.th[i.port]=VIRT.th[i.port]||{t:20,h:50})[el.dataset.k]=+el.value;else if(el.dataset.us)VIRT.cm[i.port]=+el.value;else if(el.dataset.cm)VIRT.a[pinNo(i.port)]=rawFromCm(+el.value);else if(el.dataset.dig)VIRT.d[pinNo(pinsOf(i)[+el.dataset.k])]=el.checked?+el.dataset.on:1-el.dataset.on;});
 document.addEventListener('click',async e=>{const id=e.target.id;
  if(id==='pupConn'){pontPose=null;Object.keys(sharpEtat).forEach(k=>{delete sharpEtat[k];});try{await VBPont.connect();$('status').textContent='Vérification de la carte…';}catch(err){if(err&&err.name!=='NotFoundError')$('status').textContent='Connexion impossible : '+(err.message||err);}drawPupitre();}
  if(id==='pupDisc'){pontPose=null;await VBPont.disconnect();drawPupitre();$('status').textContent='Carte déconnectée : le pupitre virtuel est de nouveau actif.';}

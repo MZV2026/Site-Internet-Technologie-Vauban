@@ -56,6 +56,12 @@ with sync_playwright() as p:
     n = pg.evaluate("window.__sent.length"); pg.evaluate("VBPont._parse('VAUBLOCKS-PONT 3')"); pg.wait_for_timeout(150)
     ok("carte redémarrée : broche annoncée de nouveau", pg.evaluate("n=>window.__sent.slice(n)", n), ['U3'])
     n = pg.evaluate("window.__sent.length"); m = montage(['led', 'D3']); ok("télémètre retiré : broche libérée", pg.evaluate("n=>window.__sent.slice(n)", n), ['I3'])
+    # DHT22 : pont n° 3 (mise à jour proposée), puis pont n° 4
+    m = montage(['dht', 'D4'], ['ultra', 'D3']); h = m['dht']; u = m['ultra']; us(27)
+    ok("DHT22, pont 3 : mise à jour proposée, ultrasons toujours lus", ['DHT22' in pg.inner_text('#scPupitre .pup-pont'), pup(h), pup(m['ultra'])], [True, '—', '27 cm'])
+    def th(x): pg.evaluate("v=>{window.__v=v;}", 'A,0,0,0,0,0,0;D,0,0,0,0,0,0,0;M,0,0,0,0,0,0;U,350,27,350,350,350,350,350;T' + x); pg.wait_for_timeout(400); return [lit('vb_dht_temp', h), lit('vb_dht_hum', h), pup(h)]
+    ok("DHT22, pont 4 : avant la mesure / 23,5 °C 45,6 % / -4,2 °C / pas de réponse", [th(''), th(',4,235,456'), th(',4,-42,800'), th(',4,-9999,-9999')], [[0, 0, 'mesure en cours…'], [23.5, 45.6, '23,5 °C · 45,6 %'], [-4.2, 80, '-4,2 °C · 80,0 %'], [0, 0, 'pas de réponse']])
+    ok("DHT22 : broche annoncée, plus de message", ['C4' in pg.evaluate("window.__sent"), pg.locator('#pontPoser').count()], [True, 0]); th(',4,235,456'); pg.locator('#scPupitre').screenshot(path='pupitre-dht-carte.png')
     m = montage(['line5', 'D2'], ['moist', 'A0']); l5 = m['line5']
     def l(d): carte([540, 0, 0, 0, 0, 0], d + [0, 0]); return [lit('vb_line5_pos', l5), lit('vb_line5_count', l5), lit('vb_line5_read', l5, N='1')]
     ok("carte 5 capteurs (noir = 0) : n° 1 / milieu / n° 4 et 5 / tout noir", [l([0, 1, 1, 1, 1]), l([1, 1, 0, 1, 1]), l([1, 1, 1, 0, 0]), l([0] * 5)], [[80, 1, 1], [0, 1, 0], [-60, 2, 0], [0, 5, 1]])
@@ -67,5 +73,9 @@ with sync_playwright() as p:
     pg.evaluate("p=>Blockly.serialization.workspaces.load(p,Blockly.getMainWorkspace())", {"variables": [{"name": "v", "id": "v1"}], "blocks": {"blocks": [{"type": "sc_flag", "next": {"block": {"type": "sc_forever", "inputs": {"DO": {"block": {"type": "variables_set", "fields": {"VAR": {"id": "v1"}}, "inputs": {"VALUE": {"block": {"type": "vb_line3_pos", "fields": {"INST": l3}}}}}}}}}}]}})
     carte([0] * 6, [0, 0, 0, 1, 0, 0, 0]); pg.click('#scFlag'); pg.wait_for_timeout(200); carte([0] * 6, [0] * 7); ok("ligne perdue à droite", pg.evaluate("VBScene._test.values().v1"), -100); pg.click('#scStop')
     pg.click('#pupDisc'); pg.wait_for_timeout(200); m = montage(['ultra', 'D4']); att(); a = lit('vb_ultra_cm', m['ultra']); pg.locator(f'[data-us="{m["ultra"]}"]').evaluate("e=>{e.value=42;e.dispatchEvent(new Event('input',{bubbles:true}));}"); ok("ultrasons au pupitre virtuel : départ / curseur à 42", [a, lit('vb_ultra_cm', m['ultra'])], [350, 42]); pg.locator('#scPupitre').screenshot(path='pupitre-ultrasons.png')
+    m = montage(['dht', 'D4']); att(); a = [lit('vb_dht_temp', m['dht']), lit('vb_dht_hum', m['dht'])]
+    for k, v in (('t', 31.5), ('h', 80)): pg.locator(f'[data-dht="{m["dht"]}"][data-k="{k}"]').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}", v)
+    ok("DHT22 au pupitre virtuel", [a, lit('vb_dht_temp', m['dht']), lit('vb_dht_hum', m['dht'])], [[20, 50], 31.5, 80]); pg.locator('#scPupitre').screenshot(path='pupitre-dht.png')
+    ok("bouton « Avancé » grisé", [pg.locator('.bientot').is_disabled(), pg.inner_text('.bientot').split()[-1]], [True, 'Bientôt'])
     m = montage(['line5', 'D2']); att(); ok("barrette virtuelle au départ", pup(m['line5']), '□ □ ■ □ □ · 0')
     ok("erreurs JS", err, []); print('TOUT EST CONFORME' if not bad else f'{bad} ERREUR(S)'); b.close()
