@@ -328,6 +328,28 @@ window.MODELES = [
     docs: [['Plan d\'assemblage (PDF)', 'assemblage-entretoise-driver.pdf'], ['Fichier STEP (SolidWorks)', '../stl/entretoise-driver-moteur-grove.step']]
   },
   {
+    id: 'support-maker-line',
+    nom: 'Support réglable pour Maker Line (Cytron)',
+    categorie: 'Supports de capteurs',
+    etat: 'a-tester',
+    usage: 'Deux pièces : l\'équerre se visse sous ou sur l\'avant du châssis, le porte-capteur coulisse devant pour régler la hauteur. L\'équerre est la même que pour les barrettes 3 et 5 capteurs.',
+    stl: '../stl/support-maker-line.stl',
+    apercu: 'apercus/support-maker-line.png',
+    fiche: [
+      ['Équerre', '60 × 19 × 21 mm'],
+      ['Porte-capteur', '58 × 17 × 10,8 mm'],
+      ['Carte', 'Cytron MAKER-LINE, 64 × 28,6 mm'],
+      ['Réglage', '11 mm de course ; carte à 5 à 15 mm du sol environ, la Maker Line accepte 4 à 40 mm'],
+      ['Réglage : visserie', '2 vis M3 × 8 et 2 écrous M3, glissés dans l\'équerre'],
+      ['Carte : visserie', '2 vis M3 × 8 (tête sous la carte) et 2 écrous M3'],
+      ['Châssis : visserie', '2 vis M3 × 10 et 2 écrous M3 (châssis de 3 mm)'],
+      ['Perçages', '2 trous Ø 3,2 · entraxe 50 mm, à 8 mm du bord'],
+      ['Matière', '≈ 9 g en PETG plein'],
+      ['Impression', 'les deux pièces à plat comme dans le fichier, sans supports']
+    ],
+    note: 'Cotes de la fiche du fabricant, pas encore essayé avec une vraie carte. Régler la hauteur avant l\'étalonnage : si la hauteur change, il faut étalonner de nouveau. Le robot s\'allonge de 37,6 mm.'
+  },
+  {
     id: 'equerre-microrupteur',
     nom: 'Équerre pour microrupteur (pare-chocs)',
     categorie: 'Supports de capteurs',
