@@ -405,5 +405,24 @@ window.MODELES = [
     ],
     note: 'Cotes lues sur une photo. Avant de brancher la batterie : rien ne doit appuyer sur la plaque, et les broches du shield Grove doivent entrer d\'au moins 4 mm.',
     docs: [['Gabarit à découper (PDF)', '../../vaublocks/pieces/gabarit-plaque-isolante.pdf']]
+  },
+  {
+    id: 'support-maker-drive',
+    nom: 'Cadre à 4 entretoises pour Maker Drive (Cytron)',
+    categorie: 'Fixation des cartes',
+    etat: 'a-tester',
+    usage: 'Tient la Maker Drive sur le châssis, à 8 mm de hauteur. Les 4 entretoises sont reliées : une seule pièce à tenir pendant le vissage. Le dessous de la carte reste ouvert.',
+    stl: '../stl/support-maker-drive.stl',
+    apercu: 'apercus/support-maker-drive.png',
+    fiche: [
+      ['Dimensions', '37,5 × 45,1 × 8 mm'],
+      ['Carte', 'Cytron MAKER-DRIVE, 35,56 × 43,18 mm'],
+      ['Visserie', '4 vis M3 × 16 et 4 écrous M3 (châssis de 3 mm), tête côté carte'],
+      ['Perçages', '4 trous Ø 3,2 · entraxes 30,5 × 38,1 mm'],
+      ['Sans imprimante', '4 entretoises M3 de 8 à 10 mm, mêmes perçages'],
+      ['Matière', '≈ 3 g en PETG plein'],
+      ['Impression', 'cadre à plat, entretoises vers le haut, sans supports']
+    ],
+    note: 'Cotes de la fiche du fabricant, pas encore essayé avec une vraie carte. Les vis passent au plus juste dans la carte (trous de 3 mm) : visser sans forcer.'
   }
 ];
