@@ -58,8 +58,8 @@ with sync_playwright() as p:
     A.click('.ouvrir:text-is("Hors ligne")'); A.fill('#editNom', 'Assembler le jeu'); A.select_option('#editCat', 'Intégration et tests'); A.click('.edition .primary'); fini(A); ok('famille changée', P('Assembler le jeu')['cat'] == 'Intégration et tests')
     A.drag_and_drop('.task:has-text("Juste avant F5") .drag-handle', '.colonne.fam-t h3'); fini(A); ok('glisser vers une autre colonne', P('Juste avant F5')['cat'] == 'Intégration et tests')
     A.click('.ouvrir:text-is("Juste avant F5")'); A.fill('#editNom', 'Tester le jeu'); A.press('#editNom', 'Enter')
-    for n, c in [('Programmer la victoire', 'Programmation'), ('Programmer la défaite', 'Programmation'), ('Programmer le bouton rejouer', 'Programmation'), ('Tester plusieurs parties', 'Intégration et tests')]: ajoute(A, n, c)
-    ok('compteur 14 sur 14', '14 points sur 14' in A.inner_text('#pointsReconnus')); A.click('#audit'); A.screenshot(path=str(sortie / 'taches.png'), full_page=True) if sortie else None
+    for n, c in [('Programmer la victoire', 'Programmation'), ('Programmer la défaite', 'Programmation'), ('Programmer le bouton rejouer', 'Programmation'), ('Tester plusieurs parties', 'Intégration et tests'), ('Noter les sources des images', 'Graphisme et sons'), ('Choisir la musique', 'Graphisme et sons')]: ajoute(A, n, c)
+    ok('compteur 17 sur 17', '17 points sur 17' in A.inner_text('#pointsReconnus')); A.click('#audit'); A.screenshot(path=str(sortie / 'taches.png'), full_page=True) if sortie else None
     A.click('#versPlanning'); ok('planning : tâches à placer annoncées', 'à placer' in A.inner_text('#aPlacer') and A.locator('#submitPlan').count() == 0)
     n = A.evaluate('teamData().tasks.length')
     for i in range(n):
@@ -67,7 +67,10 @@ with sync_playwright() as p:
         A.locator('#gantt select').nth(i).select_option(['a', 'b', 'both'][i % 3]); A.locator('#gantt .name').nth(i).locator('xpath=following-sibling::button[%d]' % (i % 6 + 1)).click()
     A.click('#submitPlan'); fini(A); ok('planning soumis', base['data']['planSubmitted'])
     A.click('[data-tab=tasks]'); A.click('.ouvrir:text-is("Tester le jeu")'); A.fill('#editNom', 'Tester tout le jeu'); A.press('#editNom', 'Enter'); fini(A); ok('corriger un mot garde la soumission', base['data']['planSubmitted'])
-    A.click('[data-tab=plan]'); A.emulate_media(media='print'); A.pdf(path=str(sortie / 'planning.pdf')) if sortie else None; A.emulate_media(media='screen')
+    A.click('[data-tab=tests]'); A.click('.verif:has-text("Collisions")'); A.click('.verif:has-text("Déplacements")'); fini(A); ok('vérifications enregistrées', base['data']['tests'] == {'collisions': True, 'deplacements': True}); A.screenshot(path=str(sortie / 'verifications.png'), full_page=True) if sortie else None
+    A.click('[data-tab=plan]'); ok('colonne Maison', 'Maison' in A.inner_text('#gantt') and 'Séance 6' not in A.inner_text('#gantt') and 'à la maison' in A.inner_text('#gantt')); A.emulate_media(media='print'); A.pdf(path=str(sortie / 'planning.pdf'), prefer_css_page_size=True, print_background=False) if sortie else None; A.emulate_media(media='screen')
+    A.evaluate("while(teamData().tasks.length<MAX_TACHES)teamData().tasks.push({...teamData().tasks[0],id:Date.now()*1000+teamData().tasks.length,name:'Programmer une option avec un nom de tâche plutôt long '+teamData().tasks.length});renderAll()"); A.emulate_media(media='print'); pdf = A.pdf(prefer_css_page_size=True)
+    import re; ok('20 tâches : deux exemplaires sur une page A4', len(re.findall(rb'/Type\s*/Page\b', pdf)) == 1); A.emulate_media(media='screen'); (sortie / 'planning-20.pdf').write_bytes(pdf) if sortie else None
     A.evaluate("authSession.expires_at=0;memo(SESSION,{nom:'Essai',session:authSession})"); j0 = base['jeton']; A.evaluate('Promise.all([loadApprovals(),lireProjet(),lireProjet()])'); ok('un seul renouvellement de session à la fois', base['jeton'] == j0 + 1)
     B.click('#switch'); B.wait_for_selector('#login:not(.hidden)'); B.reload(); B.wait_for_timeout(300); ok('« Changer d\'équipe » ferme bien la session', B.is_visible('#login'))
     base['expire'] = True; A.evaluate("authSession.expires_at=0;memo(SESSION,{nom:'Essai',session:authSession})"); A.reload(); A.wait_for_selector('#login:not(.hidden)'); ok('session trop ancienne : retour à la connexion', 'reconnectez' in A.inner_text('#authMessage'))

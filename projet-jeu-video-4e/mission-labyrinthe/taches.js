@@ -3,17 +3,26 @@
 // Fichier partagé par la page élève et le portail enseignant.
 //
 // Une tâche du binôme « couvre » un point du cahier des charges si :
-//   - elle est rangée dans la bonne famille (cat) ;
+//   - elle est rangée dans la bonne famille (cat), ou dans une famille de « aussi » ;
 //   - son nom contient au moins un mot de CHAQUE groupe de « mots ».
 // Les mots sont écrits sans accents et en minuscules ; un début de mot suffit
 // (« deplac » reconnaît déplacer, déplacement, déplace…).
 // Pour accepter une nouvelle formulation, ajouter un mot dans la liste.
+// Un élément entre barres (/…/) est une expression plus précise qu'un simple mot.
 // ============================================================
 window.TACHES_ATTENDUES = [
   { id: 'ecrans', cat: 'Graphisme et sons', obligatoire: true,
-    nom: 'Créer les décors et les six écrans du jeu',
-    mots: [['ecran', 'accueil', 'regle', 'credit', 'victoire', 'defaite', 'gagne', 'perdu', 'menu']],
-    indice: 'Quels écrans le joueur verra-t-il en dehors du labyrinthe ? Le cahier des charges en impose six.' },
+    nom: 'Créer les écrans d’accueil et de règles',
+    mots: [['accueil', 'regle', 'menu', /ecrans(?! (de |du |des )?(la )?(fin|victoire|defaite|gagn|perd|credit))/]],
+    indice: 'Quels écrans le joueur voit-il avant de commencer à jouer ?' },
+  { id: 'ecransFin', cat: 'Graphisme et sons', obligatoire: true,
+    nom: 'Créer les deux écrans de fin : gagné et perdu',
+    mots: [['victoire', 'defaite', 'gagn', 'perd', 'game over', /\bfin\b/, /ecrans(?! (d |de |du |des )?(la )?(accueil|regle|menu|credit))/]],
+    indice: 'Que voit le joueur quand la partie est terminée ? Il y a deux cas possibles.' },
+  { id: 'credits', cat: 'Graphisme et sons', aussi: ['Programmation', 'Intégration et tests'], obligatoire: true,
+    nom: 'Noter les sources et réaliser la page Crédits',
+    mots: [['credit', 'source', 'licence', 'libre de droit', 'libres de droit', 'auteurs']],
+    indice: 'D’où viennent vos images et vos musiques ? Le cahier des charges demande de l’indiquer aux joueurs.' },
   { id: 'labyrinthe', cat: 'Graphisme et sons', obligatoire: true,
     nom: 'Dessiner et réaliser le décor du labyrinthe : murs, chemin, départ et sortie',
     mots: [['labyrinthe', 'mur', 'chemin', 'couloir', 'parcours', 'niveau']],
@@ -26,9 +35,10 @@ window.TACHES_ATTENDUES = [
     nom: 'Créer les boutons et les éléments graphiques de l’interface',
     mots: [['bouton', 'interface', 'titre', 'logo', 'icone']],
     indice: 'Sur quoi le joueur clique-t-il pour passer d’un écran à l’autre ?' },
-  { id: 'sons', cat: 'Graphisme et sons', obligatoire: false,
-    nom: 'Choisir et intégrer les musiques et effets sonores',
-    mots: [['sons', 'sonore', 'musique', 'bruitage', 'audio']], indice: '' },
+  { id: 'sons', cat: 'Graphisme et sons', aussi: ['Programmation', 'Intégration et tests'], obligatoire: true,
+    nom: 'Choisir et intégrer une musique et des sons adaptés à l’univers',
+    mots: [['sonore', 'musique', 'musical', 'bruit', 'audio', 'chanson', /\bsons\b/, /\b(le|un|du|de) son\b/]],
+    indice: 'Qu’entend le joueur pendant la partie ? L’ambiance doit aller avec votre univers.' },
   { id: 'navigation', cat: 'Programmation', obligatoire: true,
     nom: 'Programmer la navigation entre accueil, règles, jeu et écrans de fin',
     mots: [['navigation', 'ecran', 'bouton', 'accueil', 'menu', 'regle', 'passer', 'changer', 'clic']],
@@ -55,11 +65,11 @@ window.TACHES_ATTENDUES = [
     indice: 'Que se passe-t-il si le temps est écoulé avant d’atteindre la sortie ?' },
   { id: 'reinit', cat: 'Programmation', obligatoire: true,
     nom: 'Programmer le redémarrage et la remise à zéro de la partie',
-    mots: [['redemarr', 'rejouer', 'recommenc', 'reinitialis', 'zero', 'remettre', 'nouvelle partie', 'reset']],
+    mots: [['redemarr', 'rejouer', 'recommenc', 'reinitialis', 'zero', 'remettre', /(au|point de|a l) (depart|entree)/, 'nouvelle partie', 'reset']],
     indice: 'Que doit-il se passer quand le joueur clique sur « Rejouer » ?' },
   { id: 'options', cat: 'Programmation', obligatoire: false,
     nom: 'Programmer les options facultatives choisies par le binôme',
-    mots: [['option', 'bonus', 'malus', 'vie', 'score', 'niveau', 'objet']], indice: '' },
+    mots: [['option', 'bonus', 'malus', /\bvies?\b/, 'score', 'niveau', 'objet', 'animation', 'animer', 'orient', 'ennemi', 'meilleur']], indice: '' },
   { id: 'assemblage', cat: 'Intégration et tests', obligatoire: true,
     nom: 'Assembler les éléments graphiques, sonores et programmés',
     mots: [['assembl', 'integr', 'regroup', 'rassembl', 'reunir', 'mettre ensemble']],
@@ -81,9 +91,9 @@ window.normaliserTexte = function (t) {
   return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, ' ');
 };
 window.tacheCouvre = function (tache, attendue) {
-  if (!tache || tache.cat !== attendue.cat) return false;
+  if (!tache || (tache.cat !== attendue.cat && !(attendue.aussi || []).includes(tache.cat))) return false;
   const n = window.normaliserTexte(tache.name);
-  return attendue.mots.every(groupe => groupe.some(m => n.includes(m)));
+  return attendue.mots.every(groupe => groupe.some(m => m instanceof RegExp ? m.test(n) : n.includes(m)));
 };
 window.pointsNonReconnus = function (taches) {
   return window.TACHES_ATTENDUES.filter(a => a.obligatoire && !(taches || []).some(t => window.tacheCouvre(t, a)));
@@ -92,3 +102,27 @@ window.trouverTache = function (taches, id) {
   const a = window.TACHES_ATTENDUES.find(x => x.id === id);
   return a ? (taches || []).find(t => window.tacheCouvre(t, a)) : undefined;
 };
+
+// ---------- Planning : cinq séances en classe, puis les finitions à la maison ----------
+window.COLONNES_PLANNING = [
+  { nom: 'Séance 1', detail: 'pages et lancement' }, { nom: 'Séance 2', detail: 'programmation' }, { nom: 'Séance 3', detail: 'programmation' },
+  { nom: 'Séance 4', detail: 'programmation' }, { nom: 'Séance 5', detail: 'programmation' }, { nom: 'Maison', detail: 'finitions' }
+];
+window.quandTache = function (t) {
+  const maison = window.COLONNES_PLANNING.length, a = +t.session, b = a + (+t.duration || 1) - 1;
+  if (!(a >= 1)) return 'à placer dans le planning';
+  if (a >= maison) return 'à la maison';
+  const c = Math.min(b, maison - 1);
+  return (c > a ? 'séances ' + a + ' à ' + c : 'séance ' + a) + (b >= maison ? ' + maison' : '');
+};
+
+// ---------- Vérifications du jeu (partie 10 du cahier des charges), cochées par le binôme ----------
+window.VERIFICATIONS = [
+  { id: 'ecrans', nom: 'Écrans et navigation', attendu: 'Les six écrans s’affichent et les boutons fonctionnent.' },
+  { id: 'deplacements', nom: 'Déplacements', attendu: 'Le personnage se déplace dans les quatre directions.' },
+  { id: 'collisions', nom: 'Collisions', attendu: 'Les murs bloquent le personnage, sans perte de points ni de vies.' },
+  { id: 'chrono', nom: 'Chronométrage', attendu: 'Le mode choisi démarre, s’arrête et se réinitialise correctement.' },
+  { id: 'fin', nom: 'Victoire / défaite', attendu: 'La bonne page de fin s’affiche selon le résultat.' },
+  { id: 'rejouer', nom: 'Nouvelle partie', attendu: 'Le personnage et les variables sont réinitialisés.' },
+  { id: 'univers', nom: 'Univers du jeu', attendu: 'Personnages, objets, décors, couleurs et sons vont avec le thème choisi.' }
+];
