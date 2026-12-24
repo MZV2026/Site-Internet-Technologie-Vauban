@@ -7,22 +7,23 @@
 **Branche principale :** `main`
 **Galerie des jeux (site VAUBAN) :** https://mzv2026.github.io/Site-Internet-Technologie-Vauban/galerie/  
 **Séquences sur le site VAUBAN :** [partie 1](https://mzv2026.github.io/Site-Internet-Technologie-Vauban/activites/sequence.html?s=mission-labyrinthe) · [partie 2](https://mzv2026.github.io/Site-Internet-Technologie-Vauban/activites/sequence.html?s=mission-labyrinthe-joystick)  
-**Dernière mise à jour du journal :** 15 décembre 2026
+**Dernière mise à jour du journal :** 24 décembre 2026
 
 ### Ressources du projet
 
 | Ressource | Où | État |
 |---|---|---|
-| Cahier des charges du jeu (v2, corrigé le 9 décembre) | fichier enseignant (PDF, hors dépôt) | distribué en v1 ; v2 à redistribuer |
+| Cahier des charges du jeu (v3, 24 décembre) | site VAUBAN (PDF), activité 1 de la partie 1 | en ligne ; à distribuer, date limite de remise à compléter à la main |
 | Fiche de conception fonctionnelle v6 | fichier enseignant (PDF, hors dépôt) | distribuée aux élèves |
 | Fiche Activité 1 « Du cahier des charges au synoptique » | Word (.docx, version de référence) + PDF 2 pages A4 sur le site VAUBAN ; Claude Docs (ancienne version) | prête, version pour les prochaines classes |
+| Fiches Activités 2 et 3 (PDF, 2 pages A4) et corrigés | envoyées à l'enseignant le 24 décembre, **pas dans le dépôt** | première version, à relire par l'enseignant |
 | Diaporama de l'activité 1 avec diapositives de correction (16 diapos) | Claude (Slides) | prêt |
 | Jeu exemple de l'enseignant (allégé à 6,4 Mo) | site VAUBAN, `jeu-exemple.html` (jouable en ligne, croix tactile sur téléphone) | en ligne |
 | Cahier des charges en une image | site VAUBAN (JPEG) | en ligne |
-| Galerie des jeux et vote | site VAUBAN `galerie/` + PR #31 de ce dépôt | **code prêt, mise en service à faire** |
+| Galerie des jeux et vote | site VAUBAN `galerie/` | **en service depuis le 24 décembre** (dépôt, publication et vote essayés par l'enseignant) |
 | Maquette « Manette joystick » | VAUBLOCKS (mode Maquettes) | en ligne ; essai avec la vraie manette à faire |
 | Quiz du cahier des charges | `Quiz_CDCF_labyrinthe_4e.html` | en ligne |
-| Scripts Supabase | dossier `supabase/` | exécutés le 9 et le 10 décembre ; `2026-12-15_galerie.sql` **pas encore exécuté** |
+| Scripts Supabase | dossier `supabase/` | galerie et droits du vote exécutés le 24 décembre ; `2026-12-24_galerie_votes_a_zero.sql` **à exécuter** (non confirmé) |
 | Barème de la note finale | `mission-labyrinthe/grille.js` | provisoire (/20), probablement /40 à définir |
 
 Ce journal suit le projet pédagogique Mission Labyrinthe : cahier des charges du jeu, site de gestion de projet, portail enseignant, générateur de labyrinthes, sécurité et sauvegardes, ressources pédagogiques et évaluation.
@@ -31,35 +32,31 @@ Organisation : état actuel et tâches restantes d'abord, puis l'historique **du
 
 ## État actuel des chantiers
 
-| Chantier | État au 15 décembre 2026 (soir) |
+| Chantier | État au 24 décembre 2026 (soir) |
 |---|---|
-| **Site élèves** | Rubriques et suivi en place ; recensement des tâches par mots-clés avec indices ; sauvegarde fiabilisée ; trois validations, grille et note visibles ; carte de dépôt dans la galerie (PR #31, non fusionnée). Parcours complet à tester en conditions réelles. |
-| **Portail enseignant** | Connexion sécurisée et `teacher_access` ; trois validations ; grille du projet final avec calcul de la note ; section « Galerie et vote » (PR #31). Essai réel de la grille à faire. |
-| **Galerie et vote** | Code prêt et vérifié avec une base simulée (page publique sur le site VAUBAN, dépôt, modération, fonction de vote). **Mise en service à faire** (voir étape 1 ci-dessous). |
-| **Évaluation** | Grille du projet final en place ; barème provisoire sur 20, probablement sur 40. |
+| **Site élèves** | Travail à deux postes en même temps, session gardée à l'actualisation, nouvelle saisie des tâches (17 points obligatoires), planning en 5 séances + maison, état des tâches, charge de travail, initiales des élèves, sept vérifications à cocher. Essayé par l'enseignant sur la vraie base (PC et téléphone). Première utilisation en classe prévue début janvier. |
+| **Portail enseignant** | Essayé par l'enseignant le 24 décembre (validation, état des tâches). Affiche aussi les écarts avec le planning envoyé, la répartition du travail par élève et les vérifications cochées. |
+| **Galerie et vote** | En service. Fonction de vote déployée sous l'adresse `bright-endpoint` (constante `FONCTION_VOTE` dans `galerie/index.html`) : ne pas la supprimer. Bouton de remise à zéro des votes en ligne, script SQL à exécuter. |
+| **Évaluation** | Grille du projet final en place ; barème provisoire sur 20, passage sur 40 envisagé par l'enseignant. |
 | **Sécurité Supabase** | RLS de `projects` testé en simulation ; `project_approvals` protégée ; tables de la galerie protégées (votes écrits seulement par la fonction, IP conservée sous forme d'empreinte). Autres tables, fonctions et `create-student-project` à auditer. |
 | **Générateur de labyrinthes** | Terminé. |
-| **Cahier des charges** | v2 corrigée, en ligne sur le site VAUBAN ; à redistribuer. |
-| **Fiches d'activités** | Activité 1 prête (fiche Word et PDF + diaporama avec correction et exemple de synoptique). Activités 2 à 3 de la partie 1 et 1 à 4 de la partie 2 à construire. |
+| **Cahier des charges** | v3 en ligne : 7 séances + finitions à la maison, date limite de remise, au moins une musique ou un fond sonore. |
+| **Fiches d'activités** | Activité 1 prête. Activités 2 et 3 de la partie 1 : première version à relire. Activités 1 à 4 de la partie 2 à construire. |
 | **Ressources de classe** | Quiz et jeu exemple en ligne ; cahier des charges en une image ; maquette « Manette joystick » dans VAUBLOCKS. |
-| **Manette joystick** | Maquette dessinée dans VAUBLOCKS ; interfaçage avec le jeu Scratch à concevoir. |
+| **Manette joystick** | Validée le 23 décembre avec la vraie manette dans VAUBLOCKS (mode Scène). |
 
 ## Prochaines étapes ordonnées (tâches restantes)
 
-1. **Mettre en service la galerie** (reporté faute de temps le 15 décembre) :
-   1. Supabase › SQL Editor : coller `supabase/2026-12-15_galerie.sql` (PR #31), puis Run.
-   2. Supabase › Edge Functions : créer la fonction **`galerie-vote`** avec le code de `supabase/functions/galerie-vote/index.ts`, puis désactiver **« Verify JWT »** dans ses réglages (elle utilise le secret `RATE_LIMIT_SECRET` déjà en place).
-   3. Fusionner la PR #31.
-   4. Tester : déposer un jeu avec un projet de test, le publier depuis le portail, cocher « Vote ouvert », voter depuis un téléphone puis essayer de revoter ; cocher « Résultats visibles par tous ».
-   5. Informer le référent RGPD avant d'ouvrir le vote aux familles.
-2. **Tester en conditions réelles** le parcours complet avec deux comptes élèves et le compte enseignant : inscription, sauvegarde, planning, trois validations, grille et note.
-3. **Interfaçage manette ↔ jeu** : choisir la solution (par exemple Arduino lu par le navigateur, ou extension Scratch) pour déplacer le personnage avec le joystick ; à travailler avec l'enseignant.
-4. **Fixer le barème définitif** (probablement sur 40) : `grille.js` et contrainte SQL `project_approvals_score_check`.
-5. **Construire les fiches suivantes** : partie 1 (activité 2 tâches et planning, activité 3 réalisation graphique) puis partie 2 (programmation Scratch, joystick Arduino, chaîne d'information, galerie et vote), au format de la fiche 1.
+1. **Relire les fiches des activités 2 et 3** (enseignant), puis les déposer dans `activites/4e/mission-labyrinthe/` et renseigner `sequences.js`. Ne pas déposer les corrigés : dépôt public. À trancher : l'activité 3 est longue pour la seule séance 1 (parties 1 à 3 avant, ou à la maison ?).
+2. **Votes de test** : exécuter `supabase/2026-12-24_galerie_votes_a_zero.sql`, puis essayer le bouton « Remettre les votes à zéro ».
+3. **Essayer depuis un poste du lycée** : connexion élève et enregistrement (le réseau pourrait bloquer Supabase) ; impression du planning.
+4. **Fixer le barème définitif**, probablement sur 40 (plus clair selon l'enseignant) : `grille.js` et contrainte SQL `project_approvals_score_check`.
+5. **Construire les fiches de la partie 2** : programmation Scratch, joystick Arduino, chaîne d'information, galerie et vote.
 6. **Observer en classe la reconnaissance des tâches** et compléter les mots-clés de `taches.js`.
-7. **Finir l'audit de sécurité** : autres tables, fonctions SQL, `create-student-project`.
-8. **Essayer l'impression** des plannings sur A4 et l'affichage sur tablette et smartphone.
-9. **Préparer le bilan** individuel et collectif des binômes ; référent RGPD (données hébergées chez Supabase).
+7. **Informer le référent RGPD** : données chez Supabase (dont les initiales des élèves), et vote avant de l'ouvrir aux familles.
+8. **Finir l'audit de sécurité** : autres tables, fonctions SQL, `create-student-project`.
+9. **Préparer le bilan** individuel et collectif des binômes.
+10. Idée en attente, jugée lourde à gérer par l'enseignant : bilan de séance en deux phrases par binôme.
 
 ## Règles de mise à jour
 
@@ -72,7 +69,7 @@ Organisation : état actuel et tâches restantes d'abord, puis l'historique **du
 
 ## Présentation et cahier des charges pédagogique
 
-- Projet destiné aux élèves de 4e, en binômes, sur environ 12 heures.
+- Projet destiné aux élèves de 4e, en binômes : 7 séances (2 de préparation, 5 de réalisation) et des finitions à la maison pendant une à deux semaines.
 - Objectif : concevoir et programmer dans Scratch un jeu vidéo 2D de labyrinthe.
 - Écrans obligatoires : accueil, règles, jeu, victoire, défaite et crédits.
 - Depuis l'accueil, accès au jeu et aux règles ; la lecture des règles n'est pas un passage obligatoire.
@@ -86,6 +83,22 @@ Organisation : état actuel et tâches restantes d'abord, puis l'historique **du
 - Suivi par l'enseignant : trois validations (recensement des tâches, planning, projet final). La note finale porte uniquement sur le jeu : fonctions obligatoires notées réussies, partielles ou absentes, améliorations facultatives en bonus.
 
 ## Historique du projet (du plus récent au plus ancien)
+
+## 24 décembre 2026 — Site de gestion de projet revu, galerie en service, fiches 2 et 3 (Claude)
+
+- **Deux postes en même temps** (`mission-labyrinthe/fusion.js`) : avant chaque enregistrement, le site vérifie `updated_at` et réunit les modifications ; relève toutes les 10 secondes. Session gardée dans l'onglet (`sessionStorage`). Essayé par l'enseignant sur PC et téléphone.
+- **Saisie des tâches** : trois colonnes, correction d'un clic, 20 tâches au plus ; responsable, séance et durée se choisissent dans le planning.
+- **Tâches attendues** (`taches.js`) : 17 points obligatoires au lieu de 14. Ajout des crédits, des écrans de fin, de la musique et des sons (décision de l'enseignant).
+- **Planning** : 5 séances (1 pour les pages et le lancement, 4 pour programmer) + « Maison », décision de l'enseignant. « Ranger par séance », case « Terminée », nombre de tâches par séance, charge de travail. Impression : deux exemplaires sur une page A4, jusqu'à 20 tâches.
+- **Planning envoyé ou validé** : une copie est gardée (`planRef`) ; les changements n'annulent plus rien, les écarts sont affichés au binôme et au professeur. « À reprendre » permet de soumettre de nouveau.
+- **Validations** : une liste de tâches complète (17 sur 17) n'attend plus la validation du professeur ; la réalisation peut commencer pendant que le planning attend la sienne.
+- **Progression** : réalisation 25 % (tâches terminées), validation finale 10 %.
+- **Initiales des élèves** demandées à la première connexion, à la place de « Élève 1 / 2 » (demande de l'enseignant, pour suivre l'implication). Déclaratif : le binôme partage un compte.
+- **Affichage** : largeur de 1760 px comme « Mes séquences », textes agrandis d'environ 20 % sur ordinateur (demande de l'enseignant).
+- **Galerie** : tables créées, jeu de l'enseignant déposé et publié, vote réussi. Supabase a donné l'adresse `bright-endpoint` à la fonction. Les nouvelles tables demandent des droits explicites pour `service_role` (`2026-12-24_galerie_droits_vote.sql`).
+- **Cahier des charges v3** et affiche mis à jour (7 séances au lieu de 12 heures).
+- **Fiches des activités 2 et 3** : première version (PDF et corrigés) envoyée à l'enseignant, au format de la fiche 1.
+- **Essais** : `mission-labyrinthe/tests/` (`test-fusion.js`, `test-taches.js`, `test-parcours.py`, 40 contrôles dans Chrome sur une base simulée). La remise à zéro des votes n'a été essayée que sur une base simulée.
 
 ## 15 décembre 2026 (journée) — Fiche de l'activité 1 en Word, synoptique ajusté, manette VAUBLOCKS (Claude)
 
