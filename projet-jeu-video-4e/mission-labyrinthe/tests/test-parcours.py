@@ -33,7 +33,7 @@ with sync_playwright() as p:
     def poste():
         g = b.new_context(viewport={'width': 1366, 'height': 768}).new_page(); g.on('pageerror', lambda e: err.append(str(e))); g.on('dialog', lambda d: d.accept()); g.route('**/*supabase.co/**', supabase); g.goto(URL)
         g.fill('#projectName', 'Essai'); g.fill('#projectPassword', 'motdepasse'); g.click('#loginProject'); g.wait_for_selector('#app:not(.hidden)'); return g
-    def ajoute(g, n, cat='Programmation'): g.click('[data-tab=tasks]'); g.fill('#newTask', n); g.select_option('#newCat', cat); g.click('#addTask')
+    def ajoute(g, n, cat='Programmation'): g.click('[data-tab=tasks]'); g.fill('#newTask', n); g.click(f'.fam:has([value="{cat}"])'); g.press('#newTask', 'Enter')
     fini = lambda g: g.wait_for_function("saveState!=='pending'&&!saveTimer&&!enCours")
     A, B = poste(), poste()
     ok('« Continuer » ouvre la fiche du jeu', A.inner_text('#continuer') == 'Compléter notre jeu →')
@@ -43,12 +43,31 @@ with sync_playwright() as p:
     B.fill('#gameTheme', 'Égypte'); B.evaluate('relever()'); B.wait_for_function("document.getElementById('gameName').value==='Le temple'"); ok('saisie en cours non effacée', B.input_value('#gameTheme') == 'Égypte')
     B.click('#saveGame'); fini(B); ok('fiche du jeu réunie', base['data']['game']['name'] == 'Le temple' and base['data']['game']['theme'] == 'Égypte')
     base['panne'] = True; ajoute(A, 'Hors ligne'); A.wait_for_function("saveState==='error'"); base['panne'] = False; A.evaluate('relever()'); A.wait_for_function("saveState==='saved'"); ok('coupure du réseau : enregistré au retour', 'Hors ligne' in noms())
-    A.evaluate("document.getElementById('newTask').value='Juste avant F5';addTask()"); A.reload(); A.wait_for_selector('#app:not(.hidden)'); fini(A); A.wait_for_timeout(900); fini(A)
+    A.evaluate("showTab('tasks');document.getElementById('newTask').value='Juste avant F5';addTask()"); A.reload(); A.wait_for_selector('#app:not(.hidden)'); fini(A); A.wait_for_timeout(900); fini(A)
     ok('actualisation : toujours connecté, même onglet', A.is_visible('#tasks')); ok('modification faite juste avant gardée, une seule fois', noms().count('Juste avant F5') == 1)
     for n, c in [('Dessiner les écrans', 'Graphisme et sons'), ('Dessiner le labyrinthe', 'Graphisme et sons'), ('Créer le personnage', 'Graphisme et sons'), ('Créer les boutons', 'Graphisme et sons'), ('Programmer les menus', 'Programmation'), ('Programmer les flèches', 'Programmation')]: ajoute(A, n, c); A.wait_for_timeout(5)
     fini(A); A.click('[data-tab=game]'); [A.fill('#' + i, v) for i, v in dict(gameGoal='Sortir', gameHero='Lina', timerDuration='90').items()]; A.select_option('#timerMode', index=1); A.click('#saveGame')
     A.click('[data-tab=home]'); ok('« Continuer » suit la prochaine action', A.inner_text('#continuer') == 'Vérifier nos tâches →'); A.screenshot(path=str(sortie / 'accueil.png')) if sortie else None
     A.click('#continuer'); ok('et ouvre le bon onglet', A.is_visible('#tasks')); fini(A)
+    # saisie des tâches : corriger, changer de famille, organiser
+    P = lambda n: next(t for t in base['data']['tasks'] if t['name'] == n)
+    ok('nouvelle tâche sans séance ni responsable', P('Poste 1')['session'] == 0 and P('Poste 1')['owner'] == '')
+    ajoute(A, 'poste 1'); ok('doublon refusé', 'déjà' in A.inner_text('#taskMsg')); A.fill('#newTask', '')
+    A.click('.ouvrir:text-is("Poste 1")'); A.fill('#editNom', 'Programmer le chrono'); B.click('[data-tab=tasks]'); B.evaluate('relever()'); B.wait_for_timeout(200); ajoute(B, 'Bloquer contre les murs'); fini(B); A.evaluate('relever()'); A.wait_for_function("teamData().tasks.some(t=>t.name.startsWith('Bloquer'))")
+    ok('correction en cours gardée pendant une mise à jour', A.input_value('#editNom') == 'Programmer le chrono'); A.press('#editNom', 'Enter'); fini(A); ok('tâche renommée', 'Programmer le chrono' in noms() and 'Poste 1' not in noms())
+    A.click('.ouvrir:text-is("Hors ligne")'); A.fill('#editNom', 'Assembler le jeu'); A.select_option('#editCat', 'Intégration et tests'); A.click('.edition .primary'); fini(A); ok('famille changée', P('Assembler le jeu')['cat'] == 'Intégration et tests')
+    A.drag_and_drop('.task:has-text("Juste avant F5") .drag-handle', '.colonne.fam-t h3'); fini(A); ok('glisser vers une autre colonne', P('Juste avant F5')['cat'] == 'Intégration et tests')
+    A.click('.ouvrir:text-is("Juste avant F5")'); A.fill('#editNom', 'Tester le jeu'); A.press('#editNom', 'Enter')
+    for n, c in [('Programmer la victoire', 'Programmation'), ('Programmer la défaite', 'Programmation'), ('Programmer le bouton rejouer', 'Programmation'), ('Tester plusieurs parties', 'Intégration et tests')]: ajoute(A, n, c)
+    ok('compteur 14 sur 14', '14 points sur 14' in A.inner_text('#pointsReconnus')); A.click('#audit'); A.screenshot(path=str(sortie / 'taches.png'), full_page=True) if sortie else None
+    A.click('#versPlanning'); ok('planning : tâches à placer annoncées', 'à placer' in A.inner_text('#aPlacer') and A.locator('#submitPlan').count() == 0)
+    n = A.evaluate('teamData().tasks.length')
+    for i in range(n):
+        if i == n - 2 and sortie: A.screenshot(path=str(sortie / 'planning.png'), full_page=True)
+        A.locator('#gantt select').nth(i).select_option(['a', 'b', 'both'][i % 3]); A.locator('#gantt .name').nth(i).locator('xpath=following-sibling::button[%d]' % (i % 6 + 1)).click()
+    A.click('#submitPlan'); fini(A); ok('planning soumis', base['data']['planSubmitted'])
+    A.click('[data-tab=tasks]'); A.click('.ouvrir:text-is("Tester le jeu")'); A.fill('#editNom', 'Tester tout le jeu'); A.press('#editNom', 'Enter'); fini(A); ok('corriger un mot garde la soumission', base['data']['planSubmitted'])
+    A.click('[data-tab=plan]'); A.emulate_media(media='print'); A.pdf(path=str(sortie / 'planning.pdf')) if sortie else None; A.emulate_media(media='screen')
     A.evaluate("authSession.expires_at=0;memo(SESSION,{nom:'Essai',session:authSession})"); j0 = base['jeton']; A.evaluate('Promise.all([loadApprovals(),lireProjet(),lireProjet()])'); ok('un seul renouvellement de session à la fois', base['jeton'] == j0 + 1)
     B.click('#switch'); B.wait_for_selector('#login:not(.hidden)'); B.reload(); B.wait_for_timeout(300); ok('« Changer d\'équipe » ferme bien la session', B.is_visible('#login'))
     base['expire'] = True; A.evaluate("authSession.expires_at=0;memo(SESSION,{nom:'Essai',session:authSession})"); A.reload(); A.wait_for_selector('#login:not(.hidden)'); ok('session trop ancienne : retour à la connexion', 'reconnectez' in A.inner_text('#authMessage'))

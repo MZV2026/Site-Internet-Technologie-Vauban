@@ -33,10 +33,10 @@
     r.tasks = taches(T(B), T(L), T(D));
     r.history = historique(B.history || [], L.history || [], D.history || []);
     // La vérification et la soumission ne valent que pour la liste de tâches sur laquelle elles ont été faites.
-    const a = egal(L.auditDone, B.auditDone) ? D : L, tri = x => T(x).map(t => t.id + t.cat + t.name).sort();
-    r.auditDone = !!a.auditDone && egal(tri(r), tri(a)); r.missing = r.auditDone ? a.missing || [] : [];
-    const p = egal(L.planSubmittedAt, B.planSubmittedAt) ? D : L;
-    r.planSubmitted = !!p.planSubmitted && egal(T(r), T(p)); r.planSubmittedAt = r.planSubmitted ? p.planSubmittedAt : null;
+    // Si aucun des deux postes n'y a touché depuis la dernière lecture, elles restent telles quelles.
+    const qui = k => !egal(L[k], B[k]) ? L : !egal(D[k], B[k]) ? D : null, tri = x => T(x).map(t => t.id + t.cat + t.name).sort();
+    const a = qui('auditDone'); if (a) r.auditDone = !!a.auditDone && egal(tri(r), tri(a)); r.missing = r.auditDone ? (a || D).missing || [] : [];
+    const p = qui('planSubmittedAt'); if (p) { r.planSubmitted = !!p.planSubmitted && egal(T(r), T(p)); r.planSubmittedAt = r.planSubmitted ? p.planSubmittedAt : null; }
     return r;
   }
   global.fusionnerProjets = fusionner;
