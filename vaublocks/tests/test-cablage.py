@@ -254,7 +254,7 @@ with sync_playwright() as p:
     res["Nano : enregistrement"] = pg.evaluate("VB_TEST.projData().carte")
     pg.click('.board-card[data-board="microbit"]')
     res["micro:bit : en préparation (carte inchangée)"] = pg.evaluate("VB_TEST.board()") + " / " + pg.locator("#wiringMsg").inner_text()[:40]
-    pg.click('.board-card[data-board="uno"]')
+    pg.click('#unoCarte'); pg.click('.uno-choix[data-board="uno"]')
     res["retour Uno : ports conservés"] = pg.evaluate("VB_TEST.insts().map(i=>i.port).join(' ')")
     res["erreurs JS"] = errors
     for k, v in res.items(): print(k, ":", v)
