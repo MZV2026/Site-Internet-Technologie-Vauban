@@ -9,4 +9,7 @@ assert.equal(TACHES_ATTENDUES.filter(a => a.obligatoire).length, 17);
 [[0, 1, 'à placer dans le planning'], [2, 1, 'séance 2'], [2, 3, 'séances 2 à 4'], [5, 2, 'séance 5 + maison'], [4, 3, 'séances 4 à 5 + maison'], [6, 1, 'à la maison']].forEach(([a, b, v]) => assert.equal(quandTache({ session: a, duration: b }), v));
 { const t = [{ owner: 'a', session: 1, duration: 3 }, { owner: 'both', session: 3, duration: 1, status: 'Terminé' }, { owner: 'a', session: 0, duration: 1 }];
   assert.deepEqual(tachesParSeance(t), [1, 1, 2, 0, 0, 0]); assert.deepEqual(chargeDeTravail(t).map(c => [c.taches, c.finies, c.seances]), [[2, 0, 3], [0, 0, 0], [1, 1, 1]]); }
+{ const r = copiePlanning([{ id: 1, name: 'A', owner: 'a', session: 2, duration: 1 }, { id: 2, name: 'B', owner: 'b', session: 1, duration: 1 }, { id: 3, name: 'C', owner: 'a', session: 1, duration: 1 }]);
+  assert.deepEqual(ecartsPlanning(r, [{ id: 3, name: 'C corrigé', owner: 'a', session: 1, duration: 1 }, { id: 1, name: 'A', owner: 'both', session: 4, duration: 2 }, { id: 9, name: 'N', owner: '', session: 0, duration: 1 }]).map(e => e.nom + ' : ' + e.texte),
+    ['A : séance 2 → séances 4 à 5 ; Élève 1 → Les deux', 'N : tâche ajoutée, à placer dans le planning', 'B : tâche supprimée']); assert.deepEqual(ecartsPlanning(undefined, []), []); }
 console.log('tâches : OK');

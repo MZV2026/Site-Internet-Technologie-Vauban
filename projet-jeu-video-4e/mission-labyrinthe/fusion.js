@@ -37,9 +37,8 @@
     // Si aucun des deux postes n'y a touché depuis la dernière lecture, elles restent telles quelles.
     const qui = k => !egal(L[k], B[k]) ? L : !egal(D[k], B[k]) ? D : null, tri = x => T(x).map(t => t.id + t.cat + t.name).sort();
     const a = qui('auditDone'); if (a) r.auditDone = !!a.auditDone && egal(tri(r), tri(a)); r.missing = r.auditDone ? (a || D).missing || [] : [];
-    // L'ordre des lignes et l'avancement ne remettent pas en cause un planning soumis.
-    const plan = x => T(x).map(t => [t.id, t.name, t.cat, t.owner, t.session, t.duration].join('|')).sort();
-    const p = qui('planSubmittedAt'); if (p) { r.planSubmitted = !!p.planSubmitted && egal(plan(r), plan(p)); r.planSubmittedAt = r.planSubmitted ? p.planSubmittedAt : null; }
+    // Le planning envoyé garde sa copie (planRef) : les changements de l'autre poste apparaissent comme des écarts.
+    const p = qui('planSubmittedAt'); if (p) { r.planSubmitted = !!p.planSubmitted; r.planSubmittedAt = r.planSubmitted ? p.planSubmittedAt : null; r.planRef = r.planSubmitted ? p.planRef || null : null; }
     return r;
   }
   global.fusionnerProjets = fusionner;

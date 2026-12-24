@@ -139,3 +139,21 @@ window.chargeDeTravail = function (taches) {
   });
 };
 window.tachesParSeance = taches => window.COLONNES_PLANNING.map((c, i) => taches.filter(t => t.session >= 1 && t.session <= i + 1 && i + 1 < +t.session + (+t.duration || 1)).length);
+
+// ---------- Planning envoyé et planning actuel ----------
+// À l'envoi, une copie du planning est gardée (planRef). Les changements suivants n'annulent rien : ils sont listés.
+window.copiePlanning = taches => taches.map(t => ({ id: t.id, name: t.name, owner: t.owner, session: t.session, duration: t.duration }));
+window.ecartsPlanning = function (ref, taches) {
+  if (!Array.isArray(ref)) return [];
+  const qui = v => v === 'a' ? 'Élève 1' : v === 'b' ? 'Élève 2' : v === 'both' ? 'Les deux' : 'sans responsable';
+  const avant = new Map(ref.map(t => [String(t.id), t])), ids = new Set(taches.map(t => String(t.id))), l = [];
+  taches.forEach(t => {
+    const r = avant.get(String(t.id)), c = [];
+    if (!r) { l.push({ nom: t.name, texte: 'tâche ajoutée, ' + window.quandTache(t) }); return; }
+    if (+r.session !== +t.session || +r.duration !== +t.duration) c.push(window.quandTache(r) + ' → ' + window.quandTache(t));
+    if (r.owner !== t.owner) c.push(qui(r.owner) + ' → ' + qui(t.owner));
+    if (c.length) l.push({ nom: t.name, texte: c.join(' ; ') });
+  });
+  ref.forEach(r => { if (!ids.has(String(r.id))) l.push({ nom: r.name, texte: 'tâche supprimée' }); });
+  return l;
+};

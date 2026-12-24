@@ -9,7 +9,7 @@ L = c(B); D = c(B); L.tasks.splice(0, 1); D.tasks[1].session = 4; r = F(B, L, D)
 L = c(B); D = c(B); L.tasks[0].owner = 'b'; D.tasks[0].session = 3; r = F(B, L, D); assert.deepEqual([r.tasks[0].owner, r.tasks[0].session], ['b', 3]);
 L = c(B); D = c(B); L.tasks.reverse(); D.tasks.push(T(9)); r = F(B, L, D); assert.equal(ids(r), '3,2,1,9');
 L = c(B); D = c(B); L.game.name = 'A'; D.game.goal = 'but'; r = F(B, L, D); assert.deepEqual(r.game, { name: 'A', goal: 'but' });
-L = c(B); D = c(B); L.tasks[0].session = 5; D.planSubmitted = true; D.planSubmittedAt = 'x'; r = F(B, L, D); assert.equal(r.planSubmitted, false);
+L = c(B); D = c(B); L.tasks[0].session = 5; D.planSubmitted = true; D.planSubmittedAt = 'x'; D.planRef = [{ id: 1, session: 1 }]; r = F(B, L, D); assert.equal(r.planSubmitted, true); assert.equal(r.planRef[0].session, 1); assert.equal(r.tasks[0].session, 5); // écart gardé
 r = F(B, B, D); assert.equal(r.planSubmitted, true); assert.deepEqual(F(D, D, D), D);
 { const S = c(B); S.planSubmitted = true; S.planSubmittedAt = 'x'; L = c(S); D = c(S); L.tasks[0].name = 'Titre'; D.game.name = 'Z'; r = F(S, L, D); assert.equal(r.planSubmitted, true); assert.equal(r.auditDone, true); } // simple correction pendant que l'autre poste écrit
 L = c(B); D = c(B); L.tests = { chrono: true }; D.tests = { fin: true }; assert.deepEqual(F(B, L, D).tests, { fin: true, chrono: true });
