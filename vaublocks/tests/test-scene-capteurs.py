@@ -36,12 +36,25 @@ with sync_playwright() as p:
     def bruit(moy, ampl): pg.evaluate("v=>{window.__v=v;}", f'A,{moy},300,700,100,0,0;D,1,1,1,0,1,0,0;M,{ampl},2,2,2,2,2'); pg.wait_for_timeout(450); return lit('vb_sound_level', m['sound'])
     ok("pont 2 : silence / voix / silence avec moyenne restée à 860", [bruit(450, 8), bruit(450, 494), bruit(860, 9)], [8, 494, 9])
     ok("pont 2 : plus de message, valeur au pupitre", [pg.locator('#pontPoser').count(), pup(m['sound'])], [0, '9 (moyenne 860)'])
-    carte([300, 300, 700, 100, 0, 0], [1, 1, 1, 0, 1, 0, 0])
+    carte([300, 60, 700, 100, 0, 0], [1, 1, 1, 0, 1, 0, 0]); carte([300, 300, 700, 100, 0, 0], [1, 1, 1, 0, 1, 0, 0])
     ok("carte : Sharp brut / cm, réflexion / noir, gris / 1re couleur", [lit('vb_sharp_raw', m['sharp']), lit('vb_sharp_cm', m['sharp']), lit('vb_reflect_read', m['reflect']), lit('vb_reflect_black', m['reflect']), lit('vb_gris_read', m['sen147']), lit('vb_gris_c1', m['sen147'])], [300, int(12.08 * (300 * 5 / 1023) ** -1.058), 700, True, 100, False])
     T = [('vb_switch_on', 'switch', {'LEVEL': 'HIGH'}), ('vb_switch_on', 'switch', {'LEVEL': 'LOW'}), ('vb_micro_pressed', 'microsw', {}), ('vb_touch', 'touch', {}), ('vb_water_detect', 'water', {}), ('vb_line_black', 'line', {}), ('vb_sen17_black', 'sen17', {})]
     ok("carte : tout détecté", [lit(t, m[k], **f) for t, k, f in T], [True, False, True, True, True, True, True])
     carte([0] * 6, [0, 0, 0, 1, 0, 1, 0]); ok("carte : rien détecté", [lit(t, m[k], **f) for t, k, f in T], [False, True, False, False, False, False, False])
     pg.locator('#scPupitre').screenshot(path='pupitre-capteurs-carte.png')
+    # Sharp trop près : la tension redescend sous 4 cm ; on garde 4 jusqu'à dépasser 10 cm
+    def s(raw): carte([0, raw, 0, 0, 0, 0], [0] * 7); return lit('vb_sharp_cm', m['sharp'])
+    ok("Sharp : loin / 8 cm / 4 cm / collé (fausse valeur 7 ou 8) / vraiment reparti / 8 cm", [s(60), s(300), s(560), s(320), s(150), s(300)], [30, 8, 4, 4, 16, 8])
+    # télémètre à ultrasons : virtuel, pont n° 2 (mise à jour proposée), pont n° 3 (la page annonce la broche à la carte)
+    m = montage(['ultra', 'D3'], ['led', 'D5']); u = m['ultra']
+    pg.evaluate("()=>{window.__v='A,0,0,0,0,0,0;D,0,0,0,0,0,0,0;M,0,0,0,0,0,0';}"); pg.wait_for_timeout(300)
+    ok("ultrasons, pont 2 : mise à jour proposée", ['télémètre' in pg.inner_text('#scPupitre'), pg.inner_text('#pontPoser'), pup(u)], [True, '⬆ Mettre à jour le programme pont', '—'])
+    def us(c): pg.evaluate("v=>{window.__v=v;}", f'A,0,0,0,0,0,0;D,0,0,0,0,0,0,0;M,0,0,0,0,0,0;U,350,{c},350,350,350,350,350'); pg.wait_for_timeout(400); return [lit('vb_ultra_cm', u), pup(u)]
+    ok("ultrasons, pont 3 : 27 / 350 / pas de réponse", [us(27), us(350), us(0)], [[27, '27 cm'], [350, '350 cm'], [0, '0 cm (pas de réponse)']])
+    ok("ultrasons : broche annoncée, plus de message", ['U3' in pg.evaluate("window.__sent"), pg.locator('#pontPoser').count()], [True, 0])
+    n = pg.evaluate("window.__sent.length"); pg.evaluate("VBPont._parse('VAUBLOCKS-PONT 3')"); pg.wait_for_timeout(150)
+    ok("carte redémarrée : broche annoncée de nouveau", pg.evaluate("n=>window.__sent.slice(n)", n), ['U3'])
+    n = pg.evaluate("window.__sent.length"); m = montage(['led', 'D3']); ok("télémètre retiré : broche libérée", pg.evaluate("n=>window.__sent.slice(n)", n), ['I3'])
     m = montage(['line5', 'D2'], ['moist', 'A0']); l5 = m['line5']
     def l(d): carte([540, 0, 0, 0, 0, 0], d + [0, 0]); return [lit('vb_line5_pos', l5), lit('vb_line5_count', l5), lit('vb_line5_read', l5, N='1')]
     ok("carte 5 capteurs (noir = 0) : n° 1 / milieu / n° 4 et 5 / tout noir", [l([0, 1, 1, 1, 1]), l([1, 1, 0, 1, 1]), l([1, 1, 1, 0, 0]), l([0] * 5)], [[80, 1, 1], [0, 1, 0], [-60, 2, 0], [0, 5, 1]])
@@ -52,5 +65,6 @@ with sync_playwright() as p:
     # mémoire du côté où la ligne est perdue, pendant qu'un script tourne
     pg.evaluate("p=>Blockly.serialization.workspaces.load(p,Blockly.getMainWorkspace())", {"variables": [{"name": "v", "id": "v1"}], "blocks": {"blocks": [{"type": "sc_flag", "next": {"block": {"type": "sc_forever", "inputs": {"DO": {"block": {"type": "variables_set", "fields": {"VAR": {"id": "v1"}}, "inputs": {"VALUE": {"block": {"type": "vb_line3_pos", "fields": {"INST": l3}}}}}}}}}}]}})
     carte([0] * 6, [0, 0, 0, 1, 0, 0, 0]); pg.click('#scFlag'); pg.wait_for_timeout(200); carte([0] * 6, [0] * 7); ok("ligne perdue à droite", pg.evaluate("VBScene._test.values().v1"), -100); pg.click('#scStop')
-    pg.click('#pupDisc'); pg.wait_for_timeout(200); m = montage(['line5', 'D2']); att(); ok("barrette virtuelle au départ", pup(m['line5']), '□ □ ■ □ □ · 0')
+    pg.click('#pupDisc'); pg.wait_for_timeout(200); m = montage(['ultra', 'D4']); att(); a = lit('vb_ultra_cm', m['ultra']); pg.locator(f'[data-us="{m["ultra"]}"]').evaluate("e=>{e.value=42;e.dispatchEvent(new Event('input',{bubbles:true}));}"); ok("ultrasons au pupitre virtuel : départ / curseur à 42", [a, lit('vb_ultra_cm', m['ultra'])], [350, 42]); pg.locator('#scPupitre').screenshot(path='pupitre-ultrasons.png')
+    m = montage(['line5', 'D2']); att(); ok("barrette virtuelle au départ", pup(m['line5']), '□ □ ■ □ □ · 0')
     ok("erreurs JS", err, []); print('TOUT EST CONFORME' if not bad else f'{bad} ERREUR(S)'); b.close()

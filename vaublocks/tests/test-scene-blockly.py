@@ -4,7 +4,7 @@
 import sys, pathlib
 from playwright.sync_api import sync_playwright
 STUBSER = """
-let ctrl=null;const fakePort={async open(){this.readable=new ReadableStream({start(c){ctrl=c;},cancel(){ctrl=null;}});this.writable=new WritableStream({write(){}});},addEventListener(){},async close(){}};
+let ctrl=null;const fakePort={async open(){this.readable=new ReadableStream({start(c){ctrl=c;},cancel(){ctrl=null;}});this.writable=new WritableStream({write(c){(window.__sent=window.__sent||[]).push(new TextDecoder().decode(c).trim());}});},addEventListener(){},async close(){}};
 Object.defineProperty(navigator,'serial',{value:{getPorts:async()=>[],requestPort:async()=>fakePort}});
 window.__v='A,508,513,0,0,0,0;D,0,0,0,0,0,0,0';setInterval(()=>{if(ctrl)ctrl.enqueue(new TextEncoder().encode(window.__v+'\\n'));},40);
 """
