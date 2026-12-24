@@ -48,7 +48,7 @@
 <div id="app" class="hidden">
 <div class="row between"><div><strong id="teamTitle">Équipe</strong><div class="muted" id="teamNames" style="font-size:13px"></div></div><div class="row"><span class="pill" id="completion">0 % terminé</span><span class="pill" id="taskCount">0 tâche</span><button class="pill save" id="saveState" type="button" title="État de la sauvegarde en ligne">✔ Enregistré</button></div></div>
 <nav class="tabs" id="tabs"><button class="tab active" data-tab="home">🏠 Tableau de bord</button><button class="tab" data-tab="game">🎮 Mon jeu</button><button class="tab" data-tab="tasks">🧩 Mes tâches</button><button class="tab" data-tab="plan">📅 Mon planning</button><button class="tab" data-tab="programming">💻 Réalisation et programmation</button><button class="tab" data-tab="tests">🧪 Tests et validation</button><button class="tab" data-tab="history">🕘 Historique</button></nav>
-<section id="home" class="view"><div class="grid"><article class="card span8"><h3>Progression du projet</h3><div class="stat" id="percent">0 %</div><div class="progress"><i id="bar" style="width:0%"></i></div><p class="muted" id="progressText">Commence par définir ton jeu et préparer tes tâches.</p><div class="row" style="margin-top:14px"><span class="tag">Conception</span><span class="tag">Planification</span><span class="tag">Réalisation</span><span class="tag">Tests</span></div></article><article class="card span4"><h3>Prochaine action</h3><p id="nextAction" class="muted">Compléter les caractéristiques du jeu.</p><button class="btn primary" onclick="showTab('game')">Continuer →</button></article><article class="card span6"><h3>Répartition des tâches</h3><div id="stats"></div></article><article class="card span6"><h3>Points de validation</h3><div id="approvals"></div></article></div></section>
+<section id="home" class="view"><div class="grid"><article class="card span8"><h3>Progression du projet</h3><div class="stat" id="percent">0 %</div><div class="progress"><i id="bar" style="width:0%"></i></div><p class="muted" id="progressText">Commence par définir ton jeu et préparer tes tâches.</p><div class="row" style="margin-top:14px"><span class="tag">Conception</span><span class="tag">Planification</span><span class="tag">Réalisation</span><span class="tag">Tests</span></div></article><article class="card span4"><h3>Prochaine action</h3><p id="nextAction" class="muted">Compléter les caractéristiques du jeu.</p><button class="btn primary" id="continuer" type="button">Continuer →</button></article><article class="card span6"><h3>Répartition des tâches</h3><div id="stats"></div></article><article class="card span6"><h3>Points de validation</h3><div id="approvals"></div></article></div></section>
 <section id="game" class="view hidden"><div class="card"><h3>🎮 Les caractéristiques de notre jeu</h3><p class="muted">Définissez votre projet. Les fonctions obligatoires sont déjà identifiées ; choisissez ensuite les options que vous souhaitez ajouter.</p><div class="grid"><div class="span6"><div class="field"><label>Nom du jeu</label><input id="gameName" placeholder="Nom choisi par le binôme"></div><div class="field"><label>But du jeu</label><textarea id="gameGoal" placeholder="Qui contrôle-t-on ? Que faut-il atteindre ?"></textarea></div><div class="field"><label>Univers / thème</label><input id="gameTheme" placeholder="Ex. : temple antique, espace, jungle…"></div><div class="field"><label>Personnage et mission</label><input id="gameHero" placeholder="Qui est le personnage ? Quelle est sa mission ?"></div></div><div class="span6"><div class="field"><label>Mode de chronométrage</label><select id="timerMode"><option value="">Choisir…</option><option>Chronomètre progressif</option><option>Compte à rebours</option></select></div><div class="field"><label>Durée autorisée (en secondes)</label><input id="timerDuration" type="number" min="10" placeholder="Ex. : 90"></div><div class="field"><label>Nombre de vies (option facultative)</label><input id="lives" type="number" min="1" placeholder="Non prévu"></div><div class="field"><label>Nombre de niveaux (option facultative)</label><input id="levels" type="number" min="1" placeholder="1"></div><div class="field"><label>Autres options envisagées</label><input id="extras" placeholder="Bonus, objets, score…"></div></div></div><button class="btn primary" id="saveGame">Enregistrer les caractéristiques</button></div></section>
 <section id="tasks" class="view hidden"><div class="grid"><article class="card span8"><h3>🧩 Recenser les tâches du projet</h3><p class="muted">Ajoutez vos tâches et classez-les. Pensez à la création des ressources, à la programmation, à l'intégration et aux tests.</p><div class="field"><label>Nom de la tâche</label><input id="newTask" placeholder="Ex. : dessiner le personnage principal"></div><div class="row"><div class="field" style="flex:1"><label>Famille</label><select id="newCat"><option>Graphisme et sons</option><option>Programmation</option><option>Intégration et tests</option></select></div><div class="field" style="flex:1"><label>Responsable</label><select id="newOwner"><option value="both">Les deux</option><option value="a">Élève 1</option><option value="b">Élève 2</option></select></div></div><div class="row"><div class="field" style="flex:1"><label>Séance prévue</label><select id="newSession"><option value="1">Séance 1</option><option value="2">Séance 2</option><option value="3">Séance 3</option><option value="4">Séance 4</option><option value="5">Séance 5</option><option value="6">Séance 6</option></select></div><div class="field" style="flex:1"><label>Durée estimée</label><select id="newDuration"><option value="1">1 séance</option><option value="2">2 séances</option><option value="3">3 séances</option></select></div></div><button class="btn primary" id="addTask">＋ Ajouter cette tâche</button><div class="row" style="margin-top:14px"><button class="btn" id="audit">Vérifier notre liste de tâches</button></div><div id="auditResult" style="margin-top:12px"></div></article><article class="card span4 advice-card"><div class="advice-head"><span class="advice-mascot" aria-hidden="true">🤖</span><h3>Conseil du robot</h3></div><p class="muted">Une tâche doit décrire une action précise : commencer par un verbe (créer, dessiner, programmer, intégrer, tester…).</p><div class="note">Attention ! Les fonctions obligatoires du cahier des charges doivent toutes apparaître dans votre organisation.</div><p class="muted" style="font-size:12px">Après cinq tâches, lancez la vérification : le site vous donnera des indices sur les points du cahier des charges oubliés.</p></article><article class="card span12"><h3>Nos tâches</h3><p class="muted" style="font-size:13px">Réorganisez vos tâches en les faisant glisser grâce à la poignée « Déplacer ». Cet ordre sera repris dans le planning.</p><div class="row" style="margin-bottom:10px"><span class="tag">Graphisme et sons</span><span class="tag">Programmation</span><span class="tag">Intégration et tests</span></div><div id="taskList" class="list"></div></article></div></section>
 <section id="programming" class="view hidden"><article class="card"><h3>💻 Réalisation et programmation</h3><p class="muted">Retrouvez ici les tâches de création et de programmation définies dans « Mes tâches ». Leur ordre est identique à celui de votre liste. La barre indique le nombre de tâches obligatoires recensées, pas le travail déjà effectué.</p><div id="programmingList" class="list"></div></article></section>
@@ -59,6 +59,7 @@
 </div><div class="footer">MISSION LABYRINTHE 2D · Projet de technologie · 4e</div></div>
 <script src="grille.js"></script>
 <script src="taches.js"></script>
+<script src="fusion.js?v=1"></script>
 <script>
 const KEY='missionLabyrinthePrototypeV1';
 const SUPABASE_URL='https://qeokvyybzodkluwaikre.supabase.co';
@@ -80,14 +81,19 @@ async function authRequest(path,body,token){
  if(!response.ok)throw new Error(data.msg||data.message||data.error_description||data.error||'Erreur de connexion ('+response.status+').');
  return data;
 }
-function setSession(data){data.expires_at=data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600);authSession=data;return data}
+// Session gardée dans l'onglet (sessionStorage) : elle survit à une actualisation, pas à la fermeture de l'onglet.
+const SESSION='missionLabyrintheSession',BROUILLON='missionLabyrintheBrouillon';
+function memo(cle,valeur){try{if(valeur===undefined)return JSON.parse(sessionStorage.getItem(cle)||'null');if(valeur===null)sessionStorage.removeItem(cle);else sessionStorage.setItem(cle,JSON.stringify(valeur))}catch(e){}return null}
+function setSession(data){data.expires_at=data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600);authSession=data;memo(SESSION,{nom:$('projectName').value.trim()||team||memo(SESSION)?.nom,session:data});return data}
 async function signIn(name,password){
  const email=await projectEmail(name);
  return setSession(await authRequest('/auth/v1/token?grant_type=password',{email,password}));
 }
-async function refreshSession(){
- if(!authSession?.refresh_token)throw new Error('Session expirée : reconnecte-toi.');
- return setSession(await authRequest('/auth/v1/token?grant_type=refresh_token',{refresh_token:authSession.refresh_token}));
+let renouvellement=null;
+function refreshSession(){ // un seul renouvellement à la fois : le jeton ne sert qu'une fois
+ if(!authSession?.refresh_token)return Promise.reject(new Error('Session expirée : reconnecte-toi.'));
+ const jeton=authSession.refresh_token;
+ return renouvellement=renouvellement||authRequest('/auth/v1/token?grant_type=refresh_token',{refresh_token:jeton}).then(d=>authSession?setSession(d):d).finally(()=>{renouvellement=null});
 }
 async function restFetch(path,options={},retry=true){
  if(!authSession)throw new Error('Session fermée.');
@@ -114,51 +120,87 @@ function effectiveApprovals(){
 }
 function approvalTag(v,fallback){const label=v?.status==='approved'?'Validée':v?.status==='todo'?'À reprendre':v?.status==='pending'?'En attente':fallback;return '<span class="tag '+(v?.status==='approved'?'ok':v?.status==='todo'?'bad':v?.status==='pending'?'warn':'')+'">'+label+'</span>'}
 function noteText(v){return v?.details?String(calculerNote(v.details).note).replace('.',',')+' / '+GRILLE_FINALE.noteMax:''}
-async function loadRemoteProject(session,projectName){
- const response=await restFetch('/rest/v1/projects?id=eq.'+encodeURIComponent(session.user.id)+'&select=id,project_name,project_data');
- const rows=await response.json().catch(()=>[]);
- if(!response.ok)throw new Error(rows.message||rows.hint||'Impossible de charger le projet ('+response.status+').');
- if(!rows.length)throw new Error('Aucun projet associé à ce compte. Vérifie les règles RLS de la table projects.');
- const data=rows[0].project_data||{};
- data.game=data.game||{};data.tasks=Array.isArray(data.tasks)?data.tasks:[];
+const copie=x=>JSON.parse(JSON.stringify(x));
+let distant={data:null,maj:null},enCours=null; // dernier état connu en ligne, avec sa date d'enregistrement
+function normaliser(data){
+ data=data||{};data.game=data.game||{};data.tasks=Array.isArray(data.tasks)?data.tasks:[];
  data.history=Array.isArray(data.history)?data.history:[];
  data.auditDone=!!data.auditDone;data.planSubmitted=!!data.planSubmitted;
  if(data.planSubmitted&&!data.planSubmittedAt)data.planSubmittedAt=new Date().toISOString();
- db={};team=rows[0].project_name||projectName;db[team]=data;
+ return data;
 }
+const adresseProjet=()=>'/rest/v1/projects?id=eq.'+encodeURIComponent(authSession.user.id);
+async function lireProjet(){
+ const response=await restFetch(adresseProjet()+'&select=id,project_name,project_data,updated_at',{cache:'no-store'});
+ const rows=await response.json().catch(()=>[]);
+ if(!response.ok)throw new Error(rows.message||rows.hint||'Impossible de charger le projet ('+response.status+').');
+ if(!rows.length)throw new Error('Aucun projet associé à ce compte. Vérifie les règles RLS de la table projects.');
+ return rows[0];
+}
+async function loadRemoteProject(session,projectName){
+ const row=await lireProjet(),data=normaliser(row.project_data);
+ db={};team=row.project_name||projectName;db[team]=data;distant={data:copie(data),maj:row.updated_at};
+}
+// Reprend ce que l'autre poste a enregistré, sans perdre ce qui vient d'être fait ici.
+function integrer(row){
+ const recu=normaliser(row.project_data),avant=JSON.stringify(db[team]);
+ db[team]=fusionnerProjets(distant.data,db[team],recu);distant={data:copie(recu),maj:row.updated_at};
+ if(JSON.stringify(db[team])!==avant){renderAll();if(!$('history').classList.contains('hidden'))renderHistory();return true}
+ return false;
+}
+async function relever(){ // toutes les 10 secondes : l'autre poste a-t-il enregistré quelque chose ?
+ if(!authSession||!team||enCours||draggedTaskId!==null||document.visibilityState==='hidden')return;
+ if(saveState==='error'){persistRemoteProject();return}
+ if(saveTimer)return;
+ const equipe=team;
+ try{
+  const r=await restFetch(adresseProjet()+'&select=updated_at',{cache:'no-store'});if(!r.ok)return;
+  const maj=(await r.json())[0]?.updated_at;if(!maj||maj===distant.maj||team!==equipe)return;
+  const row=await lireProjet();if(team!==equipe||enCours||draggedTaskId!==null)return;
+  if(integrer(row)&&!saveTimer)setSaveState('recu');
+ }catch(e){console.warn('Relève impossible',e)}
+}
+setInterval(relever,10000);
 function setSaveState(state,detail){
  saveState=state;const el=$('saveState');if(!el)return;
- const map={saved:['✔ Enregistré',''],pending:['⏳ Enregistrement…','warn'],error:['⚠ Non enregistré — cliquer pour réessayer','bad']};
+ const map={saved:['✔ Enregistré',''],recu:['✔ Mis à jour depuis l’autre poste',''],pending:['⏳ Enregistrement…','warn'],error:['⚠ Non enregistré — cliquer pour réessayer','bad']};
  el.textContent=map[state][0];el.className='pill save '+map[state][1];el.title=detail||'État de la sauvegarde en ligne';
 }
-async function persistRemoteProject(){
+function persistRemoteProject(){
  clearTimeout(saveTimer);saveTimer=null;
- if(!authSession||!team||!db[team])return true;
+ if(!authSession||!team||!db[team])return Promise.resolve(true);
+ const p=(enCours||Promise.resolve()).then(enregistrer).finally(()=>{if(enCours===p)enCours=null});
+ return enCours=p;
+}
+async function enregistrer(){
+ const equipe=team;if(!authSession||!equipe||!db[equipe])return true;
  setSaveState('pending');
  try{
-  const response=await restFetch('/rest/v1/projects?id=eq.'+encodeURIComponent(authSession.user.id),{
-   method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},
-   body:JSON.stringify({project_data:db[team],updated_at:new Date().toISOString()})
-  });
-  if(!response.ok){const e=await response.json().catch(()=>({}));throw new Error(e.message||e.hint||('erreur '+response.status))}
-  setSaveState('saved');return true;
- }catch(error){console.error('Sauvegarde Supabase impossible',error);setSaveState('error',error.message);return false}
+  for(let essai=0;essai<5;essai++){
+   const envoi=copie(db[equipe]),corps=JSON.stringify({project_data:envoi,updated_at:new Date().toISOString()});
+   // N'écrit que si personne n'a enregistré depuis la dernière lecture ; sinon, on relit et on réunit les deux versions.
+   const response=await restFetch(adresseProjet()+'&updated_at='+(distant.maj?'eq.'+encodeURIComponent(distant.maj):'is.null')+'&select=updated_at',{
+    method:'PATCH',keepalive:corps.length<30000,headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:corps});
+   const rows=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(rows.message||rows.hint||('erreur '+response.status));
+   if(team!==equipe)return true;
+   if(rows.length){distant={data:envoi,maj:rows[0].updated_at};if(!saveTimer){memo(BROUILLON,null);setSaveState('saved')}return true}
+   const row=await lireProjet();if(team!==equipe)return true;integrer(row);
+  }
+  throw new Error('les deux postes enregistrent en même temps');
+ }catch(error){console.error('Sauvegarde Supabase impossible',error);if(team===equipe)setSaveState('error',error.message);return false}
 }
 function scheduleRemoteSave(){
  if(!authSession)return;
  setSaveState('pending');clearTimeout(saveTimer);saveTimer=setTimeout(persistRemoteProject,650);
-}
-function flushOnExit(){
- if(!saveTimer||!authSession||!team||!db[team])return;
- clearTimeout(saveTimer);saveTimer=null;
- try{fetch(SUPABASE_URL+'/rest/v1/projects?id=eq.'+encodeURIComponent(authSession.user.id),{method:'PATCH',keepalive:true,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+authSession.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({project_data:db[team],updated_at:new Date().toISOString()})})}catch(e){}
+ memo(BROUILLON,{id:authSession.user.id,base:distant.data,local:db[team]}); // repris si la page est actualisée avant l'enregistrement
 }
 let db={},team='',teacher=false;
 const $=id=>document.getElementById(id);
 function load(){db={};try{localStorage.removeItem(KEY)}catch{}}
 function save(){scheduleRemoteSave()}
 function blank(){return {game:{},tasks:[],history:[],auditDone:false,planSubmitted:false,planSubmittedAt:null}}
-function log(msg){const h=teamData().history;h.unshift({date:new Date().toLocaleString('fr-FR'),msg});if(h.length>300)h.length=300;save()}
+function log(msg){const h=teamData().history;h.unshift({date:new Date().toLocaleString('fr-FR'),t:Date.now(),k:Math.random().toString(36).slice(2,10),msg});if(h.length>300)h.length=300;save()}
 function teamData(){return db[team]}
 async function join(){
  const name=$('projectName').value.trim(),password=$('projectPassword').value;
@@ -167,7 +209,7 @@ async function join(){
   setAuthMessage('Connexion en cours…');
   const session=await signIn(name,password);
   await loadRemoteProject(session,name);await loadApprovals();openApp();
- }catch(error){authSession=null;const message=/invalid login credentials|invalid password|email or password/i.test(error.message)?'Nom du projet ou mot de passe incorrect. Vérifie les informations et réessaie.':error.message;setAuthMessage(message,true)}
+ }catch(error){authSession=null;memo(SESSION,null);const message=/invalid login credentials|invalid password|email or password/i.test(error.message)?'Nom du projet ou mot de passe incorrect. Vérifie les informations et réessaie.':error.message;setAuthMessage(message,true)}
 }
 async function createProject(){
  const name=$('projectName').value.trim(),password=$('projectPassword').value,classCode=$('classCode').value.trim();
@@ -178,15 +220,43 @@ async function createProject(){
   await authRequest('/functions/v1/create-student-project',{projectName:name,password,classCode});
   const session=await signIn(name,password);
   await loadRemoteProject(session,name);await loadApprovals();openApp();
- }catch(error){authSession=null;setAuthMessage(error.message,true)}
+ }catch(error){authSession=null;memo(SESSION,null);setAuthMessage(error.message,true)}
 }
-function openApp(){$('login').classList.add('hidden');$('app').classList.remove('hidden');$('teamTitle').textContent='PROJET : '+team;$('teamNames').textContent='Espace partagé du binôme';setSaveState('saved');renderAll()}
-function showTab(id){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='plan')renderGantt();if(id==='history')renderHistory();if(id==='programming')renderProgramming();if(id==='tests')renderTests();if(id==='tests')chargerGalerie();if(['home','tests','plan','tasks'].includes(id))loadApprovals().then(()=>{if(!team)return;renderHome();renderTests();renderPlanSubmission();renderAudit()})}
+function reprendreBrouillon(){ // dernière modification non envoyée avant une actualisation
+ const b=memo(BROUILLON);if(!b)return;memo(BROUILLON,null);
+ if(b.id!==authSession.user.id||!b.local)return;
+ const avant=JSON.stringify(db[team]);db[team]=fusionnerProjets(b.base,b.local,db[team]);if(JSON.stringify(db[team])!==avant)save();
+}
+async function reprendreSession(){
+ const m=memo(SESSION);if(!m?.session?.refresh_token)return;
+ authSession=m.session;$('login').classList.add('hidden');
+ try{await loadRemoteProject(authSession,m.nom);await loadApprovals();openApp();reprendreBrouillon();const o=memo('missionLabyrintheOnglet');if(o&&$(o)?.classList.contains('view'))showTab(o)}
+ catch(e){$('login').classList.remove('hidden');authSession=null;if(!(e instanceof TypeError))memo(SESSION,null);setAuthMessage(e instanceof TypeError?'Pas de connexion au serveur. Actualise la page pour réessayer.':'Session terminée : reconnectez-vous.',true)}
+}
+function openApp(){$('login').classList.add('hidden');$('app').classList.remove('hidden');$('teamTitle').textContent='PROJET : '+team;$('teamNames').textContent='Espace partagé du binôme';setSaveState('saved');renderGame(true);renderAll()}
+function showTab(id){memo('missionLabyrintheOnglet',id);document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='plan')renderGantt();if(id==='history')renderHistory();if(id==='programming')renderProgramming();if(id==='tests')renderTests();if(id==='tests')chargerGalerie();if(['home','tests','plan','tasks'].includes(id))loadApprovals().then(()=>{if(!team)return;renderHome();renderTests();renderPlanSubmission();renderAudit()})}
 function renderAll(){renderHome();renderGame();renderTasks();renderProgramming();renderTests();renderApprovals();renderAudit();if($('plan')&&!$('plan').classList.contains('hidden'))renderGantt()}
 function progressDetails(){const d=teamData(),g=d.game||{},tasks=d.tasks||[];const required=['name','goal','theme','hero','timerMode','timerDuration'];const filled=required.filter(k=>String(g[k]??'').trim()!=='').length;const conception=25*filled/required.length;const taskRecensement=10*Math.min(tasks.length/5,1);const ap=effectiveApprovals();const tasksOk=ap.tasks?.status==='approved'?15:0;const planning=ap.planning?.status==='approved'?15:0;const final=ap.final?.status==='approved'?35:0;return {total:Math.round(conception+taskRecensement+tasksOk+planning+final),filled,required:required.length,conception,taskRecensement,tasksOk,planning,final};}function progress(){return progressDetails().total}
-function renderHome(){let d=progressDetails(),p=d.total,t=teamData().tasks,ap=effectiveApprovals();$('percent').textContent=p+' %';$('bar').style.width=p+'%';$('completion').textContent=p+' % terminé';$('taskCount').textContent=t.length+' tâches';$('progressText').textContent='Conception : '+d.filled+'/'+d.required+' éléments · Tâches recensées : '+t.length+' · Recensement validé : '+(d.tasksOk?'oui':'non')+' · Planning validé : '+(d.planning?'oui':'non')+' · Projet final : '+(ap.final?.status==='approved'?noteText(ap.final):'à venir')+'.';$('nextAction').textContent=d.filled<d.required?'Compléter les caractéristiques du jeu.':t.length<5?'Recenser au moins 5 tâches.':!teamData().auditDone?'Vérifier la liste des tâches.':ap.tasks?.status==='todo'?'Revoir le recensement des tâches en tenant compte de la remarque du professeur.':ap.tasks?.status!=='approved'?'Faire valider le recensement des tâches par le professeur.':!planningReady()?'Ajouter les tâches obligatoires et organiser le planning.':!teamData().planSubmitted?'Soumettre le planning.':ap.planning?.status==='todo'?'Corriger le planning puis le soumettre de nouveau.':ap.planning?.status!=='approved'?'Attendre la validation du planning par le professeur.':ap.final?.status==='todo'?'Corriger le jeu en tenant compte de la remarque du professeur.':ap.final?.status!=='approved'?'Terminer et tester le jeu, puis le présenter au professeur pour la validation finale.':'Projet terminé — note finale : '+noteText(ap.final)+'.';let counts=[['Graphisme et sons',t.filter(x=>x.cat==='Graphisme et sons').length],['Programmation',t.filter(x=>x.cat==='Programmation').length],['Intégration et tests',t.filter(x=>x.cat==='Intégration et tests').length]];$('stats').innerHTML=counts.map(x=>'<p class="row between"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></p>').join('');renderApprovals()}function renderGame(){let g=teamData().game;[['gameName','name'],['gameGoal','goal'],['gameTheme','theme'],['gameHero','hero'],['timerMode','timerMode'],['timerDuration','timerDuration'],['lives','lives'],['levels','levels'],['extras','extras']].forEach(([id,k])=>$(id).value=g[k]||'')}
-function saveGame(){let g={};[['gameName','name'],['gameGoal','goal'],['gameTheme','theme'],['gameHero','hero'],['timerMode','timerMode'],['timerDuration','timerDuration'],['lives','lives'],['levels','levels'],['extras','extras']].forEach(([id,k])=>g[k]=$(id).value.trim());teamData().game=g;log('Caractéristiques du jeu modifiées.');save();alert('Caractéristiques enregistrées.');renderHome()}
-function addTask(){let name=$('newTask').value.trim();if(!name){alert('Écris le nom de la tâche.');return}if(teamData().tasks.length>=16){alert('Vous avez atteint la limite de 16 tâches. Regroupez les actions proches dans une même tâche.');return}let t={id:Date.now(),name,cat:$('newCat').value,owner:$('newOwner').value,session:+$('newSession').value,duration:+$('newDuration').value,status:'À faire',source:'équipe'};teamData().tasks.push(t);teamData().auditDone=false;teamData().missing=[];invalidatePlanning('liste des tâches modifiée');log('Tâche ajoutée : '+name);save();$('newTask').value='';renderAll()}
+function prochaineAction(d,ap){
+ const t=teamData(),n=t.tasks.length,A=(texte,onglet,bouton)=>({texte,onglet,bouton});
+ if(d.filled<d.required)return A('Compléter les caractéristiques du jeu.','game','Compléter notre jeu');
+ if(n<5)return A('Recenser au moins 5 tâches.','tasks','Ajouter des tâches');
+ if(!t.auditDone)return A('Vérifier la liste des tâches.','tasks','Vérifier nos tâches');
+ if(ap.tasks?.status==='todo')return A('Revoir le recensement des tâches en tenant compte de la remarque du professeur.','tasks','Revoir nos tâches');
+ if(ap.tasks?.status!=='approved')return A('Faire valider le recensement des tâches par le professeur.','tasks','Voir nos tâches');
+ if(!planningReady())return A('Ajouter les tâches obligatoires et organiser le planning.','tasks','Compléter nos tâches');
+ if(!t.planSubmitted)return A('Soumettre le planning.','plan','Ouvrir le planning');
+ if(ap.planning?.status==='todo')return A('Corriger le planning puis le soumettre de nouveau.','plan','Corriger le planning');
+ if(ap.planning?.status!=='approved')return A('Attendre la validation du planning par le professeur.','plan','Voir le planning');
+ if(ap.final?.status==='todo')return A('Corriger le jeu en tenant compte de la remarque du professeur.','tests','Voir la remarque');
+ if(ap.final?.status!=='approved')return A('Terminer et tester le jeu, puis le présenter au professeur pour la validation finale.','programming','Voir la réalisation');
+ return A('Projet terminé — note finale : '+noteText(ap.final)+'.','tests','Voir la note');
+}
+function renderHome(){let d=progressDetails(),p=d.total,t=teamData().tasks,ap=effectiveApprovals();$('percent').textContent=p+' %';$('bar').style.width=p+'%';$('completion').textContent=p+' % terminé';$('taskCount').textContent=t.length+' tâches';$('progressText').textContent='Conception : '+d.filled+'/'+d.required+' éléments · Tâches recensées : '+t.length+' · Recensement validé : '+(d.tasksOk?'oui':'non')+' · Planning validé : '+(d.planning?'oui':'non')+' · Projet final : '+(ap.final?.status==='approved'?noteText(ap.final):'à venir')+'.';const na=prochaineAction(d,ap);$('nextAction').textContent=na.texte;$('continuer').textContent=na.bouton+' →';$('continuer').onclick=()=>showTab(na.onglet);let counts=[['Graphisme et sons',t.filter(x=>x.cat==='Graphisme et sons').length],['Programmation',t.filter(x=>x.cat==='Programmation').length],['Intégration et tests',t.filter(x=>x.cat==='Intégration et tests').length]];$('stats').innerHTML=counts.map(x=>'<p class="row between"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></p>').join('');renderApprovals()}
+const CHAMPS_JEU=[['gameName','name'],['gameGoal','goal'],['gameTheme','theme'],['gameHero','hero'],['timerMode','timerMode'],['timerDuration','timerDuration'],['lives','lives'],['levels','levels'],['extras','extras']];
+function renderGame(tout){const g=teamData().game;CHAMPS_JEU.forEach(([id,k])=>{const el=$(id);if(tout||el.value===(el.dataset.lu??'')){el.value=g[k]||'';el.dataset.lu=el.value}})} // une saisie en cours n'est pas effacée
+function saveGame(){const g=teamData().game;CHAMPS_JEU.forEach(([id,k])=>{const el=$(id);if(el.value!==(el.dataset.lu??'')||g[k]===undefined)g[k]=el.value.trim()});renderGame(true);log('Caractéristiques du jeu modifiées.');save();alert('Caractéristiques enregistrées.');renderHome()}
+function addTask(){let name=$('newTask').value.trim();if(!name){alert('Écris le nom de la tâche.');return}if(teamData().tasks.length>=16){alert('Vous avez atteint la limite de 16 tâches. Regroupez les actions proches dans une même tâche.');return}let t={id:Date.now()*1000+Math.floor(Math.random()*1000),name,cat:$('newCat').value,owner:$('newOwner').value,session:+$('newSession').value,duration:+$('newDuration').value,status:'À faire',source:'équipe'};teamData().tasks.push(t);teamData().auditDone=false;teamData().missing=[];invalidatePlanning('liste des tâches modifiée');log('Tâche ajoutée : '+name);save();$('newTask').value='';renderAll()}
 function setStatus(id,status){let t=teamData().tasks.find(x=>x.id===id);if(!t)return;t.status=status;log('État modifié : '+t.name+' → '+status);save();renderAll()}
 function setTiming(id,key,val){let t=teamData().tasks.find(x=>x.id===id);if(!t)return;t[key]=+val;log('Planning modifié : '+t.name);save();renderAll()}
 function removeTask(id){let t=teamData().tasks.find(x=>x.id===id);if(!t||!confirm('Supprimer cette tâche ?'))return;teamData().tasks=teamData().tasks.filter(x=>x.id!==id);teamData().auditDone=false;teamData().missing=[];invalidatePlanning('liste des tâches modifiée');log('Tâche supprimée : '+t.name);save();renderAll()}
@@ -250,13 +320,14 @@ document.addEventListener('dragstart',e=>{const source=dragElement(e);if(!source
 document.addEventListener('dragover',e=>{const target=dropElement(e);if(!target||draggedTaskId===null)return;e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='move';document.querySelectorAll('.drag-over').forEach(x=>x.classList.remove('drag-over'));target.classList.add('drag-over')},true);
 document.addEventListener('drop',e=>{const target=dropElement(e);if(!target||draggedTaskId===null)return;e.preventDefault();e.stopPropagation();const id=draggedTaskId;draggedTaskId=null;document.querySelectorAll('.drag-over,.dragging').forEach(x=>x.classList.remove('drag-over','dragging'));if(target.dataset.dropSession){moveTask(id,Number(target.dataset.dropSession));return}if(target.dataset.dropBefore)reorderTask(id,target.dataset.dropBefore)},true);
 document.addEventListener('dragend',()=>{draggedTaskId=null;document.querySelectorAll('.drag-over,.dragging').forEach(x=>x.classList.remove('drag-over','dragging'))},true);
-$('switch').onclick=async()=>{if(team&&(saveTimer||saveState==='error')){const ok=await persistRemoteProject();if(!ok&&!confirm('La dernière modification n’a pas pu être enregistrée. Changer d’équipe quand même ?'))return}approvalRows=[];team='';teacher=false;authSession=null;clearTimeout(saveTimer);$('app').classList.add('hidden');$('login').classList.remove('hidden');clearLoginFields();setAuthMessage('')};
+$('switch').onclick=async()=>{if(team&&(saveTimer||enCours||saveState==='error')){const ok=await persistRemoteProject();if(!ok&&!confirm('La dernière modification n’a pas pu être enregistrée. Changer d’équipe quand même ?'))return}if(authSession)fetch(SUPABASE_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+authSession.access_token}}).catch(()=>{});[SESSION,BROUILLON,'missionLabyrintheOnglet'].forEach(c=>memo(c,null));approvalRows=[];team='';teacher=false;authSession=null;clearTimeout(saveTimer);saveTimer=null;showTab('home');$('app').classList.add('hidden');$('login').classList.remove('hidden');clearLoginFields();setAuthMessage('')};
 $('teacherLogin').onclick=()=>{window.location.href='enseignant.html'};
 function clearLoginFields(){['projectName','projectPassword','classCode'].forEach(id=>{const el=$(id);if(el)el.value=''});const p=$('projectPassword');if(p)p.type='password';const toggle=$('toggleProjectPassword');if(toggle){toggle.textContent='👁';toggle.setAttribute('aria-label','Afficher le mot de passe');toggle.setAttribute('title','Afficher le mot de passe');toggle.setAttribute('aria-pressed','false')}}
 load();
 clearLoginFields();
 window.addEventListener('pageshow',clearLoginFields);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushOnExit()});
-window.addEventListener('pagehide',flushOnExit);
-window.addEventListener('beforeunload',e=>{const unsaved=!!saveTimer||saveState==='error';flushOnExit();if(unsaved){e.preventDefault();e.returnValue=''}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(saveTimer)persistRemoteProject()}else relever()});
+window.addEventListener('pagehide',()=>{if(saveTimer)persistRemoteProject()});
+window.addEventListener('beforeunload',e=>{if(saveTimer)persistRemoteProject();if(saveState==='error'||(saveState==='pending'&&JSON.stringify(db[team]).length>29000)){e.preventDefault();e.returnValue=''}});
+reprendreSession();
 </script></body></html>
