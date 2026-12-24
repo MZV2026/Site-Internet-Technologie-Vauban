@@ -165,7 +165,7 @@ with sync_playwright() as p:
     pg.hover('.cat-item[data-prev="relayp"]'); pg.locator(".cat-pop").screenshot(path="menu-pompe.png")
     pg.keyboard.press("Escape")
     tb = json.dumps(pg.evaluate("window.__toolbox"))
-    res["blocs moteurs et relais proposés"] = [x for x in ["vb_motor_run", "vb_motor_stop", "vb_motor_brake", "vb_relay_on", "vb_relay_off"] if x in tb]
+    res["blocs moteurs et relais proposés"] = [x for x in ["vb_robot_av", "vb_robot_ar", "vb_robot_g", "vb_robot_d", "vb_robot_stop", "vb_motor_run", "vb_motor_stop", "vb_motor_brake", "vb_relay_on", "vb_relay_off"] if x in tb]
     res["croisements (moteurs + pompe)"] = pg.get_attribute("#wiring svg", "data-crossings")
     pg.locator("#wiring svg").screenshot(path="moteurs-pompe.png")
     res["catégorie Variables en dernier"] = [c["name"] for c in pg.evaluate("window.__toolbox").get("contents")][-1]
