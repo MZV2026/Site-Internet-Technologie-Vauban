@@ -98,7 +98,7 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - **Choix de la carte** : les montages de la carte Uno sont dans un menu déroulant (la ligne reste à 3 cartes). Ajouter un montage : bouton `uno-choix` dans la page et `choisirCarte`.
 - **Loupe** au passage de la souris sur la carte, les shields et les modules ; **coupée par défaut** (demande de l'enseignant), choix gardé sur le poste.
 - **Dessins** : microrupteur refait d'après les photos de l'enseignant ; ordre des fils corrigé pour les modules à gauche du shield ; + et − repérés sur le bornier du MDD10.
-- **Contrôleur Grove I²C, documenté** (wiki Seeed) : la prise pas-à-pas et les borniers sont reliés, OUT1 = A1, OUT2 = A2, OUT3 = B1, OUT4 = B2.
+- **Contrôleur Grove I²C, documenté** (wiki Seeed) : la prise pas-à-pas et les borniers sont reliés, OUT1 = A1, OUT2 = A2, OUT3 = B1, OUT4 = B2. Fiche « Brancher le contrôleur de moteurs I²C » ajoutée dans « À savoir » (alimentation, moteurs, prise OUT).
 - **Tests** : `test-generateur.js` 61/61, `test-cablage.py`, `test-editeur.py`, `test-televerser.py`, `test-scene-carte.py`, `test-scene-capteurs.py`, `test-pont-installation.py` conformes.
 
 ## 23 décembre 2026 (soir) — Page en pleine largeur, 2e série de capteurs dans la scène, direction du lutin
