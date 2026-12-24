@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261224b"></script>
+<script src="grove-modules.js?v=20261224c"></script>
 <script src="vaublocks-scene.js?v=20261223b"></script>
 <script src="vaublocks-pont.js?v=20261224b"></script>
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
@@ -792,7 +792,9 @@ function majPuissance(){const p=board==='uno'&&INSTS.some(i=>i.type==='mdd10');i
 // l'Uno dépasse à gauche (prise USB) sous le shield de puissance ; repère : les broches des deux cartes sont alignées
 function puissanceSVG(){const X=SH.x,Y=SH.y,i=INSTS.find(o=>o.type==='mdd10');let t='<rect x="'+(X-11.4)+'" y="'+(Y+12.3)+'" width="18" height="12.1" rx="0.7" fill="#c9ced3" stroke="#7d848b" stroke-width="0.35"/><rect x="'+(X-11.4)+'" y="'+(Y+14.1)+'" width="1.6" height="8.5" rx="0.3" fill="#8f969c"/><rect x="'+(X-6.8)+'" y="'+(Y+43.9)+'" width="13.7" height="8.9" rx="0.9" fill="#26282b"/><rect x="'+(X-5)+'" y="'+(Y+2.8)+'" width="68.6" height="53.3" rx="1" fill="#00878f" stroke="#005c63" stroke-width="0.35"/><text x="'+(X-13)+'" y="'+(Y+18.4)+'" font-size="1.7" fill="#77716c" text-anchor="middle" transform="rotate(-90 '+(X-13)+' '+(Y+18.4)+')">USB</text>';
 t+='<g transform="translate('+X+' '+Y+')">'+DRAW.mdd10(i&&i.port)+'</g>';
-return t+'<g class="legende"><text x="'+(X+41.4)+'" y="'+(Y+SH.h+17)+'" font-size="2.6" fill="#77716c" text-anchor="middle">Shield de puissance SHIELD-MDD10 · 82,8 × 59,2 mm</text><text x="'+(X+41.4)+'" y="'+(Y+SH.h+20.2)+'" font-size="2.3" fill="#77716c" text-anchor="middle">monté sur l\'Arduino Uno, à la place du shield Grove'+(i&&i.port?' · cavaliers '+i.port.split('·').join(', '):'')+'</text></g>';}
+// broches 5V et GND du shield, avec les mêmes étiquettes que les fils rouges et noirs des modules
+t+=[[33.43,5,'#d32f2f'],[35.97,'G','#1b1b1b']].map(([x,q,c],n)=>{const xe=x+(n?1.2:-1.2);return '<rect x="'+(X+x-0.8)+'" y="'+(Y+53.2)+'" width="1.6" height="1.6" rx="0.2" fill="'+c+'" stroke="#fff" stroke-width="0.25"/><path d="M'+(X+x)+' '+(Y+54)+'L'+(X+xe)+' '+(Y+SH.h+1)+'" stroke="#fff" stroke-width="1.1"/><path d="M'+(X+x)+' '+(Y+54)+'L'+(X+xe)+' '+(Y+SH.h+1)+'" stroke="'+c+'" stroke-width="0.7"/>'+etiquette(X+xe,Y+SH.h+1,0,1,q);}).join('');
+return t+'<g class="legende"><text x="'+(X+41.4)+'" y="'+(Y+SH.h+17)+'" font-size="2.6" fill="#77716c" text-anchor="middle">Shield de puissance SHIELD-MDD10 · 82,8 × 59,2 mm</text><text x="'+(X+41.4)+'" y="'+(Y+SH.h+20.2)+'" font-size="2.3" fill="#77716c" text-anchor="middle">monté sur l\'Arduino Uno, à la place du shield Grove'+(i&&i.port?' · cavaliers '+i.port.split('·').join(', '):'')+'</text><text x="'+(X+41.4)+'" y="'+(Y+SH.h+23.6)+'" font-size="2.5" font-weight="700" fill="#302d2b" text-anchor="middle">fils rouges → 5V · fils noirs → GND (partagés par une plaque d\'essai)</text></g>';}
 function shieldSVG(){return board==='nano'?nanoSVG():puissance?puissanceSVG():unoSVG();}
 // Arduino Nano (Gotronic : 45 × 18 mm, prise mini-USB) montée sur le Grove Shield pour Nano (45 × 41 mm)
 function nanoSVG(){const X=SH.x,Y=SH.y;let t='';
@@ -861,10 +863,10 @@ if(side==='L')return Object.assign(g,{flip:true,px:x+t.w-pin,py:y+pY,ex:1,ey:0,p
 return Object.assign(g,{px:x+pin,py:y+pY,ex:-1,ey:0,plug:V(x+pin+2,y+pY)});}
 // câbles d'un module : un seul en général, trois pour la barrette 5 capteurs (chaque câble va vers la fiche qui évite de croiser les autres), deux pour la barrette 3 capteurs (ordre fixe : chaque fiche a ses propres fils)
 const ORDRES3=[[0,1,2],[2,1,0],[0,2,1],[1,0,2],[1,2,0],[2,0,1]];
-function cablesOf(i,g){const t=TYPES[i.type];if(t.kind==='S')return [];if(!t.cables)return [{k:cableCtrl(i.port,g),port:i.port,plug:g.plug}];
+function cablesOf(i,g){const t=TYPES[i.type];if(t.kind==='S')return [];if(!t.cables)return [{k:cableCtrl(i.port,g),port:i.port,plug:g.plug,g,alim:true}];
 const fiches=t.plugs.map(y=>placeGeom(i,g.side,g.x,g.y,y)),ports=connsOf(i);let best=null;
-if(ports.length<3)return ports.map((p,n)=>({k:cableCtrl(p,fiches[n]),port:p,plug:fiches[n].plug}));
-for(const o of ORDRES3){const l=ports.map((p,n)=>({k:cableCtrl(p,fiches[o[n]]),port:p,plug:fiches[o[n]].plug})),pts=l.map(c=>cablePoints(c.k));
+if(ports.length<3)return ports.map((p,n)=>({k:cableCtrl(p,fiches[n]),port:p,plug:fiches[n].plug,g:fiches[n],alim:n===0}));
+for(const o of ORDRES3){const l=ports.map((p,n)=>({k:cableCtrl(p,fiches[o[n]]),port:p,plug:fiches[o[n]].plug,g:fiches[o[n]],alim:o[n]===0})),pts=l.map(c=>cablePoints(c.k));
 const x=curvesCross(pts[0],pts[1])+curvesCross(pts[0],pts[2])+curvesCross(pts[1],pts[2]);if(!best||x<best.x)best={x,l};if(!x)break;}
 return best.l;}
 function cableCtrl(port,g){const c=CONN[port],d=c.dir||SIDE_DIR[g.side];return [c.ax,c.ay,c.ax+d[0]*14,c.ay+d[1]*14,g.px+g.ex*14,g.py+g.ey*14,g.px,g.py];}
@@ -937,7 +939,7 @@ if(r.cost<best.cost){best=r;cfg=c;}
 }
 const geo=best.geo;
 // limites du dessin
-let x0=SH.x-9,y0=SH.y-4,x1=SH.x+SH.w+4,y1=SH.y+SH.h+(puissance?23:10);if(puissance)x0-=8;
+let x0=SH.x-9,y0=SH.y-4,x1=SH.x+SH.w+4,y1=SH.y+SH.h+(puissance?26:10);if(puissance)x0-=8;
 placed.forEach(i=>{const g=geo[i.uid],lw=labelW(i);x0=Math.min(x0,g.x-3,g.x+g.bw/2-lw/2-1);x1=Math.max(x1,g.x+g.bw/2+lw/2+1);y0=Math.min(y0,g.y-(g.labelAbove?9:3));x1=Math.max(x1,g.x+g.bw+3);y1=Math.max(y1,g.y+g.bh+9);});
 const free=INSTS.filter(i=>!i.port&&TYPES[i.type].kind!=='S');let px=x0+1,py=y1+8,rowH=0;const paletteY=free.length?py:null;
 free.forEach(i=>{const t=TYPES[i.type];if(px+t.w>Math.max(x1,x0+160)){px=x0+1;py+=rowH+12;rowH=0;}geo[i.uid]={x:px,y:py+4,side:'R',free:true,flip:false,rot:0,bw:t.w,bh:t.h,labelAbove:!!t.bottom};px+=t.w+10;rowH=Math.max(rowH,t.h);});
@@ -947,12 +949,26 @@ return {geo,x0,y0,x1,y1,paletteY};
 }
 // dessins des modules (pcb, plugV, plugH, servoSVG, DRAW) : voir grove-modules.js
 // câble Grove : 4 fils (noir GND, rouge VCC, blanc, jaune SIG) qui s'écartent au pas de 2 mm pour entrer dans les fiches
-// mini : l'extrémité côté carte est faite de fils (broches du shield de puissance), sans fiche Grove
-function groveCable(k,plugEnds,mini){
+// shield de puissance : câble Grove → fils. Seuls les fils de signal vont aux broches (jaune = broche choisie, blanc = broche voisine si le module l'utilise) ;
+// le rouge et le noir vont au 5V et au GND, repérés par des étiquettes pour ne pas surcharger le schéma
+const ETIQ={5:['#d32f2f','5V'],G:['#1b1b1b','GND']};
+function etiquette(x,y,dx,dy,q){const [c,n]=ETIQ[q],a=dx?0:-90,cx=x+dx*3.4,cy=y+dy*3.4;return '<g transform="translate('+cx+' '+cy+') rotate('+a+')"><rect x="-3.4" y="-1.25" width="6.8" height="2.5" rx="0.7" fill="'+c+'" stroke="#fff" stroke-width="0.3"/><text x="0" y="0.75" font-size="2.1" font-weight="700" fill="#fff" text-anchor="middle">'+n+'</text></g>';}
+function cableFils(cb,blanc){const k=cb.k,c=CONN[cb.port],g=cb.g,N=48,P=[],T=[],L=[0];let wires='',tops='';
+for(let n=0;n<=N;n++){const t=n/N,u=1-t;P.push([u*u*u*k[0]+3*u*u*t*k[2]+3*u*t*t*k[4]+t*t*t*k[6],u*u*u*k[1]+3*u*u*t*k[3]+3*u*t*t*k[5]+t*t*t*k[7]]);T.push([3*u*u*(k[2]-k[0])+6*u*t*(k[4]-k[2])+3*t*t*(k[6]-k[4]),3*u*u*(k[3]-k[1])+6*u*t*(k[5]-k[3])+3*t*t*(k[7]-k[5])]);if(n)L.push(L[n-1]+Math.hypot(P[n][0]-P[n-1][0],P[n][1]-P[n-1][1]));}
+const len=L[N],doux=f=>f*f*(3-2*f),borne=v=>Math.max(0,Math.min(1,v));
+const fil=(d,coul)=>'<path d="'+d+'" stroke="#2a2a2a" stroke-width="0.85" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+coul+'" stroke-width="0.58" fill="none" stroke-linecap="round"/>';
+const signal=(j,bx,coul)=>{const d=P.map((p,n)=>{const t=T[n],m=Math.hypot(t[0],t[1])||1,f=doux(borne((7-(len-L[n]))/5)),pres=doux(borne((9-L[n])/9)),o=(1-pres)*((j-2.5)*0.85*(1-f)+(j-1.5)*2*f);return (n?'L':'M')+(p[0]-t[1]/m*o+bx*pres).toFixed(2)+' '+(p[1]+t[0]/m*o).toFixed(2);}).join('');wires+=fil(d,coul);
+ tops+='<rect x="'+(k[0]+bx-1.05)+'" y="'+(c.haut?k[1]-0.6:k[1]-6)+'" width="2.1" height="6.6" rx="0.3" fill="#1d1d1d" stroke="'+coul+'" stroke-width="0.3"/>';};
+// broche du fil jaune et du fil blanc, par rapport au milieu du connecteur : D7 … D0 de gauche à droite, A0 … A5 aussi ; I²C : jaune = SCL (A5), blanc = SDA (A4)
+const [bj,bb]=c.kind==='I'?(c.haut?[-1.27,1.27]:[1.27,-1.27]):[0,c.haut?-2.54:2.54];if(blanc)signal(2,bb,'#f4f4f4');signal(3,bj,'#f2c230');
+if(cb.alim)[[0,'G',-6.2],[1,5,-3]].forEach(([j,q,dec])=>{const o=(j-1.5)*2,x0=k[6]+g.ey*o,y0=k[7]-g.ex*o,x1=k[6]+g.ey*dec+g.ex*3.4,y1=k[7]-g.ex*dec+g.ey*3.4;
+ wires+=fil('M'+x0+' '+y0+'C'+(x0+g.ex*2)+' '+(y0+g.ey*2)+' '+(x1-g.ex*1.6)+' '+(y1-g.ey*1.6)+' '+x1+' '+y1,ETIQ[q][0]);tops+=etiquette(x1,y1,g.ex,g.ey,q);});
+return {wires,tops};}
+function groveCable(k,plugEnds){
 const N=48,P=[],T=[];for(let n=0;n<=N;n++){const t=n/N,u=1-t;P.push([u*u*u*k[0]+3*u*u*t*k[2]+3*u*t*t*k[4]+t*t*t*k[6],u*u*u*k[1]+3*u*u*t*k[3]+3*u*t*t*k[5]+t*t*t*k[7]]);
 T.push([3*u*u*(k[2]-k[0])+6*u*t*(k[4]-k[2])+3*t*t*(k[6]-k[4]),3*u*u*(k[3]-k[1])+6*u*t*(k[5]-k[3])+3*t*t*(k[7]-k[5])]);}
 let len=0;const L=[0];for(let n=1;n<=N;n++){len+=Math.hypot(P[n][0]-P[n-1][0],P[n][1]-P[n-1][1]);L.push(len);}
-const spread=n=>{const d=mini?len-L[n]:Math.min(L[n],len-L[n]),f=Math.max(0,Math.min(1,(7-d)/5));return 0.62+(2-0.62)*f*f*(3-2*f);};
+const spread=n=>{const d=Math.min(L[n],len-L[n]),f=Math.max(0,Math.min(1,(7-d)/5));return 0.62+(2-0.62)*f*f*(3-2*f);};
 const cols=['#1b1b1b','#d32f2f','#f4f4f4','#f2c230'];let out='',plugs='';
 const lane=j=>P.map((p,n)=>{const t=T[n],m=Math.hypot(t[0],t[1])||1,o=(j-1.5)*spread(n);return (n?'L':'M')+(p[0]-t[1]/m*o).toFixed(2)+' '+(p[1]+t[0]/m*o).toFixed(2);}).join('');
 [0,1,2,3].forEach(j=>{out+='<path d="'+lane(j)+'" stroke="#2a2a2a" stroke-width="0.85" fill="none" stroke-linecap="round"/>';});
@@ -996,7 +1012,8 @@ Object.keys(CONN).forEach(id=>{if(CONN[id].kind==='S')return;const c=CONN[id],us
 let plugsSVG='';INSTS.forEach(i=>{if(!i.port)return;cablesOf(i,geo[i.uid]).forEach(cb=>{const k=CONN[cb.port];
 // fiches orientées comme les connecteurs où elles sont enfoncées
 const pa=k.horiz?{cx:k.x+k.w/2,cy:k.y+k.h/2,w:10.6,h:5.6}:k.side?{cx:k.x+2.6,cy:k.y+k.h/2,w:5.2,h:10.2}:{cx:k.x+k.w/2,cy:k.y+k.h/2,w:5.6,h:10.6};
-const c=k.mini?groveCable(cb.k,[cb.plug],true):groveCable(cb.k,[pa,cb.plug]);if(k.mini)plugsSVG+='<rect x="'+(k.ax-1.15)+'" y="'+(k.haut?k.ay-0.6:k.ay-6)+'" width="2.3" height="6.6" rx="0.3" fill="#1d1d1d" stroke="#777" stroke-width="0.2"/>';s+='<g pointer-events="none">'+c.wires+'</g>';plugsSVG+=c.plugs;});});
+if(k.mini){const rang=TYPES[i.type].cables?+cb.port.slice(1)-+i.port.slice(1):0,f=cableFils(cb,k.kind==='I'||rang+1<slotsOf(i.type)),q=cb.plug;s+='<g pointer-events="none">'+f.wires+'</g>';plugsSVG+=f.tops+groveCable(cb.k,[q]).plugs;return;}
+const c=groveCable(cb.k,[pa,cb.plug]);s+='<g pointer-events="none">'+c.wires+'</g>';plugsSVG+=c.plugs;});});
 INSTS.forEach(i=>{const t=TYPES[i.type],g=geo[i.uid],sel=picked===i.uid;if(!g)return;
 s+='<g data-mod="'+i.uid+'" tabindex="0" role="button" aria-pressed="'+sel+'" aria-label="'+i.label+(i.port?', branché sur '+listeEt(connsOf(i)):', non branché')+'" style="cursor:pointer" transform="translate('+g.x+' '+g.y+')'+(g.incl?' rotate('+g.incl+' '+g.bw/2+' '+g.bh/2+')':'')+'">';
 s+='<rect x="-1.4" y="-1.4" width="'+(g.bw+2.8)+'" height="'+(g.bh+2.8)+'" rx="2.4" fill="none" stroke="'+(sel?'#008e96':'transparent')+'" stroke-width="0.7" stroke-dasharray="1.6 1"/>'+moduleSVG(i,g);
@@ -1136,7 +1153,7 @@ function majConseil(){try{
  let fi='';const ouv=$('ficheSen147')&&$('ficheSen147').open;
  // fiche repliée : étalonnage du capteur de niveaux de gris SEN0147 (wiki DFRobot), affichée dès qu'il est dans le montage
  if(types.includes('mkdrive'))fi+='<details class="fiche"><summary>📋 Brancher le Maker Drive</summary><p>Deux câbles Grove → fils. <b>1er câble</b> : jaune sur <b>M1A</b>, blanc sur <b>M1B</b>, noir sur <b>GND</b>. <b>2e câble</b> : jaune sur <b>M2A</b>, blanc sur <b>M2B</b>. Les fils rouges et le noir du 2e câble restent libres.</p><p>Moteur A = M1, moteur B = M2. Si un moteur tourne à l’envers, inverse ses deux fils sur le bornier : à vitesse réduite, « en avant » et « en arrière » n’ont pas tout à fait la même force.</p></details>';
- if(types.includes('mdd10')){const c=(INSTS.find(i=>i.type==='mdd10').port||'D8·D9·D12·D11').split('·');fi+='<details class="fiche"><summary>📋 Régler le shield de puissance</summary><p>Place les 4 cavaliers : <b>DIR1 sur '+c[0]+'</b>, <b>PWM1 sur '+c[1]+'</b>, <b>DIR2 sur '+c[2]+'</b>, <b>PWM2 sur '+c[3]+'</b>. Moteur A = M1, moteur B = M2.</p><p><b>Il remplace le shield Grove.</b> Les capteurs se branchent avec des câbles Grove → fils : <b>jaune</b> sur la broche choisie, <b>blanc</b> sur la suivante (joystick, barrettes, afficheur…), <b>rouge</b> sur 5V, <b>noir</b> sur GND. Module I²C : jaune sur SCL (A5), blanc sur SDA (A4). Il n’y a qu’une broche 5V : pour plusieurs capteurs, partage 5V et GND avec une plaque d’essai.</p><p>Ce shield alimente aussi la carte Arduino en 5 V dès que la batterie est branchée. « Arrêter » et « freiner » font la même chose : le moteur est freiné.</p></details>';}
+ if(types.includes('mdd10')){const c=(INSTS.find(i=>i.type==='mdd10').port||'D8·D9·D12·D11').split('·');fi+='<details class="fiche"><summary>📋 Régler le shield de puissance</summary><p>Place les 4 cavaliers : <b>DIR1 sur '+c[0]+'</b>, <b>PWM1 sur '+c[1]+'</b>, <b>DIR2 sur '+c[2]+'</b>, <b>PWM2 sur '+c[3]+'</b>. Moteur A = M1, moteur B = M2.</p><p><b>Il remplace le shield Grove.</b> Les capteurs se branchent avec des câbles Grove → fils : <b>jaune</b> sur la broche choisie, <b>blanc</b> sur la suivante (joystick, barrettes, afficheur…), <b>rouge</b> sur 5V, <b>noir</b> sur GND. <b>Vérifie le rouge et le noir avant d’allumer</b> : inversés, ils peuvent détruire le module. Module I²C : jaune sur SCL (A5), blanc sur SDA (A4). Il n’y a qu’une broche 5V : pour plusieurs capteurs, partage 5V et GND avec une plaque d’essai.</p><p>Ce shield alimente aussi la carte Arduino en 5 V dès que la batterie est branchée. « Arrêter » et « freiner » font la même chose : le moteur est freiné.</p></details>';}
  if(bt.has('mline'))fi+='<details class="fiche" id="ficheMline"'+(ouv?' open':'')+'><summary>📋 Brancher et étalonner la Maker Line</summary><p><b>Câble Grove → 3 fils :</b> jaune sur <b>AN</b>, rouge sur <b>VCC</b>, noir sur <b>GND</b>. Les broches CAL et D1 à D5 restent libres.</p><ol><li>Fixe le capteur sur le robot à sa <b>hauteur définitive</b> (4 à 40 mm du sol), puis allume la carte.</li><li>Règle l’interrupteur : ligne <b>foncée</b> (DARK) ou <b>claire</b> (LIGHT).</li><li><b>Appuie 2 secondes</b> sur le bouton d’étalonnage : les 5 DEL clignotent une fois.</li><li>Fais passer les <b>5 capteurs</b> au-dessus de la ligne, sans changer la hauteur.</li><li><b>Appuie</b> de nouveau : DEL qui défilent = réussi ; clignotement rapide = raté, recommence en rapprochant le capteur du sol.</li></ol><p>Le réglage reste en mémoire, même hors tension. Ligne conseillée : 13 à 30 mm de large.</p></details>';
  if(bt.has('sen147'))fi+='<details class="fiche" id="ficheSen147"'+(ouv?' open':'')+'><summary>📋 Étalonner le SEN0147 (mode numérique, 2 couleurs)</summary><ol><li><b>Appui long</b> sur le bouton : la DEL clignote lentement.</li><li>Capteur face à la <b>couleur 1</b> (blanc), <b>appui court</b> : la DEL s’éteint.</li><li><b>Appui court</b> : la DEL clignote vite.</li><li>Capteur face à la <b>couleur 2</b> (ligne noire), <b>appui court</b> : la DEL s’éteint.</li></ol><p>Ensuite : couleur 1 → sortie à 1 et DEL allumée ; couleur 2 → sortie à 0 et DEL éteinte. Le réglage reste en mémoire, même hors tension. Un appui court hors étalonnage passe du mode numérique au mode analogique.</p></details>';
  $('alertes').innerHTML=al.map(t=>'<div class="alerte" role="note"><span aria-hidden="true">⚠️</span><span>'+t.replace(/^([^:]+) :/,'<b>$1</b> :')+'</span></div>').join('')+fi;
