@@ -964,13 +964,14 @@ const [bj,bb]=c.kind==='I'?(c.haut?[-1.27,1.27]:[1.27,-1.27]):[0,c.haut?-2.54:2.
 if(cb.alim)[[0,'G',-6.2],[1,5,-3]].forEach(([j,q,dec])=>{const o=(j-1.5)*2,x0=k[6]+g.ey*o,y0=k[7]-g.ex*o,x1=k[6]+g.ey*dec+g.ex*3.4,y1=k[7]-g.ex*dec+g.ey*3.4;
  wires+=fil('M'+x0+' '+y0+'C'+(x0+g.ex*2)+' '+(y0+g.ey*2)+' '+(x1-g.ex*1.6)+' '+(y1-g.ey*1.6)+' '+x1+' '+y1,ETIQ[q][0]);tops+=etiquette(x1,y1,g.ex,g.ey,q);});
 return {wires,tops};}
-function groveCable(k,plugEnds){
+// tour : câble qui part vers la gauche du shield ; GND (noir) est en haut de chaque connecteur, les fils se croisent donc une fois en chemin
+function groveCable(k,plugEnds,tour){
 const N=48,P=[],T=[];for(let n=0;n<=N;n++){const t=n/N,u=1-t;P.push([u*u*u*k[0]+3*u*u*t*k[2]+3*u*t*t*k[4]+t*t*t*k[6],u*u*u*k[1]+3*u*u*t*k[3]+3*u*t*t*k[5]+t*t*t*k[7]]);
 T.push([3*u*u*(k[2]-k[0])+6*u*t*(k[4]-k[2])+3*t*t*(k[6]-k[4]),3*u*u*(k[3]-k[1])+6*u*t*(k[5]-k[3])+3*t*t*(k[7]-k[5])]);}
 let len=0;const L=[0];for(let n=1;n<=N;n++){len+=Math.hypot(P[n][0]-P[n-1][0],P[n][1]-P[n-1][1]);L.push(len);}
 const spread=n=>{const d=Math.min(L[n],len-L[n]),f=Math.max(0,Math.min(1,(7-d)/5));return 0.62+(2-0.62)*f*f*(3-2*f);};
 const cols=['#1b1b1b','#d32f2f','#f4f4f4','#f2c230'];let out='',plugs='';
-const lane=j=>P.map((p,n)=>{const t=T[n],m=Math.hypot(t[0],t[1])||1,o=(j-1.5)*spread(n);return (n?'L':'M')+(p[0]-t[1]/m*o).toFixed(2)+' '+(p[1]+t[0]/m*o).toFixed(2);}).join('');
+const lane=j=>P.map((p,n)=>{const t=T[n],m=Math.hypot(t[0],t[1])||1,o=(j-1.5)*spread(n)*(tour?Math.max(-1,Math.min(1,(L[n]-10)/4)):1);return (n?'L':'M')+(p[0]-t[1]/m*o).toFixed(2)+' '+(p[1]+t[0]/m*o).toFixed(2);}).join('');
 [0,1,2,3].forEach(j=>{out+='<path d="'+lane(j)+'" stroke="#2a2a2a" stroke-width="0.85" fill="none" stroke-linecap="round"/>';});
 [0,1,2,3].forEach(j=>{out+='<path d="'+lane(j)+'" stroke="'+cols[j]+'" stroke-width="0.58" fill="none" stroke-linecap="round"/>';});
 plugEnds.forEach(q=>{plugs+=(q.a?'<g transform="rotate('+q.a+' '+q.cx+' '+q.cy+')">':'')+'<rect x="'+(q.cx-q.w/2)+'" y="'+(q.cy-q.h/2)+'" width="'+q.w+'" height="'+q.h+'" rx="0.7" fill="#f7f5f0" stroke="#a9a193" stroke-width="0.35"/><rect x="'+(q.cx-q.w/2+1.1)+'" y="'+(q.cy-q.h/2+0.9)+'" width="'+(q.w-2.2)+'" height="'+(q.h-1.8)+'" rx="0.4" fill="#ebe6dc"/>'+(q.a?'</g>':'');});
@@ -1013,7 +1014,7 @@ let plugsSVG='';INSTS.forEach(i=>{if(!i.port)return;cablesOf(i,geo[i.uid]).forEa
 // fiches orientées comme les connecteurs où elles sont enfoncées
 const pa=k.horiz?{cx:k.x+k.w/2,cy:k.y+k.h/2,w:10.6,h:5.6}:k.side?{cx:k.x+2.6,cy:k.y+k.h/2,w:5.2,h:10.2}:{cx:k.x+k.w/2,cy:k.y+k.h/2,w:5.6,h:10.6};
 if(k.mini){const rang=TYPES[i.type].cables?+cb.port.slice(1)-+i.port.slice(1):0,f=cableFils(cb,k.kind==='I'||rang+1<slotsOf(i.type)),q=cb.plug;s+='<g pointer-events="none">'+f.wires+'</g>';plugsSVG+=f.tops+groveCable(cb.k,[q]).plugs;return;}
-const c=groveCable(cb.k,[pa,cb.plug]);s+='<g pointer-events="none">'+c.wires+'</g>';plugsSVG+=c.plugs;});});
+const vx=cb.k[2]-cb.k[0],vy=cb.k[3]-cb.k[1],c=groveCable(cb.k,[pa,cb.plug],!k.horiz&&vx<0&&Math.abs(vx)>Math.abs(vy));s+='<g pointer-events="none">'+c.wires+'</g>';plugsSVG+=c.plugs;});});
 INSTS.forEach(i=>{const t=TYPES[i.type],g=geo[i.uid],sel=picked===i.uid;if(!g)return;
 s+='<g data-mod="'+i.uid+'" tabindex="0" role="button" aria-pressed="'+sel+'" aria-label="'+i.label+(i.port?', branché sur '+listeEt(connsOf(i)):', non branché')+'" style="cursor:pointer" transform="translate('+g.x+' '+g.y+')'+(g.incl?' rotate('+g.incl+' '+g.bw/2+' '+g.bh/2+')':'')+'">';
 s+='<rect x="-1.4" y="-1.4" width="'+(g.bw+2.8)+'" height="'+(g.bh+2.8)+'" rx="2.4" fill="none" stroke="'+(sel?'#008e96':'transparent')+'" stroke-width="0.7" stroke-dasharray="1.6 1"/>'+moduleSVG(i,g);
