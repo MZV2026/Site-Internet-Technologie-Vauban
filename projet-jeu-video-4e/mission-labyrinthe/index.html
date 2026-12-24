@@ -259,7 +259,7 @@ function prochaineAction(d,ap){
  if(!planningReady())return resteAPlacer()?A('Organiser le planning : '+resteAPlacer(),'plan','Organiser le planning'):A('Compléter la liste des tâches.','tasks','Compléter nos tâches');
  if(!t.planSubmitted)return A('Soumettre le planning.','plan','Ouvrir le planning');
  if(ap.planning?.status==='todo')return A('Corriger le planning puis le soumettre de nouveau.','plan','Corriger le planning');
- if(ap.planning?.status!=='approved')return A('Attendre la validation du planning par le professeur.','plan','Voir le planning');
+ if(ap.planning?.status!=='approved'&&d.finies<n)return A('Planning envoyé au professeur. Vous pouvez commencer la réalisation : '+d.finies+' tâche'+(d.finies>1?'s':'')+' sur '+n+' terminée'+(d.finies>1?'s':'')+'.','programming','Commencer la réalisation');
  if(ap.final?.status==='todo')return A('Corriger le jeu en tenant compte de la remarque du professeur.','tests','Voir la remarque');
  if(ap.final?.status!=='approved'&&d.finies<n)return A('Réaliser les tâches du planning : '+d.finies+' sur '+n+' terminées.','programming','Voir la réalisation');
  if(ap.final?.status!=='approved')return A('Vérifier le jeu, puis le présenter au professeur pour la validation finale.','tests','Vérifier notre jeu');

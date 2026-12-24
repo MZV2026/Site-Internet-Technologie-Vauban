@@ -66,6 +66,7 @@ with sync_playwright() as p:
         if i == n - 2 and sortie: A.screenshot(path=str(sortie / 'planning.png'), full_page=True)
         A.locator('#gantt select').nth(i).select_option(['a', 'b', 'both'][i % 3]); A.locator('#gantt .name').nth(i).locator('xpath=following-sibling::button[%d]' % (i % 6 + 1)).click()
     A.click('#submitPlan'); fini(A); ok('planning soumis', base['data']['planSubmitted'])
+    A.click('[data-tab=home]'); ok('planning envoyé : la réalisation peut commencer', 'Vous pouvez commencer' in A.inner_text('#nextAction') and 'Commencer la réalisation' in A.inner_text('#continuer')); A.click('[data-tab=plan]')
     A.click('#rangerPlan'); fini(A); se = [t['session'] for t in base['data']['tasks']]; ok('ranger : lignes dans l’ordre des séances, soumission gardée', se == sorted(se) and base['data']['planSubmitted'])
     A.locator('#gantt .fait-case input').nth(0).check(); A.locator('#gantt .fait-case input').nth(1).check(); A.click('[data-tab=programming]'); A.locator('#programmingList .etats button:text-is("En cours")').nth(3).click(); fini(A)
     ok('états enregistrés, soumission gardée', [t['status'] for t in base['data']['tasks']].count('Terminé') == 2 and [t['status'] for t in base['data']['tasks']].count('En cours') == 1 and base['data']['planSubmitted']); A.screenshot(path=str(sortie / 'realisation.png'), full_page=True) if sortie else None
