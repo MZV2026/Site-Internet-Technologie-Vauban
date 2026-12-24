@@ -7,18 +7,18 @@
 
 Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno R3 + Grove Base Shield V2) : câblage graphique, modules Grove, blocs, génération du code, tests et charte graphique. Les entrées antérieures au 11 décembre 2026 ont été déplacées depuis le journal du site, sans modification.
 
-## Tâches restantes VAUBLOCKS (mise à jour : 23 décembre 2026)
+## Tâches restantes VAUBLOCKS (mise à jour : 24 décembre 2026)
 
 1. **Maquette « Manette joystick »** : essai dans l'interface réelle (vrai Blockly) avec la manette en main.
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **essayé avec la vraie manette le 23 décembre** : valeurs, sens des axes et les deux boutons validés. Déplacement du lutin confirmé le 23 décembre au soir.
-3. **Essai sur carte Arduino** — **essais 1 à 13 et 15 à 18 validés le 21 décembre** sur la Uno avec le téléversement intégré : DEL, luminosité, joystick X/Y, température, PIR miniature, ultrasons, bouton, potentiomètre, buzzer, afficheur 4 digits, contrôleur de moteurs, microrupteur, interrupteur, touche tactile, puis DHT22 et détecteur de bruit le 22 décembre. Reste (protocole `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md`) : servomoteur avec vitesse sur un servomoteur de meilleure qualité (le DF9GMS saccade même avec l'exemple « balayage »), RFID, présence d'eau, humidité du sol, écran LCD, bargraphe (sens validé), manette en mode Scène.
+3. **Essai sur carte Arduino** (protocole `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md`) — **validés du 19 au 23 décembre** sur la Uno avec le téléversement intégré : DEL, luminosité, joystick X/Y, température, PIR miniature, ultrasons, bouton, potentiomètre, buzzer, afficheur 4 digits, contrôleur de moteurs, microrupteur, interrupteur, touche tactile, DHT22, bruit, présence d'eau, humidité du sol, écran LCD, bargraphe, relais, barrettes 3 et 5 capteurs, Maker Reflect, SEN0147, Sharp ; manette en mode Scène. **Validés le 24 décembre** : bloc « répéter … fois », ultrasons, DHT22 et Sharp en mode Scène, Maker Line (sortie AN), shield de puissance MDD10 avec le shield Grove au-dessus, Maker Drive avec les blocs de déplacement. **Restent** : SEN0017 (carte et scène), RFID, servomoteur avec vitesse sur un servomoteur de meilleure qualité (le DF9GMS saccade même avec l'exemple « balayage »).
 4. **En attente de l'enseignant** : liste des maquettes (mode Maquettes) et photos.
 5. **micro:bit V2 + BitMaker V2** : environnement MakeCode à construire (reporté par l'enseignant).
-6. **Modules suivants** : écran LCD, interrupteur, touche tactile **faits le 21 décembre** (avec microrupteur, présence d'eau, humidité du sol, son, DHT22, bargraphe) ; reste le bloc « répéter … fois ».
-   **Suiveur de ligne PID** : à essayer sur le robot (sens des sorties de la barrette, ordre des capteurs, réglage de Kp et Kd, distance d'arrêt).
+6. **Modules suivants** : écran LCD, interrupteur, touche tactile **faits le 21 décembre** (avec microrupteur, présence d'eau, humidité du sol, son, DHT22, bargraphe) ; bloc « répéter … fois » **fait et validé le 24 décembre**. Autres montages avec la carte Uno annoncés par l'enseignant : attendre ses références.
+   **Suiveur de ligne** : essai de l'enseignant prévu sur un robot avec la barrette 3 capteurs, le shield de puissance et les blocs de déplacement ; puis PID (réglage de Kp et Kd, distance d'arrêt).
 7. **Mode Scène** : voir la liste « ce qui n'est pas encore pris en charge » ci-dessous.
 8. **Téléversement transparent (UPLOAD)** — **développé et essayé avec succès sur une vraie Uno le 19 décembre** (serveur lancé sur le PC de l'enseignant) ; **reste : faire installer le serveur de compilation au lycée (pas avant mi-janvier)** par le service informatique (`vaublocks/serveur-compilation/LISEZMOI.md`), renseigner son adresse (`VB_SERVEUR`), puis essai sur carte. **Mode LIVE** (capteurs en direct pendant le programme) : déjà possible dans le mode Scène « avec la carte ».
-9. **Mode avancé** (idée de l'enseignant, 19 décembre) : programmer sans passer par l'affectation des entrées / sorties ni le câblage graphique ; le **port se choisit directement dans chaque bloc** (ex. « allumer DEL sur [D4 ▾] », « luminosité sur [A0 ▾] »). À concevoir : liste des ports proposés selon le type de module (analogique, numérique, I²C), contrôle des conflits de broches dans le code, passage d'un mode à l'autre sans perdre le programme.
+9. **Mode avancé** (idée de l'enseignant, 19 décembre ; **pas prioritaire**, bouton grisé « Bientôt » depuis le 24 décembre) : programmer sans passer par l'affectation des entrées / sorties ni le câblage graphique ; le **port se choisit directement dans chaque bloc** (ex. « allumer DEL sur [D4 ▾] », « luminosité sur [A0 ▾] »). À concevoir : liste des ports proposés selon le type de module (analogique, numérique, I²C), contrôle des conflits de broches dans le code, passage d'un mode à l'autre sans perdre le programme.
 
 ## Règles de mise à jour (communes au site)
 
@@ -82,6 +82,24 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 
 
+
+## 24 décembre 2026 — Shield de puissance, Maker Drive, Maker Line, blocs de déplacement, loupe
+
+**Validé par l'enseignant sur la carte** : ultrasons, DHT22 et Sharp en mode Scène ; bloc « répéter … fois » ; Maker Line ; shield MDD10 avec le shield Grove au-dessus ; Maker Drive avec les nouveaux blocs de déplacement. **Pas encore essayé** : SEN0017, RFID, robot suiveur avec la barrette 3 capteurs.
+
+- **Mode Scène** : ultrasons (programme pont n° 3) puis DHT22 (pont n° 4). Sharp : valeur bridée à 4 cm quand l'objet est trop près, en suivant le sens du mouvement (demande de l'enseignant ; une attente jusqu'à 10 cm a été refusée).
+- **Bloc « répéter … fois »** ; bouton « ⚡ Avancé · Bientôt » grisé.
+- **Maker Line (Cytron)** : sortie analogique AN, blocs position, croisement, ligne perdue, valeur brute, fiche d'étalonnage. **En note** : les sorties logiques D1 à D5 (une par capteur, niveau HAUT sur la ligne) ne sont pas dans VAUBLOCKS.
+- **Maker Drive (Cytron)** : 2 câbles Grove → fils, mêmes blocs moteurs.
+- **Shield de puissance SHIELD-MDD10 (Cytron, 2 × 10 A)**, deux montages : seul sur l'Uno (modules branchés par fils) ou **avec le shield Grove au-dessus** (`mdd10g`).
+  - **Cavaliers** : 3 positions chacun (DIR1 : D2, D4, D8 ; PWM1 : D3, D5, D9 ; DIR2 : D7, D12, D13 ; PWM2 : D6, D10, D11), à choisir dans les listes ou d'un clic sur le dessin. **L'élève doit indiquer les 4 cavaliers** (rien de proposé) : téléverser, télécharger et copier restent bloqués tant qu'il en manque un. Ordre affiché, demandé par l'enseignant : PWM2, DIR2, PWM1, DIR1. Un module dont la broche est prise est débranché avec un message. D9 et D10 refusées avec un servomoteur (bibliothèque Servo). Choix en cours enregistré dans le projet (`cav`).
+  - **Entre les deux shields** : la photo de l'enseignant montre que les broches du shield Grove sont assez longues, sans rehausseur (connecteurs 8,5 mm, condensateurs ≈ 10 mm, soudures du shield Grove ≈ 12,5 mm). **Plaque isolante** : `vaublocks/pieces/` (STL et gabarit PDF), à essayer.
+- **Blocs « Déplacer le robot »** : avancer, reculer, tourner à gauche / à droite (« sur place » ou « en avançant »), arrêter. Sans nom de module, pour rester courts. **Convention : moteur A = gauche, moteur B = droite.** Aide de chaque bloc et fiche « Faire avancer et tourner le robot » : tableau du sens de chaque moteur, blocs « faire tourner » équivalents. Pour les trois contrôleurs.
+- **Choix de la carte** : les montages de la carte Uno sont dans un menu déroulant (la ligne reste à 3 cartes). Ajouter un montage : bouton `uno-choix` dans la page et `choisirCarte`.
+- **Loupe** au passage de la souris sur la carte, les shields et les modules ; **coupée par défaut** (demande de l'enseignant), choix gardé sur le poste.
+- **Dessins** : microrupteur refait d'après les photos de l'enseignant ; ordre des fils corrigé pour les modules à gauche du shield ; + et − repérés sur le bornier du MDD10.
+- **Contrôleur Grove I²C, documenté** (wiki Seeed) : la prise pas-à-pas et les borniers sont reliés, OUT1 = A1, OUT2 = A2, OUT3 = B1, OUT4 = B2.
+- **Tests** : `test-generateur.js` 61/61, `test-cablage.py`, `test-editeur.py`, `test-televerser.py`, `test-scene-carte.py`, `test-scene-capteurs.py`, `test-pont-installation.py` conformes.
 
 ## 23 décembre 2026 (soir) — Page en pleine largeur, 2e série de capteurs dans la scène, direction du lutin
 

@@ -369,6 +369,25 @@ window.MODELES = [
     note: 'Pas encore essayé avec une vraie carte : présenter le télémètre sur la première pièce avant d\'en imprimer d\'autres.'
   },
   {
+    id: 'equerre-capteur-sharp',
+    nom: 'Équerre pour capteur de distance Sharp',
+    categorie: 'Supports de capteurs',
+    etat: 'a-tester',
+    usage: 'Tient le capteur Sharp GP2Y0A41SK0F debout sur le châssis, face vers l\'avant et prise vers le haut. Il voit de 4 à 30 cm.',
+    stl: '../stl/equerre-capteur-sharp.stl',
+    apercu: 'apercus/equerre-capteur-sharp.png',
+    fiche: [
+      ['Dimensions', '46 × 19 × 18 mm'],
+      ['Capteur', 'Sharp GP2Y0A41SK0F, 2 trous à 37 mm'],
+      ['Sur le capteur', '2 vis M3 et 2 écrous M3'],
+      ['Sur le châssis', '2 vis M3 × 10 et 2 écrous M3 (châssis de 3 mm)'],
+      ['Perçages', '2 trous Ø 3,2 · entraxe 30 mm, à 11,4 mm de l\'avant de l\'équerre'],
+      ['Matière', '≈ 6 g en PETG plein'],
+      ['Impression', 'semelle à plat, sans supports']
+    ],
+    note: 'Cotes du plan Sharp, pas encore essayé avec un vrai capteur : imprimer une seule pièce pour commencer.'
+  },
+  {
     id: 'equerre-microrupteur',
     nom: 'Équerre pour microrupteur (pare-chocs)',
     categorie: 'Supports de capteurs',

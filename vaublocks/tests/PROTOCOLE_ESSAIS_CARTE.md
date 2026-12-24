@@ -1,6 +1,6 @@
 # VAUBLOCKS — Protocole d'essais sur la carte Arduino Uno
 
-*Tâche restante n° 3 du journal VAUBLOCKS. Version du 19 décembre 2026.*
+*Tâche restante n° 3 du journal VAUBLOCKS. Mise à jour : 24 décembre 2026.*
 
 But : vérifier, sur le vrai matériel, que les programmes construits avec les blocs VAUBLOCKS se compilent, se téléversent et font ce qu'on attend, module par module. Chaque essai donne aussi des **mesures** qui servent à régler VAUBLOCKS (plages des capteurs, sens des axes, points d'arrêt).
 
@@ -208,6 +208,13 @@ Pour chacun : ajouter le module en mode Libre, le brancher, écrire le petit pro
 | 26 | Capteur de niveaux de gris Gravity SEN0147 (A1) — **validé le 23/12** | mode analogique : afficher le niveau de gris ; mode numérique (après étalonnage, fiche 📋 de « À savoir ») : DEL allumée sur la 1re couleur | valeurs sur le blanc et le noir ; la sortie suit les deux couleurs enregistrées |
 | 27 | Capteur de distance Sharp GP2Y0A41SK0F (A2, câble JST → Grove) — **validé le 23/12** | afficher la distance en cm et la valeur brute | distance cohérente de 4 à 30 cm |
 | 28 | Suiveur de ligne Gravity SEN0017 (D2) — à tester | si « voit du noir » alors allumer la DEL | DEL allumée au-dessus de la ligne noire, capteur à 1 ou 2 cm du sol |
+| 29 | Suiveur de ligne Maker Line (A0, câble Grove → 3 fils : jaune AN, rouge VCC, noir GND) — **validé le 24/12** | afficher la position de la ligne toutes les 200 ms | position de -80 à 80, positive quand la ligne est à gauche |
+| 30 | Maker Drive (D2 et D4) + 2 moteurs — **validé le 24/12** avec les blocs « Déplacer le robot » | avancer, tourner, reculer, arrêter, roues en l'air | moteur A à gauche, moteur B à droite ; sinon inverser les fils du moteur |
+| 31 | Shield de puissance MDD10 + shield Grove au-dessus — **validé le 24/12** | indiquer les 4 cavaliers, puis avancer et arrêter | rien ne touche entre les deux shields ; + et − vérifiés avant de brancher la batterie |
+| 32 | Robot suiveur : barrette 3 capteurs + MDD10 — à tester | si position = 0 avancer, si > 0 tourner à gauche en avançant, sinon à droite | le robot suit la ligne à 40 % de vitesse |
+| 33 | Bloc « répéter … fois » — **validé le 24/12** | répéter 3 fois : allumer, attendre, éteindre | 3 clignotements |
+
+**En mode Scène, avec la carte** : ultrasons, DHT22 et Sharp **validés le 24/12** ; SEN0017 à tester.
 
 ## Ce qu'il faut me renvoyer
 

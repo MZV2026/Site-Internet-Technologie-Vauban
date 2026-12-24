@@ -10,16 +10,16 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 
 À savoir : l'adresse reste `maquette-designer/` ; `vaublocks/grove-modules.js` sert aussi à VauMaker (changer son numéro `?v=` dans les deux pages) ; tests dans `maquette-designer/tests/` (mode d'emploi en tête de chaque fichier).
 
-## Tâches restantes VauMaker (mise à jour : 23 décembre 2026)
+## Tâches restantes VauMaker (mise à jour : 24 décembre 2026)
 
 1. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; redessinées le 22 décembre d'après les plans ; vérifier au premier montage l'entraxe de la WL-BTU-N20 (15 mm ± 1) et de la W420 (40 ou 40,6 mm).
-2. **Modèles 3D à imprimer** (16 dans la galerie, 3 validés : FIT0564, G16, WT751). À imprimer et essayer : entretoise du driver corrigée, support de la Uno, support arrière du WT751 / GM25, support arrière FIT0564 / G16, support des servomoteurs, patte en T, cales, supports des barrettes 3 et 5 capteurs. Aussi, téléchargées depuis VauMaker : coque, lame de sumo, équerres du télémètre et du Sharp, entretoises des petits capteurs de ligne. Passer ensuite leur état à `valide` dans `maquette-designer/modeles/modeles.js`.
+2. **Modèles 3D à imprimer** (23 dans la galerie, 3 validés : FIT0564, G16, WT751). **L'enseignant n'a pas d'imprimante avant début janvier.** À imprimer d'abord, une pièce de chaque : équerre pour un microrupteur (valide aussi la double), plaque isolante MDD10, support Maker Line, cadre Maker Drive, équerres du télémètre et du Sharp. Puis : entretoise du driver corrigée, support de la Uno, support arrière du WT751 / GM25, support arrière FIT0564 / G16, support des servomoteurs, patte en T, cales, supports des barrettes 3 et 5 capteurs. Aussi, téléchargées depuis VauMaker : coque, lame de sumo, entretoises des petits capteurs de ligne. Passer ensuite leur état à `valide` dans `maquette-designer/modeles/modeles.js`.
     - **Mesures attendues** : 3 entraxes des trous de fixation du support de la Uno (48,2, 38,4 et 62 mm relevés sur photo) ; équerre métal du GM25 (hauteur de l'axe, trous, sens de la semelle) ; trous de l'équerre MPSH02 du Sharp ; épaisseur du SEN0017 (8 mm supposés) ; moteurs N20 de l'enseignant ; portée réelle du SEN0147 posé sur le châssis.
     - **Coque** : première version en ligne le 23 décembre, à imprimer (pas avant début janvier). Suite : style (pente, arrondis, aérations, prénom en relief), puis base à finir dans Tinkercad.
     - **À confirmer** : couleur réelle du DF9GMS ; liens Cytron et AliExpress des fiches.
 3. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support imprimé pour servomoteur standard (FS5106R, MG946R) — **fait le 17 décembre pour le FS5106R, pas encore imprimé** ; premier essai d'impression du train avant directeur ;
-    - support réglable pour la barrette bleue 5 capteurs et la Maker Line (HW-871 : fait le 22 décembre, à imprimer ; Maker Line : attend l'entraxe et le diamètre des trous ; fait pour la barrette 3 capteurs) ;
+    - support réglable pour la barrette bleue 5 capteurs et la Maker Line (HW-871 : fait le 22 décembre, à imprimer ; Maker Line : fait le 24 décembre d'après la fiche du fabricant, à imprimer ; fait pour la barrette 3 capteurs) ;
 
 ## Règles de mise à jour (communes au site)
 
@@ -32,6 +32,16 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 7. Le dépôt est partagé avec d'autres fils (site complet, VAUBLOCKS, Concours Robotique Francfort) : récupérer `main` avant toute modification.
 
 # Journal — du plus récent au plus ancien
+
+## 24 décembre 2026 — Microrupteurs, Maker Line, Maker Drive, galerie repliée (Claude)
+
+- **Microrupteur** redessiné d'après les photos de l'enseignant ; galet à **22 mm du châssis (mesuré)**. Posé à plat, il détecte un appui par le dessus.
+- **Équerres imprimées pour microrupteurs** : `microswd` (un, pare-chocs) et `microsw2` (deux en miroir, « moustaches », galets à 54 mm). Galet à ≈ 20 mm devant l'équerre. Trous M2 placés selon le format Grove habituel : à vérifier sur la première pièce.
+- **Maker Line** (`supmline`) : même équerre que les barrettes 3 et 5 capteurs, porte-capteur propre (`build9.py`) ; aucune collision au contrôle. Le robot s'allonge de 37,6 mm. Sans imprimante : entretoises M3 sous le châssis.
+- **Maker Drive** (`supmkdrive`) sur le châssis, choix de l'enseignant : cadre à 4 entretoises de 8 mm (`build10.py`) ou 4 entretoises M3 du commerce. Hauteur des composants estimée. Le conseil « quel module commande les moteurs ? » la reconnaît.
+- **Galerie** : textes repliés sous chaque modèle, vignettes plus petites, boutons « STL » et « Voir en 3D » sur l'image. 7 modèles ajoutés (23 au total) : équerres pour un et deux microrupteurs, plaque isolante MDD10 / shield Grove, supports Maker Line et Maker Drive, équerres du télémètre à ultrasons et du capteur Sharp.
+- **Images de la galerie** : `test-modeles.py --apercus --manquants` ne fabrique que celles qui manquent.
+- **Tests** : fiches, capteurs, designer, pile, remarques, éditeur, modèles conformes. `test-page.py` et `test-coque.py` échouent depuis que la coque est grisée (`COQUE_ACTIVE`) : ils cherchent « Créer la coque ».
 
 ## 23 décembre 2026 (soir) — Coque, page en onglets, éditeur, fiches des composants, FS90R en bleu (Claude)
 
