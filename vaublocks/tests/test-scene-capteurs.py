@@ -44,7 +44,8 @@ with sync_playwright() as p:
     pg.locator('#scPupitre').screenshot(path='pupitre-capteurs-carte.png')
     # Sharp trop près : la tension redescend sous 4 cm ; on garde 4 jusqu'à dépasser 10 cm
     def s(raw): carte([0, raw, 0, 0, 0, 0], [0] * 7); return lit('vb_sharp_cm', m['sharp'])
-    ok("Sharp : loin / 8 cm / 4 cm / collé (fausse valeur 7 ou 8) / vraiment reparti / 8 cm", [s(60), s(300), s(560), s(320), s(150), s(300)], [30, 8, 4, 4, 16, 8])
+    ok("Sharp : 30, 8, 4 (il arrive), 7 et 8 (collé, faux), 4 (il ressort), 5, 6, 8 (vrais)", [s(r) for r in (60, 300, 560, 340, 300, 600, 450, 390, 300)], [30, 8, 4, 4, 4, 4, 5, 6, 8])
+    ok("Sharp : objet qui touche 4 cm puis disparaît", [s(r) for r in (560, 340, 60, 300)], [4, 4, 30, 8])
     # télémètre à ultrasons : virtuel, pont n° 2 (mise à jour proposée), pont n° 3 (la page annonce la broche à la carte)
     m = montage(['ultra', 'D3'], ['led', 'D5']); u = m['ultra']
     pg.evaluate("()=>{window.__v='A,0,0,0,0,0,0;D,0,0,0,0,0,0,0;M,0,0,0,0,0,0';}"); pg.wait_for_timeout(300)
