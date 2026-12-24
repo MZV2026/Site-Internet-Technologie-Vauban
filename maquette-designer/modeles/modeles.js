@@ -350,6 +350,25 @@ window.MODELES = [
     note: 'Cotes de la fiche du fabricant, pas encore essayé avec une vraie carte. Régler la hauteur avant l\'étalonnage : si la hauteur change, il faut étalonner de nouveau. Le robot s\'allonge de 37,6 mm.'
   },
   {
+    id: 'equerre-telemetre-ultrasons',
+    nom: 'Équerre pour télémètre à ultrasons Grove',
+    categorie: 'Supports de capteurs',
+    etat: 'a-tester',
+    usage: 'Tient le télémètre à ultrasons debout sur le châssis, transducteurs vers l\'avant et connecteur vers le haut, pour repérer un obstacle ou un adversaire.',
+    stl: '../stl/equerre-telemetre-ultrasons.stl',
+    apercu: 'apercus/equerre-telemetre-ultrasons.png',
+    fiche: [
+      ['Dimensions', '50 × 18 × 28 mm'],
+      ['Capteur', 'Grove Ultrasonic Ranger 101020010, carte de 50 × 25 mm'],
+      ['Sur la carte', '3 vis M2 × 8 et 3 écrous M2'],
+      ['Sur le châssis', '2 vis M3 × 10 et 2 écrous M3 (châssis de 3 mm)'],
+      ['Perçages', '2 trous Ø 3,2 · entraxe 30 mm, à 11,4 mm de l\'avant de l\'équerre'],
+      ['Matière', '≈ 6 g en PETG plein'],
+      ['Impression', 'semelle à plat, sans supports']
+    ],
+    note: 'Pas encore essayé avec une vraie carte : présenter le télémètre sur la première pièce avant d\'en imprimer d\'autres.'
+  },
+  {
     id: 'equerre-microrupteur',
     nom: 'Équerre pour microrupteur (pare-chocs)',
     categorie: 'Supports de capteurs',
