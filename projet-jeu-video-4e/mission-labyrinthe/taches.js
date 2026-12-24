@@ -127,13 +127,24 @@ window.VERIFICATIONS = [
   { id: 'univers', nom: 'Univers du jeu', attendu: 'Personnages, objets, décors, couleurs et sons vont avec le thème choisi.' }
 ];
 
+// ---------- Les deux élèves, repérés par leurs initiales (jamais leur nom complet) ----------
+// eleves = { a: 'MD', b: 'LP' } ; sans initiales, on affiche « Élève 1 » et « Élève 2 ».
+window.nomEleve = function (v, eleves) {
+  if (v === 'a') return (eleves && eleves.a) || 'Élève 1';
+  if (v === 'b') return (eleves && eleves.b) || 'Élève 2';
+  return v === 'both' ? 'Les deux' : 'Sans responsable';
+};
+// « m. d » → « MD » : lettres seulement, quatre au plus
+window.initiales = v => String(v || '').normalize('NFC').replace(/[^\p{L}]/gu, '').toLocaleUpperCase('fr').slice(0, 4);
+
 // ---------- Avancement et charge de travail ----------
 window.ETATS = ['À faire', 'En cours', 'Terminé'];
 window.etatTache = t => window.ETATS.includes(t.status) ? t.status : 'À faire';
 window.estFinie = t => window.etatTache(t) === 'Terminé';
 // Par responsable : nombre de tâches, de tâches terminées et de séances occupées (une tâche sur 2 séances compte pour 2).
-window.chargeDeTravail = function (taches) {
-  return [['a', 'Élève 1'], ['b', 'Élève 2'], ['both', 'Les deux']].map(([id, nom]) => {
+window.chargeDeTravail = function (taches, eleves) {
+  return ['a', 'b', 'both'].map(id => {
+    const nom = window.nomEleve(id, eleves);
     const l = taches.filter(t => t.owner === id);
     return { id, nom, taches: l.length, finies: l.filter(window.estFinie).length, seances: l.reduce((s, t) => s + (t.session >= 1 ? +t.duration || 1 : 0), 0) };
   });
@@ -143,9 +154,9 @@ window.tachesParSeance = taches => window.COLONNES_PLANNING.map((c, i) => taches
 // ---------- Planning envoyé et planning actuel ----------
 // À l'envoi, une copie du planning est gardée (planRef). Les changements suivants n'annulent rien : ils sont listés.
 window.copiePlanning = taches => taches.map(t => ({ id: t.id, name: t.name, owner: t.owner, session: t.session, duration: t.duration }));
-window.ecartsPlanning = function (ref, taches) {
+window.ecartsPlanning = function (ref, taches, eleves) {
   if (!Array.isArray(ref)) return [];
-  const qui = v => v === 'a' ? 'Élève 1' : v === 'b' ? 'Élève 2' : v === 'both' ? 'Les deux' : 'sans responsable';
+  const qui = v => window.nomEleve(v, eleves);
   const avant = new Map(ref.map(t => [String(t.id), t])), ids = new Set(taches.map(t => String(t.id))), l = [];
   taches.forEach(t => {
     const r = avant.get(String(t.id)), c = [];

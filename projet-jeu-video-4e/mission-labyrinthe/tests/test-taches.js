@@ -12,4 +12,5 @@ assert.equal(TACHES_ATTENDUES.filter(a => a.obligatoire).length, 17);
 { const r = copiePlanning([{ id: 1, name: 'A', owner: 'a', session: 2, duration: 1 }, { id: 2, name: 'B', owner: 'b', session: 1, duration: 1 }, { id: 3, name: 'C', owner: 'a', session: 1, duration: 1 }]);
   assert.deepEqual(ecartsPlanning(r, [{ id: 3, name: 'C corrigé', owner: 'a', session: 1, duration: 1 }, { id: 1, name: 'A', owner: 'both', session: 4, duration: 2 }, { id: 9, name: 'N', owner: '', session: 0, duration: 1 }]).map(e => e.nom + ' : ' + e.texte),
     ['A : séance 2 → séances 4 à 5 ; Élève 1 → Les deux', 'N : tâche ajoutée, à placer dans le planning', 'B : tâche supprimée']); assert.deepEqual(ecartsPlanning(undefined, []), []); }
+assert.deepEqual(['m. d', 'é-l', 'Jean-Paul Martin', '12'].map(initiales), ['MD', 'ÉL', 'JEAN', '']); assert.equal(nomEleve('a', { a: 'MD' }), 'MD'); assert.equal(nomEleve('b', { a: 'MD' }), 'Élève 2');
 console.log('tâches : OK');

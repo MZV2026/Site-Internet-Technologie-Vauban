@@ -30,6 +30,7 @@
   function fusionner(base, local, distant) {
     const B = base || {}, L = local, D = distant, T = x => x.tasks || [], r = champs(B, L, D);
     r.game = champs(B.game, L.game, D.game);
+    if (L.eleves || D.eleves) r.eleves = champs(B.eleves, L.eleves, D.eleves);
     if (L.tests || D.tests) r.tests = champs(B.tests, L.tests, D.tests);
     r.tasks = taches(T(B), T(L), T(D));
     r.history = historique(B.history || [], L.history || [], D.history || []);

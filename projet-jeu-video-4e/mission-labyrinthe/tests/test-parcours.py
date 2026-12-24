@@ -36,6 +36,9 @@ with sync_playwright() as p:
     def ajoute(g, n, cat='Programmation'): g.click('[data-tab=tasks]'); g.fill('#newTask', n); g.click(f'.fam:has([value="{cat}"])'); g.press('#newTask', 'Enter')
     fini = lambda g: g.wait_for_function("saveState!=='pending'&&!saveTimer&&!enCours")
     A, B = poste(), poste()
+    ok('initiales demandées en premier', A.inner_text('#continuer') == 'Saisir nos initiales →' and A.is_visible('#iniA')); A.screenshot(path=str(sortie / 'initiales.png')) if sortie else None
+    A.fill('#iniA', 'm.d'); A.fill('#iniB', 'MD'); A.press('#iniB', 'Enter'); ok('initiales identiques refusées', 'différentes' in A.inner_text('#elevesMsg')); A.fill('#iniB', 'lp'); A.press('#iniB', 'Enter'); fini(A); ok('initiales enregistrées', base['data']['eleves'] == {'a': 'MD', 'b': 'LP'} and 'LP' in A.inner_text('#elevesCard'))
+    B.evaluate('relever()'); B.wait_for_function("teamData().eleves?.b==='LP'"); ok('initiales reçues sur l’autre poste', B.locator('#iniA').count() == 0)
     ok('« Continuer » ouvre la fiche du jeu', A.inner_text('#continuer') == 'Compléter notre jeu →')
     ajoute(A, 'Poste 1'); ajoute(B, 'Poste 2'); fini(A); fini(B); ok('deux ajouts en même temps gardés', sorted(noms()) == ['Poste 1', 'Poste 2'] and base['conflits'] >= 1)
     A.evaluate('relever()'); A.wait_for_function("teamData().tasks.length===2"); ok('le poste 1 reçoit la tâche du poste 2', 'Poste 2' in A.inner_text('#taskList'))
@@ -71,7 +74,7 @@ with sync_playwright() as p:
     A.locator('#gantt .fait-case input').nth(0).check(); A.locator('#gantt .fait-case input').nth(1).check(); A.click('[data-tab=programming]'); A.locator('#programmingList .etats button:text-is("En cours")').nth(3).click(); fini(A)
     ok('états enregistrés, soumission gardée', [t['status'] for t in base['data']['tasks']].count('Terminé') == 2 and [t['status'] for t in base['data']['tasks']].count('En cours') == 1 and base['data']['planSubmitted']); A.screenshot(path=str(sortie / 'realisation.png'), full_page=True) if sortie else None
     B.evaluate('relever()'); B.wait_for_function('teamData().tasks.filter(estFinie).length===2'); ok('avancement reçu sur l’autre poste', True)
-    A.click('[data-tab=plan]'); ok('charge de travail et tâches par séance', 'Élève 1 : ' in A.inner_text('#gantt .charge') and 'tâches' in A.inner_text('#gantt .head >> nth=1')); A.screenshot(path=str(sortie / 'planning-suivi.png'), full_page=True) if sortie else None
+    A.click('[data-tab=plan]'); ok('charge de travail et tâches par séance', 'MD : ' in A.inner_text('#gantt .charge') and 'Élève 1' not in A.inner_text('#plan') and 'LP' in A.locator('#gantt select').first.inner_text() and 'tâches' in A.inner_text('#gantt .head >> nth=1')); A.screenshot(path=str(sortie / 'planning-suivi.png'), full_page=True) if sortie else None
     A.click('[data-tab=tasks]'); A.click('.ouvrir:text-is("Tester le jeu")'); A.fill('#editNom', 'Tester tout le jeu'); A.press('#editNom', 'Enter'); fini(A); ok('corriger un mot garde la soumission', base['data']['planSubmitted'])
     # planning validé puis modifié : la validation reste, l'écart est affiché ; « à reprendre » permet de soumettre de nouveau
     def decide(st): base['ap'] = [{'stage': 'planning', 'status': st, 'note': '', 'plan_submitted_at': base['data']['planSubmittedAt'], 'decided_at': base['data']['planSubmittedAt'], 'details': None, 'score': None}]; A.click('[data-tab=home]'); A.wait_for_function("effectiveApprovals().planning?.status==='%s'" % st)
