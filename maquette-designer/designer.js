@@ -675,7 +675,7 @@ function problems() {
 }
 
 // ---------- coque imprimée : parois au ras du châssis, toit plat, ouvertures et colonnes de vis calculées (coque.js) ----------
-const COQUE_ACTIVE = true; // false : le cadre « Coque » est grisé avec la mention « Bientôt », et aucune coque n'est calculée
+const COQUE_ACTIVE = false; // false : le cadre « Coque » est grisé avec la mention « Bientôt », et aucune coque n'est calculée
 const COQUE = { e: 2, toit: 2, col: 4, bord: 5.2, avant: 1.4, uno: 45, fils: 8 }; // paroi, toit, rayon des colonnes, axe des colonnes au bord, avant-trou M3 ; hauteur Uno + shield mesurée avec les câbles ; place des fils au-dessus des cartes empilées
 let coqueCle = '', coqueInfo = null, coqueTri = null;
 const distBord = (x, y, P) => { let d = Infinity; P.forEach((p, i) => { d = Math.min(d, surSegment({ x, y }, p, P[(i + 1) % P.length]).e); }); return d; };
