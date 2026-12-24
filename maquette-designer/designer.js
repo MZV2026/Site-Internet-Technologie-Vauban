@@ -254,6 +254,12 @@ Object.keys(TYPES).forEach(k => {
   const t = TYPES[k]; if (t.noLib) return;
   LIB['g_' + k] = { name: t.name, cat: t.servo ? 'Motorisation' : 'Modules Grove', w: t.w, h: t.h, face: 'dessus', saillie: [1.6, 1.6, 1.6], src: 'réf. ' + t.ref, draw: DRAW[k] };
 });
+// microrupteur (photos de l'enseignant) : boîtier de 11 mm debout sur la carte, levier et galet au-dessus. relief : [x, y, largeur, longueur, z, hauteur, couleur], z compté depuis le châssis
+Object.assign(LIB.g_microsw, { dessus: 23, src: LIB.g_microsw.src + ' ; le galet arrive à 23 mm du châssis, côté connecteur : posé à plat, il détecte un appui par le dessus', galet: [17.6, 5.8, 11.4, 20.9, 2.3],
+  relief: [[18, 6.2, 20.2, 6.6, 3, 9.5, '#1f2226'], [29.3, 8, 2, 3, 12.5, 1.5, '#e53935']]
+    // levier incliné, en tranches fines qui se recouvrent : de la charnière (x 34,6) à l'axe du galet (x 17,6)
+    .concat(Array.from({ length: 34 }, (_, i) => [34.1 - i * 0.5, 7.1, 0.5, 4.5, 13 + i * 0.22, 0.8, '#c9ced3', 1]))
+    .concat([[15.3, 5.8, 4.6, 5.6, 18.6, 4.6, '#aab1b7']]) });
 // capteurs hors Grove : le dessin de VAUBLOCKS comprend les fils et la fiche ; ici, la carte seule, avec son trou de fixation
 // colonne : entretoise ronde sous le châssis ; sous = de la plaque au bas du capteur, sans entretoise ; vise, min, max = distance au sol (fabricants)
 [['reflect', 25, 1.8, 18.1, 8.4, [[11.1, 4.2, 3.2]], { sous: 4.2, vise: 3, min: 1, max: 40 }], ['sen17', 16, 1, 28, 10, [[13, 5, 3.2]], { sous: 8, vise: 12, min: 10, max: 20, mini: 7 }], ['sen147', 16, 1, 37, 10, [[19.9, 5, 3.2]], { sous: 8.1, vise: 10, mini: 7 }], ['sharp', 17, 0, 44.5, 18.6, [[3.75, 6.5, 3.2], [40.75, 6.5, 3.2]]]].forEach(([k, x, y, w, h, holes, colonne]) => {
@@ -688,6 +694,7 @@ function boitesCoque(c) { // volumes occupés au-dessus de la plaque : [x, y, w,
   if (L.pile) return [[0, 0, L.w, L.h, 0, 6], [L.pile.ox, L.pile.oy, 68.6, 53.3, 0, L.pile.mdrv ? L.dessus + COQUE.fils : COQUE.uno + L.pile.dz], usb(L.pile.ox, L.pile.oy, 2.5 + L.pile.dz)];
   if (L.pieces) return L.pieces(0).map(q => [q[0], q[1], q[2], q[3], q[4], q[4] + q[5]]);
   if (L.debout) return [[0, 13.6, 50, 18, 0, 31], [4.9, 0, 40.4, 13.6, 8, 30]];
+  if (L.relief) return [[0, 0, L.w, L.h, 0, 12]].concat(L.relief.map(q => [q[0], q[1], q[2], q[3], 0, q[4] + q[5] + 1]));
   const M = MOT3D[c.type], o = [[0, 0, L.w, L.h, 0, (L.cat === 'Modules Grove' ? 15 : L.dessus || (L.flanc ? 12.1 : HAUT[c.type] || 10)) + 2]];
   if (M && M.c) { const x = L.bouts[0][0]; o.push([x - M.c[0], M.c[1], 2 * M.c[0], M.c[2] - M.c[1], L.axe - M.c[0], L.axe + M.c[0]]); }
   return o;
@@ -810,6 +817,7 @@ function solides() {
     const M = MOT3D[c.type]; if (M) { M.b.forEach(q => b(q[0], q[1], q[2], q[3], pose(q[4], q[5]), q[5], c.type === 'gm25' ? '#b9bfc4' : '#2f7fc1')); if (M.c) { const z = dn ? -L.axe : t + L.axe, mx = L.bouts[0][0]; cyl(P(mx, M.c[1], z), P(mx, M.c[2], z), M.c[0], M.c[3]); } return; }
     if (L.perce && !dn) { const q = L.perce.fente; b(q[0] + 0.5, q[1] + 0.5, q[2] - 1, q[3] - 1, t - L.perce.sort, L.perce.sort, '#1f2226'); }
     const grove = L.cat === 'Modules Grove', h = grove ? 3 : L.dessus || (L.flanc ? 12.1 : HAUT[c.type] || 10); b(0, 0, L.w, L.h, pose(0, h), h, TEINTE[c.type] || (L.axe && L.stl ? '#2f7fc1' : '#1565c0'), dn ? null : texture(c));
+    if (L.relief) { const q = L.galet, z = dn ? -q[3] : t + q[3]; L.relief.slice(0, -1).forEach(r => b(r[0], r[1], r[2], r[3], pose(r[4], r[5]), r[5], r[6])); cyl(P(q[0], q[1], z), P(q[0], q[2], z), q[4], '#aab1b7'); }
     if (c.type === 'g_ultra') [12.8, 37.2].forEach(x => cyl(P(x, 11, pose(3, 12)), P(x, 11, pose(3, 12) + 12), 7.8, '#c9ced2')); if (c.type === 'tt') { const z = dn ? -L.axe : t + L.axe; if (L.axe) cyl(P(L.bouts[0][0], -4, z), P(L.bouts[0][0], L.h, z), 2.6, '#f4f0dc'); }
   });
   // robot posé au sol, puis repère direct (y du plan vers le bas)
@@ -938,8 +946,9 @@ function elevation() {
       g += el(c, [15.5, 80.5].map(x => b(x - ENTRE.d / 2, 16 - ENTRE.d / 2, ENTRE.d, ENTRE.d, z, q.h, '#5a9fd6', '#1b5688')).join('') + b(0, 0, 96, 20, z - 1.8, 1.8, '#2a6fb8', '#174a82') + b(38.5, 17, 19, 18, z, 2.5, '#0c0d0f', '#555') + [4.2, 24, 48, 72, 91.8].map(x => b(x - 3, 0.3, 6, 10.2, z - 7.8, 6, '#1f2226', '#000')).join(''));
       prof = tout; note(u, w, z - ENTRE.sous, 0, ''); return;
     }
-    const H = L.dessus || (L.flanc ? 12.1 : HAUT[c.type] || 10), z = pose0(H), f = L.holes && L.axe ? '#2f7fc1' : TEINTE[c.type] || '#1565c0';
+    const H = L.relief ? 3 : L.dessus || (L.flanc ? 12.1 : HAUT[c.type] || 10), z = pose0(H), f = L.holes && L.axe ? '#2f7fc1' : TEINTE[c.type] || '#1565c0';
     let s = rect(u, w, z, H, f, st);
+    if (L.relief) { L.relief.forEach(q => { const k = zone(c, q[0], q[1], q[2], q[3]); prof = profDe(k); s += rect(ax === 'x' ? k.x : k.y, ax === 'x' ? k.w : k.h, dn ? -q[4] - q[5] : t + q[4], q[5], q[6], q[7] ? q[6] : '#000'); }); prof = tout; note(u, w, dn ? -L.dessus : t, dn ? 0 : t + L.dessus, ''); }
     if (L.perce && !dn) fixSlots().filter(q => q.comp === c.id).forEach(q => { const a = ax === 'x' ? q.x : q.y, l = ax === 'x' ? q.w : q.h; prof = profDe(q); s += rect(a, l, t - L.perce.sort, L.perce.sort, '#1f2226', '#000'); note(a, l, t - L.perce.sort, 0, 'le capteur de ligne'); });
     if (c.type === 'tt') fixSlots().filter(q => q.comp === c.id).forEach(q => { const m = ax === 'x' ? q.x + q.w / 2 : q.y + q.h / 2, b = (ax === 'x') === (c.rot % 180 === 0) ? 26 : 5; prof = profDe(q); s += rect(m - b / 2, b, dn ? t : -5, 5, '#2f7fc1', '#1b5688'); if (!dn) note(m - b / 2, b, -5, 0, 'la patte en T'); });
     prof = tout; note(u, w, z, z + H, dn ? L.name : '');
