@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4c4143">
+<title>Appli Bluetooth (essai) — Technologie Vauban</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<style>
+:root{--ink:#3b2a24;--brun:#4c4143;--papier:#f2ebe5;--trait:#e0d6cc;--doux:#75665d;--teal:#00767d;--vert:#287a58;--rouge:#b3261e;--or:#e2a713}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--ink);font:16px/1.45 "Fira Sans",system-ui,Arial,sans-serif}
+header{background:var(--brun);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px}
+header img{width:30px;height:30px}
+h1{font-size:18px;margin:0;font-weight:600}
+header span{margin-left:auto;font-size:13px;border:1px solid #ffffff80;border-radius:20px;padding:2px 10px}
+main{max-width:620px;margin:0 auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom));display:grid;gap:14px}
+section,details{background:#fff;border:1px solid var(--trait);border-radius:14px;padding:14px}
+h2{font-size:16px;margin:0 0 10px}
+button,select{font:inherit;color:inherit}
+.b{min-height:48px;border-radius:10px;border:1px solid var(--teal);background:var(--teal);color:#fff;padding:10px 16px;font-weight:600;cursor:pointer}
+.b.clair{background:#fff;color:var(--teal)}
+.b:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.etat{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.etat i{flex:none;width:14px;height:14px;border-radius:50%;background:#a89a90;margin-top:4px}
+.etat.ok i{background:var(--vert)}.etat.att i{background:var(--or)}.etat.err i{background:var(--rouge)}
+.etat strong{display:block}.etat small{display:block;color:var(--doux);font-size:14px}
+.rang{display:flex;gap:10px;flex-wrap:wrap}.rang .b{flex:1 1 150px}
+.ecran{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.ecran>div{border:1px solid var(--trait);border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.ecran small{color:var(--doux);font-size:14px}
+#bouton{width:118px;height:118px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-weight:600;box-shadow:0 7px 0 #00494e;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+#bouton.on{transform:translateY(5px);box-shadow:0 2px 0 #00494e;background:#00575c}
+#bouton:disabled{background:#8d817a;box-shadow:0 7px 0 #6d635d;cursor:default}
+.jauge{width:100%;max-width:150px}.jauge text{font:600 25px "Fira Sans",system-ui,Arial;fill:var(--ink)}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--doux);text-align:left;font-weight:500;padding:0 6px 6px 0}
+td{border-top:1px solid var(--trait);padding:8px 6px 8px 0}
+select{min-height:44px;border:1px solid #a89a90;border-radius:8px;background:#fff;padding:0 8px;width:100%}
+summary{font-weight:600;cursor:pointer;min-height:28px}
+details[open] summary{margin-bottom:8px}
+details p,ol,ul{margin:8px 0}ol,ul{padding-left:22px}li{margin:5px 0}
+.att{border-left:4px solid var(--or);background:#fdf6e3;padding:8px 12px;border-radius:0 8px 8px 0}
+svg.cab{width:100%;height:auto;display:block}
+.cab text{font:600 17px "Fira Sans",system-ui,Arial;fill:var(--ink)}
+pre{background:#2b211d;color:#f1e7dc;border-radius:8px;padding:10px;font-size:13px;height:170px;overflow:auto;margin:8px 0 0;white-space:pre-wrap}
+progress{width:100%;accent-color:var(--teal)}
+a{color:var(--teal)}
+</style>
+</head>
+<body>
+<header><img src="icone.svg" alt=""><h1>Appli Bluetooth</h1><span>premier essai</span></header>
+<main>
+<section aria-label="Connexion">
+  <div class="etat" id="etat" role="status"><i></i><div><strong id="titre">Pas connecté</strong><small id="aide"></small></div></div>
+  <div class="rang"><button class="b" id="connecter">Connecter la carte</button><button class="b clair" id="simuler">Essayer sans carte</button></div>
+</section>
+
+<section aria-label="Commandes" class="ecran">
+  <div><strong>Bouton 1</strong><button id="bouton" disabled>Appuyer</button><small id="versDel"></small></div>
+  <div><strong>Jauge 1</strong>
+    <svg class="jauge" viewBox="0 0 150 105" role="img" aria-labelledby="valeur">
+      <path d="M17 88A58 58 0 0 1 133 88" fill="none" stroke="#e0d6cc" stroke-width="15" stroke-linecap="round"/>
+      <path id="arc" d="M17 88A58 58 0 0 1 133 88" fill="none" stroke="#e2a713" stroke-width="15" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200" visibility="hidden"/>
+      <text id="valeur" x="75" y="86" text-anchor="middle">–</text></svg>
+    <small id="versCapteur"></small></div>
+</section>
+
+<section><h2>Table d'équivalence</h2>
+<table><thead><tr><th>Dans l'appli</th><th>Sens</th><th>Sur la carte</th></tr></thead><tbody>
+<tr><td>Bouton 1</td><td>→</td><td><select id="brDel" aria-label="Broche de la DEL"></select></td></tr>
+<tr><td>Jauge 1</td><td>←</td><td><select id="brCapteur" aria-label="Broche du capteur"></select></td></tr>
+</tbody></table></section>
+
+<details id="dBranchement"><summary>1. Brancher le module HC-05</summary>
+<svg class="cab" viewBox="0 0 460 300" role="img" aria-label="Schéma : rouge vers VCC, jaune RX vers TXD, blanc TX vers RXD à travers 1 kilo-ohm, noir vers GND, et 2 kilo-ohms entre RXD et GND">
+  <rect x="5" y="34" width="128" height="260" rx="10" fill="#e6f0f1" stroke="#00767d" stroke-width="2"/>
+  <text x="69" y="20" text-anchor="middle">Prise UART</text>
+  <rect x="365" y="34" width="90" height="260" rx="10" fill="#e4ecf7" stroke="#2a5caa" stroke-width="2"/>
+  <text x="410" y="20" text-anchor="middle">HC-05</text>
+  <g fill="none" stroke-width="6">
+    <path d="M133 65H365" stroke="#d32f2f"/><path d="M133 115H365" stroke="#e8b800"/>
+    <path d="M133 165H365" stroke="#b9b0a8"/><path d="M133 265H365" stroke="#222"/>
+    <path d="M310 165V265" stroke="#777"/>
+  </g>
+  <circle cx="310" cy="165" r="7" fill="#555"/><circle cx="310" cy="265" r="7" fill="#222"/>
+  <g fill="#f3dcb4" stroke="#8a6d3b" stroke-width="2"><rect x="170" y="149" width="72" height="32" rx="6"/><rect x="274" y="199" width="72" height="32" rx="6"/></g>
+  <text x="206" y="171" text-anchor="middle">1 kΩ</text><text x="310" y="221" text-anchor="middle">2 kΩ</text>
+  <g text-anchor="end"><text x="125" y="71">rouge, +</text><text x="125" y="121">jaune, RX</text><text x="125" y="171">blanc, TX</text><text x="125" y="271">noir, −</text></g>
+  <text x="374" y="71">VCC (+)</text><text x="374" y="121">TXD</text><text x="374" y="171">RXD</text><text x="374" y="271">GND (−)</text>
+</svg>
+<p class="att"><strong>Lisez les noms écrits sur le module</strong>, pas la position des pattes : leur ordre change d'un modèle à l'autre. Vérifiez deux fois le + (VCC) et le − (GND) avant de brancher la carte.</p>
+<ul>
+<li>Câble Grove vers fils Dupont sur le connecteur <strong>UART</strong> du shield, interrupteur du shield sur <strong>5 V</strong>.</li>
+<li>Les deux résistances (1 kΩ et 2 kΩ) abaissent le signal de 5 V à 3,3 V pour la patte RXD. Sans résistance de 2 kΩ : deux de 1 kΩ à la suite.</li>
+<li>RX va avec TXD et TX avec RXD : c’est normal, ce que l’un envoie, l’autre le reçoit.</li>
+<li>STATE et EN restent libres.</li>
+<li>Puis une DEL Grove sur <strong>D4</strong> et le capteur de luminosité sur <strong>A0</strong>.</li>
+</ul></details>
+
+<details id="dProgramme"><summary>2. Mettre le programme dans la carte (ordinateur)</summary>
+<p>À faire une seule fois, avec le câble USB, dans Chrome ou Edge sur un ordinateur.</p>
+<p class="att"><strong>Débranchez d’abord le câble du module</strong> de la prise UART : le module et le câble USB utilisent la même liaison. Rebranchez-le une fois le programme installé.</p>
+<div class="rang"><button class="b" id="installer">Installer le programme sur la Uno</button></div>
+<p id="instMsg" role="status"></p><progress id="instBar" max="1" value="0" hidden></progress>
+<p><a href="programme/vauban_bluetooth.ino" download>Voir le programme Arduino</a></p></details>
+
+<details id="dTelephone"><summary>3. Préparer le téléphone Android</summary>
+<ol><li>Mettez Chrome à jour (version 138 ou plus récente).</li>
+<li>Dans les <strong>réglages Bluetooth du téléphone</strong>, associez l'appareil « HC-05 ». Code : <strong>1234</strong> (ou 0000).</li>
+<li>Revenez ici, touchez « Connecter la carte », choisissez HC-05 et acceptez l'autorisation « Appareils à proximité ».</li>
+<li>Pour installer l'appli : menu ⋮ de Chrome, puis « Ajouter à l'écran d'accueil ».</li></ol>
+<p>Sur iPhone, ce module ne peut pas être utilisé : Apple ne laisse pas les pages web ni les applis ordinaires dialoguer avec un HC-05.</p></details>
+
+<details><summary>Messages échangés</summary><pre id="journal" aria-label="Messages échangés"></pre></details>
+</main>
+<script src="../vaublocks/vaublocks-televerser.js"></script>
+<script src="programme-compile.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const attendre=ms=>new Promise(r=>setTimeout(r,ms));
+const PERIODE=200;          // l'appli parle à la carte 5 fois par seconde
+let lien=null;              // {ecrire(texte), fermer()} : vraie carte ou carte simulée
+let carteOk=false,appui=false,dernierRecu=0,minuteur=null,occupe=false;
+
+// ---------- table d'équivalence ----------
+for(const n of [2,3,4,5,6,7,8])$('brDel').add(new Option('DEL sur D'+n,n));
+for(const n of [0,1,2,3])$('brCapteur').add(new Option('Luminosité sur A'+n,n));
+try{const t=JSON.parse(localStorage.getItem('appli-bt')||'{}');if(t.d)$('brDel').value=t.d;if(t.a!=null)$('brCapteur').value=t.a;}catch(e){}
+if(!$('brDel').value)$('brDel').value=4;if(!$('brCapteur').value)$('brCapteur').value=0;
+function libelles(){$('versDel').textContent='→ DEL sur D'+$('brDel').value;$('versCapteur').textContent='← Luminosité sur A'+$('brCapteur').value;}
+for(const s of ['brDel','brCapteur'])$(s).onchange=()=>{libelles();jauge(null);try{localStorage.setItem('appli-bt',JSON.stringify({d:$('brDel').value,a:$('brCapteur').value}));}catch(e){}parler();};
+libelles();
+
+// ---------- affichage ----------
+function etat(genre,titre,aide){$('etat').className='etat '+genre;$('titre').textContent=titre;$('aide').textContent=aide||'';}
+function jauge(v){$('valeur').textContent=v==null?'–':v;$('arc').setAttribute('visibility',v?'visible':'hidden');$('arc').setAttribute('stroke-dasharray',(v||0)/1023*100+' 200');}
+const lignes=[];function noter(sens,t){lignes.push(sens+' '+t);if(lignes.length>60)lignes.shift();const j=$('journal');j.textContent=lignes.join('\n');j.scrollTop=j.scrollHeight;}
+function commandes(oui){$('bouton').disabled=!oui;if(!oui){appuyer(false);jauge(null);}}
+
+// ---------- dialogue : une ligne donne l'état complet voulu, avec deux chiffres de contrôle ----------
+function controle(t){let c=0;for(const x of t)c^=x.charCodeAt(0);return c.toString(16).toUpperCase().padStart(2,'0');}
+async function envoyer(t){if(!lien)return;const l=lien;noter('→',t);try{await l.ecrire(t+'*'+controle(t)+'\n');}catch(e){if(lien===l)perdu();}}
+function parler(){if(!lien)return;envoyer(carteOk?'W'+$('brDel').value+','+(appui?1:0)+';R'+$('brCapteur').value:'?');}
+function recu(brut){const m=/^(.*)\*([0-9A-F]{2})$/.exec(brut.trim());if(!m||controle(m[1])!==m[2]){if(brut.trim())noter('✗','ligne abîmée ignorée');return;}
+ noter('←',m[1]);dernierRecu=Date.now();
+ if(m[1].startsWith('VAUBAN-BT')){if(!carteOk){carteOk=true;commandes(true);etat('ok',lien.simule?'Carte simulée':'Carte connectée',lien.simule?'Aucune vraie carte : c’est une démonstration.':'La petite DEL « L » de la Uno est allumée.');}return;}
+ const a=/^A(\d)=(\d+)$/.exec(m[1]);if(a&&a[1]===$('brCapteur').value)jauge(+a[2]);}
+function battre(){if(!lien)return;const muet=Date.now()-dernierRecu;
+ if(carteOk&&muet>2000){carteOk=false;commandes(false);etat('att','La carte ne répond plus','Je réessaie. La carte éteint ses sorties toute seule.');}
+ else if(!carteOk&&muet>5000)etat('err','Le module est là, mais la carte ne répond pas','Vérifiez que le programme est installé (étape 2) et que TXD va bien sur le fil jaune, RXD sur le fil blanc.');
+ parler();}
+function demarrer(l){lien=l;carteOk=false;dernierRecu=Date.now();$('connecter').textContent='Déconnecter';$('simuler').hidden=true;etat('att','Module trouvé, j’attends la carte…');clearInterval(minuteur);minuteur=setInterval(battre,PERIODE);parler();}
+async function arreter(){const l=lien;clearInterval(minuteur);appuyer(false);if(l&&carteOk)await envoyer('W'+$('brDel').value+',0');lien=null;carteOk=false;commandes(false);$('connecter').textContent='Connecter la carte';$('simuler').hidden=false;accueil();if(l)await l.fermer();}
+async function perdu(){if(!lien)return;const l=lien;lien=null;clearInterval(minuteur);carteOk=false;commandes(false);$('connecter').textContent='Connecter la carte';$('simuler').hidden=false;etat('err','Liaison coupée','La carte éteint ses sorties toute seule. Rapprochez-vous, puis reconnectez.');try{await l.fermer();}catch(e){}}
+
+// ---------- liaison HC-05 (Bluetooth classique, vu par Chrome comme un port série) ----------
+async function ouvrirHC05(){const port=await navigator.serial.requestPort();etat('att','Connexion au module…','Cela peut prendre quelques secondes.');
+ await port.open({baudRate:9600});const w=port.writable.getWriter(),r=port.readable.getReader(),dec=new TextDecoder(),enc=new TextEncoder();let ferme=false,file=Promise.resolve();
+ const l={ecrire:t=>file=file.catch(()=>{}).then(()=>w.write(enc.encode(t))),
+  async fermer(){if(ferme)return;ferme=true;await Promise.race([file.catch(()=>{}),attendre(500)]);try{await r.cancel();}catch(e){}try{r.releaseLock();}catch(e){}try{w.releaseLock();}catch(e){}try{await port.close();}catch(e){}}};
+ (async()=>{let buf='';try{for(;;){const{value,done}=await r.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;while((k=buf.indexOf('\n'))>=0){if(lien===l)recu(buf.slice(0,k));buf=buf.slice(k+1);}if(buf.length>200)buf='';}}catch(e){}if(!ferme&&lien===l)perdu();})();
+ return l;}
+// ---------- carte simulée ----------
+function carteSimulee(){const rep=t=>setTimeout(()=>{if(lien===l)recu(t+'*'+controle(t));},40);
+ const l={simule:true,async ecrire(t){t=t.split('*')[0];if(t==='?')return rep('VAUBAN-BT 1');const m=/R(\d)/.exec(t);if(m)rep('A'+m[1]+'='+Math.round(400+330*Math.sin(Date.now()/1400)));},async fermer(){}};return l;}
+
+const possible=()=>'serial' in navigator;
+const iPhone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const android=/Android/.test(navigator.userAgent);
+function accueil(){if(possible())etat('','Pas connecté',android?'Associez d’abord le HC-05 dans les réglages Bluetooth du téléphone.':'Associez d’abord le HC-05 dans les réglages Bluetooth de l’appareil.');
+ else if(iPhone)etat('err','Pas possible sur iPhone ou iPad','Ce module Bluetooth n’y est pas accessible. Vous pouvez essayer sans carte.');
+ else etat('err','Ce navigateur ne convient pas','Ouvrez cette page dans Chrome, à jour, sur un téléphone Android.');
+ $('connecter').disabled=!possible();}
+$('connecter').onclick=async()=>{if(occupe)return;occupe=true;try{if(lien)return await arreter();demarrer(await ouvrirHC05());}
+ catch(e){if(e.name==='NotFoundError')etat('','Aucun module choisi','S’il n’était pas dans la liste, associez-le d’abord dans les réglages Bluetooth (code 1234).');
+  else etat('err','Le module n’a pas répondu','Est-il allumé (sa DEL clignote) ? Est-il déjà connecté à un autre téléphone ? ('+(e.message||e.name)+')');}
+ finally{occupe=false;}};
+$('simuler').onclick=()=>demarrer(carteSimulee());
+
+// ---------- bouton : allumé tant qu'on appuie ----------
+function appuyer(v){if(appui===v)return;appui=v;$('bouton').classList.toggle('on',v);$('bouton').textContent=v?'Allumé':'Appuyer';if(carteOk)parler();}
+const bt=$('bouton');
+bt.onpointerdown=e=>{if(bt.disabled)return;try{bt.setPointerCapture(e.pointerId);}catch(x){}appuyer(true);};
+for(const n of ['pointerup','pointercancel','lostpointercapture','blur'])bt.addEventListener(n,()=>appuyer(false));
+bt.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)appuyer(true);}};
+bt.onkeyup=e=>{if(e.key===' '||e.key==='Enter')appuyer(false);};
+bt.oncontextmenu=e=>e.preventDefault();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)appuyer(false);});
+
+// ---------- installation du programme (ordinateur, câble USB) ----------
+if(android||iPhone||!possible()){$('installer').disabled=true;$('instMsg').textContent='À faire depuis un ordinateur, avec Chrome ou Edge.';}
+$('installer').onclick=async()=>{const m=$('instMsg'),p=$('instBar');let port;try{port=await navigator.serial.requestPort();}catch(e){m.textContent='Aucune carte choisie.';return;}
+ $('installer').disabled=true;p.hidden=false;p.value=0;m.textContent='Envoi à la carte…';
+ try{await VBTeleverser.flasher(port,VBTeleverser.lireHex(window.BT_HEX),'uno',f=>{p.value=f;m.textContent='Envoi à la carte… '+Math.round(f*100)+' %';});m.textContent='✓ Programme installé. Rebranchez le module, puis passez à l’étape 3.';}
+ catch(e){m.textContent='Échec : '+e.message+' Le module est-il bien débranché de la prise UART ?';}$('installer').disabled=false;p.hidden=true;};
+
+accueil();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Appli Bluetooth — Technologie Vauban",
+  "short_name": "Appli Bluetooth",
+  "description": "Commander une carte Arduino depuis un téléphone, par Bluetooth.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2ebe5",
+  "theme_color": "#4c4143",
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
