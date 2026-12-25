@@ -3,11 +3,11 @@
 **Dépôt :** MZV2026/Site-Internet-Technologie-Vauban, dossier `projet-jeu-video-4e/`  
 **Site élèves :** https://mzv2026.github.io/Site-Internet-Technologie-Vauban/projet-jeu-video-4e/mission-labyrinthe/  
 **Portail enseignant :** https://mzv2026.github.io/Site-Internet-Technologie-Vauban/projet-jeu-video-4e/mission-labyrinthe/enseignant.html  
-**Générateur de labyrinthes :** https://mzv2026.github.io/Site-Internet-Technologie-Vauban/projet-jeu-video-4e/generateur-labyrinthe/  
+**Outils de création :** [labyrinthes](https://mzv2026.github.io/Site-Internet-Technologie-Vauban/projet-jeu-video-4e/generateur-labyrinthe/) · [fonds](https://mzv2026.github.io/Site-Internet-Technologie-Vauban/projet-jeu-video-4e/generateur-fonds/) · [boutons](https://mzv2026.github.io/Site-Internet-Technologie-Vauban/projet-jeu-video-4e/generateur-boutons/) · [personnages et décors](https://mzv2026.github.io/Site-Internet-Technologie-Vauban/projet-jeu-video-4e/generateur-personnages/) · [sons et musiques](https://mzv2026.github.io/Site-Internet-Technologie-Vauban/projet-jeu-video-4e/banque-de-sons/)  
 **Branche principale :** `main`
 **Galerie des jeux (site VAUBAN) :** https://mzv2026.github.io/Site-Internet-Technologie-Vauban/galerie/  
 **Séquences sur le site VAUBAN :** [partie 1](https://mzv2026.github.io/Site-Internet-Technologie-Vauban/activites/sequence.html?s=mission-labyrinthe) · [partie 2](https://mzv2026.github.io/Site-Internet-Technologie-Vauban/activites/sequence.html?s=mission-labyrinthe-joystick)  
-**Dernière mise à jour du journal :** 24 décembre 2026
+**Dernière mise à jour du journal :** 25 décembre 2026
 
 ### Ressources du projet
 
@@ -16,7 +16,10 @@
 | Cahier des charges du jeu (v3, 24 décembre) | site VAUBAN (PDF), activité 1 de la partie 1 | en ligne ; à distribuer, date limite de remise à compléter à la main |
 | Fiche de conception fonctionnelle v6 | fichier enseignant (PDF, hors dépôt) | distribuée aux élèves |
 | Fiche Activité 1 « Du cahier des charges au synoptique » | Word (.docx, version de référence) + PDF 2 pages A4 sur le site VAUBAN ; Claude Docs (ancienne version) | prête, version pour les prochaines classes |
-| Fiches Activités 2 et 3 (PDF, 2 pages A4) et corrigés | envoyées à l'enseignant le 24 décembre, **pas dans le dépôt** | première version, à relire par l'enseignant |
+| Fiches Activités 2 et 3 (PDF, 2 pages A4) | site VAUBAN ; versions Word, corrigés et diaporamas (PowerPoint) chez l'enseignant, **hors dépôt** | en ligne depuis le 25 décembre, validées |
+| Synthèse de cours (PDF, 2 pages A4, 4 QR codes) | chez l'enseignant ; bloc grisé sur la page de la séquence | à ouvrir en fin de séquence (déposer le PDF, puis renseigner `synthese.href` dans `sequences.js`) |
+| Évaluation (1 page A4, énoncé et copie, sur 20) et corrigé | chez l'enseignant, **hors dépôt (public)** | prêts |
+| Générateurs de fonds, de boutons, de personnages ; banque de sons | dossiers `generateur-*/` et `banque-de-sons/` | en ligne, essayés par l'enseignant le 25 décembre |
 | Diaporama de l'activité 1 avec diapositives de correction (16 diapos) | Claude (Slides) | prêt |
 | Jeu exemple de l'enseignant (allégé à 6,4 Mo) | site VAUBAN, `jeu-exemple.html` (jouable en ligne, croix tactile sur téléphone) | en ligne |
 | Cahier des charges en une image | site VAUBAN (JPEG) | en ligne |
@@ -32,26 +35,26 @@ Organisation : état actuel et tâches restantes d'abord, puis l'historique **du
 
 ## État actuel des chantiers
 
-| Chantier | État au 24 décembre 2026 (soir) |
+| Chantier | État au 25 décembre 2026 (soir) |
 |---|---|
 | **Site élèves** | Travail à deux postes en même temps, session gardée à l'actualisation, nouvelle saisie des tâches (17 points obligatoires), planning en 5 séances + maison, état des tâches, charge de travail, initiales des élèves, sept vérifications à cocher. Essayé par l'enseignant sur la vraie base (PC et téléphone). Première utilisation en classe prévue début janvier. |
 | **Portail enseignant** | Essayé par l'enseignant le 24 décembre (validation, état des tâches). Affiche aussi les écarts avec le planning envoyé, la répartition du travail par élève et les vérifications cochées. |
 | **Galerie et vote** | En service. Fonction de vote déployée sous l'adresse `bright-endpoint` (constante `FONCTION_VOTE` dans `galerie/index.html`) : ne pas la supprimer. Bouton de remise à zéro des votes en ligne, script SQL à exécuter. |
 | **Évaluation** | Grille du projet final en place ; barème provisoire sur 20, passage sur 40 envisagé par l'enseignant. |
 | **Sécurité Supabase** | RLS de `projects` testé en simulation ; `project_approvals` protégée ; tables de la galerie protégées (votes écrits seulement par la fonction, IP conservée sous forme d'empreinte). Autres tables, fonctions et `create-student-project` à auditer. |
-| **Générateur de labyrinthes** | Terminé. |
+| **Outils de création** | Cinq outils en ligne (fonds, labyrinthes, boutons, personnages et décors, sons), liés à l'activité 3 dans cet ordre. « Tout fonctionne » selon l'enseignant (25 décembre). |
 | **Cahier des charges** | v3 en ligne : 7 séances + finitions à la maison, date limite de remise, au moins une musique ou un fond sonore. |
-| **Fiches d'activités** | Activité 1 prête. Activités 2 et 3 de la partie 1 : première version à relire. Activités 1 à 4 de la partie 2 à construire. |
+| **Fiches d'activités** | Partie 1 terminée : trois fiches en ligne, synthèse et évaluation prêtes. Activités 1 à 4 de la partie 2 à construire. |
 | **Ressources de classe** | Quiz et jeu exemple en ligne ; cahier des charges en une image ; maquette « Manette joystick » dans VAUBLOCKS. |
 | **Manette joystick** | Validée le 23 décembre avec la vraie manette dans VAUBLOCKS (mode Scène). |
 
 ## Prochaines étapes ordonnées (tâches restantes)
 
-1. **Relire les fiches des activités 2 et 3** (enseignant), puis les déposer dans `activites/4e/mission-labyrinthe/` et renseigner `sequences.js`. Ne pas déposer les corrigés : dépôt public. À trancher : l'activité 3 est longue pour la seule séance 1 (parties 1 à 3 avant, ou à la maison ?).
+1. **Construire les fiches de la partie 2** : programmation Scratch (les algorithmes y seront développés, choix de l'enseignant), joystick Arduino, chaîne d'information, galerie et vote.
 2. **Votes de test** : exécuter `supabase/2026-12-24_galerie_votes_a_zero.sql`, puis essayer le bouton « Remettre les votes à zéro ».
-3. **Essayer depuis un poste du lycée** : connexion élève et enregistrement (le réseau pourrait bloquer Supabase) ; impression du planning.
+3. **Essayer depuis un poste du lycée** : connexion élève et enregistrement (le réseau pourrait bloquer Supabase) ; banque de sons (Wikimedia) ; impression du planning.
 4. **Fixer le barème définitif**, probablement sur 40 (plus clair selon l'enseignant) : `grille.js` et contrainte SQL `project_approvals_score_check`.
-5. **Construire les fiches de la partie 2** : programmation Scratch, joystick Arduino, chaîne d'information, galerie et vote.
+5. **Ouvrir la synthèse** en fin de séquence : déposer `synthese-mission-labyrinthe-1.pdf` et renseigner `synthese.href`.
 6. **Observer en classe la reconnaissance des tâches** et compléter les mots-clés de `taches.js`.
 7. **Informer le référent RGPD** : données chez Supabase (dont les initiales des élèves), et vote avant de l'ouvrir aux familles.
 8. **Finir l'audit de sécurité** : autres tables, fonctions SQL, `create-student-project`.
@@ -83,6 +86,20 @@ Organisation : état actuel et tâches restantes d'abord, puis l'historique **du
 - Suivi par l'enseignant : trois validations (recensement des tâches, planning, projet final). La note finale porte uniquement sur le jeu : fonctions obligatoires notées réussies, partielles ou absentes, améliorations facultatives en bonus.
 
 ## Historique du projet (du plus récent au plus ancien)
+
+## 25 décembre 2026 — Outils de création, activité 3 revue, synthèse et évaluation (Claude)
+
+- **Fiches des activités 2 et 3** validées et mises en ligne ; versions Word, corrigés et diaporamas envoyés à l'enseignant (hors dépôt).
+- **Banque de sons et musiques** (`banque-de-sons/`) : 370 sons lus directement sur Wikimedia Commons, rien n'est stocké dans le dépôt. Recherche par mot-clé, univers, ambiance, moment ; texte des crédits à copier. Openverse abandonné (limite de requêtes par jour).
+- **Générateur de personnages et de décors** (`generateur-personnages/`) : 14 univers, 53 personnages, 70 objets, 70 véhicules, 70 bâtiments ; dessin lisse ou pixel art, plusieurs façons de dessiner ; export `.sprite3`, PNG, SVG. **Exportés à environ 80 de haut** : l'élève règle la taille dans Scratch (choix de l'enseignant). Aucune arme à feu ; épée, katana et étoile ninja acceptés.
+- **Générateur de boutons** (`generateur-boutons/`) : 16 modèles.
+- **Générateur de fonds** (`generateur-fonds/`) : 56 paysages (4 par univers, `paysages.js`), 16 fonds unis ou texturés à deux couleurs, six écrans du jeu, PNG 960 × 720 ou zip.
+- **Générateur de labyrinthes** : l'export PNG contenait la solution même sans la case cochée, corrigé.
+- **Présentation des outils** : vignettes et menus déroulants à la place des nombreuses « bulles », largeur d'origine conservée (la pleine largeur a été essayée puis refusée par l'enseignant).
+- **Activité 3 revue** : univers et style communs ; calcul de la taille du personnage (couloir 24 − 5 = 19 pixels, 19 ÷ 80 ≈ 24 % au maximum) ; choix de l'outil à partir des croquis ; origine des images et des sons. Le calcul suppose les réglages par défaut du labyrinthe (20 × 15 cases, murs de 5 pixels). Ressources rangées : fonds, labyrinthe, boutons, personnages, sons, Scratch.
+- **Synthèse de cours** : notions du programme 2024 seulement (exigences, modes de représentation, événement et condition, planification et revue de projet, ergonomie, propriété intellectuelle). Annoncée en grisé, le PDF n'est pas dans le dépôt. Nouveau champ `synthese` dans `activites/sequences.js`.
+- **Évaluation** : une page A4, réponses en partie sur l'énoncé et en partie sur la copie, 4 exercices ; sans algorithmes. Hors dépôt, avec son corrigé.
+- **Vérifications** : essais automatiques dans un navigateur (sans erreur, sans débordement sur téléphone), fichiers `.sprite3` contrôlés avec l'analyseur de Scratch, QR codes relus. Import des boutons et des personnages dans Scratch confirmé par l'enseignant, puis « tout fonctionne ». Essai depuis un poste du lycée : à faire.
 
 ## 24 décembre 2026 — Site de gestion de projet revu, galerie en service, fiches 2 et 3 (Claude)
 
