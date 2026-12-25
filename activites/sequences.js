@@ -86,10 +86,10 @@ window.SEQUENCES = [
       resume: "Créer les écrans du jeu et le labyrinthe, puis insérer les personnages et les éléments graphiques dans Scratch.",
       fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '4e/mission-labyrinthe/activite-3-realisation-graphique/fiche-activite-3.pdf' },
       ressources: [
-        { titre: "Générateur de labyrinthes", type: 'logiciel', href: '../projet-jeu-video-4e/generateur-labyrinthe/' },
-        { titre: "Générateur de personnages et de décors", type: 'logiciel', href: '../projet-jeu-video-4e/generateur-personnages/' },
         { titre: "Générateur de fonds", type: 'logiciel', href: '../projet-jeu-video-4e/generateur-fonds/' },
+        { titre: "Générateur de labyrinthes", type: 'logiciel', href: '../projet-jeu-video-4e/generateur-labyrinthe/' },
         { titre: "Générateur de boutons", type: 'logiciel', href: '../projet-jeu-video-4e/generateur-boutons/' },
+        { titre: "Générateur de personnages et de décors", type: 'logiciel', href: '../projet-jeu-video-4e/generateur-personnages/' },
         { titre: "Banque de sons et musiques", type: 'logiciel', href: '../projet-jeu-video-4e/banque-de-sons/' },
         { titre: "Scratch (éditeur en ligne)", type: 'logiciel', href: 'https://scratch.mit.edu/projects/editor/' }
       ] }
