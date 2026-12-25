@@ -190,7 +190,6 @@ window.SEQUENCES = [
       resume: "Tester les modes du robot, comprendre comment il détecte les obstacles et suit une ligne, puis construire sa chaîne fonctionnelle.",
       fiche: { titre: "Fiche d'activité 1", type: 'fiche', href: '3e/programmer-un-robot/activite-1-decouvrir-mbot/fiche-activite-1.pdf' },
       ressources: [
-        { titre: "Musée de la robotique : 21 dates clés, de l'Antiquité à aujourd'hui", type: 'page', href: '3e/programmer-un-robot/activite-1-decouvrir-mbot/musee-robotique.html' },
         { titre: "Vidéo de présentation", type: 'video', href: 'https://www.youtube.com/watch?v=M_JHzd2nApQ' },
         { titre: "Extrait de la notice du mBot", type: 'pdf', href: 'https://www.pearltrees.com/s/file/preview/178188955/Extrait%20notice.pdf?pearlId=245138889' },
         { titre: "Application : les éléments, les capteurs et la chaîne fonctionnelle du mBot", type: 'page', href: '3e/programmer-un-robot/activite-1-decouvrir-mbot/decouvrir-robot-mbot.html' }
@@ -203,6 +202,23 @@ window.SEQUENCES = [
       resume: "TP : exploiter la distance mesurée par le module à ultrasons et programmer le robot pour qu'il évite les obstacles.",
       fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '' },
       ressources: [] }
+  ]
+},
+{
+  id: 'evolution-robotique', niveau: '3e', numero: '', discipline: 'Technologie',
+  titre: "L'évolution de la robotique",
+  problematique: "Comment est-on passé de l'automate au robot ?",
+  duree: '', modalite: '',
+  notions: ["Automate et robot : capter, traiter, agir", "Invention, innovation et innovation de rupture", "Liens entre découvertes scientifiques et technologies", "Effets des robots sur la société"],
+  couleur: '#1f5d6b', couleur2: '#ff9a4d', fond: '#e6f2f4', motif: 'circuit', icone: 'musee',
+  dossier: '3e/evolution-robotique/',
+  activites: [
+    { titre: "Le musée de la robotique", dossier: 'activite-1-musee/',
+      resume: "Parcourir 21 dates clés, de l'Antiquité à aujourd'hui, et décider quelles machines sont vraiment des robots.",
+      fiche: { titre: "Fiche d'activité", type: 'fiche', href: '' },
+      ressources: [
+        { titre: "Musée de la robotique", type: 'page', href: '3e/evolution-robotique/activite-1-musee/musee-robotique.html' }
+      ] }
   ]
 }
 ];

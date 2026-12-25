@@ -5,5 +5,3 @@
 
 Le diaporama de l'enseignant (avec les corrections) n'est pas déposé ici : le site est consulté par les élèves.
 Mode correction de l'application : ajouter `?prof` à la fin de l'adresse.
-
-`musee-robotique.html` : musée de la robotique (21 vitrines datées, 5 salles), page autonome.
