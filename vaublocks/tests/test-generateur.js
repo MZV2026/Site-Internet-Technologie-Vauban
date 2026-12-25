@@ -163,6 +163,15 @@ const cases = [
   ['49. Bargraphe : nombre de DEL, jauge, une DEL, éteindre', [{ uid: 'G', type: 'ledbar', port: 'D5', label: 'Bargraphe' }, { uid: 'L', type: 'light', port: 'A0', label: 'Luminosité' }],
    () => [loop(seq(B('vb_bar_level', { f: { INST: 'G' }, i: { N: num(7) } }), B('vb_bar_gauge', { f: { INST: 'G' }, i: { V: light(), MAX: num(1023) } }), B('vb_bar_led', { f: { INST: 'G', STATE: '0' }, i: { N: num(3) } }), B('vb_bar_off', { f: { INST: 'G' } })))],
    ['unsigned int bargraphe_5 = 0;', 'pinMode(5, OUTPUT);', 'pinMode(6, OUTPUT);', 'barAfficher(5, 6, 0);', 'bargraphe_5 = barNiveau(7);\n  barAfficher(5, 6, bargraphe_5);', 'bargraphe_5 = barNiveau((float)(analogRead(A0)) * 10.0 / (1023));', 'bargraphe_5 &= ~(1u << (constrain(3, 1, 10) - 1));', 'bargraphe_5 = 0;', 'void barAfficher(int d, int h, unsigned int etat) {', 'unsigned int barNiveau(float n) {'], ['ATTENTION', 'Grove_LED_Bar', 'INPUT']]
+  ,['61. Carte 16 servomoteurs : robot, roues séparées, arrêt', [{ uid: 'P', type: 'pca', port: 'I2C1', label: 'Carte 16 servomoteurs' }, { uid: 'L', type: 'light', port: 'A0', label: 'Luminosité' }],
+   () => [loop(seq(...['av', 'ar', 'g', 'd'].map(m => B('vb_pca_robot', { f: { INST: 'P', MODE: m }, i: { SPEED: num(60) } })), B('vb_pca_robot', { f: { INST: 'P', MODE: 'ar' }, i: { SPEED: calc('ADD', light(), num(1)) } }), B('vb_pca_roues', { f: { INST: 'P' }, i: { G: num(-30), D: light() } }), B('vb_pca_robot_stop', { f: { INST: 'P' } })))],
+   ['#include <Wire.h>', '  pcaDemarrer();', 'roulerRobot(60, 60);  // avancer', 'roulerRobot(-60, -60);  // reculer', 'roulerRobot(-60, 60);  // pivoter à gauche', 'roulerRobot(60, -60);  // pivoter à droite', 'roulerRobot(-30, analogRead(A0));', 'arreterServo(0);', 'void roulerRobot(int gauche, int droite) {'], ['ATTENTION', 'Servo.h', 'orienterServo', 'pinMode']],
+  ['62. Carte 16 servomoteurs : chaque canal, angle, réglage', [{ uid: 'P', type: 'pca', port: 'I2C1', label: 'Carte 16 servomoteurs' }],
+   () => [setup(B('vb_pca_regle', { f: { INST: 'P', CANAL: '3' }, i: { US: num(1510) } })), loop(seq(B('vb_pca_run', { f: { INST: 'P', CANAL: '3', DIR: 'CW' }, i: { SPEED: num(40) } }), B('vb_pca_run', { f: { INST: 'P', CANAL: '3', DIR: 'CCW' }, i: { SPEED: num(40) } }), B('vb_pca_stop', { f: { INST: 'P', CANAL: '3' } }), B('vb_pca_angle', { f: { INST: 'P', CANAL: '15' }, i: { ANGLE: num(45) } })))],
+   ['pointArret[i] = 1500;\n  pointArret[3] = constrain(1510, 1300, 1700);', 'tournerServo(3, 40);', 'tournerServo(3, -40);', 'arreterServo(3);', 'orienterServo(15, 45);'], ['ATTENTION', 'roulerRobot']],
+  ['63. Carte 16 servomoteurs avec contrôleur de moteurs I2C', [{ uid: 'P', type: 'pca', port: 'I2C1', label: 'Carte' }, { uid: 'M', type: 'mdrv', port: 'I2C2', label: 'Ctrl' }],
+   () => [loop(seq(B('vb_pca_stop', { f: { INST: 'P', CANAL: '0' } }), B('vb_motor_stop', { f: { INST: 'M', MOTOR: 'A' } })))],
+   ['moteurs.init();', 'pcaDemarrer();', 'void arreterServo(byte canal)'], ['ATTENTION', 'pointArret', 'impulsionServo']]
 ];
 let ok = 0;
 for (const [name, insts, t, must, mustNot] of cases) {

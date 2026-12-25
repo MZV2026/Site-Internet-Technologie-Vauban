@@ -52,6 +52,9 @@ train:{name:'Train avant directeur',ref:'pièces imprimées + servomoteur 180°'
 disp4:{name:'Afficheur 4 digits',wiki:'https://wiki.seeedstudio.com/Grove-4-Digit_Display/',ref:'104030003',kind:'D',w:40,h:20,dir:'out',cat:'Actionneurs Grove',pins:2,noPinMode:true,flat:true},  // flat : toujours affiché à l'horizontale (lisible), câble par la gauche
 // commande I2C de 2 moteurs CC (TB6612FNG) : 60 × 40 mm (Gotronic), adresse I2C 0x14
 mdrv:{name:'Contrôleur de 2 moteurs (I²C)',wiki:'https://wiki.seeedstudio.com/Grove-I2C_Motor_Driver-TB6612FNG/',ref:'108020103',kind:'I',w:60,h:40,dir:'out',cat:'Actionneurs Grove'},
+// carte de commande de 16 servomoteurs PCA9685 (hors Grove) : 62,5 × 25,4 mm (Adafruit 815 et copies), adresse I2C 0x40 ; câble Grove → 4 fils (SCL, SDA, VCC, GND) ;
+// les servomoteurs sont alimentés par le bornier V+ / GND (5 à 6 V), jamais par la prise Grove
+pca:{name:'Carte 16 servomoteurs (I²C)',wiki:'https://learn.adafruit.com/16-channel-pwm-servo-driver',ref:'PCA9685 (hors Grove)',kind:'I',w:84,h:28,dir:'out',cat:'Actionneurs Grove',noLib:true,flat:true},
 // relais qui commande une pompe PM3V alimentée par 2 piles AA (3 V) : le dessin montre tout le circuit de puissance
 relayp:{name:'Relais + pompe PM3V',ref:'103020005 + PM3V',kind:'D',w:116,h:72,dir:'out',cat:'Actionneurs Grove',blocksOf:'relay',noLib:true},
 // contrôleur I²C + LiPo 2S sur le bornier Power In + deux moteurs CC sur les borniers A et B ; trois modèles de moteurs (choix de l'enseignant)
@@ -252,6 +255,15 @@ g+=term(49,2.5,'B1','B2')+term(49,27.5,'A1','A2')+'<text x="53.5" y="16.4" font-
 g+='<rect x="15" y="18" width="10" height="9" rx="0.5" fill="#26282b"/><text x="20" y="31" font-size="1.8" fill="#fff" text-anchor="middle">MCU</text><rect x="30" y="18" width="10" height="9" rx="0.5" fill="#26282b"/><text x="35" y="31" font-size="1.8" fill="#fff" text-anchor="middle">TB6612FNG</text>';
 [[33,5],[33,11],[38,33]].forEach(([x,y])=>{g+='<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="#2b2b2b" stroke="#777" stroke-width="0.3"/>';});
 return g+'<text x="9.5" y="37.6" font-size="2" fill="#fff">I2C · 0x14</text>';},
+pca:()=>{let g=plugV(28);
+// câble Grove → 4 fils : jaune SCL, blanc SDA, rouge VCC, noir GND (ordre des broches de la carte : GND, OE, SCL, SDA, VCC, V+)
+[['#111',11,8.4],['#d32f2f',13,18.6],['#fff',15,16],['#f0b400',17,13.5]].forEach(([c,a,b])=>{const d='M5.6 '+a+'C12 '+a+' 14 '+b+' 21.6 '+b;if(c==='#fff')g+='<path d="'+d+'" fill="none" stroke="#8a9096" stroke-width="1"/>';g+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="0.7"/>';});
+g+='<rect x="20" y="1.3" width="62.5" height="25.4" rx="1.8" fill="#1f4fa3" stroke="#12326b" stroke-width="0.4"/>'+[[23.3,4.5],[79.2,4.5],[23.3,23.5],[79.2,23.5]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.4" fill="#fff"/>').join('');
+['GND','OE','SCL','SDA','VCC','V+'].forEach((t,k)=>{const y=8.4+k*2.54;g+='<rect x="20.8" y="'+(y-0.8)+'" width="1.6" height="1.6" fill="#e0a11b"/><text x="23.2" y="'+(y+0.6)+'" font-size="1.7" fill="#fff">'+t+'</text>';});
+g+='<rect x="46" y="0.6" width="10" height="7.6" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[48.6,53.4].map(x=>'<circle cx="'+x+'" cy="4.4" r="1.7" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M'+(x-1.2)+' 4.4h2.4" stroke="#5f666c" stroke-width="0.5"/>').join('')+'<text x="45.2" y="5.2" font-size="1.9" fill="#fff" text-anchor="end">V+</text><text x="56.8" y="5.2" font-size="1.9" fill="#fff">GND</text>';
+g+='<rect x="47.5" y="9.6" width="7" height="3.6" rx="0.3" fill="#26282b"/><text x="57" y="12.3" font-size="2" fill="#fff">PCA9685 · 0x40</text>';
+for(let n=0;n<16;n++){const x=29.2+Math.floor(n/4)*12.3+(n%4)*2.7;g+='<text x="'+x+'" y="16.2" font-size="1.8" fill="#fff" text-anchor="middle">'+n+'</text>'+['#f0b400','#d32f2f','#151515'].map((c,k)=>'<rect x="'+(x-1.1)+'" y="'+(17+k*2.7)+'" width="2.2" height="2.4" fill="'+c+'"/><rect x="'+(x-0.4)+'" y="'+(17.8+k*2.7)+'" width="0.8" height="0.8" fill="#f3e2ad"/>').join('');}
+return g;},
 relayp:()=>{let g='<g transform="translate(0 26)">'+DRAW.relay()+'</g>';
 // pompe PM3V couchée, vue de dessus, d'après le plan coté fourni par l'enseignant : corps Ø 27 × 58,1 mm
 // (bloc moteur 30,8 mm + tête de pompe 27,3 mm), cosses côté moteur (4 mm), entrée dans l'axe Ø 4,3 × 6,3 mm, sortie verticale Ø 4,3 à 22,5 mm de la face avant

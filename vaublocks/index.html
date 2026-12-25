@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261224g"></script>
+<script src="grove-modules.js?v=20261225a"></script>
 <script src="vaublocks-scene.js?v=20261223b"></script>
 <script src="vaublocks-pont.js?v=20261224b"></script>
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
@@ -269,7 +269,7 @@ const CATALOGUE=[
 ['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur de distance infrarouge Sharp (4 à 30 cm)','sharp'],['Capteur suiveur de ligne','line'],['Suiveur de ligne Maker Reflect','reflect'],['Suiveur de ligne Gravity SEN0017','sen17'],['Capteur de niveaux de gris Gravity SEN0147','sen147'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Suiveur de ligne Maker Line','mline'],['Capteur IR réfléchissant'],['Capteur de température et d’humidité (DHT22)','dht'],['Capteur humidité du sol (résistif)'],['Capteur d’humidité du sol (capacitif)','moist'],['Capteur de présence d’eau','water'],['Détecteur de bruit','sound']]],
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur','switch'],['Microrupteur','microsw'],['Touche tactile','touch'],['Joystick','joy']]],
 ['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD 2 × 16 (rétroéclairage couleur)','lcd'],['Afficheur 4 digits','disp4'],['Bargraphe 10 DEL','ledbar']]],
-['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Servomoteur standard 180° (MG946R)','servostd'],['Servomoteur standard à rotation continue (FS5106R)','cservostd'],['Relais','relay'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur Maker Drive (2 moteurs)','mkdrive'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
+['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Servomoteur standard 180° (MG946R)','servostd'],['Servomoteur standard à rotation continue (FS5106R)','cservostd'],['Relais','relay'],['Carte 16 servomoteurs (I²C)','pca'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur Maker Drive (2 moteurs)','mkdrive'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
 ['communication / identification',[['Lecteur RFID 125 kHz','rfid'],['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
 ];
 // chaque famille est rangée par fonction (ordre des groupes = ordre d'affichage) ; dans un groupe, ordre alphabétique
@@ -279,7 +279,7 @@ const FONCTIONS=[
 ['Suivi de ligne',['Capteur suiveur de ligne','Suiveur de ligne Maker Reflect','Suiveur de ligne Gravity SEN0017','Capteur de niveaux de gris Gravity SEN0147','Barrette suiveuse 3 capteurs','Barrette suiveuse 5 capteurs','Suiveur de ligne Maker Line']],['Eau et sol',['Capteur d’humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de présence d’eau']],['Bruit',['Détecteur de bruit']],
 ['Appui et contact',['Bouton','Interrupteur','Microrupteur','Touche tactile']],['Réglage et direction',['Potentiomètre','Joystick']],
 ['Signal lumineux',['DEL','Bargraphe 10 DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD 2 × 16 (rétroéclairage couleur)','Afficheur 4 digits']],
-['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Servomoteur standard 180° (MG946R)','Servomoteur standard à rotation continue (FS5106R)','Contrôleur de 2 moteurs (I²C)','Contrôleur Maker Drive (2 moteurs)','Contrôleur + 2 moteurs TT','Contrôleur + 2 motoréducteurs FIT0564','Contrôleur + 2 motoréducteurs WT751']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
+['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Servomoteur standard 180° (MG946R)','Servomoteur standard à rotation continue (FS5106R)','Carte 16 servomoteurs (I²C)','Contrôleur de 2 moteurs (I²C)','Contrôleur Maker Drive (2 moteurs)','Contrôleur + 2 moteurs TT','Contrôleur + 2 motoréducteurs FIT0564','Contrôleur + 2 motoréducteurs WT751']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
 ['Identification (RFID)',['Lecteur RFID 125 kHz']],['Sans fil (radio)',['Module Bluetooth']],['Infrarouge',['Émetteur infrarouge','Récepteur infrarouge']]];
 function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?FONCTIONS.indexOf(f):-1;}
 // mode maquettes : liste définitive à fournir par l'enseignant
@@ -306,7 +306,7 @@ const listeEt=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l[l.lengt
 // connecteurs encore disponibles pour un type de branchement (un joystick occupe la place de deux)
 function freeSlots(kind){const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind).reduce((n,i)=>n+slotsOf(i.type),0);}
 // raison pour laquelle un module ne peut pas être ajouté ('' si c'est possible)
-function addBlock(t){if(blocksTypeOf(t)==='mdrv'&&INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'))return puissance?'le shield de puissance commande déjà 2 moteurs':'un seul contrôleur de moteurs';if(TYPES[t].kind==='S')return board==='uno'?'':'seulement avec l’Arduino Uno';return freeSlots(TYPES[t].kind)>=slotsOf(t)?'':TYPES[t].cables?'il faut '+slotsOf(t)+' broches libres à la suite':'plus de connecteur libre';}
+function addBlock(t){if(blocksTypeOf(t)==='mdrv'&&INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'))return puissance?'le shield de puissance commande déjà 2 moteurs':'un seul contrôleur de moteurs';if(t==='pca'&&INSTS.some(i=>i.type==='pca'))return 'une seule carte 16 servomoteurs';if(TYPES[t].kind==='S')return board==='uno'?'':'seulement avec l’Arduino Uno';return freeSlots(TYPES[t].kind)>=slotsOf(t)?'':TYPES[t].cables?'il faut '+slotsOf(t)+' broches libres à la suite':'plus de connecteur libre';}
 function canAdd(t){return !addBlock(t);}
 let INSTS=[],uidSeq=0,montageMode='libre',maquetteId='';
 let sceneBoard='';  // mode Scène : '' (sans carte), 'maquette' ou 'libre'
@@ -322,6 +322,8 @@ const BLOCK_ALIAS={relayp:'relay',mdrvm:'mdrv'};const blocksTypeOf=t=>(TYPES[t]&
 // broche lue par un bloc : la 2e broche du connecteur pour la position Y du joystick (joystick sur A0 : X = A0, Y = A1)
 const PIN_OF_BLOCK={vb_joy_y:1};
 function instOptions(type,k=0){return function(){const l=INSTS.filter(i=>blocksTypeOf(i.type)===type);return l.length?l.map(i=>[i.label,i.uid]):[['(module non choisi)','']];};}
+// canaux de la carte 16 servomoteurs PCA9685 (numéros imprimés sur la carte)
+const PCA_CANAUX=[['canal 0','0'],['canal 1','1'],['canal 2','2'],['canal 3','3'],['canal 4','4'],['canal 5','5'],['canal 6','6'],['canal 7','7'],['canal 8','8'],['canal 9','9'],['canal 10','10'],['canal 11','11'],['canal 12','12'],['canal 13','13'],['canal 14','14'],['canal 15','15']];
 // blocs bleus Grove : un menu permet de choisir l'exemplaire (DEL 1, DEL 2…)
 const GROVE_BLOCKS={
 light:[['vb_light_read','luminosité de','Number','Mesure analogique brute du capteur (0 à 1023).']],
@@ -379,6 +381,14 @@ mdrv:[['vb_robot_av','⬆ avancer','stmt','Fait avancer le robot : les deux mote
 ['vb_motor_run','⚙ faire tourner','stmt','Fait tourner un moteur (ou les deux) branché sur le contrôleur, dans le sens choisi, à la vitesse choisie (0 à 100 %). Sur un robot, les deux moteurs sont montés face à face : pour avancer, il faut parfois inverser le sens de l\'un d\'eux.',{motor:true,dir:[['en avant','F'],['en arrière','R']],input:'SPEED',label:'à',suffix:'% de vitesse',shadow:75}],
 ['vb_motor_stop','⚙ arrêter','stmt','Coupe l\'alimentation du moteur : il s\'arrête en roue libre.',{motor:true}],
 ['vb_motor_brake','⚙ freiner','stmt','Freine le moteur : il s\'arrête net et reste bloqué.',{motor:true}]],
+// carte 16 servomoteurs : robot (canal 0 = roue gauche, canal 1 = roue droite), puis commande de chaque servomoteur ; un seul exemplaire : module et port cachés (seul)
+pca:[['vb_pca_robot','🚗 robot :','stmt','Fait rouler un robot à deux servomoteurs à rotation continue : roue gauche sur le canal 0, roue droite sur le canal 1. Le mouvement continue jusqu\'au prochain ordre.',{robot:true,drops:[['MODE',[['avancer','av'],['reculer','ar'],['pivoter à gauche','g'],['pivoter à droite','d']]]],input:'SPEED',label:'à',suffix:'% de vitesse',shadow:50}],
+['vb_pca_roues','🚗 robot : roue gauche à','stmt','Règle séparément la vitesse des deux roues, de -100 % (en arrière) à 100 % (en avant). Pratique pour suivre une ligne : plus la roue droite est rapide, plus le robot tourne à gauche.',{robot:true,input:'G',label:'',input2:'D',label2:'%, roue droite à',suffix:'%',shadow:50,shadow2:50}],
+['vb_pca_robot_stop','⏹ arrêter le robot','stmt','Arrête les deux servomoteurs du robot (canaux 0 et 1).',{robot:true}],
+['vb_pca_run','↻ faire tourner le servomoteur du','stmt','Servomoteur à rotation continue : le fait tourner sans arrêt, dans le sens choisi, à la vitesse choisie (0 à 100 %).',{seul:true,drops:[['CANAL',PCA_CANAUX]],dir:true,input:'SPEED',label:'à',suffix:'% de vitesse',shadow:50}],
+['vb_pca_stop','↻ arrêter le servomoteur du','stmt','Coupe le signal du servomoteur : il s\'arrête. Un servomoteur 180° ne garde alors plus sa position.',{seul:true,drops:[['CANAL',PCA_CANAUX]]}],
+['vb_pca_angle','∠ orienter le servomoteur du','stmt','Servomoteur 180° : place le bras à l\'angle choisi (0 à 180°). Ne pas utiliser avec un servomoteur à rotation continue.',{seul:true,drops:[['CANAL',PCA_CANAUX]],input:'ANGLE',label:'à',suffix:'°',shadow:90}],
+['vb_pca_regle','🔧 régler le point d\'arrêt du','stmt','Servomoteur à rotation continue qui tourne plus vite dans un sens que dans l\'autre : décale son point d\'arrêt (1500 au départ). À placer dans « Au démarrage de la carte ».',{seul:true,drops:[['CANAL',PCA_CANAUX]],input:'US',label:'à',suffix:'µs',shadow:1500}]],
 rfid:[['vb_rfid_present','lit un badge :','Boolean','Vrai pendant 1 seconde après le passage d\'un badge devant l\'antenne (7 cm maximum).'],
 ['vb_rfid_num','numéro du badge lu par','Number','Numéro du dernier badge lu (celui qui est imprimé sur le badge). 0 si aucun badge n\'a encore été lu.'],
 ['vb_rfid_is','lit le badge n°','Boolean','Vrai quand le badge présenté porte ce numéro. Tape le numéro imprimé sur le badge (exemple : 0012345678 ou 188,57934). Pour le trouver, utilise le bloc « afficher sur le moniteur série ».',{field:'BADGE',def:'0012345678'}],
@@ -392,7 +402,7 @@ const before=out==='Boolean';
 if(x&&out==='stmt'){const d=this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT');
 (x.drops||[]).forEach(([n,o])=>d.appendField(new Blockly.FieldDropdown(o),n));if(x.txt!==undefined)d.appendField(new Blockly.FieldTextInput(x.txt),'TXT');
 // un seul contrôleur de moteurs par montage : les blocs « robot » ne montrent ni le module ni le port, pour rester courts
-if(x.robot)['INST','PORT'].forEach(n=>{const f=this.getField&&this.getField(n);if(f&&f.setVisible)f.setVisible(false);});
+if(x.robot||x.seul)['INST','PORT'].forEach(n=>{const f=this.getField&&this.getField(n);if(f&&f.setVisible)f.setVisible(false);});
 if(x.level)d.appendField(new Blockly.FieldDropdown(x.level),'LEVEL');
 if(x.pos)d.appendField(new Blockly.FieldDropdown(x.pos),'POS');
 if(x.motor)d.appendField(new Blockly.FieldDropdown([['le moteur A','A'],['le moteur B','B'],['les deux moteurs','AB']]),'MOTOR');
@@ -488,6 +498,9 @@ vb_wait_until:'Le programme reste bloqué sur ce bloc <b>tant que la condition e
 vb_timer:'Donne le temps écoulé, en secondes, depuis le démarrage de la carte ou depuis la dernière remise à zéro. Pratique pour mesurer une durée sans bloquer le programme.',
 vb_between:'<b>Encadrement</b> : vrai quand les <b>deux</b> comparaisons sont vraies en même temps. Choisis les signes : &lt; (plus petit que), ≤ (plus petit ou égal), &gt; (plus grand que), ≥ (plus grand ou égal). La pointe du signe montre toujours le plus petit nombre.<br><i>Exemple : 18 ≤ température ≤ 22 → vrai pour 18, 20 ou 22, faux pour 25.</i>',
 vb_servo_speed:'Amène le bras du servomoteur à l’angle choisi, degré par degré, à la vitesse choisie : 100 % = le plus vite possible, 50 % ≈ 1 seconde pour faire 180°, 10 % ≈ 5 secondes. Le programme attend la fin du mouvement avant de passer au bloc suivant.',
+vb_pca_robot:'Commande les <b>deux roues</b> d’un robot à servomoteurs à rotation continue : <b>canal 0 = roue gauche</b>, <b>canal 1 = roue droite</b> (robot vu de dessus, avant vers le haut). « Pivoter » fait tourner le robot sur place.<br>Le mouvement continue tant qu’un autre bloc ne le change pas : ajoute « attendre », puis « arrêter le robot ».<br><i>Si le robot recule au lieu d’avancer, échange les deux prises sur la carte.</i>',
+vb_pca_roues:'Règle la vitesse de <b>chaque roue</b>, de −100 % (en arrière) à 100 % (en avant).<br><i>Exemple pour suivre une ligne : roue gauche à 50 − correction, roue droite à 50 + correction.</i>',
+vb_pca_regle:'L’électronique de la carte n’est pas parfaitement précise : le vrai point d’arrêt d’un servomoteur peut être un peu avant ou après 1500 µs. Fais tourner le servomoteur à 5 % dans un sens puis dans l’autre : s’il est plus rapide dans un sens, change la valeur de 10 en 10.',
 vb_joy_axe:'Donne la position du joystick sur l’axe choisi : <b>X</b> (gauche-droite) ou <b>Y</b> (haut-bas), d’environ 200 à 700, vers 512 au repos (la valeur exacte au repos dépend du joystick : regarde-la dans le moniteur). Le port affiché change avec l’axe : X sur la 1re broche du connecteur, Y sur la 2e.',
 vb_lcd_value:'Écrit un texte puis une valeur sur la ligne choisie de l’écran ; la fin de la ligne est effacée. L’écran affiche 16 caractères par ligne, sans accents (é devient e).<br><i>Exemple : ligne 1 « Temp : » + température en °C → « Temp : 21.50 ».</i>',
 vb_bar_gauge:'Transforme une mesure en jauge : la valeur est ramenée à 0 à 10 DEL allumées. Choisis l’échelle selon le capteur : 1023 pour la luminosité ou un potentiomètre, 100 pour une humidité en %.',
@@ -641,6 +654,18 @@ const c=valCode(b);return (b.type==='logic_compare'||b.type==='logic_operation'|
 function chain(b,ind){let s='';while(b){s+=codeBlock(b,ind);b=b.getNextBlock();}return s;}
 function codeBlock(b,ind){
 if(b.type==='vb_rfid_print'){const i=pinOf(b);if(!i)return ind+'// lecteur RFID non branché\n';needs.rfid=true;needs.serial=true;return ind+'afficherBadge(rfid_'+digitalPin(i.port)+');\n';}
+// carte 16 servomoteurs PCA9685 : fonctions écrites dans le programme, aucune bibliothèque à installer
+if(/^vb_pca_/.test(b.type)){const i=pinOf(b);if(!i)return ind+'// carte 16 servomoteurs non branchée\n';needs.pca=true;const q=b.type.slice(7),c=b.getFieldValue('CANAL')||'0',v=n=>{const x=stmt(b,n);return x?valCode(x):'0';},neg=x=>isNum(x)?String(+x?-x:0):/^\w+(\(\w*\))?$|^\([^()]*(\(\w*\)[^()]*)*\)$/.test(x)?'-'+x:'-('+x+')';
+if(q==='robot_stop'){needs.pcaStop=true;return ind+'arreterServo(0);  // roue gauche\n'+ind+'arreterServo(1);  // roue droite\n';}
+if(q==='stop'){needs.pcaStop=true;return ind+'arreterServo('+c+');\n';}
+if(q==='angle'){needs.pcaAngle=true;return ind+'orienterServo('+c+', '+v('ANGLE')+');\n';}
+needs.pcaTour=true;
+if(q==='regle')return ind+'pointArret['+c+'] = constrain('+v('US')+', 1300, 1700);  // servomoteur du canal '+c+'\n';
+if(q==='run'){const x=v('SPEED');return ind+'tournerServo('+c+', '+(b.getFieldValue('DIR')==='CCW'?neg(x):x)+');\n';}
+needs.pcaRoues=true;
+if(q==='roues')return ind+'roulerRobot('+v('G')+', '+v('D')+');\n';
+const m=b.getFieldValue('MODE')||'av',x=v('SPEED'),[g,d]={av:[1,1],ar:[-1,-1],g:[-1,1],d:[1,-1]}[m];
+return ind+'roulerRobot('+(g>0?x:neg(x))+', '+(d>0?x:neg(x))+');  // '+{av:'avancer',ar:'reculer',g:'pivoter à gauche',d:'pivoter à droite'}[m]+'\n';}
 if(['vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off'].includes(b.type)){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(/_on$/.test(b.type)?'HIGH':'LOW')+');\n':ind+'// module non branché\n';}
 if(['vb_lcd_text','vb_lcd_value','vb_lcd_color','vb_lcd_clear'].includes(b.type)){const i=pinOf(b);if(!i)return ind+'// écran non branché\n';
  if(b.type==='vb_lcd_clear')return ind+'ecran.clear();\n';
@@ -764,6 +789,14 @@ if(plugged.some(i=>TYPES[i.type].servo&&needs[i.uid]))[[1,'9','A','PWM1 sur D3 o
 plugged.filter(i=>TYPES[i.type].kind==='S').forEach(i=>{const s=pinsOf(i).map(digitalPin);init+='  pinMode('+s[0]+', OUTPUT);  // '+i.label+' : DIR1\n  pinMode('+s[1]+', OUTPUT);  // PWM1\n  pinMode('+s[2]+', OUTPUT);  // DIR2\n  pinMode('+s[3]+', OUTPUT);  // PWM2\n';});
 const drivers=plugged.filter(i=>TYPES[i.type].kind==='I'&&blocksTypeOf(i.type)==='mdrv'&&needs[i.uid]);
 if(drivers.length){head+='#include <Wire.h>\n#include "Grove_Motor_Driver_TB6612FNG.h"  // bibliothèque Seeed Grove Motor Driver TB6612FNG à installer\n';glob+='MotorDriver moteurs;  // '+drivers[0].label+' (adresse I2C 0x14) ; moteurs alimentés par le bornier Power In (2,5 à 12 V)\n';init+='  Wire.begin();\n  moteurs.init();\n';}
+if(needs.pca){if(!head.includes('#include <Wire.h>'))head+='#include <Wire.h>  // bus I2C (bibliothèque fournie avec l\'IDE Arduino)\n';
+glob+='\n// --- carte 16 servomoteurs PCA9685 (I2C, adresse 0x40), pilotée directement : aucune bibliothèque à installer ---\n// servomoteurs alimentés par le bornier V+ / GND de la carte (5 à 6 V)\nvoid pcaEcrire(byte registre, byte valeur) {\n  Wire.beginTransmission(0x40);\n  Wire.write(registre);\n  Wire.write(valeur);\n  Wire.endTransmission();\n}\nvoid pcaDemarrer() {\n  Wire.begin();\n  pcaEcrire(0xFD, 0x10);  // tous les canaux coupés (la carte garde sinon ses derniers ordres)\n  pcaEcrire(0x00, 0x10);  // pause, pour pouvoir régler la fréquence\n  pcaEcrire(0xFE, 131);   // 50 impulsions par seconde\n  pcaEcrire(0x00, 0x20);  // marche\n  delay(1);\n}\n';
+if(needs.pcaTour||needs.pcaAngle)glob+='// envoie au servomoteur une impulsion de la durée voulue (en microsecondes) toutes les 20 ms\nvoid impulsionServo(byte canal, int duree) {\n  unsigned int fin = duree * 4096L / 20000;  // la carte découpe les 20 ms en 4096 parties\n  Wire.beginTransmission(0x40);\n  Wire.write(0x06 + 4 * canal);\n  Wire.write(0);\n  Wire.write(0);\n  Wire.write(fin & 0xFF);\n  Wire.write(fin >> 8);\n  Wire.endTransmission();\n}\n';
+if(needs.pcaTour||needs.pcaStop)glob+='// coupe le signal : le servomoteur s\'arrête\nvoid arreterServo(byte canal) {\n  pcaEcrire(0x09 + 4 * canal, 0x10);\n}\n';
+if(needs.pcaAngle)glob+='// servomoteur 180° : angle de 0 à 180°\nvoid orienterServo(byte canal, int angle) {\n  impulsionServo(canal, map(constrain(angle, 0, 180), 0, 180, 544, 2400));  // mêmes limites que la bibliothèque Servo\n}\n';
+if(needs.pcaTour){glob+='// servomoteur à rotation continue : vitesse de -100 (anti-horaire) à 100 (horaire)\nint pointArret[16];  // durée d\'impulsion à l\'arrêt, en microsecondes (1500 au départ)\nvoid tournerServo(byte canal, int vitesse) {\n  vitesse = constrain(vitesse, -100, 100);\n  if (vitesse == 0) arreterServo(canal);\n  else impulsionServo(canal, pointArret[canal] - 5 * vitesse);\n}\n';}
+if(needs.pcaRoues)glob+='// robot : canal 0 = roue gauche, canal 1 = roue droite ; vitesses de -100 (en arrière) à 100 (en avant)\n// les deux servomoteurs sont montés face à face : pour avancer, ils tournent en sens contraires\nvoid roulerRobot(int gauche, int droite) {\n  tournerServo(0, -constrain(gauche, -100, 100));\n  tournerServo(1, droite);\n}\n';
+init+='  pcaDemarrer();  // carte 16 servomoteurs\n'+(needs.pcaTour?'  for (int i = 0; i < 16; i++) pointArret[i] = 1500;\n':'');}
 const servos=plugged.filter(i=>TYPES[i.type].servo&&needs[i.uid]);
 if(servos.length){head+='#include <Servo.h>  // bibliothèque Servo (fournie avec l\'IDE Arduino)\n';servos.forEach(i=>{const k=blocksTypeOf(i.type),n=({servo:'servo_',train:'direction_'}[k]||'rotation_')+digitalPin(i.port);glob+='Servo '+n+';  // '+i.label+'\n';init+='  '+n+'.attach('+digitalPin(i.port)+');  // '+i.label+'\n';if(k==='train')init+='  '+n+'.write(90);  // roues droites au démarrage\n';});}
 const vars=Object.values(varInfo).filter(v=>v.used);
@@ -1155,7 +1188,7 @@ const ombre=n=>({shadow:{type:'math_number',fields:{NUM:n}}}),caseVide=()=>({sha
 function refreshToolbox(){
 if(montageMode==='scene'){if(window.VBScene){const tb=VBScene.toolbox();if(sceneBoard)tb.contents.splice(tb.contents.length-1,0,...sceneGroveCats());ws.updateToolbox(tb);}return;}
 const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
-['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[],parMod=[];[...new Set(present.filter(t=>TYPES[t].cat===cat).map(blocksTypeOf))].forEach(t=>{const d0=bl.length;let rob=false;(GROVE_BLOCKS[t]||[]).filter(b=>!(b[4]&&b[4].cache)).forEach(b=>{if(b[4]&&b[4].robot&&!rob){rob=true;bl.push({kind:'label',text:'Déplacer le robot'});}else if(rob&&!b[4].robot){rob=false;bl.push({kind:'label',text:'Commander chaque moteur'});}bl.push(b[4]&&b[4].input?{kind:'block',type:b[0],inputs:Object.assign({[b[4].input]:{shadow:b[4].shadow===undefined?{type:'vb_case',fields:{NUM:''}}:{type:'math_number',fields:{NUM:b[4].shadow}}}},b[4].input2?{[b[4].input2]:{shadow:b[4].shadow2===undefined?{type:'vb_case',fields:{NUM:''}}:{type:'math_number',fields:{NUM:b[4].shadow2}}}}:{})}:{kind:'block',type:b[0]});});if(bl.length>d0)parMod.push([TYPES[t]?TYPES[t].name:t,bl.slice(d0)]);});
+['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[],parMod=[];[...new Set(present.filter(t=>TYPES[t].cat===cat).map(blocksTypeOf))].forEach(t=>{const d0=bl.length;let rob=false;(GROVE_BLOCKS[t]||[]).filter(b=>!(b[4]&&b[4].cache)).forEach(b=>{if(b[4]&&b[4].robot&&!rob){rob=true;bl.push({kind:'label',text:'Déplacer le robot'});}else if(rob&&!b[4].robot){rob=false;bl.push({kind:'label',text:t==='pca'?'Commander chaque servomoteur':'Commander chaque moteur'});}bl.push(b[4]&&b[4].input?{kind:'block',type:b[0],inputs:Object.assign({[b[4].input]:{shadow:b[4].shadow===undefined?{type:'vb_case',fields:{NUM:''}}:{type:'math_number',fields:{NUM:b[4].shadow}}}},b[4].input2?{[b[4].input2]:{shadow:b[4].shadow2===undefined?{type:'vb_case',fields:{NUM:''}}:{type:'math_number',fields:{NUM:b[4].shadow2}}}}:{})}:{kind:'block',type:b[0]});});if(bl.length>d0)parMod.push([TYPES[t]?TYPES[t].name:t,bl.slice(d0)]);});
  // liste trop longue pour être parcourue : une sous-catégorie par module (clic sur « Capteurs Grove » ▸ le module)
  const st=cat==='Capteurs Grove'?'capteur_category':'actionneur_category',sous=parMod.length>1&&bl.length>7;
  cats.push({kind:'category',name:cat,categorystyle:st,contents:!bl.length?[{kind:'label',text:'Ajoute d’abord un module au montage'}]:sous?parMod.map(([n,l])=>({kind:'category',name:n,categorystyle:st,contents:l})):bl});});
@@ -1230,11 +1263,13 @@ function conseil(sorte,titre,texte){const c=$('conseil');if(!c)return;c.dataset.
 function majConseil(){try{
  const al=[],types=INSTS.map(i=>i.type),bt=new Set(types.map(t=>blocksTypeOf(t)));
  if(types.some(t=>t==='servostd'||t==='cservostd'))al.push('Servomoteur standard : il lui faut sa propre alimentation de 5 à 6 V, masse reliée à la carte. L’USB de l’ordinateur ne suffit pas.');
+ if(types.includes('pca'))al.push('Carte 16 servomoteurs : alimentation de <b>5 à 6 V</b> sur le bornier V+ et GND (UBEC ou 4 accus). <b>Jamais la LiPo 2S en direct</b> : ses 7,4 V détruiraient les servomoteurs. Débranche-la à la fin de la séance.');
  if(types.includes('mkdrive'))al.push('Maker Drive : batterie de <b>2,5 à 9,5 V</b> sur VB+ et VB− (une LiPo 2S convient), 1 A par moteur au plus. Ne branche rien sur 5VO. Débranche la batterie à la fin de la séance.');
  else if(types.includes('mdd10')||types.includes('mdd10g'))al.push('Shield de puissance : batterie de <b>7 à 30 V</b> sur VB+ et VB−. <b>Aucune protection si + et − sont inversés : le shield est détruit aussitôt.</b> Fais vérifier le branchement avant de connecter la batterie.');
  else if(bt.has('mdrv'))al.push('Moteurs : ils sont alimentés par la batterie LiPo branchée sur le contrôleur (bornier Power In), pas par l’USB. Débranche la batterie à la fin de la séance.');
  let fi='';const ouv=$('ficheSen147')&&$('ficheSen147').open;
  // fiche repliée : étalonnage du capteur de niveaux de gris SEN0147 (wiki DFRobot), affichée dès qu'il est dans le montage
+ if(types.includes('pca')){const l=(a,b)=>'<tr><th>'+a+'</th><td>'+b+'</td></tr>';fi+='<details class="fiche" id="fichePca"><summary>📋 Brancher la carte 16 servomoteurs</summary><table class="robot-mvt connec"><thead><tr><th>Sur la carte</th><th>À brancher</th></tr></thead><tbody>'+l('SCL','fil <b>jaune</b> du câble Grove (connecteur <b>I2C</b> du shield)')+l('SDA','fil <b>blanc</b>')+l('VCC','fil <b>rouge</b>')+l('GND','fil <b>noir</b>')+l('Bornier V+','<b>+</b> de l’UBEC, 5 à 6 V')+l('Bornier GND','<b>−</b> de l’UBEC')+l('Canal 0','roue gauche')+l('Canal 1','roue droite')+'</tbody></table><p>Fil marron ou noir du servomoteur du côté <b>GND</b> de la carte. OE et la broche V+ du petit connecteur restent libres. Interrupteur du shield Grove sur 5V.</p><p><b>VCC et V+ ne se relient pas</b> : VCC alimente la puce (carte Arduino), V+ alimente les servomoteurs.</p><p><b>Premier essai, roues en l’air :</b> avec « avancer », les deux roues doivent faire avancer le robot. S’il recule, échange les prises des canaux 0 et 1.</p></details>';}
  if(types.includes('mkdrive'))fi+='<details class="fiche"><summary>📋 Brancher le Maker Drive</summary><p>Deux câbles Grove → fils. <b>1er câble</b> : jaune sur <b>M1A</b>, blanc sur <b>M1B</b>, noir sur <b>GND</b>. <b>2e câble</b> : jaune sur <b>M2A</b>, blanc sur <b>M2B</b>. Les fils rouges et le noir du 2e câble restent libres.</p><p>Moteur A = M1, moteur B = M2. Si un moteur tourne à l’envers, inverse ses deux fils sur le bornier : à vitesse réduite, « en avant » et « en arrière » n’ont pas tout à fait la même force.</p></details>';
  // connectique du contrôleur Grove I²C (wiki Seeed : borniers A1, A2, B1, B2 et prise pas-à-pas OUT1 à OUT4 reliés entre eux)
  if(types.some(t=>TYPES[t].kind==='I'&&blocksTypeOf(t)==='mdrv')){const l=(a,b)=>'<tr><th>'+a+'</th><td>'+b+'</td></tr>';fi+='<details class="fiche" id="ficheMdrv"><summary>📋 Brancher le contrôleur de moteurs I²C</summary><table class="robot-mvt connec"><thead><tr><th>Sur la carte</th><th>À brancher</th></tr></thead><tbody>'+l('Prise Grove','câble Grove vers un connecteur <b>I2C</b> du shield')+l('Power In : VM','<b>+</b> de la batterie, 2,5 à 12 V')+l('Power In : GND','<b>−</b> de la batterie')+l('A1 et A2','moteur A (roue gauche)')+l('B1 et B2','moteur B (roue droite)')+'</tbody></table><p><b>Vérifie le + et le − avant de brancher la batterie.</b> Chaque sortie fournit 1,2 A au plus. Si un moteur tourne à l’envers, inverse ses deux fils.</p><p><b>Prise OUT1 à OUT4</b> (moteur pas à pas) : elle est reliée aux borniers, sur la carte.</p><table class="robot-mvt connec"><thead><tr><th>Prise</th><th>Bornier</th><th>Moteur</th></tr></thead><tbody><tr><th>OUT1</th><td>A1</td><td rowspan="2">A</td></tr><tr><th>OUT2</th><td>A2</td></tr><tr><th>OUT3</th><td>B1</td><td rowspan="2">B</td></tr><tr><th>OUT4</th><td>B2</td></tr></tbody></table><p>Un moteur se branche sur le bornier <b>ou</b> sur la prise. <b>Pas deux moteurs sur la même sortie</b>, par exemple un sur A1-A2 et un autre sur OUT1-OUT2.</p></details>';}
@@ -1271,11 +1306,12 @@ let conseilMinuteur=0;function majConseilBientot(){clearTimeout(conseilMinuteur)
 try{ws.addChangeListener(e=>{if(!e.isUiEvent)majConseilBientot();});}catch(e){}
 {const ra=refreshAll;refreshAll=function(){const r=ra.apply(this,arguments);majConseilBientot();return r;};}
 setTimeout(majConseil,300);
-function codeVide(){const mot=INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'&&TYPES[i.type].kind==='I'),frein=INSTS.filter(i=>i.port&&TYPES[i.type].kind!=='I'&&blocksTypeOf(i.type)==='mdrv').flatMap(i=>pinsOf(i));
+function codeVide(){const pca=INSTS.some(i=>i.type==='pca'),mot=INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'&&TYPES[i.type].kind==='I'),frein=INSTS.filter(i=>i.port&&TYPES[i.type].kind!=='I'&&blocksTypeOf(i.type)==='mdrv').flatMap(i=>pinsOf(i));
  return '// Programme « carte vide » envoyé par VAUBLOCKS : la carte ne fait plus rien, toutes les broches sont au repos.\n'+
- (mot?'#include <Wire.h>\n#include "Grove_Motor_Driver_TB6612FNG.h"\nMotorDriver moteurs;\n':'')+
+ (pca&&!mot?'#include <Wire.h>\n':'')+(mot?'#include <Wire.h>\n#include "Grove_Motor_Driver_TB6612FNG.h"\nMotorDriver moteurs;\n':'')+
  '\nvoid setup() {\n  for (int b = 2; b <= 13; b++) pinMode(b, INPUT);  // sorties coupées\n'+
  frein.map(p=>'  pinMode('+digitalPin(p)+', OUTPUT); digitalWrite('+digitalPin(p)+', LOW);  // moteur à l\'arrêt\n').join('')+
+ (pca?'  Wire.begin();\n  Wire.beginTransmission(0x40);  // carte 16 servomoteurs : elle garde ses derniers ordres, on coupe tous les canaux\n  Wire.write(0xFD);\n  Wire.write(0x10);\n  Wire.endTransmission();\n':'')+
  (mot?'  Wire.begin();\n  moteurs.init();\n  moteurs.dcMotorStop(MOTOR_CHA);  // le contrôleur de moteurs garde sa dernière consigne : on l\'arrête\n  moteurs.dcMotorStop(MOTOR_CHB);\n':'')+
  '}\n\nvoid loop() {\n}\n';}
 $('upload').onclick=()=>televerserCode(false);
