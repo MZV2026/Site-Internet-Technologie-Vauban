@@ -19,7 +19,7 @@ button[aria-pressed=true]{background:#d9f1ff;color:#0b1930;border-color:#d9f1ff}
 :focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 .styles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.styles button{padding:11px 6px}
 .puces{display:flex;flex-wrap:wrap;gap:6px}.puces button{padding:6px 10px;font-size:14.5px;font-weight:550;border-radius:99px}
-.modeles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:12px}
+.modeles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
 .modeles button{padding:8px 4px;display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:550;line-height:1.2}
 .modeles svg{width:60px;height:80px}.modeles.decor svg{width:78px;height:58px}.rubriques{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}.rubriques button{padding:9px 4px}@media(max-width:560px){.rubriques{grid-template-columns:1fr 1fr}}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}.options>.large{grid-column:1/-1}
@@ -41,7 +41,7 @@ label.t{display:block;font-weight:650;margin-bottom:6px}.valeur{float:right;colo
 footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-size:14px}
 [hidden]{display:none!important}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.vue{position:static;order:-1}}
-@media(max-width:560px){.options{grid-template-columns:1fr}}
+@media(max-width:560px){.options{grid-template-columns:1fr}.modeles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
@@ -71,7 +71,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-siz
 </section>
 </main>
 <footer><strong>Dans Scratch :</strong> en bas à droite, survole le bouton du chat, puis clique sur « Importer un sprite » et choisis le fichier. Les costumes d'un personnage s'appellent bas 1, bas 2, bas 3, haut 1… Le costume 1 est la position de repos. Un véhicule en a deux (droite et gauche), un objet ou un bâtiment un seul.</footer>
-<script src="formes.js?v=2"></script><script src="pieces.js?v=2"></script><script src="objets.js?v=2"></script><script src="decors.js?v=2"></script><script src="dessin.js?v=2"></script><script src="modeles.js?v=2"></script><script src="sprite3.js?v=1"></script>
+<script src="formes.js?v=2"></script><script src="pieces.js?v=2"></script><script src="objets.js?v=2"></script><script src="decors.js?v=3"></script><script src="dessin.js?v=2"></script><script src="modeles.js?v=2"></script><script src="sprite3.js?v=2"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i), CLE='generateur-personnages-4e';

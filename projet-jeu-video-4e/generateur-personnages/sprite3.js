@@ -21,6 +21,6 @@ function creer(nom,taille,costumes){
   const j={isStage:false,name:nom,variables:{},lists:{},broadcasts:{},blocks:{},comments:{},currentCostume:0,costumes:liste,sounds:[],volume:100,visible:true,x:0,y:0,size:taille,direction:90,draggable:false,rotationStyle:"don't rotate"};
   return zip([['sprite.json',utf(JSON.stringify(j))],...fichiers]);
 }
-return {creer,md5,utf};
+return {creer,md5,utf,zip};
 })();
 if(typeof module!=='undefined')module.exports=SPRITE3;

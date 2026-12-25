@@ -23,6 +23,7 @@ button[aria-pressed=true]{background:#d9f1ff;color:#0b1930;border-color:#d9f1ff}
 input[type=search],select{width:100%;background:#0b1930;color:var(--text);border:1px solid #466587;border-radius:8px;padding:9px}
 .compte{color:var(--muted);margin:0 0 10px}
 .liste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.recherche{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}.recherche input{font-size:17px;padding:11px 12px}.exemples{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;font-size:14.5px;color:var(--muted)}.exemples button{padding:4px 10px;font-size:14.5px;font-weight:550;border-radius:99px}
 .son{background:#0b1930;border:1px solid #2b4866;border-radius:12px;padding:10px 12px}
 .son.actif{border-color:var(--accent)}
 .ligne{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -53,7 +54,6 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-siz
 <fieldset class="group" id="gUnivers"><legend>Univers du jeu</legend><div class="puces" id="univers"></div></fieldset>
 <fieldset class="group" id="gAmbiance"><legend>Ambiance</legend><div class="puces" id="ambiance"></div></fieldset>
 <fieldset class="group" id="gMoment" hidden><legend>À quel moment ?</legend><div class="puces" id="moment"></div></fieldset>
-<label class="titre" for="cherche" style="display:block">Chercher un titre</label><input type="search" id="cherche">
 </section>
 <section class="panel"><h2>Mes sons et mes crédits</h2>
 <p class="note" id="vide">Les sons que tu télécharges s'ajoutent ici, avec le texte à recopier dans l'écran « Crédits » de ton jeu.</p>
@@ -61,6 +61,8 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-siz
 <button class="primary plus" id="copier">Copier les crédits</button><p class="msg" id="copieMsg" role="status"></p></div></section>
 </aside>
 <section class="stage" aria-label="Sons">
+<label class="titre" for="cherche" style="display:block">Chercher par mot-clé</label><div class="recherche"><input type="search" id="cherche" placeholder="piano, pluie, poursuite, pirate…" autocomplete="off"><button type="button" id="effacer">Effacer</button></div>
+<div class="exemples" id="exemples"><span>Exemples :</span></div>
 <div class="types" id="types"></div>
 <p class="compte" id="compte" role="status"></p>
 <ul class="liste" id="liste"></ul>
@@ -69,7 +71,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-siz
 </main>
 <footer><strong>Dans Scratch :</strong> onglet « Sons », puis « Importer un son » en bas à gauche. Les fichiers viennent de <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> ; ils ne sont pas stockés sur ce site.</footer>
 <audio id="audio" preload="none"></audio>
-<script src="catalogue.js?v=2"></script>
+<script src="catalogue.js?v=3"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i), S=SONS;
@@ -81,6 +83,20 @@ const TYPES={M:'🎼 Musiques',A:'🍃 Ambiances',B:'🔔 Bruitages'};
 const f={type:'M',u:'',a:'',m:'',q:''}; let n=PAGE, courant=null, mes=[], elargi=false;
 try{mes=(JSON.parse(localStorage.getItem(CLE))||[]).filter(x=>S.some(s=>s.id===x.id))}catch(e){}
 const audio=$('audio'), sans=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const SYN={jungle:'afrique tropical tribu aventure savane temple explorateur',egypte:'desert sable pyramide pharaon oriental arabe',espace:'science fiction futur planete etoile vaisseau extraterrestre galaxie',chateau:'moyen age medieval chevalier roi princesse royaume',manoir:'horreur peur fantome halloween sorciere vampire hante',ocean:'mer plage vague bateau pirate ile eau',foret:'nature arbre bois fee elfe',ville:'policier enquete detective urbain rue moderne',neige:'hiver noel glace froid',grotte:'donjon caverne souterrain labyrinthe cave',retro:'8bit chiptune pixel arcade console electro jeu video',sport:'match stade course competition ballon',militaire:'armee soldat guerre bataille',japon:'asie samourai ninja chine orient',musique:'danse concert fete',secours:'police pompier ambulance urgence voleur poursuite',ecole:'classe recreation eleve cour',animaux:'animal bete ferme',
+M:'mystere enigme secret bizarre',J:'joyeux gai heureux content positif',T:'stress danger action tension rapide',C:'doux repos tranquille lent detente relaxant',E:'heros aventure puissant grandiose',D:'comique rigolo humour amusant',P:'horreur peur sinistre angoisse',
+deplacement:'marcher courir sauter pas',mur:'collision cogner casser choc',porte:'ouvrir fermer serrure',objet:'ramasser piece cle tresor argent bonus',victoire:'gagner reussite bravo fin arrivee',defaite:'perdre game over echec mort',menu:'clic bouton choisir interface accueil',chrono:'temps minuteur horloge alarme sonnerie alerte',magie:'sort sorcier apparaitre disparaitre',combat:'attaque arme explosion monstre'};
+const STOP_MOTS=new Set('de du des la le les un une et a au aux en d l pour avec dans musique musiques son sons bruit bruits'.split(' '));
+const mots=t=>sans(t).split(/[^a-z0-9]+/).filter(Boolean), racine=m=>m.length>3?m.replace(/[sx]$/,''):m;
+for(const s of S){const u=(s.u||[]).filter(x=>x!=='*'),h=s.h?[...s.h]:[],m=s.m?[s.m]:[];
+  s.i1=mots([s.t,s.o||'',s.c||''].join(' ')).map(racine);
+  s.i2=mots([s.a,...u.map(x=>UNIV[x]+' '+SYN[x]),...h.map(x=>AMB[x]+' '+SYN[x]),...m.map(x=>MOM[x]+' '+SYN[x])].join(' ')).map(racine)}
+// 2 : trouvé dans le titre ou les mots-clés du son ; 1 : trouvé grâce à l'univers, l'ambiance ou l'auteur ; 0 : non trouvé
+// si un mot existe exactement dans le catalogue, on ne cherche que lui (« cheval » ne donne pas « chevalier ») ; sinon on accepte un début de mot
+const TOUS=new Set(S.flatMap(s=>[...s.i1,...s.i2]));
+const trouve=(l,m)=>TOUS.has(m)?l.includes(m):l.some(x=>x.startsWith(m));
+function note(s,l){let t=0;for(const m of l){if(trouve(s.i1,m))t+=2;else if(trouve(s.i2,m))t+=1;else return 0}return t}
+const demande=()=>mots(f.q).filter(m=>!STOP_MOTS.has(m)).map(racine);
 const duree=s=>s<10?String(Math.round(s*10)/10).replace('.',',')+' s':s<60?Math.round(s)+' s':Math.floor(s/60)+' min '+String(Math.round(s%60)).padStart(2,'0');
 const temps=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k in e?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...c);return e};
@@ -88,22 +104,23 @@ const LIRE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z
 
 function puces(id,obj,cle,tous){const z=$(id);z.replaceChildren(...[['',tous],...Object.entries(obj)].map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){f[cle]=k;n=PAGE;filtres();liste()}});b.setAttribute('aria-pressed',f[cle]===k);return b}))}
 function filtres(){
-  $('types').replaceChildren(...Object.entries(TYPES).map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){f.type=k;n=PAGE;filtres();liste()}});b.setAttribute('aria-pressed',f.type===k);return b}));
+  $('types').replaceChildren(...Object.entries(TYPES).map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){f.type=k;n=PAGE;filtres();liste()}});b.setAttribute('aria-pressed',f.type===k);if(demande().length)b.textContent=t+' ('+choix(k).length+')';return b}));
   $('gUnivers').hidden=f.type==='B';$('gAmbiance').hidden=f.type!=='M';$('gMoment').hidden=f.type!=='B';
   puces('univers',UNIV,'u','Tous');puces('ambiance',AMB,'a','Toutes');puces('moment',MOM,'m','Tous');
 }
-function choix(){
+function choix(type=f.type){
   elargi=false;
-  const q=sans(f.q.trim());
-  let l=S.filter(s=>s.k===f.type&&(!q||sans(s.t+' '+(s.o||'')+' '+s.a).includes(q)));
-  if(f.type==='B')return l.filter(s=>!f.m||s.m===f.m);
-  if(f.type==='M'&&f.a)l=l.filter(s=>s.h.includes(f.a));
-  if(f.u){const v=l.filter(s=>s.u.includes(f.u)||s.u.includes('*')).sort((x,y)=>!x.u.includes(f.u)-!y.u.includes(f.u));if(v.length||!l.length)return v;elargi=true}
+  const q=demande();
+  let l=S.filter(s=>s.k===type);
+  if(q.length)l=l.map(s=>[note(s,q),s]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  if(type==='B')return l.filter(s=>!f.m||s.m===f.m);
+  if(type==='M'&&f.a)l=l.filter(s=>s.h.includes(f.a));
+  if(f.u){const v=l.filter(s=>s.u.includes(f.u)||s.u.includes('*')).sort((x,y)=>!x.u.includes(f.u)-!y.u.includes(f.u));if(v.length||!l.length||q.length)return v;elargi=true}
   return l;
 }
 function liste(){
   const l=choix(), propres=f.u&&f.type!=='B'?l.filter(s=>s.u.includes(f.u)).length:l.length, sup=l.length-propres;
-  $('compte').textContent=elargi?'Pas de son de ce type pour cet univers. En voici '+l.length+' venus des autres univers.':!l.length?'Aucun son ne correspond. Essaie une autre ambiance ou un autre univers.':!propres?'Pas de son de ce type pour cet univers. En voici '+sup+' qui '+(sup>1?'vont':'va')+' avec tous les univers.':propres+(propres>1?' sons':' son')+(f.u&&f.type!=='B'?' pour cet univers':'')+(sup?', puis '+sup+' qui '+(sup>1?'vont':'va')+' avec tous les univers':'');
+  $('compte').textContent=elargi?'Pas de son de ce type pour cet univers. En voici '+l.length+' venus des autres univers.':!l.length?f.q?'Aucun son ne correspond ici. Regarde le nombre affiché dans les autres rubriques, enlève un filtre, ou essaie un mot plus simple.':'Aucun son ne correspond. Essaie une autre ambiance ou un autre univers.':!propres?'Pas de son de ce type pour cet univers. En voici '+sup+' qui '+(sup>1?'vont':'va')+' avec tous les univers.':propres+(propres>1?' sons':' son')+(f.u&&f.type!=='B'?' pour cet univers':'')+(sup?', puis '+sup+' qui '+(sup>1?'vont':'va')+' avec tous les univers':'');
   $('liste').replaceChildren(...l.slice(0,n).map(carte));$('plus').hidden=l.length<=n;
 }
 function carte(s){
@@ -179,7 +196,14 @@ function liste2(){
   $('credits').value=mes.map(credit).join('\n');$('copieMsg').textContent='';
 }
 $('copier').onclick=async()=>{try{await navigator.clipboard.writeText($('credits').value)}catch(e){$('credits').select();document.execCommand('copy')}$('copieMsg').textContent='Crédits copiés.'};
-$('cherche').oninput=e=>{f.q=e.target.value;n=PAGE;liste()};
+function chercher(t,libre){f.q=t;$('cherche').value=t;n=PAGE;
+  // si la rubrique ouverte est vide (ou pour un exemple), passer à celle qui contient des résultats
+  if(demande().length&&(libre||!choix().length)){const k=['M','A','B'].filter(k=>choix(k).length).sort((a,b)=>choix(b).length-choix(a).length)[0];if(k)f.type=k}
+  filtres();liste()}
+$('cherche').oninput=e=>{f.q=e.target.value;n=PAGE;filtres();liste()};
+$('cherche').onkeydown=e=>{if(e.key==='Enter')chercher(e.target.value)};
+$('effacer').onclick=()=>{chercher('');$('cherche').focus()};
+$('exemples').append(...['piano','tambour','jazz','course','combat','pluie','applaudissements','clé'].map(t=>el('button',{type:'button',textContent:t,onclick:()=>chercher(t,true)})));
 $('plus').onclick=()=>{n+=PAGE;liste()};
 filtres();liste();liste2();
 })();

@@ -29,7 +29,7 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated}
 .status{color:#a9d8ee;font-size:13px;min-height:20px}
 footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#91a9c2;font-size:12px}
 @media(max-width:850px){main{grid-template-columns:1fr}.panel{order:1}.stage{order:2}}
-@media print{body{background:white!important;color:#111!important}header{background:white!important;color:#111!important;border:0;padding:0 0 10mm}header p,.panel,footer,.stage-head .screen-only,.status,.legend{display:none!important}main{display:block;margin:0;padding:0}.stage{background:white;border:0;box-shadow:none;padding:0}.canvas-wrap{border:0;background:white;padding:0;min-height:0}canvas{max-width:100%;max-height:245mm}}
+@media print{.stage-options,.actions{display:none!important}body{background:white!important;color:#111!important}header{background:white!important;color:#111!important;border:0;padding:0 0 10mm}header p,.panel,footer,.stage-head .screen-only,.status,.legend{display:none!important}main{display:block;margin:0;padding:0}.stage{background:white;border:0;box-shadow:none;padding:0}.canvas-wrap{border:0;background:white;padding:0;min-height:0}canvas{max-width:100%;max-height:245mm}}
 </style>
 </head>
 <body>
@@ -67,7 +67,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#91a9c2;font-siz
 <button id="png">Exporter PNG</button><button id="svg">Exporter SVG</button>
 <button id="print">Imprimer</button>
 </div>
-<div class="legend"><span><i class="dot" style="background:#39c878"></i>Départ</span><span><i class="dot" style="background:#ffb52e"></i>Arrivée</span><span><i class="dot" style="background:#36a9e1"></i>Murs</span><span><i class="dot" style="background:#e9edf5"></i>Solution</span></div>
+<div class="legend"><span><i class="dot" style="background:#39c878"></i>Départ</span><span><i class="dot" style="background:#ffb52e"></i>Arrivée</span><span><i class="dot" style="background:#36a9e1"></i>Murs</span><span><i class="dot" style="background:#e44769"></i>Solution</span></div>
 <div class="status" id="message" aria-live="polite">Labyrinthe prêt. Tu peux modifier les paramètres ou en générer un nouveau.</div>
 </section>
 </main>
@@ -104,7 +104,7 @@ function findPath(){
 }
 function render(forceSolution){
  const bg=$('bg').value,wc=$('wall').value,fc=$('floor').value,sc=$('start').value,ec=$('exit').value;
- const show=$('showSolution').checked;
+ const show=forceSolution===undefined?$('showSolution').checked:forceSolution;
  canvas.width=STAGE_W;canvas.height=STAGE_H;ctx.fillStyle=bg;ctx.fillRect(0,0,STAGE_W,STAGE_H);
  ctx.fillStyle=fc;ctx.fillRect(0,0,STAGE_W,STAGE_H);
  if(show&&path.length){ctx.strokeStyle='#e44769';ctx.lineWidth=Math.max(2,Math.min(cellW,cellH)*.17);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();path.forEach((v,i)=>{const x=(v%W+.5)*cellW,y=(Math.floor(v/W)+.5)*cellH;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
@@ -129,7 +129,7 @@ function exportSVG(){
  for(let y=0;y<=H;y++){let x=0;while(x<W){if(!horizontal[y][x]){x++;continue}const start=x;while(x<W&&horizontal[y][x])x++;addWall(`M ${start*cellW} ${y*cellH} H ${x*cellW}`)}}
  for(let x=0;x<=W;x++){let y=0;while(y<H){if(!vertical[y][x]){y++;continue}const start=y;while(y<H&&vertical[y][x])y++;addWall(`M ${x*cellW} ${start*cellH} V ${y*cellH}`)}}
  svg.push('</svg>');
- download(new Blob([svg.join('\\n')],{type:'image/svg+xml;charset=utf-8'}),'labyrinthe-scratch-'+W+'x'+H+(include?'-avec-solution':'-sans-solution')+'.svg');
+ download(new Blob([svg.join('\n')],{type:'image/svg+xml;charset=utf-8'}),'labyrinthe-scratch-'+W+'x'+H+(include?'-avec-solution':'-sans-solution')+'.svg');
  $('message').textContent=include?'SVG exporté avec le chemin solution.':'SVG exporté sans le chemin solution.';
 }
 
