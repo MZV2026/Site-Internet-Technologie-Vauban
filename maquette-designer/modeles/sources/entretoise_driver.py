@@ -9,6 +9,10 @@ DX,DY=36.8,30.8                     # centre driver
 HB=11.6                             # hauteur des connecteurs bleus : 11,4 mm releves sur la photo du 22 decembre 2026 (pas des broches 2,54)
 SH=[(15.24,50.8),(66.04,35.56),(66.04,7.62)]
 DR=[(DX+a,DY+b) for a,b in[(0,-20),(30,-10),(-30,-10),(-20,20),(20,20)]]
+# 2e sens (demande de l'enseignant, 25 decembre 2026) : driver tourne de 180 degres, borniers des moteurs du cote de la prise USB.
+# centre abaisse a DY2 : 2 trous dans la barre du bas et une seule patte en haut, entre deux fiches Grove.
+DY2=27.8
+DR2=[(DX-a,DY2-b) for a,b in[(0,-20),(30,-10),(-30,-10),(-20,20),(20,20)]]
 def box(x0,y0,z0,x1,y1,z1): return cq.Workplane("XY").box(x1-x0,y1-y0,z1-z0,centered=False).translate((x0,y0,z0))
 def cyl(x,y,z,d,h): return cq.Workplane("XY").circle(d/2).extrude(h).translate((x,y,z))
 X0,Y0,X1,Y1=3.4,4.0,70.0,53.8
@@ -16,6 +20,9 @@ p=box(X0,Y0,H,X1,Y1,H+T).edges("|Z").fillet(3)
 p=p.cut(box(10.2,9.8,H-1,62.3,48.6,H+T+1).edges("|Z").fillet(2.5))
 # patte du trou bas du driver
 p=p.union(box(DR[0][0]-3.1,8,H,DR[0][0]+3.1,DR[0][1]+.2,H+T)).union(cyl(*DR[0],H,6.2,T))
+# 2e sens : patte du haut, et un peu de matiere autour des deux trous du bas
+p=p.union(box(DR2[0][0]-3.1,DR2[0][1],H,DR2[0][0]+3.1,50,H+T)).union(cyl(*DR2[0],H,6.2,T))
+for x,y in DR2[3:]: p=p.union(cyl(x,y,H,5.4,T))
 # colonnes droites
 for x,y in SH[1:]:
     p=p.union(cyl(x,y,2.5,6,H-2)).union(cyl(x,y,10,7.2,H-9.5))
@@ -30,9 +37,9 @@ p=p.union(box(18.5,5.6,0,27,9.4,H+1))
 for x,y in SH: p=p.union(cyl(x,y,-1.2,2.9,1.4))
 # avant-trous M2
 for x,y in SH: p=p.cut(cyl(x,y,-2,1.7,11))
-for x,y in DR: p=p.cut(cyl(x,y,H+T-7,1.7,8))
+for x,y in DR+DR2: p=p.cut(cyl(x,y,H+T-7,1.7,8))
 # degagement soudures OUT1-4
-p=p.cut(box(62,DY-5.5,H+T-2.5,68,DY+5.5,H+T+1))
+p=p.cut(box(62,DY-5.1,H+T-2.5,68,DY+5.1,H+T+1)).cut(box(2*DX-68,DY2-5.1,H+T-2.5,2*DX-62,DY2+5.1,H+T+1))
 print("solides",p.solids().size(),"valide",p.val().isValid(),"vol",p.val().Volume()/1000,"cm3"); bb=p.val().BoundingBox(); print(bb.xlen,bb.ylen,bb.zlen)
 
 
@@ -68,6 +75,7 @@ def controle():
     caps=None
     for b in(8.636,-9.652,15.748): caps=add(caps,cyl(DX+5.2,DY+b,z,6.3,7.7))
     parts['condos']=caps
+    for k in('driver','soudures','bornes','divers','condos'): parts[k+' (2e sens)']=parts[k].rotate((DX,DY,0),(DX,DY,1),180).translate((0,DY2-DY,0))
     for k,v in parts.items():
         vol=sum(o.Volume() for o in p.intersect(v).solids().vals()); print(k,"collision mm3:",round(vol,3))
 
