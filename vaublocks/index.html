@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261225a"></script>
+<script src="grove-modules.js?v=20261225b"></script>
 <script src="vaublocks-scene.js?v=20261223b"></script>
 <script src="vaublocks-pont.js?v=20261224b"></script>
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
@@ -298,15 +298,19 @@ const MAQUETTES=[{id:'suiveur3',name:'Suiveur de ligne : barrette 3 capteurs + 2
 const ADVISED_MODULES=6;  // repère d'usage en classe (5 ou 6), pas une limite : la vraie limite est le nombre de connecteurs du shield
 // nombre de connecteurs neutralisés par un module : autant que de broches (joystick : 2, barrette suiveuse : 5)
 const slotsOf=t=>TYPES[t].pins||1;
+// carte 16 servomoteurs (PCA9685) : un servomoteur se branche sur un connecteur D du shield ou sur un canal de la carte (ports C0 à C15)
+const pcaInst=()=>INSTS.find(i=>i.type==='pca'),estServo=t=>['servo','cservo'].includes(blocksTypeOf(t));
+const servosPca=()=>INSTS.filter(i=>canalDe(i)).sort((a,b)=>+canalDe(a)-canalDe(b));
+const nomPort=i=>canalDe(i)?'le canal '+canalDe(i):listeEt(connsOf(i));
 const portPlus=(p,k)=>p[0]+(+p.slice(1)+k);
 // module relié par plusieurs câbles (barrette suiveuse : 3 câbles sur Dn, Dn+2 et Dn+4) : connecteurs occupés et ports possibles
 function connsOf(i,port){const p=port||i.port,c=TYPES[i.type].cables;return !p?[]:c?c.map(k=>portPlus(p,k)):[p];}
 function portOk(i,id){const t=TYPES[i.type];if(t.ports&&!t.ports.includes(id))return false;return !t.cables||connsOf(i,id).every(c=>CONN[c]&&CONN[c].kind===t.kind);}
 const listeEt=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l[l.length-1];
 // connecteurs encore disponibles pour un type de branchement (un joystick occupe la place de deux)
-function freeSlots(kind){const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind).reduce((n,i)=>n+slotsOf(i.type),0);}
+function freeSlots(kind){const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind&&!(estServo(i.type)&&(canalDe(i)||(!i.port&&pcaInst())))).reduce((n,i)=>n+slotsOf(i.type),0);}
 // raison pour laquelle un module ne peut pas être ajouté ('' si c'est possible)
-function addBlock(t){if(blocksTypeOf(t)==='mdrv'&&INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'))return puissance?'le shield de puissance commande déjà 2 moteurs':'un seul contrôleur de moteurs';if(t==='pca'&&INSTS.some(i=>i.type==='pca'))return 'une seule carte 16 servomoteurs';if(TYPES[t].kind==='S')return board==='uno'?'':'seulement avec l’Arduino Uno';return freeSlots(TYPES[t].kind)>=slotsOf(t)?'':TYPES[t].cables?'il faut '+slotsOf(t)+' broches libres à la suite':'plus de connecteur libre';}
+function addBlock(t){if(blocksTypeOf(t)==='mdrv'&&INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'))return puissance?'le shield de puissance commande déjà 2 moteurs':'un seul contrôleur de moteurs';if(t==='pca'&&INSTS.some(i=>i.type==='pca'))return 'une seule carte 16 servomoteurs';if(TYPES[t].kind==='S')return board==='uno'?'':'seulement avec l’Arduino Uno';if(estServo(t)&&pcaInst()&&INSTS.filter(i=>estServo(i.type)&&(canalDe(i)||!i.port)).length<16)return '';return freeSlots(TYPES[t].kind)>=slotsOf(t)?'':TYPES[t].cables?'il faut '+slotsOf(t)+' broches libres à la suite':'plus de connecteur libre';}
 function canAdd(t){return !addBlock(t);}
 let INSTS=[],uidSeq=0,montageMode='libre',maquetteId='';
 let sceneBoard='';  // mode Scène : '' (sans carte), 'maquette' ou 'libre'
@@ -557,7 +561,7 @@ window.VB_WSFULL=wsFull;
 if(window.ResizeObserver)new ResizeObserver(()=>{if(Blockly.svgResize)Blockly.svgResize(ws);}).observe($('blocklyDiv'));
 const stmt=(b,n)=>b&&b.getInputTargetBlock(n);
 // met à jour, dans chaque bloc bleu, le nom du module et la broche affichée dès que le câblage change
-function portText(b,i){if(!i)return '';if(TYPES[i.type].kind==='S')return i.port?'(empilé)':'(cavaliers ?)';if(!i.port)return '(non branché)';if(TYPES[i.type].cables){const l=pinsOf(i);return '('+l[0]+' à '+l[l.length-1]+')';}return '('+(TYPES[i.type].kind==='I'?i.port:pinsOf(i)[b.type==='vb_joy_axe'?(b.getFieldValue('AXE')==='Y'?1:0):(PIN_OF_BLOCK[b.type]||0)])+')';}
+function portText(b,i){if(!i)return '';if(TYPES[i.type].kind==='S')return i.port?'(empilé)':'(cavaliers ?)';if(!i.port)return '(non branché)';if(canalDe(i))return '(canal '+canalDe(i)+')';if(TYPES[i.type].cables){const l=pinsOf(i);return '('+l[0]+' à '+l[l.length-1]+')';}return '('+(TYPES[i.type].kind==='I'?i.port:pinsOf(i)[b.type==='vb_joy_axe'?(b.getFieldValue('AXE')==='Y'?1:0):(PIN_OF_BLOCK[b.type]||0)])+')';}
 function syncLabels(){if(!ws)return;ws.getAllBlocks(false).forEach(b=>{const f=b.getField&&b.getField('INST');if(!f)return;let v=f.getValue();
 if(v&&!instOf(v)){const first=INSTS.find(i=>(GROVE_BLOCKS[blocksTypeOf(i.type)]||[]).some(x=>x[0]===b.type));if(first){f.setValue(first.uid);v=first.uid;}}
 const i=instOf(v),pf=b.getField('PORT'),t=portText(b,i);if(pf&&pf.getValue()!==t)pf.setValue(t);
@@ -587,6 +591,15 @@ if(b.type==='variables_get'){const k=varOf(b).kinds;return k.has('float')?'float
 function badgeNum(t){t=String(t||'').trim();let m=t.match(/^(\d{1,3})\s*[,.]\s*(\d{1,5})$/);if(m)return String(+m[1]*65536+(+m[2]))+'UL';if(/^\d{1,10}$/.test(t)&&+t<=4294967295)return String(+t)+'UL';return null;}
 function isNum(v){return /^-?\d+(\.\d+)?$/.test(v);}
 function texteLCD(t){return String(t||'').replace(/°/g,'\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[«»“”]/g,'"').replace(/[^\x01\x20-\x7e]/g,'').replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\u0001/g,'\\337').slice(0,40);}
+// canal de la carte 16 servomoteurs où ce servomoteur est branché ('' : sur un connecteur du shield)
+function canalDe(i){return i&&/^C\d/.test(i.port||'')?i.port.slice(1):'';}
+// servomoteur branché sur un canal : ses blocs habituels utilisent les fonctions de la carte
+function codeCanal(b,ind,i,c){const p=INSTS.find(o=>o.type==='pca');if(!p||!p.port){warn('« '+i.label+' » est sur la carte 16 servomoteurs, mais cette carte n\'est pas branchée : relie-la à un connecteur I2C.');return ind+'// carte 16 servomoteurs non branchée\n';}needs[p.uid]=p;needs.pca=true;const fin='  // '+i.label+'\n';
+if(b.type==='vb_cservo_stop'){needs.pcaStop=true;return ind+'arreterServo('+c+');'+fin;}
+if(b.type==='vb_cservo_run'){needs.pcaTour=true;const v=valCode(stmt(b,'SPEED')),m=b.getFieldValue('DIR')==='CCW'?'-':'',n=isNum(v)?Math.min(100,Math.max(0,Math.round(+v))):0;return ind+'tournerServo('+c+', '+(isNum(v)?(n?m+n:'0'):m+'constrain('+v+', 0, 100)')+');'+fin;}
+needs.pcaAngle=true;const a=valCode(stmt(b,'ANGLE')),x=isNum(a)?String(Math.min(180,Math.max(0,Math.round(+a)))):a;
+if(b.type==='vb_servo_speed'){needs.pcaLent=true;return ind+'orienterServoVers('+c+', '+x+', '+valCode(stmt(b,'SPEED'))+');'+fin;}
+return ind+'orienterServo('+c+', '+x+');'+fin;}
 function pinOf(b){const i=instOf(b.getFieldValue('INST'));if(!i){warn('Un bloc utilise un module qui n\'est pas (ou plus) dans le montage.');return null;}if(!i.port&&TYPES[i.type].kind==='S'){warn('Shield de puissance : indique d\'abord la place des 4 cavaliers (PWM2, DIR2, PWM1, DIR1).');return null;}if(!i.port){warn('Le module « '+i.label+' » est utilisé dans le programme mais n\'est branché sur aucun connecteur.');return null;}needs[i.uid]=i;return i;}
 const OPS_CALC={ADD:'+',MINUS:'-',MULTIPLY:'*',DIVIDE:'/'};
 function numCode(b){if(!b){warn('Un calcul est incomplet : une case vide a été remplacée par 0.');return '0';}return valCode(b);}
@@ -703,6 +716,7 @@ if(b.type==='vb_motor_run'){const v=valCode(stmt(b,'SPEED')),neg=b.getFieldValue
 const sp=isNum(v)?String((neg?-1:1)*Math.round(Math.min(100,Math.max(0,+v))*2.55)):(neg?'-':'')+'map(constrain('+v+', 0, 100), 0, 100, 0, 255)';
 return chans.map(c=>ind+'moteurs.dcMotorRun('+c+', '+sp+');\n').join('');}
 return chans.map(c=>ind+'moteurs.'+(b.type==='vb_motor_stop'?'dcMotorStop':'dcMotorBrake')+'('+c+');\n').join('');}
+if(['vb_servo_speed','vb_servo_angle','vb_cservo_run','vb_cservo_stop'].includes(b.type)){const i=instOf(b.getFieldValue('INST')),c=canalDe(i);if(c)return codeCanal(b,ind,i,c);}
 if(b.type==='vb_servo_speed'){const i=pinOf(b);if(!i)return ind+'// servomoteur non branché\n';needs.servoVers=true;return ind+'servoVers(servo_'+digitalPin(i.port)+', '+valCode(stmt(b,'ANGLE'))+', '+valCode(stmt(b,'SPEED'))+');\n';}
 if(b.type==='vb_servo_angle'){const i=pinOf(b);if(!i)return ind+'// servomoteur non branché\n';const v=valCode(stmt(b,'ANGLE'));
 return ind+'servo_'+digitalPin(i.port)+'.write('+(isNum(v)?Math.min(180,Math.max(0,Math.round(+v))):'constrain('+v+', 0, 180)')+');\n';}
@@ -785,19 +799,20 @@ if(rfids.length>1)warn('Plusieurs lecteurs RFID : un seul peut écouter à la fo
 if(needs.serial||needs.mon)init='  Serial.begin(9600);  // moniteur série (9600 bauds)\n'+init;
 if(needs.mkd)glob+='\n// Maker Drive : un moteur sur 2 broches (A et B), dont une seule sait faire varier la vitesse (PWM : 3, 5 ou 6)\n// vitesse de -255 (en arrière) à 255 (en avant) ; A = HAUT et B = BAS : en avant ; l\'inverse : en arrière ; tout BAS : frein ; tout HAUT : roue libre\nvoid moteurMaker(int a, int b, int vitesse) {\n  bool avant = vitesse >= 0;\n  int v = abs(vitesse);\n  if (a == 3 || a == 5 || a == 6) {  // la vitesse passe par A\n    digitalWrite(b, avant ? LOW : HIGH);\n    analogWrite(a, avant ? v : 255 - v);\n  } else {                           // la vitesse passe par B\n    digitalWrite(a, avant ? HIGH : LOW);\n    analogWrite(b, avant ? 255 - v : v);\n  }\n}\nvoid arreterMaker(int a, int b) {  // roue libre\n  digitalWrite(a, HIGH);\n  digitalWrite(b, HIGH);\n}\nvoid freinerMaker(int a, int b) {\n  digitalWrite(a, LOW);\n  digitalWrite(b, LOW);\n}\n';
 if(needs.mdd){const s=pinsOf(needs.mdd).map(digitalPin);glob+='\n// '+needs.mdd.label+' : cavaliers PWM2 = D'+s[3]+', DIR2 = D'+s[2]+', PWM1 = D'+s[1]+', DIR1 = D'+s[0]+'\n// vitesse de -255 (en arrière) à 255 (en avant) ; à 0, ce shield freine toujours (pas de roue libre)\nvoid moteurShield(int dir, int pwm, int vitesse) {\n  digitalWrite(dir, vitesse < 0 ? HIGH : LOW);\n  analogWrite(pwm, abs(vitesse));\n}\n';
-if(plugged.some(i=>TYPES[i.type].servo&&needs[i.uid]))[[1,'9','A','PWM1 sur D3 ou D5'],[3,'10','B','PWM2 sur D11 ou D6']].forEach(([n,p,m,c])=>{if(s[n]===p)warn('Avec un servomoteur, la broche D'+p+' ne fait plus varier la vitesse du moteur '+m+' : déplace le cavalier '+c+', sur la carte et dans la liste des ports.');});}
+if(plugged.some(i=>TYPES[i.type].servo&&!canalDe(i)&&needs[i.uid]))[[1,'9','A','PWM1 sur D3 ou D5'],[3,'10','B','PWM2 sur D11 ou D6']].forEach(([n,p,m,c])=>{if(s[n]===p)warn('Avec un servomoteur, la broche D'+p+' ne fait plus varier la vitesse du moteur '+m+' : déplace le cavalier '+c+', sur la carte et dans la liste des ports.');});}
 plugged.filter(i=>TYPES[i.type].kind==='S').forEach(i=>{const s=pinsOf(i).map(digitalPin);init+='  pinMode('+s[0]+', OUTPUT);  // '+i.label+' : DIR1\n  pinMode('+s[1]+', OUTPUT);  // PWM1\n  pinMode('+s[2]+', OUTPUT);  // DIR2\n  pinMode('+s[3]+', OUTPUT);  // PWM2\n';});
 const drivers=plugged.filter(i=>TYPES[i.type].kind==='I'&&blocksTypeOf(i.type)==='mdrv'&&needs[i.uid]);
 if(drivers.length){head+='#include <Wire.h>\n#include "Grove_Motor_Driver_TB6612FNG.h"  // bibliothèque Seeed Grove Motor Driver TB6612FNG à installer\n';glob+='MotorDriver moteurs;  // '+drivers[0].label+' (adresse I2C 0x14) ; moteurs alimentés par le bornier Power In (2,5 à 12 V)\n';init+='  Wire.begin();\n  moteurs.init();\n';}
 if(needs.pca){if(!head.includes('#include <Wire.h>'))head+='#include <Wire.h>  // bus I2C (bibliothèque fournie avec l\'IDE Arduino)\n';
 glob+='\n// --- carte 16 servomoteurs PCA9685 (I2C, adresse 0x40), pilotée directement : aucune bibliothèque à installer ---\n// servomoteurs alimentés par le bornier V+ / GND de la carte (5 à 6 V)\nvoid pcaEcrire(byte registre, byte valeur) {\n  Wire.beginTransmission(0x40);\n  Wire.write(registre);\n  Wire.write(valeur);\n  Wire.endTransmission();\n}\nvoid pcaDemarrer() {\n  Wire.begin();\n  pcaEcrire(0xFD, 0x10);  // tous les canaux coupés (la carte garde sinon ses derniers ordres)\n  pcaEcrire(0x00, 0x10);  // pause, pour pouvoir régler la fréquence\n  pcaEcrire(0xFE, 131);   // 50 impulsions par seconde\n  pcaEcrire(0x00, 0x20);  // marche\n  delay(1);\n}\n';
-if(needs.pcaTour||needs.pcaAngle)glob+='// envoie au servomoteur une impulsion de la durée voulue (en microsecondes) toutes les 20 ms\nvoid impulsionServo(byte canal, int duree) {\n  unsigned int fin = duree * 4096L / 20000;  // la carte découpe les 20 ms en 4096 parties\n  Wire.beginTransmission(0x40);\n  Wire.write(0x06 + 4 * canal);\n  Wire.write(0);\n  Wire.write(0);\n  Wire.write(fin & 0xFF);\n  Wire.write(fin >> 8);\n  Wire.endTransmission();\n}\n';
+if(needs.pcaTour||needs.pcaAngle)glob+='// envoie au servomoteur une impulsion de la durée voulue (en microsecondes) toutes les 20 ms\n'+(needs.pcaLent?'int dureeServo[16];  // dernière impulsion envoyée à chaque servomoteur (0 = aucune)\n':'')+'void impulsionServo(byte canal, int duree) {\n'+(needs.pcaLent?'  dureeServo[canal] = duree;\n':'')+'  unsigned int fin = duree * 4096L / 20000;  // la carte découpe les 20 ms en 4096 parties\n  Wire.beginTransmission(0x40);\n  Wire.write(0x06 + 4 * canal);\n  Wire.write(0);\n  Wire.write(0);\n  Wire.write(fin & 0xFF);\n  Wire.write(fin >> 8);\n  Wire.endTransmission();\n}\n';
 if(needs.pcaTour||needs.pcaStop)glob+='// coupe le signal : le servomoteur s\'arrête\nvoid arreterServo(byte canal) {\n  pcaEcrire(0x09 + 4 * canal, 0x10);\n}\n';
 if(needs.pcaAngle)glob+='// servomoteur 180° : angle de 0 à 180°\nvoid orienterServo(byte canal, int angle) {\n  impulsionServo(canal, map(constrain(angle, 0, 180), 0, 180, 544, 2400));  // mêmes limites que la bibliothèque Servo\n}\n';
+if(needs.pcaLent)glob+='// amène le servomoteur à l\'angle voulu à la vitesse choisie : 1 % (très lent) à 100 % (le plus vite possible)\nvoid orienterServoVers(byte canal, int angle, int vitesse) {\n  int us1 = map(constrain(angle, 0, 180), 0, 180, 544, 2400);\n  int us0 = dureeServo[canal];\n  vitesse = constrain(vitesse, 1, 100);\n  if (us0 == 0 || vitesse >= 100 || us0 == us1) {  // premier ordre : position de départ inconnue\n    impulsionServo(canal, us1);\n    return;\n  }\n  unsigned long duree = (unsigned long)abs(us1 - us0) * 180UL / 1856UL * 300UL / vitesse;  // ms : 50 % ≈ 1 s pour 180°\n  unsigned long t0 = millis();\n  while (millis() - t0 < duree) {\n    float k = (float)(millis() - t0) / duree;\n    k = k * k * (3 - 2 * k);  // accélère puis ralentit\n    impulsionServo(canal, us0 + (int)((us1 - us0) * k));\n    delay(10);\n  }\n  impulsionServo(canal, us1);\n}\n';
 if(needs.pcaTour){glob+='// servomoteur à rotation continue : vitesse de -100 (anti-horaire) à 100 (horaire)\nint pointArret[16];  // durée d\'impulsion à l\'arrêt, en microsecondes (1500 au départ)\nvoid tournerServo(byte canal, int vitesse) {\n  vitesse = constrain(vitesse, -100, 100);\n  if (vitesse == 0) arreterServo(canal);\n  else impulsionServo(canal, pointArret[canal] - 5 * vitesse);\n}\n';}
 if(needs.pcaRoues)glob+='// robot : canal 0 = roue gauche, canal 1 = roue droite ; vitesses de -100 (en arrière) à 100 (en avant)\n// les deux servomoteurs sont montés face à face : pour avancer, ils tournent en sens contraires\nvoid roulerRobot(int gauche, int droite) {\n  tournerServo(0, -constrain(gauche, -100, 100));\n  tournerServo(1, droite);\n}\n';
 init+='  pcaDemarrer();  // carte 16 servomoteurs\n'+(needs.pcaTour?'  for (int i = 0; i < 16; i++) pointArret[i] = 1500;\n':'');}
-const servos=plugged.filter(i=>TYPES[i.type].servo&&needs[i.uid]);
+const servos=plugged.filter(i=>TYPES[i.type].servo&&!canalDe(i)&&needs[i.uid]);
 if(servos.length){head+='#include <Servo.h>  // bibliothèque Servo (fournie avec l\'IDE Arduino)\n';servos.forEach(i=>{const k=blocksTypeOf(i.type),n=({servo:'servo_',train:'direction_'}[k]||'rotation_')+digitalPin(i.port);glob+='Servo '+n+';  // '+i.label+'\n';init+='  '+n+'.attach('+digitalPin(i.port)+');  // '+i.label+'\n';if(k==='train')init+='  '+n+'.write(90);  // roues droites au démarrage\n';});}
 const vars=Object.values(varInfo).filter(v=>v.used);
 if(vars.length){glob+='// variables\n';vars.forEach(v=>{const t=v.kinds.has('float')?'float':v.kinds.has('long')?'unsigned long':v.kinds.size===1&&v.kinds.has('bool')?'bool':v.kinds.size?'int':'int';glob+=t+' '+v.c+' = '+(t==='bool'?'false':'0')+';'+(v.c!==v.name?'  // « '+v.name+' »':'')+'\n';if(!v.set)warn('La variable « '+v.name+' » est utilisée mais ne reçoit jamais de valeur : elle vaut 0.');});}
@@ -812,7 +827,7 @@ if(needs.vb_line3_pos)glob+='\n// position de la ligne : 0 = centrée, positif =
 if(needs.tempHelper)glob+='\n// température à partir de la thermistance (formule du fabricant, Grove Temperature Sensor V1.2)\nfloat lireTemperature(int broche) {\n  int a = analogRead(broche);\n  float r = 1023.0 / a - 1.0;\n  r = 100000.0 * r;\n  return 1.0 / (log(r / 100000.0) / 4275.0 + 1.0 / 298.15) - 273.15;\n}\n';
 plugged.forEach(i=>{if(TYPES[i.type].kind==='D'&&i.type!=='ultra'&&!TYPES[i.type].servo&&!TYPES[i.type].noPinMode)(TYPES[i.type].cables?pinsOf(i):[i.port]).forEach((p,k)=>{init+='  pinMode('+digitalPin(p)+', '+(TYPES[i.type].dir==='out'?'OUTPUT':'INPUT')+');  // '+i.label+(TYPES[i.type].dir==='out'&&TYPES[i.type].cables?' : '+['M1A','M1B','M2A','M2B'][k]:TYPES[i.type].cables?', capteur '+(k+1):'')+'\n';});});
 const warnTxt=warnings.length?warnings.map(w=>'// ATTENTION : '+w).join('\n')+'\n\n':'';
-const cablage=plugged.length?'// Câblage : '+plugged.map(i=>TYPES[i.type].kind==='S'?i.label+' empilé (cavaliers '+i.port.split('·').reverse().map((p,k)=>['PWM2','DIR2','PWM1','DIR1'][k]+' '+p).join(', ')+')':i.label+' sur '+i.port+(TYPES[i.type].pins===2?' (utilise '+pinsOf(i).join(' et ')+')':TYPES[i.type].cables?' ('+TYPES[i.type].cables.length+' câbles ; utilise '+pinsOf(i).join(', ')+')':TYPES[i.type].kind==='I'?' (bus I2C : SDA = A4, SCL = A5)':'')).join(', ')+'\n':'';
+const cablage=plugged.length?'// Câblage : '+plugged.map(i=>TYPES[i.type].kind==='S'?i.label+' empilé (cavaliers '+i.port.split('·').reverse().map((p,k)=>['PWM2','DIR2','PWM1','DIR1'][k]+' '+p).join(', ')+')':canalDe(i)?i.label+' sur le canal '+canalDe(i)+' de la carte 16 servomoteurs':i.label+' sur '+i.port+(TYPES[i.type].pins===2?' (utilise '+pinsOf(i).join(' et ')+')':TYPES[i.type].cables?' ('+TYPES[i.type].cables.length+' câbles ; utilise '+pinsOf(i).join(', ')+')':TYPES[i.type].kind==='I'?' (bus I2C : SDA = A4, SCL = A5)':'')).join(', ')+'\n':'';
 const code=warnTxt+'// Programme généré par VAUBLOCKS — prototype Grove\n// '+BOARDS[board].name+' + '+(plugged.some(i=>TYPES[i.type].kind==='S')?'shield de puissance SHIELD-MDD10'+(plugged.some(i=>i.type==='mdd10g')?' + '+BOARDS[board].shield:''):BOARDS[board].shield)+'\n'+(BOARDS[board].ide?'// Arduino IDE : '+BOARDS[board].ide+'\n':'')+cablage+(head?'\n'+head:'')+(glob?'\n'+glob:'')+'\nvoid setup() {\n'+init+setupBody+'}\n\nvoid loop() {\n'+loopBody+'}\n';
 $('code').innerHTML=colorCode(code);{const n=code.split('\n').length,cl=$('codeLignes');if(cl)cl.textContent='('+n+' ligne'+(n>1?'s':'')+')';}
 {const cb=$('codeBox');if(warnings.length&&cb&&!cb.open)cb.open=true;}if(warnings.length)$('status').textContent='⚠ '+warnings.length+(warnings.length>1?' points à vérifier':' point à vérifier')+' : voir le haut du code';
@@ -867,7 +882,7 @@ const TOUS_CAVALIERS=CAVALIERS.reduce((l,[,c])=>l.flatMap(a=>c.map(p=>a?a+'·'+p
   [2,3,4,5,6,7].forEach(n=>br('D'+n,'D',41.17+(7-n)*2.54,true));br('D8','D',36.93,true);[0,1,2,3].forEach(n=>br('A'+n,'A',46.17+n*2.54,false));br('I2C1','I',57.6,false);br('I2C2','I',15.34,true);}
  TOUS_CAVALIERS.forEach(id=>{CONN[id]={x:SH.x,y:SH.y,w:0,h:0,kind:'S',ax:SH.x+SH.w/2,ay:SH.y+SH.h/2,pins:[]};});};buildConn();}
 // à appeler dès que le montage change : pose ou retire le shield de puissance ; un module dont le connecteur n'existe plus est débranché
-function majPuissance(){const m=board==='uno'&&INSTS.find(i=>TYPES[i.type].kind==='S');const p=!m?false:m.type==='mdd10g'?'grove':'fils';if(p===puissance)return;puissance=p;buildConn();INSTS.forEach(i=>{if(i.port&&(!CONN[i.port]||!portOk(i,i.port)))i.port=null;});}
+function majPuissance(){const m=board==='uno'&&INSTS.find(i=>TYPES[i.type].kind==='S');const p=!m?false:m.type==='mdd10g'?'grove':'fils';if(p===puissance)return;puissance=p;buildConn();INSTS.forEach(i=>{if(i.port&&!canalDe(i)&&(!CONN[i.port]||!portOk(i,i.port)))i.port=null;});}
 // l'Uno dépasse à gauche (prise USB) sous le shield de puissance ; repère : les broches des deux cartes sont alignées
 function puissanceSVG(){const X=SH.x,Y=SH.y,i=INSTS.find(o=>TYPES[o.type].kind==='S');let t='<rect x="'+(X-11.4)+'" y="'+(Y+12.3)+'" width="18" height="12.1" rx="0.7" fill="#c9ced3" stroke="#7d848b" stroke-width="0.35"/><rect x="'+(X-11.4)+'" y="'+(Y+14.1)+'" width="1.6" height="8.5" rx="0.3" fill="#8f969c"/><rect x="'+(X-6.8)+'" y="'+(Y+43.9)+'" width="13.7" height="8.9" rx="0.9" fill="#26282b"/><rect x="'+(X-5)+'" y="'+(Y+2.8)+'" width="68.6" height="53.3" rx="1" fill="#00878f" stroke="#005c63" stroke-width="0.35"/><text x="'+(X-13)+'" y="'+(Y+18.4)+'" font-size="1.7" fill="#77716c" text-anchor="middle" transform="rotate(-90 '+(X-13)+' '+(Y+18.4)+')">USB</text>';
 t+='<g transform="translate('+X+' '+Y+')">'+DRAW.mdd10(cavDessin(i))+'</g>';
@@ -881,7 +896,7 @@ function shieldSVG(){return board==='nano'?nanoSVG():puissance==='grove'?empileS
 // connecteurs Grove dont la broche est prise par un cavalier du shield de puissance
 // déplace un cavalier (n : 0 DIR1, 1 PWM1, 2 DIR2, 3 PWM2) ; un module qui utilisait la broche choisie est débranché
 function deplacerCavalier(n,pin){const i=INSTS.find(o=>TYPES[o.type].kind==='S');if(!i)return;const c=[...cavsDe(i)],nom=CAVALIERS[n][0],avant=c[n];if(avant===pin)return;
- if(PWM_SERVO.includes(pin)&&INSTS.some(o=>TYPES[o.type].servo)){wiringMsg('Avec un servomoteur, les broches D9 et D10 ne peuvent plus faire varier la vitesse des moteurs : choisis '+CAVALIERS[n][1].filter(p=>!PWM_SERVO.includes(p)).join(' ou ')+' pour '+nom+'.');buildPortTable();return;}
+ if(PWM_SERVO.includes(pin)&&INSTS.some(o=>TYPES[o.type].servo&&!canalDe(o))){wiringMsg('Avec un servomoteur, les broches D9 et D10 ne peuvent plus faire varier la vitesse des moteurs : choisis '+CAVALIERS[n][1].filter(p=>!PWM_SERVO.includes(p)).join(' ou ')+' pour '+nom+'.');buildPortTable();return;}
  c[n]=pin;const pris=INSTS.filter(o=>o!==i&&o.port&&pinsOf(o).includes(pin));pris.forEach(o=>{o.port=null;});const complet=c.every(Boolean);i.port=complet?c.join('·'):null;i.cav=complet?null:c;picked=null;const reste=cavManquants();
  wiringMsg((avant?'Cavalier '+nom+' : '+avant+' → '+pin+'. Déplace-le aussi sur la vraie carte, puis téléverse de nouveau le programme.':'Cavalier '+nom+' sur '+pin+'. '+(reste.length?'Il reste à indiquer '+listeEt(reste)+'.':'Les 4 cavaliers sont indiqués : vérifie une dernière fois qu’ils sont aux mêmes places sur ta carte.'))+(avant&&CONN[avant]?' '+avant+' est libéré.':'')+(pris.length?' La broche '+pin+' était utilisée par '+pris.map(o=>'« '+o.label+' »').join(', ')+' : à rebrancher ailleurs.':''));refreshAll();}
 const connPris=id=>puissance==='grove'&&INSTS.some(i=>TYPES[i.type].kind==='S'&&cavPris(i).includes(id));
@@ -940,9 +955,9 @@ function portsFor(kind){return Object.keys(CONN).filter(id=>CONN[id].kind===kind
 const SIDE_DIR={L:[-1,0],R:[1,0],T:[0,-1],B:[0,1]};
 // rotation : un module placé au-dessus (T) ou en dessous (B) du shield pivote pour présenter son connecteur au shield
 function rotOf(i,side){const t=TYPES[i.type];if(t.flat)return 0;if(side==='T')return t.bottom?0:-90;if(side==='B')return t.bottom?180:90;return 0;}
-function boxOf(i,side){const t=TYPES[i.type],r=rotOf(i,side);return Math.abs(r)===90?{w:t.h,h:t.w}:{w:t.w,h:t.h};}
+function boxOf(i,side){const t={w:dimW(i),h:dimH(i)},r=rotOf(i,side);return Math.abs(r)===90?{w:t.h,h:t.w}:{w:t.w,h:t.h};}
 function placeGeom(i,side,x,y,plugY){const t=TYPES[i.type],r=rotOf(i,side),bx=boxOf(i,side),pY=plugY!=null?plugY:t.plugY!=null?t.plugY:t.h/2,H=(cx,cy)=>({cx,cy,w:10.4,h:5.4}),V=(cx,cy)=>({cx,cy,w:5.4,h:10.4});
-const g={x,y,side,rot:r,bw:bx.w,bh:bx.h,flip:false,labelAbove:side==='T'||(r===0&&!!t.bottom)};
+const g={x,y,side,rot:r,bw:bx.w,bh:bx.h,flip:false,labelAbove:side==='T'||(r===0&&!!t.bottom)||!!groupePca(i)};
 if(r===-90)return Object.assign(g,{px:x+pY,py:y+t.w-1.6,ex:0,ey:1,plug:H(x+pY,y+t.w-3.6)});
 if(r===90)return Object.assign(g,{px:x+t.h-pY,py:y+1.6,ex:0,ey:-1,plug:H(x+t.h-pY,y+3.6)});
 if(r===180)return Object.assign(g,{px:x+t.w-(t.plugX||21.75),py:y,ex:0,ey:-1,plug:H(x+t.w-(t.plugX||21.75),y+4.3)});
@@ -963,11 +978,20 @@ function cablePath(k){return 'M'+k[0]+' '+k[1]+'C'+k[2]+' '+k[3]+' '+k[4]+' '+k[
 function cablePoints(k){const pts=[];for(let n=0;n<=20;n++){const t=n/20,u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;pts.push([a*k[0]+b*k[2]+c*k[4]+d*k[6],a*k[1]+b*k[3]+c*k[5]+d*k[7]]);}return pts;}
 function segCross(a,b,c,d){const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const d1=o(c,d,a),d2=o(c,d,b),d3=o(a,b,c),d4=o(a,b,d);return d1*d2<0&&d3*d4<0;}
 function curvesCross(p,q){for(let i=0;i<p.length-1;i++)for(let j=0;j<q.length-1;j++)if(segCross(p[i],p[i+1],q[j],q[j+1]))return true;return false;}
+// servomoteurs branchés sur la carte 16 servomoteurs : rangés sous les canaux, dans l'ordre des canaux (câbles sans croisement)
+const X_CANAL=n=>29.2+Math.floor(n/4)*12.3+(n%4)*2.7;
+function groupePca(i){if(i.type!=='pca')return null;const l=servosPca();if(!l.length)return null;const pas=s=>Math.max(TYPES[s.type].h,25),larg=l.reduce((n,s)=>n+pas(s),0)+4*(l.length-1),mil=l.reduce((n,s)=>n+X_CANAL(+canalDe(s)),0)/l.length;
+let x=Math.max(0,mil-larg/2);const y=46,q=l.map(s=>{const t=TYPES[s.type],r={s,x:x+(pas(s)-t.h)/2,y};x+=pas(s)+4;return r;});return {l:q,w:Math.max(84,x-4),h:y+Math.max(...l.map(s=>TYPES[s.type].w))+9};}
+const dimW=i=>{const g=groupePca(i);return g?g.w:TYPES[i.type].w;},dimH=i=>{const g=groupePca(i);return g?g.h:TYPES[i.type].h;};
+function poserServos(geo){const p=pcaInst(),g=p&&geo[p.uid],q=p&&groupePca(p);if(g&&q)q.l.forEach(({s,x,y})=>{const t=TYPES[s.type];geo[s.uid]={x:g.x+x,y:g.y+y,side:'B',rot:90,bw:t.h,bh:t.w,flip:false,canal:true};});}
+// câble du servomoteur : fiche noire à 3 contacts enfoncée sur le canal, fils signal (orange), + (rouge), − (marron)
+function cableServo(g,m,n,t){const x0=g.x+X_CANAL(n),y0=g.y+25.4,x1=m.x+t.h/2,y1=m.y+5.8;let w='',p='<rect x="'+(x0-1.25)+'" y="'+(g.y+16.8)+'" width="2.5" height="8.6" rx="0.4" fill="#17181a" stroke="#6b7075" stroke-width="0.25"/>';
+[['#f0a020',0.8],['#d32f2f',0],['#7a4a2a',-0.8]].forEach(([c,o],k)=>{const v=Math.max(-1,Math.min(1,(x1-x0)/30))*o*1.3,d='M'+(x0+o)+' '+y0+'C'+(x0+o)+' '+(y0+9-v)+' '+(x1+o)+' '+(y1-9-v)+' '+(x1+o)+' '+y1;w+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.8"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="0.58"/>';p+='<rect x="'+(x0-0.75)+'" y="'+(g.y+17.5+k*2.7)+'" width="1.5" height="1.5" rx="0.2" fill="'+c+'"/>';});return {w,p};}
 function labelW(i){return (i.label||TYPES[i.type].name).length*1.45;}
 function evalCfg(cfg){
 const geo={};let y=SH.y-2;
-cfg.L.forEach(i=>{const t=TYPES[i.type];if(t.bottom)y+=9;geo[i.uid]=placeGeom(i,'L',SH.x-14-t.w,y);y+=t.h+(t.bottom?14:11);});
-y=SH.y-2;cfg.R.forEach(i=>{const t=TYPES[i.type];if(t.bottom)y+=9;geo[i.uid]=placeGeom(i,'R',SH.x+SH.w+SH.dr+14,y);y+=t.h+(t.bottom?14:11);});
+cfg.L.forEach(i=>{const t=TYPES[i.type],gr=groupePca(i);if(t.bottom||gr)y+=9;geo[i.uid]=placeGeom(i,'L',SH.x-14-dimW(i),y);y+=dimH(i)+(t.bottom?14:11);});
+y=SH.y-2;cfg.R.forEach(i=>{const t=TYPES[i.type],gr=groupePca(i);if(t.bottom||gr)y+=9;geo[i.uid]=placeGeom(i,'R',SH.x+SH.w+SH.dr+14,y);y+=dimH(i)+(t.bottom?14:11);});
 // au-dessus / en dessous : chaque module occupe la largeur de son nom si celui-ci est plus large que lui
 let x=SH.x;cfg.T.forEach(i=>{if(TYPES[i.type].flat)x+=12;const b=boxOf(i,'T'),sl=Math.max(b.w,labelW(i));geo[i.uid]=placeGeom(i,'T',x+(sl-b.w)/2,SH.y-SH.dt-14-b.h);x+=sl+6;});
 x=SH.x;cfg.B.forEach(i=>{if(TYPES[i.type].flat)x+=12;const b=boxOf(i,'B'),sl=Math.max(b.w,labelW(i));geo[i.uid]=placeGeom(i,'B',x+(sl-b.w)/2,SH.y+SH.h+SH.db+14);x+=sl+6;});
@@ -980,10 +1004,10 @@ let split=0;const sideOf={};['L','R','T','B'].forEach(sd=>cfg[sd].forEach(i=>{si
 // ...et côte à côte : un autre module intercalé entre deux modules de même type est pénalisé
 ['L','R','T','B'].forEach(sd=>{const l=cfg[sd];l.forEach((m,x)=>{const y=l.findIndex((n,k)=>k>x&&n.type===m.type);if(y>x+1)split+=y-x-1;});});
 // règle de l'enseignant : actionneurs (DEL, buzzer, servomoteur…) au-dessus du shield, capteurs sur les côtés
-const actOff=[].concat(cfg.L,cfg.R,cfg.B).filter(i=>TYPES[i.type].dir==='out').length;
+const actOff=[].concat(cfg.L,cfg.R,cfg.B).filter(i=>TYPES[i.type].dir==='out'&&!groupePca(i)).length+2*[].concat(cfg.T,cfg.B).filter(groupePca).length;
 const sensOff=[].concat(cfg.T,cfg.B).filter(i=>TYPES[i.type].dir!=='out'&&i.type!=='ultra').length;
 // Maker Drive à gauche : elle serait dessinée en miroir (M1 et M2 inversés)
-const miroir=cfg.L.filter(i=>i.type==='mkdrive').length;
+const miroir=cfg.L.filter(i=>i.type==='mkdrive'||i.type==='pca').length;
 return {geo,cross,cost:miroir*2e5+cross*1e5+len+15*(cfg.T.length+cfg.B.length)+400*ultraOff+300*actOff+150*sensOff+120*split};
 }
 function maquetteCourante(){return montageKind()==='maquette'?MAQUETTES.find(m=>m.id===maquetteId&&m.places):null;}
@@ -1005,9 +1029,9 @@ S.holes.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.5" fill="#f4f5f8" strok
 '<text x="'+(S.box[0]+8)+'" y="'+(S.box[3]-2)+'" font-size="3" fill="#55596a">Support de la manette</text></g>';}
 function layout(){
 const mq=maquetteCourante();if(mq)return layoutSupport(mq);
-const placed=INSTS.filter(i=>i.port&&TYPES[i.type].kind!=='S');  // le shield de puissance fait partie de la carte
+const placed=INSTS.filter(i=>i.port&&!canalDe(i)&&TYPES[i.type].kind!=='S');  // le shield de puissance fait partie de la carte
 let cfg={L:[],R:[],T:[],B:[]};
-placed.forEach(i=>{(i.type==='ultra'||TYPES[i.type].dir==='out'?cfg.T:CONN[i.port].kind==='A'?cfg.L:cfg.R).push(i);});
+placed.forEach(i=>{(groupePca(i)?cfg.R:i.type==='ultra'||TYPES[i.type].dir==='out'?cfg.T:CONN[i.port].kind==='A'?cfg.L:cfg.R).push(i);});
 cfg.T.sort((a,b)=>CONN[a.port].ax-CONN[b.port].ax);
 cfg.L.sort((a,b)=>CONN[a.port].ay-CONN[b.port].ay);cfg.R.sort((a,b)=>CONN[a.port].ay-CONN[b.port].ay||CONN[b.port].ax-CONN[a.port].ax);
 let best=evalCfg(cfg);
@@ -1031,9 +1055,9 @@ const geo=best.geo;
 let x0=SH.x-9,y0=SH.y-4-SH.dt,x1=SH.x+SH.w+SH.dr+4,y1=SH.y+SH.h+(puissance==='fils'?26:puissance?13:10);if(puissance)x0-=8;
 placed.forEach(i=>{const g=geo[i.uid],lw=labelW(i);x0=Math.min(x0,g.x-3,g.x+g.bw/2-lw/2-1);x1=Math.max(x1,g.x+g.bw/2+lw/2+1);y0=Math.min(y0,g.y-(g.labelAbove?9:3));x1=Math.max(x1,g.x+g.bw+3);y1=Math.max(y1,g.y+g.bh+9);});
 const free=INSTS.filter(i=>!i.port&&TYPES[i.type].kind!=='S');let px=x0+1,py=y1+8,rowH=0;const paletteY=free.length?py:null;
-free.forEach(i=>{const t=TYPES[i.type];if(px+t.w>Math.max(x1,x0+160)){px=x0+1;py+=rowH+12;rowH=0;}geo[i.uid]={x:px,y:py+4,side:'R',free:true,flip:false,rot:0,bw:t.w,bh:t.h,labelAbove:!!t.bottom};px+=t.w+10;rowH=Math.max(rowH,t.h);});
+free.forEach(i=>{const t=TYPES[i.type];const gr=groupePca(i),w=dimW(i),h=dimH(i);if(px+w>Math.max(x1,x0+160)){px=x0+1;py+=rowH+12;rowH=0;}geo[i.uid]={x:px,y:py+(gr?10:4),side:'R',free:true,flip:false,rot:0,bw:w,bh:h,labelAbove:!!t.bottom||!!gr};px+=w+10;rowH=Math.max(rowH,h+(gr?6:0));});
 if(free.length){y1=py+rowH+14;x1=Math.max(x1,px);}
-lastCrossings=best.cross;
+lastCrossings=best.cross;poserServos(geo);
 return {geo,x0,y0,x1,y1,paletteY};
 }
 // dessins des modules (pcb, plugV, plugH, servoSVG, DRAW) : voir grove-modules.js
@@ -1068,6 +1092,8 @@ return {wires:out,plugs};}
 function moduleSVG(i,geo){const t=TYPES[i.type],r=geo.rot||0;
 // zone cliquable sur toute l'emprise du module (les grands modules ont des vides entre leurs pièces)
 let g='<rect width="'+t.w+'" height="'+t.h+'" fill="transparent"/>'+(t.kind==='S'?DRAW[i.type](i.port):DRAW[i.type]());
+// servomoteur sur un canal : sa fiche est enfoncée sur la carte, l'adaptateur Grove ne sert pas
+if(geo.canal)g=g.replace(/<rect x="1\.6"[^>]*\/>(?:<circle[^>]*\/>){4}/,'');
 // module retourné (à gauche du shield) : les textes sont retournés une seconde fois pour rester lisibles
 if(geo.flip&&t.deuxSens)return '<rect width="'+t.w+'" height="'+t.h+'" fill="transparent"/>'+DRAW[i.type](true);
 if(geo.flip){g=g.replace(/<text x="([-\d.]+)"/g,(m,x)=>'<text transform="matrix(-1 0 0 1 '+(2*x)+' 0)" x="'+x+'"');return '<g transform="translate('+t.w+' 0) scale(-1 1)">'+g+'</g>';}
@@ -1075,6 +1101,9 @@ if(r===-90)return '<g transform="matrix(0 -1 1 0 0 '+t.w+')">'+g+'</g>';
 if(r===90)return '<g transform="matrix(0 1 -1 0 '+t.h+' 0)">'+g+'</g>';
 if(r===180)return '<g transform="matrix(-1 0 0 -1 '+t.w+' '+t.h+')">'+g+'</g>';
 return g;}
+// canaux cliquables de la carte 16 servomoteurs ; en surbrillance quand un servomoteur est choisi
+function canauxSVG(target){const cible=target&&estServo(target.type),pris=servosPca();let s='';for(let n=0;n<16;n++){const u=pris.find(i=>+canalDe(i)===n),libre=cible&&!u;
+s+='<rect data-canal="'+n+'"'+(cible?' tabindex="0" role="button" aria-label="Canal '+n+(u?', utilisé par '+u.label:'')+'"':'')+' x="'+(X_CANAL(n)-1.35)+'" y="13.6" width="2.7" height="13" rx="0.5" fill="'+(libre?'#19c6cf':'transparent')+'" fill-opacity="0.45" stroke="'+(libre?'#fff':'none')+'" stroke-width="0.3" style="cursor:pointer"><title>Canal '+n+(u?' : '+u.label:'')+'</title></rect>';}return s;}
 function drawWiring(){
 const L=layout(),geo=L.geo,mq=maquetteCourante(),rot=(mq&&mq.tourner)||0;
 // vue pivotée (maquette « tourner ») : on fait tourner le dessin autour du centre et on recalcule le cadre
@@ -1099,16 +1128,17 @@ s+=shieldDessin;
 if(L.paletteY)s+='<text x="'+(L.x0+1)+'" y="'+(L.paletteY+1)+'" font-size="2.8" fill="#77716c">Modules à brancher</text>';
 const target=picked&&instOf(picked);
 Object.keys(CONN).forEach(id=>{if(CONN[id].kind==='S')return;const c=CONN[id],used=INSTS.find(i=>connsOf(i).includes(id)),pris=connPris(id),ok=target&&c.kind===TYPES[target.type].kind&&!used&&!pris&&portOk(target,id);s+=connSVG(id,c,ok,used);if(pris)s+='<g pointer-events="none"><title>Broche prise par un cavalier du shield de puissance</title><path d="M'+c.x+' '+(c.y+0.6)+'l'+c.w+' 9M'+(c.x+c.w)+' '+(c.y+0.6)+'l-'+c.w+' 9" stroke="#e53935" stroke-width="1.1" stroke-linecap="round"/></g>';});
-let plugsSVG='';INSTS.forEach(i=>{if(!i.port)return;cablesOf(i,geo[i.uid]).forEach(cb=>{const k=CONN[cb.port];
+let plugsSVG='';INSTS.forEach(i=>{if(!i.port)return;if(canalDe(i)){const p=pcaInst();if(geo[i.uid]&&p){const c=cableServo(geo[p.uid],geo[i.uid],+canalDe(i),TYPES[i.type]);plugsSVG+=c.w+c.p;}return;}cablesOf(i,geo[i.uid]).forEach(cb=>{const k=CONN[cb.port];
 // fiches orientées comme les connecteurs où elles sont enfoncées
 const pa=k.horiz?{cx:k.x+k.w/2,cy:k.y+k.h/2,w:10.6,h:5.6}:k.side?{cx:k.x+2.6,cy:k.y+k.h/2,w:5.2,h:10.2}:{cx:k.x+k.w/2,cy:k.y+k.h/2,w:5.6,h:10.6};
 if(k.mini){const rang=TYPES[i.type].cables?+cb.port.slice(1)-+i.port.slice(1):0,f=cableFils(cb,k.kind==='I'||rang+1<slotsOf(i.type)),q=cb.plug;s+='<g pointer-events="none">'+f.wires+'</g>';plugsSVG+=f.tops+groveCable(cb.k,[q]).plugs;return;}
 const vx=cb.k[2]-cb.k[0],vy=cb.k[3]-cb.k[1],c=groveCable(cb.k,[pa,cb.plug],!k.horiz&&vx<0&&Math.abs(vx)>Math.abs(vy));s+='<g pointer-events="none">'+c.wires+'</g>';plugsSVG+=c.plugs;});});
 INSTS.forEach(i=>{const t=TYPES[i.type],g=geo[i.uid],sel=picked===i.uid;if(!g)return;
-s+='<g data-mod="'+i.uid+'" tabindex="0" role="button" aria-pressed="'+sel+'" aria-label="'+i.label+(i.port?', branché sur '+listeEt(connsOf(i)):', non branché')+'" style="cursor:pointer" transform="translate('+g.x+' '+g.y+')'+(g.incl?' rotate('+g.incl+' '+g.bw/2+' '+g.bh/2+')':'')+'">';
-s+='<rect x="-1.4" y="-1.4" width="'+(g.bw+2.8)+'" height="'+(g.bh+2.8)+'" rx="2.4" fill="none" stroke="'+(sel?'#008e96':'transparent')+'" stroke-width="0.7" stroke-dasharray="1.6 1"/>'+moduleSVG(i,g);
-const ly=g.labelAbove?-5.2:g.bh+4.4,etiq=(x,y)=>'<text x="'+x+'" y="'+y+'" font-size="2.6" fill="#302d2b" text-anchor="middle">'+i.label+'</text><text x="'+x+'" y="'+(y+3.2)+'" font-size="2.4" fill="'+(i.port?'#07777a':'#a5491b')+'" text-anchor="middle">'+(i.port?(t.kind==='S'?'empilé avec l’Uno · cavaliers '+i.port:'branché sur '+listeEt(connsOf(i))):'non branché')+'</text>';
-if(rot){const b=boiteTournee(g.x,g.y,g.bw,g.bh);horsRot+=etiq((b.x0+b.x1)/2,b.y1+4.4);s+='</g>';}else s+=etiq(g.bw/2,ly)+'</g>';});
+s+='<g data-mod="'+i.uid+'" tabindex="0" role="button" aria-pressed="'+sel+'" aria-label="'+i.label+(i.port?', branché sur '+nomPort(i):', non branché')+'" style="cursor:pointer" transform="translate('+g.x+' '+g.y+')'+(g.incl?' rotate('+g.incl+' '+g.bw/2+' '+g.bh/2+')':'')+'">';
+s+='<rect x="-1.4" y="-1.4" width="'+((i.type==='pca'?t.w:g.bw)+2.8)+'" height="'+((i.type==='pca'?t.h:g.bh)+2.8)+'" rx="2.4" fill="none" stroke="'+(sel?'#008e96':'transparent')+'" stroke-width="0.7" stroke-dasharray="1.6 1"/>'+moduleSVG(i,g)+(i.type==='pca'?canauxSVG(target):'');
+if(g.canal){const nu=(i.label.match(/ (\d+)$/)||[])[1];s+='<text x="'+g.bw/2+'" y="'+(g.bh+3.6)+'" font-size="2.6" fill="#302d2b" text-anchor="middle">'+t.ref.split(' ')[0]+(nu?' n° '+nu:'')+'</text><text x="'+g.bw/2+'" y="'+(g.bh+6.8)+'" font-size="2.4" fill="#07777a" text-anchor="middle">canal '+canalDe(i)+'</text><title>'+i.label+'</title></g>';return;}
+const ly=g.labelAbove?-5.2:g.bh+4.4,etiq=(x,y)=>'<text x="'+x+'" y="'+y+'" font-size="2.6" fill="#302d2b" text-anchor="middle">'+i.label+'</text><text x="'+x+'" y="'+(y+3.2)+'" font-size="2.4" fill="'+(i.port?'#07777a':'#a5491b')+'" text-anchor="middle">'+(i.port?(t.kind==='S'?'empilé avec l’Uno · cavaliers '+i.port:'branché sur '+nomPort(i)):'non branché')+'</text>';
+if(rot){const b=boiteTournee(g.x,g.y,g.bw,g.bh);horsRot+=etiq((b.x0+b.x1)/2,b.y1+4.4);s+='</g>';}else s+=etiq((i.type==='pca'?t.w:g.bw)/2,ly)+'</g>';});
 s+='<g pointer-events="none">'+plugsSVG+'</g>'+(rot?'</g>'+horsRot:'')+'</svg>';
 $('wiring').innerHTML=s;
 // dans la vue pivotée, chaque texte est remis à l'horizontale autour de son point d'ancrage
@@ -1140,13 +1170,16 @@ if(lastCrossings)wiringMsg('Attention : aucune disposition sans croisement de c�
  box.addEventListener('click',e=>setTimeout(()=>{if(lp&&!lp.hidden)bouger(e);},0));})();
 function wiringMsg(t){$('wiringMsg').textContent=t;}
 function pinClash(i,id){if(!portOk(i,id))return '« '+i.label+' » utilise '+TYPES[i.type].cables.length+' connecteurs : branche-'+(TYPES[i.type].dir==='out'?'le':'la')+' sur '+portsFor(TYPES[i.type].kind).filter(p=>portOk(i,p)).sort().join(' ou ')+'.';
-if(TYPES[i.type].kind==='S'&&pinsOf(i,id).some(p=>PWM_SERVO.includes(p))&&INSTS.some(o=>TYPES[o.type].servo))return 'Avec un servomoteur, les broches D9 et D10 ne peuvent plus faire varier la vitesse des moteurs.';
+if(TYPES[i.type].kind==='S'&&pinsOf(i,id).some(p=>PWM_SERVO.includes(p))&&INSTS.some(o=>TYPES[o.type].servo&&!canalDe(o)))return 'Avec un servomoteur, les broches D9 et D10 ne peuvent plus faire varier la vitesse des moteurs.';
 const mine=pinsOf(i,id);for(const o of INSTS){const sh=TYPES[o.type].kind==='S';if(o===i||!(o.port||sh))continue;if(TYPES[i.type].kind==='I'&&TYPES[o.type].kind==='I')continue;const theirs=sh?cavPris(o):pinsOf(o),both=mine.filter(p=>theirs.includes(p));if(both.length)return 'Conflit de broches : « '+i.label+' » sur '+id+' utiliserait '+listeEt(mine)+', mais '+both.join(', ')+' est déjà utilisé par « '+o.label+' ». Choisis un autre connecteur'+(TYPES[o.type].kind==='S'?', ou déplace le cavalier '+both.map(p=>CAVALIERS[cavsDe(o).indexOf(p)][0]).join(' et '):'')+'.';}
 return null;}
 function plug(i,id){const u=INSTS.find(x=>x.port===id&&x!==i);if(u)u.port=null;i.port=id||null;}
 function wiringClick(e){
-const mod=e.target.closest('[data-mod]'),con=e.target.closest('[data-conn]');
-if(mod){picked=picked===mod.dataset.mod?null:mod.dataset.mod;if(picked)try{const sb=Blockly.getSelected&&Blockly.getSelected();if(sb&&sb.unselect)sb.unselect();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#blocklyDiv'))document.activeElement.blur();}catch(x){}wiringMsg(picked?'Choisis maintenant un connecteur du shield (en surbrillance)'+(montageKind()==='libre'?', ou appuie sur Suppr pour retirer ce module.':'.'):'');drawWiring();return;}
+const mod=e.target.closest('[data-mod]'),con=e.target.closest('[data-conn]'),can=e.target.closest('[data-canal]'),chx=picked&&instOf(picked);
+if(can&&chx&&estServo(chx.type)){const n=can.dataset.canal,u=INSTS.find(x=>x.port==='C'+n&&x!==chx);if(u){wiringMsg('Le canal '+n+' est déjà utilisé par « '+u.label+' ».');return;}
+ plug(chx,'C'+n);picked=null;wiringMsg('« '+chx.label+' » branché sur le canal '+n+'. Sur la vraie carte : fil noir ou marron côté GND (au bord de la carte), rouge au milieu, fil orange, jaune ou blanc côté PWM.'+(pcaInst().port?'':' Relie aussi la carte 16 servomoteurs à un connecteur I2C.'));refreshAll();return;}
+if(mod&&chx&&estServo(chx.type)&&instOf(mod.dataset.mod).type==='pca'){wiringMsg('Clique sur un canal en surbrillance (0 à 15), ou choisis-le dans la liste des ports.');return;}
+if(mod){picked=picked===mod.dataset.mod?null:mod.dataset.mod;if(picked)try{const sb=Blockly.getSelected&&Blockly.getSelected();if(sb&&sb.unselect)sb.unselect();if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#blocklyDiv'))document.activeElement.blur();}catch(x){}wiringMsg(picked?(estServo(instOf(picked).type)&&pcaInst()?'Choisis un canal de la carte 16 servomoteurs ou un connecteur du shield (en surbrillance)':'Choisis maintenant un connecteur du shield (en surbrillance)')+(montageKind()==='libre'?', ou appuie sur Suppr pour retirer ce module.':'.'):'');drawWiring();return;}
 if(con){const id=con.dataset.conn,c=CONN[id];
 if(!picked){const u=INSTS.find(i=>connsOf(i).includes(id));wiringMsg(u?'Connecteur '+id+' : '+u.label+'.':'Choisis d\'abord un module.');return;}
 const i=instOf(picked),t=TYPES[i.type],u=INSTS.find(x=>x.port===id&&x!==i);
@@ -1158,7 +1191,7 @@ plug(i,id);picked=null;wiringMsg('« '+i.label+' » branché sur '+listeEt(conns
 }
 // tableau des ports (accessible au clavier) et liste du montage
 function buildPortTable(){
-$('portTable').innerHTML=INSTS.length?INSTS.map(i=>{const t=TYPES[i.type];return '<div class="port-row'+(i.port?'':' off')+'"><label for="port_'+i.uid+'"><b>'+i.label+'</b>'+lienFiche(i.type,1)+'<small>'+(t.kind==='A'?'entrée analogique':t.kind==='I'?'bus I²C':t.kind==='S'?(i.port?'4 cavaliers, dans l’ordre de la carte':'indique tes 4 cavaliers'):t.dir==='out'?'sortie numérique':'entrée numérique')+' · '+t.ref+'</small></label>'+(t.kind==='S'?'<div class="cavs">'+CAV_ORDRE.map((n,rang)=>{const [nom,l]=CAVALIERS[n],c=cavsDe(i)[n];return '<label'+(c?'':' class="a-choisir"')+'>'+nom+'<select '+(rang?'':'id="port_'+i.uid+'" ')+'data-cavsel="'+n+'" aria-label="Cavalier '+nom+'">'+(c?'':'<option value="" selected disabled>?</option>')+l.map(p=>'<option'+(p===c?' selected':'')+'>'+p+'</option>').join('')+'</select></label>';}).join('')+'</div>':'<select id="port_'+i.uid+'" data-port="'+i.uid+'"><option value="">non branché</option>'+portsFor(t.kind).filter(p=>portOk(i,p)).map(p=>'<option'+(i.port===p?' selected':'')+'>'+p+'</option>').join('')+'</select>')+(montageKind()==='libre'&&t.kind!=='S'?'<button type="button" class="port-del" data-remove="'+i.uid+'" title="Retirer « '+i.label+' » du montage" aria-label="Retirer « '+i.label+' » du montage">✕</button>':'')+'</div>';}).join(''):'<p class="ports-empty">Aucun module pour l\'instant : ajoute-les avec les menus au-dessus du schéma.</p>';
+$('portTable').innerHTML=INSTS.length?INSTS.map(i=>{const t=TYPES[i.type];return '<div class="port-row'+(i.port?'':' off')+'"><label for="port_'+i.uid+'"><b>'+i.label+'</b>'+lienFiche(i.type,1)+'<small>'+(t.kind==='A'?'entrée analogique':t.kind==='I'?'bus I²C':t.kind==='S'?(i.port?'4 cavaliers, dans l’ordre de la carte':'indique tes 4 cavaliers'):t.dir==='out'?'sortie numérique':'entrée numérique')+' · '+t.ref+'</small></label>'+(t.kind==='S'?'<div class="cavs">'+CAV_ORDRE.map((n,rang)=>{const [nom,l]=CAVALIERS[n],c=cavsDe(i)[n];return '<label'+(c?'':' class="a-choisir"')+'>'+nom+'<select '+(rang?'':'id="port_'+i.uid+'" ')+'data-cavsel="'+n+'" aria-label="Cavalier '+nom+'">'+(c?'':'<option value="" selected disabled>?</option>')+l.map(p=>'<option'+(p===c?' selected':'')+'>'+p+'</option>').join('')+'</select></label>';}).join('')+'</div>':'<select id="port_'+i.uid+'" data-port="'+i.uid+'"><option value="">non branché</option>'+portsFor(t.kind).filter(p=>portOk(i,p)).map(p=>'<option'+(i.port===p?' selected':'')+'>'+p+'</option>').join('')+(estServo(i.type)&&pcaInst()?'<optgroup label="Carte 16 servomoteurs">'+Array.from({length:16},(_,n)=>'<option value="C'+n+'"'+(i.port==='C'+n?' selected':'')+(INSTS.some(o=>o!==i&&o.port==='C'+n)?' disabled':'')+'>canal '+n+'</option>').join('')+'</optgroup>':'')+'</select>')+(montageKind()==='libre'&&t.kind!=='S'?'<button type="button" class="port-del" data-remove="'+i.uid+'" title="Retirer « '+i.label+' » du montage" aria-label="Retirer « '+i.label+' » du montage">✕</button>':'')+'</div>';}).join(''):'<p class="ports-empty">Aucun module pour l\'instant : ajoute-les avec les menus au-dessus du schéma.</p>';
 }
 let openFam=null;
 // aperçu d'un élément du catalogue : dessin vue de dessus, même échelle pour tous (3 px par mm)
@@ -1210,7 +1243,7 @@ function choisirCarte(b){const mdd=INSTS.find(i=>TYPES[i.type].kind==='S'),ty=b=
   const nb=avant-INSTS.filter(o=>o.port).length;picked=null;wiringMsg('Regarde les 4 cavaliers jaunes de ta carte, puis indique leur place : sur le dessin (cadres orange) ou dans les listes PWM2, DIR2, PWM1, DIR1.'+(nb?' '+nb+' module'+(nb>1?'s':'')+' à rebrancher.':''));refreshAll();syncLabels();return;}
  if(b==='uno'&&mdd){INSTS=INSTS.filter(i=>i!==mdd);picked=null;if(board==='uno'){wiringMsg('Shield Grove de nouveau sur l’Uno. Les blocs moteurs du programme ne sont plus reliés à un contrôleur.');refreshAll();syncLabels();return;}}
  setBoard(b);}
-function refreshAll(){majPuissance();majCartes();relabel();{const tr=$('toutRetirer');if(tr)tr.hidden=montageKind()!=='libre';}if(montageKind()==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();if(montageMode!=='scene')generate(false);else if(sceneBoard)drawPupitre();}
+function refreshAll(){if(!pcaInst())INSTS.forEach(i=>{if(canalDe(i))i.port=null;});majPuissance();majCartes();relabel();{const tr=$('toutRetirer');if(tr)tr.hidden=montageKind()!=='libre';}if(montageKind()==='libre')buildMontage();buildPortTable();drawWiring();refreshToolbox();if(montageMode!=='scene')generate(false);else if(sceneBoard)drawPupitre();}
 $('wiring').addEventListener('click',wiringClick);
 // cavaliers du shield de puissance : un clic sur une position du dessin (schéma ou fiche) y place le cavalier
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-cav]');if(!c||c.closest('.cat-pop'))return;const [n,p]=c.dataset.cav.split(':'),ouv=c.closest('details.fiche');deplacerCavalier(+n,p);if(ouv)document.querySelectorAll('details.fiche').forEach(d=>{if(d.querySelector('[data-cav]'))d.open=true;});});
@@ -1222,12 +1255,12 @@ function retirerModule(i){if(!i||montageKind()!=='libre')return;INSTS=INSTS.filt
 $('toutRetirer').onclick=()=>{if(!INSTS.some(i=>TYPES[i.type].kind!=='S')){wiringMsg('La carte est déjà vierge.');return;}if(!confirm('Retirer les '+INSTS.filter(i=>TYPES[i.type].kind!=='S').length+' modules du montage et repartir d’une carte vierge ?\nLes blocs de ces modules resteront dans le programme mais ne seront plus reliés.'))return;INSTS=INSTS.filter(i=>TYPES[i.type].kind==='S');picked=null;wiringMsg('Carte vierge : ajoute tes modules avec les menus au-dessus du schéma.');refreshAll();};
 // touche Suppr : retire le module choisi sur le schéma (mode Libre)
 document.addEventListener('keydown',e=>{if(e.key!=='Delete'||!picked||montageKind()!=='libre')return;const a=document.activeElement;if(a&&(/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)||a.isContentEditable||a.closest('#blocklyDiv')))return;e.preventDefault();e.stopPropagation();retirerModule(instOf(picked));},true);
-$('portTable').addEventListener('change',e=>{const cv=e.target.closest('[data-cavsel]');if(cv){deplacerCavalier(+cv.dataset.cavsel,cv.value);const f=document.querySelector('[data-cavsel="'+cv.dataset.cavsel+'"]');if(f)f.focus();return;}const s=e.target.closest('[data-port]');if(!s)return;const i=instOf(s.dataset.port),clash=s.value&&pinClash(i,s.value);if(clash){wiringMsg(clash);buildPortTable();return;}plug(i,s.value);refreshAll();});
+$('portTable').addEventListener('change',e=>{const cv=e.target.closest('[data-cavsel]');if(cv){deplacerCavalier(+cv.dataset.cavsel,cv.value);const f=document.querySelector('[data-cavsel="'+cv.dataset.cavsel+'"]');if(f)f.focus();return;}const s=e.target.closest('[data-port]');if(!s)return;const i=instOf(s.dataset.port),clash=s.value&&!/^C\d/.test(s.value)&&pinClash(i,s.value);if(clash){wiringMsg(clash);buildPortTable();return;}plug(i,s.value);refreshAll();});
 $('montage').addEventListener('click',e=>{
 const fb=e.target.closest('.cat-btn');if(fb){const k=+fb.dataset.fam;openFam=openFam===k?null:k;buildMontage();if(openFam!==null){const f=$('montage').querySelector('.cat-pop .cat-item:not([aria-disabled])')||$('montage').querySelector('.cat-pop .cat-item');if(f)f.focus();}return;}
 const it=e.target.closest('.cat-item');if(!it)return;showPreview(it);const t=it.dataset.add;if(!t)return;
 if(!canAdd(t)){wiringMsg('Impossible d\'ajouter ce module : '+addBlock(t)+'.');return;}
-addInst(t);openFam=null;const i=INSTS[INSTS.length-1];wiringMsg('« '+i.label+' » ajouté : branche-le sur le shield.');refreshAll();});
+addInst(t);openFam=null;const i=INSTS[INSTS.length-1];wiringMsg('« '+i.label+' » ajouté : '+(estServo(t)&&pcaInst()?'branche-le sur un canal de la carte 16 servomoteurs ou sur le shield.':'branche-le sur le shield.'));refreshAll();});
 $('montage').addEventListener('mouseover',e=>{const it=e.target.closest('.cat-item');if(it)showPreview(it);});
 $('montage').addEventListener('focusin',e=>{const it=e.target.closest('.cat-item');if(it)showPreview(it);});
 $('montage').addEventListener('keydown',e=>{if(openFam===null)return;
@@ -1262,14 +1295,14 @@ const CONSEIL_ICO={err:'⚠️',ok:'✅',att:'👀',info:'💡'};
 function conseil(sorte,titre,texte){const c=$('conseil');if(!c)return;c.dataset.sorte=sorte;c.innerHTML='<span class="tip-ico" aria-hidden="true">'+(CONSEIL_ICO[sorte]||'💡')+'</span><div><b>'+titre+'</b>'+texte+'</div>';}
 function majConseil(){try{
  const al=[],types=INSTS.map(i=>i.type),bt=new Set(types.map(t=>blocksTypeOf(t)));
- if(types.some(t=>t==='servostd'||t==='cservostd'))al.push('Servomoteur standard : il lui faut sa propre alimentation de 5 à 6 V, masse reliée à la carte. L’USB de l’ordinateur ne suffit pas.');
+ if(INSTS.some(i=>(i.type==='servostd'||i.type==='cservostd')&&!canalDe(i)&&!(pcaInst()&&!i.port)))al.push('Servomoteur standard : il lui faut sa propre alimentation de 5 à 6 V, masse reliée à la carte. L’USB de l’ordinateur ne suffit pas.');
  if(types.includes('pca'))al.push('Carte 16 servomoteurs : alimentation de <b>5 à 6 V</b> sur le bornier V+ et GND (UBEC ou 4 accus). <b>Jamais la LiPo 2S en direct</b> : ses 7,4 V détruiraient les servomoteurs. Débranche-la à la fin de la séance.');
  if(types.includes('mkdrive'))al.push('Maker Drive : batterie de <b>2,5 à 9,5 V</b> sur VB+ et VB− (une LiPo 2S convient), 1 A par moteur au plus. Ne branche rien sur 5VO. Débranche la batterie à la fin de la séance.');
  else if(types.includes('mdd10')||types.includes('mdd10g'))al.push('Shield de puissance : batterie de <b>7 à 30 V</b> sur VB+ et VB−. <b>Aucune protection si + et − sont inversés : le shield est détruit aussitôt.</b> Fais vérifier le branchement avant de connecter la batterie.');
  else if(bt.has('mdrv'))al.push('Moteurs : ils sont alimentés par la batterie LiPo branchée sur le contrôleur (bornier Power In), pas par l’USB. Débranche la batterie à la fin de la séance.');
  let fi='';const ouv=$('ficheSen147')&&$('ficheSen147').open;
  // fiche repliée : étalonnage du capteur de niveaux de gris SEN0147 (wiki DFRobot), affichée dès qu'il est dans le montage
- if(types.includes('pca')){const l=(a,b)=>'<tr><th>'+a+'</th><td>'+b+'</td></tr>';fi+='<details class="fiche" id="fichePca"><summary>📋 Brancher la carte 16 servomoteurs</summary><table class="robot-mvt connec"><thead><tr><th>Sur la carte</th><th>À brancher</th></tr></thead><tbody>'+l('SCL','fil <b>jaune</b> du câble Grove (connecteur <b>I2C</b> du shield)')+l('SDA','fil <b>blanc</b>')+l('VCC','fil <b>rouge</b>')+l('GND','fil <b>noir</b>')+l('Bornier V+','<b>+</b> de l’UBEC, 5 à 6 V')+l('Bornier GND','<b>−</b> de l’UBEC')+l('Canal 0','roue gauche')+l('Canal 1','roue droite')+'</tbody></table><p>Fil marron ou noir du servomoteur du côté <b>GND</b> de la carte. OE et la broche V+ du petit connecteur restent libres. Interrupteur du shield Grove sur 5V.</p><p><b>VCC et V+ ne se relient pas</b> : VCC alimente la puce (carte Arduino), V+ alimente les servomoteurs.</p><p><b>Premier essai, roues en l’air :</b> avec « avancer », les deux roues doivent faire avancer le robot. S’il recule, échange les prises des canaux 0 et 1.</p></details>';}
+ if(types.includes('pca')){const l=(a,b)=>'<tr><th>'+a+'</th><td>'+b+'</td></tr>';fi+='<details class="fiche" id="fichePca"><summary>📋 Brancher la carte 16 servomoteurs</summary><table class="robot-mvt connec"><thead><tr><th>Sur la carte</th><th>À brancher</th></tr></thead><tbody>'+l('SCL','fil <b>jaune</b> du câble Grove (connecteur <b>I2C</b> du shield)')+l('SDA','fil <b>blanc</b>')+l('VCC','fil <b>rouge</b>')+l('GND','fil <b>noir</b>')+l('Bornier V+','<b>+</b> de l’UBEC, 5 à 6 V')+l('Bornier GND','<b>−</b> de l’UBEC')+l('Canal 0','roue gauche')+l('Canal 1','roue droite')+'</tbody></table><p><b>Dans le schéma :</b> ajoute tes servomoteurs, clique sur l’un d’eux, puis sur un canal. Ses blocs habituels fonctionnent ensuite sur ce canal.</p><p><b>Sens de la fiche :</b> fil <b>noir ou marron</b> côté <b>GND</b> (au bord de la carte), <b>rouge</b> au milieu, fil orange, jaune ou blanc côté <b>PWM</b>. La fiche entre aussi à l’envers : vérifie avant d’allumer. OE et la broche V+ du petit connecteur restent libres. Interrupteur du shield Grove sur 5V.</p><p><b>VCC et V+ ne se relient pas</b> : VCC alimente la puce (carte Arduino), V+ alimente les servomoteurs.</p><p><b>Premier essai, roues en l’air :</b> avec « avancer », les deux roues doivent faire avancer le robot. S’il recule, échange les prises des canaux 0 et 1.</p></details>';}
  if(types.includes('mkdrive'))fi+='<details class="fiche"><summary>📋 Brancher le Maker Drive</summary><p>Deux câbles Grove → fils. <b>1er câble</b> : jaune sur <b>M1A</b>, blanc sur <b>M1B</b>, noir sur <b>GND</b>. <b>2e câble</b> : jaune sur <b>M2A</b>, blanc sur <b>M2B</b>. Les fils rouges et le noir du 2e câble restent libres.</p><p>Moteur A = M1, moteur B = M2. Si un moteur tourne à l’envers, inverse ses deux fils sur le bornier : à vitesse réduite, « en avant » et « en arrière » n’ont pas tout à fait la même force.</p></details>';
  // connectique du contrôleur Grove I²C (wiki Seeed : borniers A1, A2, B1, B2 et prise pas-à-pas OUT1 à OUT4 reliés entre eux)
  if(types.some(t=>TYPES[t].kind==='I'&&blocksTypeOf(t)==='mdrv')){const l=(a,b)=>'<tr><th>'+a+'</th><td>'+b+'</td></tr>';fi+='<details class="fiche" id="ficheMdrv"><summary>📋 Brancher le contrôleur de moteurs I²C</summary><table class="robot-mvt connec"><thead><tr><th>Sur la carte</th><th>À brancher</th></tr></thead><tbody>'+l('Prise Grove','câble Grove vers un connecteur <b>I2C</b> du shield')+l('Power In : VM','<b>+</b> de la batterie, 2,5 à 12 V')+l('Power In : GND','<b>−</b> de la batterie')+l('A1 et A2','moteur A (roue gauche)')+l('B1 et B2','moteur B (roue droite)')+'</tbody></table><p><b>Vérifie le + et le − avant de brancher la batterie.</b> Chaque sortie fournit 1,2 A au plus. Si un moteur tourne à l’envers, inverse ses deux fils.</p><p><b>Prise OUT1 à OUT4</b> (moteur pas à pas) : elle est reliée aux borniers, sur la carte.</p><table class="robot-mvt connec"><thead><tr><th>Prise</th><th>Bornier</th><th>Moteur</th></tr></thead><tbody><tr><th>OUT1</th><td>A1</td><td rowspan="2">A</td></tr><tr><th>OUT2</th><td>A2</td></tr><tr><th>OUT3</th><td>B1</td><td rowspan="2">B</td></tr><tr><th>OUT4</th><td>B2</td></tr></tbody></table><p>Un moteur se branche sur le bornier <b>ou</b> sur la prise. <b>Pas deux moteurs sur la même sortie</b>, par exemple un sur A1-A2 et un autre sur OUT1-OUT2.</p></details>';}
@@ -1292,7 +1325,8 @@ function majConseil(){try{
  if(montageKind()==='libre'&&!INSTS.length)return conseil('info','Commence par le montage','Ajoute tes modules avec les menus <kbd>+ ajouter…</kbd> au-dessus du schéma (Capteurs, Actionneurs…).');
  {const l=cavManquants();if(l.length)return conseil('att','Indique la place des cavaliers','Regarde les <b>4 cavaliers jaunes</b> de ta vraie carte et choisis la même place pour '+listeEt(l)+', sur le dessin ou dans les listes. Sans cela, les moteurs ne répondront pas : le téléversement est bloqué.');}
  const libre=INSTS.filter(i=>!i.port);
- if(libre.length)return conseil('att','« '+libre[0].label+' » n’est pas branché','Clique sur le module dans le schéma, puis sur un connecteur du shield en surbrillance (ou choisis le port dans la liste).');
+ if(pcaInst()&&!libre.length&&!INSTS.some(i=>canalDe(i)))return conseil('info','Branche tes servomoteurs','Ajoute-les avec le menu <kbd>Actionneurs</kbd>, puis clique sur un servomoteur et sur un canal de la carte. Roue gauche sur le canal 0, roue droite sur le canal 1.');
+ if(libre.length)return conseil('att','« '+libre[0].label+' » n’est pas branché','Clique sur le module dans le schéma, puis sur un connecteur du shield en surbrillance'+(estServo(libre[0].type)&&pcaInst()?' ou un canal de la carte 16 servomoteurs':'')+' (ou choisis le port dans la liste).');
  let n=0;try{n=ws.getAllBlocks(false).filter(b=>!b.isShadow()&&b.type!=='vb_setup'&&b.type!=='vb_loop').length;}catch(e){n=1;}
  if(!n)return conseil('info','Construis ton programme','Glisse des blocs dans <strong>Répéter indéfiniment</strong> : ils se répètent sans fin. Les blocs bleus sont ceux de tes modules.');
  const code=($('code')&&$('code').textContent)||'';
@@ -1362,7 +1396,7 @@ function setBoard(b,quiet){if(!BOARDS[b])return;
  if(b===board){return;}
  const prev=board;board=b;if(b!=='uno'){INSTS=INSTS.filter(i=>TYPES[i.type].kind!=='S');puissance=false;}buildConn();
  // les modules gardent leur port s'il existe sur la nouvelle carte (I2C1… → I2C sur la Nano), sinon ils sont débranchés
- const lost=[];INSTS.forEach(i=>{if(!i.port)return;let p=i.port;if(!CONN[p]&&/^I2C/.test(p))p=Object.keys(CONN).find(k=>CONN[k].kind==='I'&&!INSTS.some(o=>o!==i&&o.port===k));
+ const lost=[];INSTS.forEach(i=>{if(!i.port||canalDe(i))return;let p=i.port;if(!CONN[p]&&/^I2C/.test(p))p=Object.keys(CONN).find(k=>CONN[k].kind==='I'&&!INSTS.some(o=>o!==i&&o.port===k));
   if(p&&CONN[p]&&!INSTS.some(o=>o!==i&&o.port===p)&&CONN[p].kind===TYPES[i.type].kind&&portOk(i,p))i.port=p;else{lost.push(i.label);i.port=null;}});
  picked=null;buildMontage();refreshAll();syncLabels();generate(false);
  if(!quiet)wiringMsg('Carte : '+BOARDS[b].name+' + '+BOARDS[b].shield+'.'+(lost.length?' Modules à rebrancher : '+lost.join(', ')+'.':''));}

@@ -95,7 +95,7 @@ rfid:{name:'Lecteur RFID 125 kHz',wiki:'https://wiki.seeedstudio.com/Grove-125KH
 // charte : servomoteur 180° = corps bleu, palonnier à un bras et graduations ; rotation continue FS90R = corps bleu foncé (couleur réelle, demande de l'enseignant), roue et flèche circulaire orange ; FS5106R = corps noir
 function servoSVG(body,edge,cont,bw,bh){const bx=30-bw/2,by=7-bh/2;
 let g='<rect x="1.6" y="2.5" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(7+d)+'" r="0.45" fill="#e0a11b"/>').join('')+
-'<path d="M5.6 6.2H14M5.6 7H14M5.6 7.8H14" stroke-width="0.6" stroke="#8a5a2b"/><path d="M5.6 6.2H14" stroke="#f0a020" stroke-width="0.6"/><path d="M5.6 7.8H14" stroke="#6d4c2f" stroke-width="0.6"/>'+
+'<path d="M5.6 6.2H14M5.6 7H14M5.6 7.8H14" stroke-width="0.6" stroke="#c62828"/><path d="M5.6 6.2H14" stroke="#f0a020" stroke-width="0.6"/><path d="M5.6 7.8H14" stroke="#6d4c2f" stroke-width="0.6"/>'+
 '<rect x="14" y="3" width="32" height="8" rx="0.8" fill="'+body+'" stroke="'+edge+'" stroke-width="0.4"/><circle cx="16.2" cy="7" r="0.9" fill="#fff"/><circle cx="43.8" cy="7" r="0.9" fill="#fff"/>'+
 '<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" rx="1" fill="'+body+'" stroke="'+edge+'" stroke-width="0.4"/>';
 if(cont)g+='<circle cx="35" cy="7" r="5.4" fill="#eceff1" stroke="#90a4ae" stroke-width="0.4"/><circle cx="35" cy="7" r="1.3" fill="#90a4ae"/><path d="M31.6 4.4A4.3 4.3 0 1 1 30.8 8.2" fill="none" stroke="#f57c00" stroke-width="0.8"/><path d="M29.7 7.2l1.1 1.6 1.5-1.2" fill="none" stroke="#f57c00" stroke-width="0.7"/><text x="25" y="8" font-size="2.6" fill="#ffc166" text-anchor="middle" font-weight="700">360°</text>';
