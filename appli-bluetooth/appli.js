@@ -1,4 +1,4 @@
-// Appli Bluetooth — écran composé par l'élève et table d'équivalence, reliés à la carte par un module HC-05.
+// VauPilote (appli Bluetooth) — écran composé par l'élève et table d'équivalence, reliés à la carte par un module HC-05.
 // Le dialogue avec la carte est décrit au début de programme/vauban_bluetooth.ino.
 'use strict';
 const $=id=>document.getElementById(id);
@@ -59,9 +59,11 @@ function verifier(o){     // ne garde d'un fichier que ce que l'appli connaît
  if(!o||!Array.isArray(o.elements))throw new Error('format');
  const el=[];for(const e of o.elements.slice(0,MAXI)){if(!Object.hasOwn(TYPES,e.type)||!Object.hasOwn(MODULES,e.module)||!modulesDe(e.type).includes(e.module)||!MODULES[e.module].p.includes(e.port))continue;
   const x={id:el.length+1,type:e.type,nom:String(e.nom||TYPES[e.type].n).slice(0,24),module:e.module,port:e.port};if(e.type==='voyant'&&MODULES[e.module].g==='num'){x.seuil=Number.isFinite(+e.seuil)?+e.seuil:MODULES[e.module].seuil;x.sens=e.sens==='<'?'<':'>';}if(e.icone==='aucune'||Object.hasOwn(ICONES,e.icone))x.icone=e.icone;if(e.type==='jauge')x.style=Object.hasOwn(JAUGES,e.style)?e.style:'arc';if(e.type==='joystick')reglerRobot(x,e);el.push(x);}
- return{nom:String(o.nom||'Mon projet').slice(0,40),fond:Object.hasOwn(FONDS,o.fond)?o.fond:'sable',elements:el};}
+ const image=typeof o.image==='string'&&o.image.length<=IMAGE_MAX&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(o.image)?o.image:'';
+ return{nom:String(o.nom||'Mon projet').slice(0,40),...(image?{image}:{}),fond:image&&o.fond==='perso'?'perso':Object.hasOwn(FONDS,o.fond)?o.fond:'sable',elements:el};}
+const IMAGE_MAX=600000;
 function reglerRobot(x,e){x.vmax=VMAX.includes(+e.vmax)?+e.vmax:60;x.inverse=['g','d','gd'].includes(e.inverse)?e.inverse:'';}
-function garder(){try{localStorage.setItem('appli-bt-projet',JSON.stringify(P));}catch(e){}}
+function garder(){try{localStorage.setItem('appli-bt-projet',JSON.stringify(P));}catch(e){const z=$('msgFichier');if(z)z.textContent='Le téléphone n’a plus de place pour garder ce projet : enregistrez-le dans un fichier.';}}
 try{const t=localStorage.getItem('appli-bt-projet');if(t)P=verifier(JSON.parse(t));}catch(e){}
 
 function probleme(e){for(const x of P.elements){if(x===e||x.port!==e.port)continue;
@@ -78,13 +80,16 @@ const ordreRobot=e=>{const[g,d]=vitesses(e);return'M'+(inverse(e,'g')?-g||0:g)+'
 // ---------- écran ----------
 const tuiles={};
 const arr=v=>String(v).replace('.',',');
-function fond(){const[,c,s]=FONDS[P.fond];document.body.style.setProperty('--fond',c);$('pEcran').classList.toggle('sombre',!!s);for(const b of $('fonds').children)b.setAttribute('aria-pressed',b.dataset.f===P.fond);}
+let imagePosee='';
+function fond(){const perso=P.fond==='perso',[,c,s]=perso?['','#d8d2cc']:FONDS[P.fond],im=perso?'url("'+P.image+'")':'none';document.body.style.setProperty('--fond',c);if(im!==imagePosee){imagePosee=im;document.body.style.setProperty('--image',im);}$('pEcran').classList.toggle('sombre',!!s);
+ $('monFond').hidden=$('retirerFond').hidden=!P.image;$('monFond').firstChild.style.backgroundImage=P.image?'url("'+P.image+'")':'';$('choisirFond').textContent=P.image?'Changer mon image':'Mettre mon image';for(const b of $('fonds').children)b.setAttribute('aria-pressed',b.dataset.f===P.fond);}
 for(const[k,[n,c]]of Object.entries(FONDS)){const b=document.createElement('button');b.dataset.f=k;b.innerHTML='<i></i>'+n;b.firstChild.style.background=c;b.onclick=()=>{P.fond=k;garder();fond();};$('fonds').append(b);}
-function dessiner(){fond();const g=$('grille');g.textContent='';for(const k in tuiles)delete tuiles[k];$('nomHaut').textContent=P.nom||'Appli Bluetooth';
+{const b=document.createElement('button');b.id='monFond';b.dataset.f='perso';b.innerHTML='<i></i>Mon image';b.onclick=()=>{P.fond='perso';garder();fond();};$('fonds').append(b);}
+function dessiner(){fond();const g=$('grille');g.textContent='';for(const k in tuiles)delete tuiles[k];$('nomHaut').textContent=P.nom||'VauPilote';
  if(!P.elements.length){const d=document.createElement('p');d.className='vide';d.textContent='L’écran est vide. Passez en mode Édition pour ajouter un actionneur ou un capteur.';g.append(d);return;}
- for(const e of P.elements){const M=MODULES[e.module],pb=probleme(e),t=document.createElement('div');t.className='t'+(['courbe','curseur','joystick'].includes(e.type)?' large':'')+(pb?' faux':'');
+ for(const e of P.elements){const M=MODULES[e.module],pb=probleme(e),t=document.createElement('div');t.className='t'+(['courbe','curseur','joystick'].includes(e.type)?' large':'')+(e.type==='curseur'?' curseur':e.type==='courbe'?' courbe-t':'')+(pb?' faux':'');
   const nom=document.createElement('strong');nom.textContent=e.nom;const pied=document.createElement('small');pied.textContent=pb||((sortie(e.type)?'→ ':'← ')+M.n+' sur '+e.port);
-  const c=document.createElement('div');c.style.cssText='width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0';const w={e,M,pb:!!pb,c};tuiles[e.id]=w;if(!(e.id in etatW))etatW[e.id]=sortie(e.type)?depart(e):null;
+  const c=document.createElement('div');c.className='zone';const w={e,M,pb:!!pb,c};tuiles[e.id]=w;if(!(e.id in etatW))etatW[e.id]=sortie(e.type)?depart(e):null;
   const ni=iconeDe(e);if(ni){c.innerHTML=icone(ni);w.ic=c.firstChild;w.ic.style.setProperty('--n',0);if(e.type==='voyant')w.ic.classList.add('grande');}
   const etiquette=e.nom+', '+M.n+' sur '+e.port;
   if(e.type==='bouton'){const b=w.b=document.createElement('button');b.className='rond';b.setAttribute('aria-label',etiquette);appuiLong(b,v=>changer(e,v?1:0));c.append(b);}
@@ -168,14 +173,21 @@ function ajouterElement(t,m){let n=1;while(P.elements.some(e=>e.nom===court(m)+'
 $('ajouter').onclick=()=>{$('hAjout').textContent='Que voulez-vous ajouter ?';etapeAjout(1);$('dAjout').showModal();};
 $('retourAjout').onclick=()=>{$('hAjout').textContent='Que voulez-vous ajouter ?';etapeAjout(1);};
 for(const b of document.querySelectorAll('[data-ferme]'))b.onclick=()=>b.closest('dialog').close();
-$('nomProjet').oninput=()=>{P.nom=$('nomProjet').value;garder();$('nomHaut').textContent=P.nom||'Appli Bluetooth';};
+$('nomProjet').oninput=()=>{P.nom=$('nomProjet').value;garder();$('nomHaut').textContent=P.nom||'VauPilote';};
 let suivant=null;function remplacer(p){suivant=p;if(P.elements.length)$('dConfirme').showModal();else $('ouiNouveau').onclick();}
 $('nouveau').onclick=()=>remplacer({nom:'Mon projet',fond:'sable',elements:[]});
 for(const b of document.querySelectorAll('[data-ex]'))b.onclick=()=>remplacer(verifier(EXEMPLES[b.dataset.ex]));
 $('ouiNouveau').onclick=()=>{$('dConfirme').close();charger(suivant);$('msgFichier').textContent='';};
-$('enregistrer').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({appli:'vauban-bluetooth',version:3,...P},null,1)],{type:'application/json'}));a.download=(P.nom.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'projet')+'.appli.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('msgFichier').textContent='Fichier « '+a.download+' » enregistré dans les téléchargements.';};
+$('enregistrer').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({appli:'vauban-bluetooth',version:3,...P},null,1)],{type:'application/json'}));a.download=(P.nom.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'projet')+'.vaupilote.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('msgFichier').textContent='Fichier « '+a.download+' » enregistré dans les téléchargements.';};
 $('ouvrir').onclick=()=>$('fichier').click();
-$('fichier').onchange=async()=>{const f=$('fichier').files[0];$('fichier').value='';if(!f)return;try{charger(verifier(JSON.parse(await f.text())));$('msgFichier').textContent='« '+P.nom+' » ouvert.';}catch(e){$('msgFichier').textContent='Ce fichier n’est pas un projet de l’appli Bluetooth.';}};
+$('fichier').onchange=async()=>{const f=$('fichier').files[0];$('fichier').value='';if(!f)return;try{charger(verifier(JSON.parse(await f.text())));$('msgFichier').textContent='« '+P.nom+' » ouvert.';}catch(e){$('msgFichier').textContent='Ce fichier n’est pas un projet VauPilote.';}};
+
+// fond personnel : l'image reste sur l'appareil (et dans le fichier du projet) ; elle est réduite, et ses informations cachées (lieu, date) disparaissent
+$('choisirFond').onclick=()=>$('image').click();
+$('retirerFond').onclick=()=>{delete P.image;if(P.fond==='perso')P.fond='sable';garder();fond();$('msgFond').textContent='';};
+$('image').onchange=async()=>{const f=$('image').files[0],z=$('msgFond');$('image').value='';if(!f)return;z.textContent='Préparation de l’image…';
+ try{const b=await createImageBitmap(f);let cote=1400,q=.8,u;do{const k=Math.min(1,cote/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*k));c.height=Math.max(1,Math.round(b.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',q);cote*=.82;q=Math.max(.6,q-.05);}while(u.length>IMAGE_MAX);
+  P.image=u;P.fond='perso';garder();fond();z.textContent='';}catch(e){z.textContent='Cette image n’a pas pu être ouverte. Essayez une photo JPEG ou PNG.';}};
 
 // ---------- dialogue : une ligne donne l'état complet voulu, avec deux chiffres de contrôle ----------
 let lien=null,carteOk=false,dernierRecu=0,minuteur=null,occupe=false,attente=null,ancien=false,veille=null;
@@ -235,8 +247,8 @@ $('simuler').onclick=()=>{$('connecter').disabled=false;demarrer(carteSimulee())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)relacher();else eveil();});
 
 // ---------- trois modes : pilotage (l'écran seul), édition (table et apparence), mise en route ----------
-const onglets=[...document.querySelectorAll('nav button')],PANNEAUX={pilotage:['pEcran'],edition:['pTable','pApparence'],aide:['pAide']};
-function mode(m){document.body.className=m;for(const b of onglets)b.setAttribute('aria-selected',b.dataset.m===m);for(const p of ['pEcran','pTable','pApparence','pAide'])$(p).style.display=PANNEAUX[m].includes(p)?'':'none';scrollTo(0,0);toutRafraichir();}
+const onglets=[...document.querySelectorAll('nav button')],PANNEAUX={pilotage:['pEcran'],edition:['pFichier','pTable','pApparence'],aide:['pAide']};
+function mode(m){document.body.className=m;for(const b of onglets)b.setAttribute('aria-selected',b.dataset.m===m);for(const p of ['pFichier','pEcran','pTable','pApparence','pAide'])$(p).style.display=PANNEAUX[m].includes(p)?'':'none';scrollTo(0,0);toutRafraichir();}
 for(const b of onglets)b.onclick=()=>{relacher();mode(b.dataset.m);};
 
 // ---------- installation du programme (ordinateur, câble USB) ----------

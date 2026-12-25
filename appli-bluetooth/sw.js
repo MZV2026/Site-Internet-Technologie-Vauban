@@ -1,5 +1,5 @@
 // Garde l'appli utilisable sans internet : version en ligne d'abord, copie du téléphone sinon.
-const CACHE='appli-bt-5';
+const CACHE='appli-bt-6';
 const FICHIERS=['./','appli.js','icones.js','programme-compile.js','manifest.webmanifest','icone.svg','icone-192.png','../vaublocks/vaublocks-televerser.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHIERS)));});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('appli-bt-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
