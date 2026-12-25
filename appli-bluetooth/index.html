@@ -130,6 +130,7 @@ let carteOk=false,appui=false,dernierRecu=0,minuteur=null,occupe=false;
 // ---------- table d'équivalence ----------
 for(const n of [2,3,4,5,6,7,8])$('brDel').add(new Option('DEL sur D'+n,n));
 for(const n of [0,1,2,3])$('brCapteur').add(new Option('Luminosité sur A'+n,n));
+$('brDel').value=4;   // montage conseillé : DEL sur D4
 try{const t=JSON.parse(localStorage.getItem('appli-bt')||'{}');if(t.d)$('brDel').value=t.d;if(t.a!=null)$('brCapteur').value=t.a;}catch(e){}
 if(!$('brDel').value)$('brDel').value=4;if(!$('brCapteur').value)$('brCapteur').value=0;
 function libelles(){$('versDel').textContent='→ DEL sur D'+$('brDel').value;$('versCapteur').textContent='← Luminosité sur A'+$('brCapteur').value;}
