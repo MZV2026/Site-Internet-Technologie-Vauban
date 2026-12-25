@@ -198,11 +198,12 @@ function recu(brut){const m=/^(.*)\*([0-9A-F]{2})$/.exec(brut.trim());if(!m||con
    if(e.type==='courbe'){const h=suivi[e.id]=(suivi[e.id]||[]).filter(p=>t-p[0]<DUREE_COURBE);h.push([t,x]);}rafraichir(e);}}}
 function battre(){if(!lien)return;const muet=Date.now()-dernierRecu;
  if(carteOk&&muet>2000){carteOk=false;remettre();etat('att','La carte ne répond plus','Je réessaie. La carte éteint ses sorties toute seule.');}
- else if(!carteOk&&!ancien&&muet>5000)etat('err','Le module est là, mais la carte ne répond pas','Le programme est-il installé ? TXD va sur le fil jaune, RXD sur le fil blanc.');
+ else if(!carteOk&&!ancien&&muet>5000){if(lien.usb)etat('err','Vous avez choisi le câble USB, pas le module Bluetooth','Déconnectez, puis choisissez « HC-05 ». Pour utiliser le câble USB, débranchez le module de la prise UART.');
+  else etat('err','La liaison est ouverte, mais la carte ne répond pas','Voir « Mise en route » : programme installé, module rebranché, carte alimentée. Sur ordinateur, essayez l’autre port Bluetooth de la liste.');}
  if(!attente&&Date.now()>=libre)parler();}
 function boutons(on){$('connecter').textContent=on?'Déconnecter':'Connecter';$('connecter').classList.toggle('on',on);$('simuler').hidden=on;}
 async function eveil(){try{if(lien&&navigator.wakeLock&&!document.hidden)veille=await navigator.wakeLock.request('screen');}catch(e){}}
-function demarrer(l){lien=l;carteOk=false;ancien=false;dernierRecu=Date.now();boutons(true);etat('att','Module trouvé, j’attends la carte…');clearInterval(minuteur);minuteur=setInterval(battre,PERIODE);parler();eveil();}
+function demarrer(l){lien=l;carteOk=false;ancien=false;dernierRecu=Date.now();boutons(true);etat('att','Liaison ouverte, j’attends la carte…');clearInterval(minuteur);minuteur=setInterval(battre,PERIODE);parler();eveil();}
 function lacher(){const l=lien;lien=null;carteOk=false;clearInterval(minuteur);clearTimeout(attente);attente=null;boutons(false);remettre();try{if(veille)veille.release();}catch(e){}veille=null;return l;}
 async function arreter(){if(carteOk)await Promise.race([envoyer('N0'),attendre(400)]);const l=lacher();accueil();if(l)await l.fermer();}   // N0 : plus aucune sortie demandée, la carte éteint tout
 async function perdu(){if(!lien)return;const l=lacher();etat('err','Liaison coupée','La carte éteint ses sorties toute seule. Rapprochez-vous, puis reconnectez.');try{await l.fermer();}catch(e){}}
@@ -210,7 +211,7 @@ async function perdu(){if(!lien)return;const l=lacher();etat('err','Liaison coup
 // ---------- liaison HC-05 (Bluetooth classique, vu par Chrome comme un port série) ----------
 async function ouvrirHC05(){const port=await navigator.serial.requestPort();etat('att','Connexion au module…','Cela peut prendre quelques secondes.');
  await port.open({baudRate:9600});const w=port.writable.getWriter(),r=port.readable.getReader(),dec=new TextDecoder(),enc=new TextEncoder();let ferme=false,file=Promise.resolve();
- const l={ecrire:t=>file=file.catch(()=>{}).then(()=>w.write(enc.encode(t))),
+ const l={usb:!!port.getInfo?.().usbVendorId,ecrire:t=>file=file.catch(()=>{}).then(()=>w.write(enc.encode(t))),
   async fermer(){if(ferme)return;ferme=true;await Promise.race([file.catch(()=>{}),attendre(500)]);try{await r.cancel();}catch(e){}try{r.releaseLock();}catch(e){}try{w.releaseLock();}catch(e){}try{await port.close();}catch(e){}}};
  (async()=>{let buf='';try{for(;;){const{value,done}=await r.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;while((k=buf.indexOf('\n'))>=0){if(lien===l)recu(buf.slice(0,k));buf=buf.slice(k+1);}if(buf.length>300)buf='';}}catch(e){}if(!ferme&&lien===l)perdu();})();
  return l;}

@@ -87,6 +87,7 @@ void sortir(byte n, byte nouveau, int valeur) {
 
 // ---------- robot : contrôleur de moteurs I2C (0 = frein, 2 = avant, 3 = arrière) ----------
 bool moteur(byte voie, int vitesse) {
+  if (!digitalRead(SDA) || !digitalRead(SCL)) return false;  // fils I2C bloqués : ne pas attendre, la carte doit continuer à répondre
   vitesse = constrain(vitesse, -100, 100);
   Wire.beginTransmission(CONTROLEUR);
   Wire.write(vitesse == 0 ? 0 : vitesse > 0 ? 2 : 3);
