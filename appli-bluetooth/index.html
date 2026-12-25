@@ -151,10 +151,11 @@ nav button{font-size:15px;padding:0 4px;white-space:nowrap}}
 .t{position:relative}.poignee{display:none}
 body.edition .poignee{display:grid;place-items:center;position:absolute;top:0;right:0;width:44px;height:40px;border:0;background:none;padding:0;color:var(--doux);touch-action:none;cursor:grab;z-index:2}
 .poignee svg{width:18px;height:18px;fill:currentColor}
-body.edition .t{cursor:grab;user-select:none;-webkit-user-select:none}body.edition .t>strong{padding:0 24px}
+#grille{position:relative}body.edition #pEcran,body.edition #pEcran *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}body.edition .t{cursor:grab;-webkit-tap-highlight-color:transparent}
+.place{position:absolute;border:3px dashed var(--teal);border-radius:12px;background:#00767d1f;pointer-events:none}.sombre .place{border-color:var(--accent)}body.edition .t>strong{padding:0 24px}
 .t.prise{z-index:4;pointer-events:none;opacity:.93;box-shadow:0 10px 26px #0006;outline:3px solid var(--teal)}body.deplace{cursor:grabbing}
 #pEcran .aide-place{margin:0 0 8px;font-size:14px;color:var(--ink);display:none}body.edition #pEcran .aide-place{display:block}
-@media(max-width:999px){body.edition .t>strong{padding:0}body.edition .poignee{top:24px;right:-7px;height:54px}body.edition #pEcran{padding:8px}body.edition .t.large .poignee{top:0;right:0;height:44px}}
+@media(max-width:999px){body.edition .t>strong{padding:0}body.edition .poignee{top:20px;right:-8px;height:64px;width:48px}.poignee svg{width:22px;height:22px}body.edition #pEcran{padding:8px}body.edition .t.large .poignee{top:0;right:0;height:44px}}
 /* icônes */
 .anim{fill:none;stroke:var(--doux);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .anim *{transition:transform .25s linear,opacity .25s,fill .25s,stroke .25s}
@@ -199,7 +200,7 @@ body.edition .t{cursor:grab;user-select:none;-webkit-user-select:none}body.editi
 
 <section id="pFichier" aria-label="Projet : fichiers et exemples"><button id="nouveau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3H14L19 8V21H6ZM12.500 11V17M9.500 14H15.500"/></svg>Nouveau</button><button id="ouvrir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5H9L11 8H20V11M3 19L6 11H22L19 19Z"/></svg>Ouvrir</button><button id="enregistrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V15M7 10L12 15L17 10M4 20H20"/></svg>Enregistrer</button><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5H11V19H4ZM14 5H20V11H14ZM14 14H20V19H14Z"/></svg>Exemples<select id="exemples" aria-label="Ouvrir un exemple"><option value="">Choisir un exemple</option><option value="serre">Serre connectée</option><option value="robot">Robot</option></select></label><input type="file" id="fichier" hidden><p id="msgFichier" role="status"></p></section>
 
-<section id="pEcran" aria-label="Écran"><p class="aide-place">Glissez un module par ses points ⠿ pour le déplacer.</p><div id="grille"></div></section>
+<section id="pEcran" aria-label="Écran"><p class="aide-place">Pour déplacer un module : restez appuyé dessus, puis glissez.</p><div id="grille"></div></section>
 
 <section id="pTable" aria-labelledby="hTable"><h2 id="hTable">Table d'équivalence</h2>
 <div class="titre"><label for="nomProjet">Projet</label><input id="nomProjet" maxlength="40" autocomplete="off"></div>
@@ -267,8 +268,8 @@ body.edition .t{cursor:grab;user-select:none;-webkit-user-select:none}body.editi
 <dialog id="dConfirme" aria-labelledby="hConf"><h2 id="hConf">Remplacer le projet actuel ?</h2><p>L'écran et la table actuels seront effacés. Pensez à les enregistrer avant.</p><div class="rang"><button class="b" id="ouiNouveau">Remplacer</button><button class="b clair" data-ferme>Annuler</button></div></dialog>
 
 <script src="../vaublocks/vaublocks-televerser.js"></script>
-<script src="programme-compile.js?v=11"></script>
-<script src="icones.js?v=11"></script>
-<script src="appli.js?v=11"></script>
+<script src="programme-compile.js?v=12"></script>
+<script src="icones.js?v=12"></script>
+<script src="appli.js?v=12"></script>
 </body>
 </html>

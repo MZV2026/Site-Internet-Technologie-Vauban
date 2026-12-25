@@ -1,7 +1,7 @@
 // Garde l'appli utilisable sans internet : version en ligne d'abord, copie du téléphone sinon.
 // À chaque changement : augmenter CACHE ici et les « ?v= » dans index.html, pour ne jamais mélanger deux versions.
-const CACHE='appli-bt-11';
-const FICHIERS=['./','appli.js?v=11','icones.js?v=11','programme-compile.js?v=11','manifest.webmanifest','favicon.svg','symbole-fond-sombre.svg','vaupilot-logo.svg','vaupilot-logo-fond-sombre.svg','icone-192.png','../vaublocks/vaublocks-televerser.js'];
+const CACHE='appli-bt-12';
+const FICHIERS=['./','appli.js?v=12','icones.js?v=12','programme-compile.js?v=12','manifest.webmanifest','favicon.svg','symbole-fond-sombre.svg','vaupilot-logo.svg','vaupilot-logo-fond-sombre.svg','icone-192.png','../vaublocks/vaublocks-televerser.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHIERS.map(f=>new Request(f,{cache:'reload'})))));});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('appli-bt-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;

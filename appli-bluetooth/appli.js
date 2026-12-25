@@ -105,14 +105,29 @@ function dessiner(){fond();const g=$('grille');g.textContent='';for(const k in t
   if(e.type==='courbe'){w.svg=document.createElementNS('http://www.w3.org/2000/svg','svg');w.svg.setAttribute('class','courbe');w.svg.setAttribute('role','img');w.txt=document.createElement('strong');c.append(w.txt,w.svg);}
   const h=document.createElement('span');h.className='poignee';h.setAttribute('aria-hidden','true');h.innerHTML='<svg viewBox="0 0 18 18"><circle cx="6" cy="3" r="1.700"/><circle cx="12" cy="3" r="1.700"/><circle cx="6" cy="9" r="1.700"/><circle cx="12" cy="9" r="1.700"/><circle cx="6" cy="15" r="1.700"/><circle cx="12" cy="15" r="1.700"/></svg>';
   c.inert=document.body.classList.contains('edition');w.t=t;t.append(nom,c,pied,h);t.onpointerdown=x=>deplacer(x,e,t,h);g.append(t);rafraichir(e);}}
-// glisser-déposer : l'ordre à l'écran change pendant le geste (propriété CSS « order »), le projet seulement quand on lâche
-function deplacer(x,e,t,h){if(!document.body.classList.contains('edition')||x.button||P.elements.length<2||(x.pointerType!=='mouse'&&!h.contains(x.target)))return;x.preventDefault();
- const L=[...P.elements],T=f=>tuiles[f.id].t,ranger=()=>L.forEach((f,k)=>{T(f).style.order=k;}),avant=T(e).getBoundingClientRect(),dx=x.clientX-avant.left,dy=x.clientY-avant.top;let survol=null;ranger();t.classList.add('prise');document.body.classList.add('deplace');
- const suivre=v=>{t.style.transform='';const r=t.getBoundingClientRect();t.style.transform='translate('+(v.clientX-dx-r.left)+'px,'+(v.clientY-dy-r.top)+'px)';};
- const bouge=v=>{if(v.pointerId!==x.pointerId)return;if(v.clientY<100)scrollBy(0,-14);else if(v.clientY>innerHeight-110)scrollBy(0,14);
-  const c=document.elementFromPoint(v.clientX,v.clientY)?.closest?.('.t'),f=c&&L.find(q=>T(q)===c);if(f!==survol){survol=f;if(f&&f!==e){const vers=L.indexOf(f);L.splice(L.indexOf(e),1);L.splice(vers,0,e);ranger();}}suivre(v);};
- const fin=v=>{if(v.pointerId!==undefined&&v.pointerId!==x.pointerId)return;for(const[n,g]of[['pointermove',bouge],['pointerup',fin],['pointercancel',fin]])removeEventListener(n,g);document.body.classList.remove('deplace');if(v.type==='pointerup'&&L.some((f,k)=>f!==P.elements[k])){P.elements=L;maj();}else dessiner();};
- addEventListener('pointermove',bouge);addEventListener('pointerup',fin);addEventListener('pointercancel',fin);}
+// glisser-déposer : par la poignée tout de suite, ou par un appui long n'importe où sur le module (à la souris : tout de suite)
+// l'ordre à l'écran change pendant le geste (propriété CSS « order »), le projet seulement quand on lâche
+let prise=null;
+const enEdition=()=>document.body.classList.contains('edition');
+$('grille').addEventListener('touchmove',x=>{if(prise&&x.cancelable)x.preventDefault();},{passive:false});
+$('grille').addEventListener('touchstart',x=>{if(enEdition()&&x.target.closest('.poignee')&&x.cancelable)x.preventDefault();},{passive:false});
+for(const n of ['contextmenu','selectstart','dragstart'])$('pEcran').addEventListener(n,x=>{if(enEdition())x.preventDefault();});
+function deplacer(x,e,t,h){if(!enEdition()||x.button||prise||P.elements.length<2)return;
+ if(x.pointerType==='mouse'||h.contains(x.target)){x.preventDefault();return prendre(x,e,t);}
+ const stop=v=>{if(v&&v.type==='pointermove'&&Math.hypot(v.clientX-x.clientX,v.clientY-x.clientY)<9)return;clearTimeout(m);for(const n of ['pointermove','pointerup','pointercancel'])removeEventListener(n,stop);},m=setTimeout(()=>{stop();prendre(x,e,t);},280);
+ for(const n of ['pointermove','pointerup','pointercancel'])addEventListener(n,stop);}
+function prendre(x,e,t){const L=[...P.elements],T=f=>tuiles[f.id].t,ranger=()=>L.forEach((f,k)=>{T(f).style.order=k;}),r0=t.getBoundingClientRect(),dx=x.clientX-r0.left,dy=x.clientY-r0.top;let survol=null,v=x,boucle=0;
+ prise=t;try{getSelection().removeAllRanges();navigator.vibrate?.(20);}catch(q){}ranger();t.classList.add('prise');document.body.classList.add('deplace');
+ const place=document.createElement('div');place.className='place';$('grille').append(place);
+ const suivre=()=>{const y=v.clientY,haut=$('grille').getBoundingClientRect();if(y<95&&scrollY>0)scrollBy(0,-7);else if(y>innerHeight-95&&haut.bottom>innerHeight-70)scrollBy(0,7);
+  const X=v.clientX-dx+r0.width/2,Y=y-dy+r0.height/2;   // le centre du module décide de sa place, pas le doigt qui le cache
+  const f=L.find(q=>{if(q===e)return false;const r=T(q).getBoundingClientRect();return X>r.left&&X<r.right&&Y>r.top&&Y<r.bottom;})||null;
+  if(f!==survol){survol=f;if(f){const vers=L.indexOf(f);L.splice(L.indexOf(e),1);L.splice(vers,0,e);ranger();}}
+  t.style.transform='';const r=t.getBoundingClientRect(),g=$('grille').getBoundingClientRect();place.style.cssText='left:'+(r.left-g.left)+'px;top:'+(r.top-g.top)+'px;width:'+r.width+'px;height:'+r.height+'px';
+  t.style.transform='translate('+(v.clientX-dx-r.left)+'px,'+(v.clientY-dy-r.top)+'px)';boucle=requestAnimationFrame(suivre);};
+ const bouge=q=>{if(q.pointerId===x.pointerId)v=q;};
+ const fin=q=>{if(q.pointerId!==x.pointerId)return;cancelAnimationFrame(boucle);for(const[n,g]of[['pointermove',bouge],['pointerup',fin],['pointercancel',fin]])removeEventListener(n,g);place.remove();prise=null;document.body.classList.remove('deplace');if(q.type==='pointerup'&&L.some((f,k)=>f!==P.elements[k])){P.elements=L;maj();}else dessiner();};
+ addEventListener('pointermove',bouge);addEventListener('pointerup',fin);addEventListener('pointercancel',fin);suivre();}
 function rafraichir(e){const w=tuiles[e.id];if(!w)return;const v=etatW[e.id],M=w.M,actif=carteOk&&!w.pb;
  if(w.b)w.b.disabled=!actif;
  if(e.type==='bouton'){w.b.classList.toggle('on',!!v);w.b.textContent=v?'Actif':'Appuyer';}
