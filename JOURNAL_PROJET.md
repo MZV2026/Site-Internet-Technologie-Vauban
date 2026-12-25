@@ -4,7 +4,7 @@
 **Portail :** https://mzv2026.github.io/Site-Internet-Technologie-Vauban/  
 **Branche principale :** `main`
 
-Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connectés, Mes activités, Robotique et projets, et Tutoriels. **VAUBLOCKS et VauMaker ont leur propre journal : [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md) et [`maquette-designer/JOURNAL_VAUMAKER.md`](maquette-designer/JOURNAL_VAUMAKER.md).**
+Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connectés, Mes activités, Robotique et projets, et Tutoriels. **VAUBLOCKS, VauMaker et VauPilot ont leur propre journal : [`appli-bluetooth/JOURNAL_VAUPILOT.md`](appli-bluetooth/JOURNAL_VAUPILOT.md), [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md) et [`maquette-designer/JOURNAL_VAUMAKER.md`](maquette-designer/JOURNAL_VAUMAKER.md).**
 
 ## Tâches restantes (mise à jour : 25 décembre 2026)
 
@@ -21,6 +21,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
 9. Rubrique **Tutoriels** : autres tutoriels à ajouter (suiveur de ligne PID : tutoriel et diaporama à jour depuis le 18 décembre).
 10. **VauMaker (ex-Maquette Designer), galerie 3D et modèles à imprimer** : liste détaillée dans [`maquette-designer/JOURNAL_VAUMAKER.md`](maquette-designer/JOURNAL_VAUMAKER.md).
+11. **VauPilot (appli Bluetooth pour téléphone)** : essai du robot, puis lien avec VAUBLOCKS. Liste dans [`appli-bluetooth/JOURNAL_VAUPILOT.md`](appli-bluetooth/JOURNAL_VAUPILOT.md).
 
 ## Règles de mise à jour
 
@@ -42,6 +43,12 @@ Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des mod�
 
 # Journal — du plus récent au plus ancien
 
+
+## 25 décembre 2026 — VauPilot, logos de la famille, servomoteurs (Claude)
+
+- **VauPilot**, nouvelle appli Bluetooth pour téléphone Android : tuile sur la page d'accueil, à côté des modèles 3D. Liaison validée par l'enseignant sur la vraie carte. Détail dans son journal.
+- **Logos** : une icône par mot du slogan, de haut en bas (idée de l'enseignant). VauMaker : « Dessine. Imprime. Assemble. » ; VauBlocks : « Imagine. Câble. Programme. » ; VauPilot : « Connecte. Mesure. Pilote. » Versions pour fond sombre et PNG à jour ; icônes d'onglet inchangées. Les logos déjà collés dans des documents sont à remplacer.
+- **Tutoriels** : fiche PDF de montage de deux servomoteurs FS5106R (`tutoriels/electronique-robotique/servomoteurs-fs5106r-montage.pdf`). Encadré « Montage à valider » à retirer de la page 1 après l'essai.
 
 ## 25 décembre 2026 — Mission Labyrinthe : outils de création, partie 1 terminée (Claude, fil « Réalisation du site technologie »)
 

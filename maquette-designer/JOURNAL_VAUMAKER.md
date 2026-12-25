@@ -10,7 +10,7 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 
 À savoir : l'adresse reste `maquette-designer/` ; `vaublocks/grove-modules.js` sert aussi à VauMaker (changer son numéro `?v=` dans les deux pages) ; tests dans `maquette-designer/tests/` (mode d'emploi en tête de chaque fichier).
 
-## Tâches restantes VauMaker (mise à jour : 24 décembre 2026)
+## Tâches restantes VauMaker (mise à jour : 25 décembre 2026)
 
 1. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; redessinées le 22 décembre d'après les plans ; vérifier au premier montage l'entraxe de la WL-BTU-N20 (15 mm ± 1) et de la W420 (40 ou 40,6 mm).
 2. **Modèles 3D à imprimer** (23 dans la galerie, 3 validés : FIT0564, G16, WT751). **L'enseignant n'a pas d'imprimante avant début janvier.** À imprimer d'abord, une pièce de chaque : équerre pour un microrupteur (valide aussi la double), plaque isolante MDD10, support Maker Line, cadre Maker Drive, équerres du télémètre et du Sharp. Puis : entretoise du driver corrigée, support de la Uno, support arrière du WT751 / GM25, support arrière FIT0564 / G16, support des servomoteurs, patte en T, cales, supports des barrettes 3 et 5 capteurs. Aussi, téléchargées depuis VauMaker : coque, lame de sumo, entretoises des petits capteurs de ligne. Passer ensuite leur état à `valide` dans `maquette-designer/modeles/modeles.js`.
@@ -32,6 +32,11 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 7. Le dépôt est partagé avec d'autres fils (site complet, VAUBLOCKS, Concours Robotique Francfort) : récupérer `main` avant toute modification.
 
 # Journal — du plus récent au plus ancien
+
+## 25 décembre 2026 — Logo, support de la carte PCA9685 (Claude)
+
+- **Logo** : « Dessine. Imprime. Assemble. » (ordre proposé par l'enseignant), icônes crayon, imprimante 3D, clé.
+- **Support imprimé de la carte 16 servomoteurs PCA9685**, au-dessus de la Uno : modèle fait dans un autre fil (https://claude.ai/artifact/HUb7HmT48SpUP9rNRXFJWM), pas encore dans la galerie. Mesures attendues de l'enseignant : entraxe des trous (55,9 × 19 mm supposés), entretoises sous la Uno (6 mm supposées), hauteur totale des câbles Grove (44 mm prévus).
 
 ## 24 décembre 2026 — Microrupteurs, Maker Line, Maker Drive, galerie repliée (Claude)
 

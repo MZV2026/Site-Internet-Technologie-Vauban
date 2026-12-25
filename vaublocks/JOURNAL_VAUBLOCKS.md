@@ -7,7 +7,7 @@
 
 Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno R3 + Grove Base Shield V2) : câblage graphique, modules Grove, blocs, génération du code, tests et charte graphique. Les entrées antérieures au 11 décembre 2026 ont été déplacées depuis le journal du site, sans modification.
 
-## Tâches restantes VAUBLOCKS (mise à jour : 24 décembre 2026)
+## Tâches restantes VAUBLOCKS (mise à jour : 25 décembre 2026)
 
 1. **Maquette « Manette joystick »** : essai dans l'interface réelle (vrai Blockly) avec la manette en main.
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **essayé avec la vraie manette le 23 décembre** : valeurs, sens des axes et les deux boutons validés. Déplacement du lutin confirmé le 23 décembre au soir.
@@ -19,6 +19,8 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 7. **Mode Scène** : voir la liste « ce qui n'est pas encore pris en charge » ci-dessous.
 8. **Téléversement transparent (UPLOAD)** — **développé et essayé avec succès sur une vraie Uno le 19 décembre** (serveur lancé sur le PC de l'enseignant) ; **reste : faire installer le serveur de compilation au lycée (pas avant mi-janvier)** par le service informatique (`vaublocks/serveur-compilation/LISEZMOI.md`), renseigner son adresse (`VB_SERVEUR`), puis essai sur carte. **Mode LIVE** (capteurs en direct pendant le programme) : déjà possible dans le mode Scène « avec la carte ».
 9. **Mode avancé** (idée de l'enseignant, 19 décembre ; **pas prioritaire**, bouton grisé « Bientôt » depuis le 24 décembre) : programmer sans passer par l'affectation des entrées / sorties ni le câblage graphique ; le **port se choisit directement dans chaque bloc** (ex. « allumer DEL sur [D4 ▾] », « luminosité sur [A0 ▾] »). À concevoir : liste des ports proposés selon le type de module (analogique, numérique, I²C), contrôle des conflits de broches dans le code, passage d'un mode à l'autre sans perdre le programme.
+10. **Lien avec VauPilot** (appli Bluetooth) : prochaine étape. Module HC-05 sur la prise UART et blocs de dialogue avec l'appli ; voir [`appli-bluetooth/JOURNAL_VAUPILOT.md`](../appli-bluetooth/JOURNAL_VAUPILOT.md).
+11. **Carte 16 servomoteurs PCA9685** : à essayer sur la vraie carte, avec une alimentation séparée pour les servomoteurs (UBEC 5 V ou 4 NiMH).
 
 ## Règles de mise à jour (communes au site)
 
@@ -69,6 +71,14 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules qui demandent de compléter le programme pont : télémètre à ultrasons, DHT22, RFID, servomoteurs, moteurs, afficheur 4 digits, écran LCD, bargraphe. Joystick et bouton essayés sur une vraie Uno le 23 décembre.
 
 # Journal — du plus récent au plus ancien
+
+## 25 décembre 2026 — Carte PCA9685, nouveau slogan (Claude)
+
+- **Carte 16 servomoteurs PCA9685 (I²C)** et ses blocs `vb_pca_*` (fil « Concours Robotique Francfort »).
+- **Servomoteurs branchés sur ses canaux dans le schéma** : leurs blocs habituels utilisent alors le canal (`orienterServo`, `orienterServoVers`, `tournerServo`, `arreterServo`). Fils aux couleurs réelles, sans croisement.
+- Tests : 66 cas du générateur conformes, programme simulé (bonnes impulsions). **Rien n'a encore été essayé sur une vraie carte PCA9685.**
+- Mode Scène et train avant directeur sur cette carte : non demandés par l'enseignant.
+- **Logo** : « Imagine. Câble. Programme. » (choix de l'enseignant), icônes ampoule, fiche et câble, blocs.
 
 
 
