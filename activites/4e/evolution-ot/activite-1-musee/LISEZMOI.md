@@ -10,4 +10,4 @@ Puis renseigner leur lien dans `activites/sequences.js` (champ `href`, relatif �
 
     href: '4e/evolution-ot/activite-1-musee/fiche-activite-1.pdf'
 
-Ressources prévues : Fiche d'activité (à déposer) ; Musée des objets techniques (en ligne).
+Déposé : `fiche-activite-1.pdf` et `fiche-ressource-famille-lignee.pdf` (grisées dans `sequences.js` avec `disponible: false` en attendant l'ouverture aux élèves) ; Musée des objets techniques en ligne (`4e/musee-objets-techniques.html`).

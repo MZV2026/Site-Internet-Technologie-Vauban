@@ -150,8 +150,9 @@ window.SEQUENCES = [
   activites: [
     { titre: "Le musée des objets techniques", dossier: 'activite-1-musee/',
       resume: "Choisir un objet du musée, retrouver sa famille et sa lignée.",
-      fiche: { titre: "Fiche d'activité", type: 'fiche', href: '' },
+      fiche: { titre: "Fiche d'activité", type: 'fiche', href: '4e/evolution-ot/activite-1-musee/fiche-activite-1.pdf', disponible: false },
       ressources: [
+        { titre: "Fiche ressource : famille et lignée (l'éclairage)", type: 'pdf', href: '4e/evolution-ot/activite-1-musee/fiche-ressource-famille-lignee.pdf', disponible: false },
         { titre: "Musée des objets techniques", type: 'page', href: '../4e/musee-objets-techniques.html' }
       ] }
   ]
