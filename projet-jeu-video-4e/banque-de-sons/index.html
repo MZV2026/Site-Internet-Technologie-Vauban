@@ -69,12 +69,12 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-siz
 </main>
 <footer><strong>Dans Scratch :</strong> onglet « Sons », puis « Importer un son » en bas à gauche. Les fichiers viennent de <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> ; ils ne sont pas stockés sur ce site.</footer>
 <audio id="audio" preload="none"></audio>
-<script src="catalogue.js?v=1"></script>
+<script src="catalogue.js?v=2"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i), S=SONS;
 const PAGE=15, MAX=10e6, CLE='banque-sons-4e';
-const UNIV={jungle:'🌴 Jungle',egypte:'🏜️ Désert, Égypte',espace:'🚀 Espace',chateau:'🏰 Château',manoir:'👻 Manoir hanté',ocean:'🌊 Océan, île',foret:'🌲 Forêt',ville:'🏙️ Ville, enquête',neige:'❄️ Neige',grotte:'🕯️ Grotte, donjon',retro:'👾 Jeu rétro'};
+const UNIV={jungle:'🌴 Jungle',egypte:'🏜️ Désert, Égypte',espace:'🚀 Espace',chateau:'🏰 Château',manoir:'👻 Manoir hanté',ocean:'🌊 Océan, île',foret:'🌲 Forêt',ville:'🏙️ Ville, enquête',neige:'❄️ Neige',grotte:'🕯️ Grotte, donjon',retro:'👾 Jeu rétro',sport:'⚽ Sport',militaire:'🎖️ Militaire',japon:'🥷 Japon',musique:'🎸 Musique',secours:'🚓 Police, secours',ecole:'🎒 École',animaux:'🐱 Animaux'};
 const AMB={M:'Mystérieuse',J:'Joyeuse',T:'Tendue',C:'Calme',E:'Épique',D:'Drôle',P:'Effrayante'};
 const MOM={deplacement:'Déplacement',mur:'Choc, mur',porte:'Porte',objet:'Objet ramassé',victoire:'Victoire',defaite:'Défaite',menu:'Boutons, menu',chrono:'Chrono, alerte',magie:'Magie, téléportation',combat:'Combat, danger'};
 const TYPES={M:'🎼 Musiques',A:'🍃 Ambiances',B:'🔔 Bruitages'};
@@ -98,12 +98,12 @@ function choix(){
   let l=S.filter(s=>s.k===f.type&&(!q||sans(s.t+' '+(s.o||'')+' '+s.a).includes(q)));
   if(f.type==='B')return l.filter(s=>!f.m||s.m===f.m);
   if(f.type==='M'&&f.a)l=l.filter(s=>s.h.includes(f.a));
-  if(f.u){const v=l.filter(s=>s.u.includes(f.u)||s.u.includes('*')).sort((x,y)=>x.u.includes('*')-y.u.includes('*'));if(v.length||!l.length)return v;elargi=true}
+  if(f.u){const v=l.filter(s=>s.u.includes(f.u)||s.u.includes('*')).sort((x,y)=>!x.u.includes(f.u)-!y.u.includes(f.u));if(v.length||!l.length)return v;elargi=true}
   return l;
 }
 function liste(){
-  const l=choix(), propres=f.u&&f.type!=='B'?l.filter(s=>!s.u.includes('*')).length:l.length, sup=l.length-propres;
-  $('compte').textContent=elargi?'Pas de son de ce type pour cet univers. En voici '+l.length+' venus des autres univers.':!l.length?'Aucun son ne correspond. Essaie une autre ambiance ou un autre univers.':propres+(propres>1?' sons':' son')+(f.u&&f.type!=='B'?' pour cet univers':'')+(sup?', puis '+sup+' qui '+(sup>1?'vont':'va')+' avec tous les univers':'');
+  const l=choix(), propres=f.u&&f.type!=='B'?l.filter(s=>s.u.includes(f.u)).length:l.length, sup=l.length-propres;
+  $('compte').textContent=elargi?'Pas de son de ce type pour cet univers. En voici '+l.length+' venus des autres univers.':!l.length?'Aucun son ne correspond. Essaie une autre ambiance ou un autre univers.':!propres?'Pas de son de ce type pour cet univers. En voici '+sup+' qui '+(sup>1?'vont':'va')+' avec tous les univers.':propres+(propres>1?' sons':' son')+(f.u&&f.type!=='B'?' pour cet univers':'')+(sup?', puis '+sup+' qui '+(sup>1?'vont':'va')+' avec tous les univers':'');
   $('liste').replaceChildren(...l.slice(0,n).map(carte));$('plus').hidden=l.length<=n;
 }
 function carte(s){

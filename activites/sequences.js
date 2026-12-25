@@ -87,7 +87,7 @@ window.SEQUENCES = [
       fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '4e/mission-labyrinthe/activite-3-realisation-graphique/fiche-activite-3.pdf' },
       ressources: [
         { titre: "Générateur de labyrinthes", type: 'logiciel', href: '../projet-jeu-video-4e/generateur-labyrinthe/' },
-        { titre: "Générateur de personnages", type: 'logiciel', href: '../projet-jeu-video-4e/generateur-personnages/' },
+        { titre: "Générateur de personnages et de décors", type: 'logiciel', href: '../projet-jeu-video-4e/generateur-personnages/' },
         { titre: "Banque de sons et musiques", type: 'logiciel', href: '../projet-jeu-video-4e/banque-de-sons/' },
         { titre: "Scratch (éditeur en ligne)", type: 'logiciel', href: 'https://scratch.mit.edu/projects/editor/' }
       ] }
