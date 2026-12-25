@@ -78,8 +78,8 @@
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
 </script>
-<script src="sequences.js?v=23"></script>
-<script src="activites.js?v=4"></script>
+<script src="sequences.js?v=24"></script>
+<script src="activites.js?v=5"></script>
 <script>
 (function(){
   const {esc,icone,motif,NIVEAUX}=VBA, S=window.SEQUENCES||[];
@@ -90,7 +90,7 @@ menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')
     const L=S.filter(s=>s.niveau===nv);
     document.getElementById('seqGrid').innerHTML=L.length?L.map(s=>(s.disponible===false?'<div class="seq off" aria-disabled="true" style=':'<a class="seq" href="sequence.html?s='+encodeURIComponent(s.id)+'" style=')+'"--c:'+s.couleur+';--c2:'+s.couleur2+';--fond:'+s.fond+'">'+
       '<div class="seq-top" style="background-image:'+motif(s.motif,s.couleur,s.couleur2)+'">'+icone(s.icone,'ico')+'<span class="seq-kicker">'+esc(s.niveau)+(s.numero?' · '+esc(s.numero):'')+(s.discipline&&s.discipline!=='Technologie'?' · '+esc(s.discipline):'')+'</span></div>'+
-      '<div class="seq-body"><h2>'+esc(s.titre)+'</h2><p class="pb">'+esc(s.problematique)+'</p><div class="seq-meta"><span>'+s.activites.length+' activité'+(s.activites.length>1?'s':'')+'</span>'+(s.duree?'<span>'+esc(s.duree)+'</span>':'')+(s.modalite?'<span>'+esc(s.modalite)+'</span>':'')+'</div></div>'+
+      '<div class="seq-body"><h2>'+esc(s.titre)+'</h2><p class="pb">'+esc(s.problematique)+'</p><div class="seq-meta"><span>'+s.activites.filter(a=>!a.etiquette).length+' activité'+(s.activites.filter(a=>!a.etiquette).length>1?'s':'')+'</span>'+(s.duree?'<span>'+esc(s.duree)+'</span>':'')+(s.modalite?'<span>'+esc(s.modalite)+'</span>':'')+'</div></div>'+
       (s.disponible===false?'<span class="seq-go">Bientôt disponible</span></div>':'<span class="seq-go">Ouvrir la séquence<span aria-hidden="true">→</span></span></a>')).join('')
       :'<p class="empty">Les séquences de '+nv+' arrivent bientôt.</p>';
     history.replaceState(null,'','#'+nv);

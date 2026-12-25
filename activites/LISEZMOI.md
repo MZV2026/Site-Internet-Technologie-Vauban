@@ -34,3 +34,11 @@ Ajouter `disponible: false` dans son bloc de `sequences.js` : la carte s'affiche
 Supprimer la ligne pour l'ouvrir. **Le dépôt est public** : ne pas y déposer la fiche avant l'ouverture, et ne jamais y déposer un corrigé.
 
 Types de ressource : `fiche`, `pdf`, `page`, `quiz`, `logiciel`, `video`, `image`, `doc` (l'icône change selon le type).
+
+## Griser une fiche ou une ressource (déposée mais pas encore ouverte)
+
+Ajouter `disponible: false` à la fiche ou à la ressource (ex. `fiche: { …, href: '…pdf', disponible: false }`) : elle s'affiche grisée « bientôt disponible », sans lien. Pour l'ouvrir aux élèves, supprimer `, disponible: false`. Le dépôt étant public, le PDF reste accessible à qui connaît son adresse exacte.
+
+## Entrée hors activités numérotées (travail à la maison…)
+
+Ajouter `etiquette: 'Travail à la maison', puce: '⌂'` à l'activité : le libellé remplace « Activité n », la puce remplace le numéro, et l'entrée n'est pas comptée dans le nombre d'activités.

@@ -196,13 +196,20 @@ window.SEQUENCES = [
       ] },
     { titre: "Suivre une ligne", dossier: 'activite-2-suivi-de-ligne/',
       resume: "TP : exploiter les valeurs du module de suivi de ligne et programmer le robot pour qu'il suive une ligne noire.",
-      fiche: { titre: "Fiche d'activité 2", type: 'fiche', href: '' },
+      fiche: { titre: "Fiche d'activité 2", type: 'fiche', href: '3e/programmer-un-robot/activite-2-suivi-de-ligne/fiche-activite-2.pdf', disponible: false },
       ressources: [] },
-    { titre: "Mesurer une distance", dossier: 'activite-3-mesure-de-distance/',
-      resume: "TP : exploiter la distance mesurée par le module à ultrasons et programmer le robot pour qu'il évite les obstacles.",
-      fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '' },
-      ressources: [] }
-  ]
+    { titre: "Éviter les obstacles", dossier: 'activite-3-mesure-de-distance/',
+      resume: "TP : exploiter la distance mesurée par le module à ultrasons et programmer le robot pour qu'il ralentisse, change de direction ou recule selon la distance.",
+      fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '3e/programmer-un-robot/activite-3-mesure-de-distance/fiche-activite-3.pdf', disponible: false },
+      ressources: [] },
+    { titre: "Le mBot en SysML", dossier: 'maison-sysml/', etiquette: 'Travail à la maison', puce: '⌂',
+      resume: "Compléter le diagramme des cas d'utilisation et le diagramme des blocs internes du robot, puis les relier à la chaîne fonctionnelle.",
+      fiche: { titre: "Fiche du travail à la maison", type: 'fiche', href: '3e/programmer-un-robot/maison-sysml/fiche-sysml.pdf', disponible: false },
+      ressources: [
+        { titre: "Application : compléter les diagrammes SysML", type: 'page', href: '3e/programmer-un-robot/maison-sysml/mbot-sysml.html', disponible: false }
+      ] }
+  ],
+  synthese: { titre: "Synthèse de cours (PDF, 2 pages)", type: 'pdf', href: '', resume: "Distribuée en fin de séquence." }
 },
 {
   id: 'evolution-robotique', niveau: '3e', numero: '', discipline: 'Technologie',

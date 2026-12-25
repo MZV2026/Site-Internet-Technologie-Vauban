@@ -41,7 +41,7 @@
   function ressource(r) {
     const t = TYPES[r.type] || TYPES.doc, ext = /^(https?:|\.\.\/(projet-jeu-video-4e|vaublocks)\/)/.test(r.href || ''), onglet = ext || r.type === 'fiche' || r.type === 'pdf';
     const ico = '<svg viewBox="0 0 24 24" aria-hidden="true">' + t[1] + '</svg>';
-    if (!r.href) return '<li class="res off">' + ico + '<span><b>' + esc(r.titre) + '</b><small>' + t[0] + ' · bientôt disponible</small></span></li>';
+    if (!r.href || r.disponible === false) return '<li class="res off">' + ico + '<span><b>' + esc(r.titre) + '</b><small>' + t[0] + ' · bientôt disponible</small></span></li>';
     return '<li class="res"><a href="' + esc(r.href) + '"' + (onglet ? ' target="_blank" rel="noopener"' : '') + '>' + ico + '<span><b>' + esc(r.titre) + '</b><small>' + t[0] + (onglet ? ' · nouvel onglet' : '') + '</small></span><i aria-hidden="true">→</i></a></li>';
   }
 

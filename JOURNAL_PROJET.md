@@ -14,7 +14,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : validé avec la vraie manette le 23 décembre.
 3. **Essai sur carte Arduino** des programmes VAUBLOCKS : 14 modules validés le 21 décembre avec le téléversement intégré (détail dans le journal VAUBLOCKS) ; restent la manette réelle, le RFID avec un vrai badge et les nouveaux modules (eau, sol, son, DHT22, écran LCD, bargraphe).
 3 bis. **Serveur de compilation VAUBLOCKS** à faire installer au lycée par le service informatique (pas avant mi-janvier) : note `vaublocks/serveur-compilation/LISEZMOI.md`, et en attendant `tester-sur-mon-pc.bat` sur le PC de l'enseignant.
-4. **Fiches d'activités à déposer** : Mission Labyrinthe partie 2 (activités 1 à 4), Ariane (5e EIST), musée des objets techniques (4e), robot mBot activités 2 et 3 (3e) ; liens à renseigner dans `activites/sequences.js`.
+4. **Fiches d'activités à déposer** : Mission Labyrinthe partie 2 (activités 1 à 4), Ariane (5e EIST), musée des objets techniques (4e), robot mBot (3e : fiches 2, 3 et travail à la maison déposées le 25 décembre, grisées) ; liens à renseigner dans `activites/sequences.js`.
 5. **Barème** de Mission Labyrinthe (probablement sur 40).
 6. **Organisation du site** (à décider) : tuile « Robotique et projets » (rubrique à créer ou à fusionner avec « Mes séquences en cours ») ; menu du haut (« Ressources », « À propos ») ; pages Ariane, ébullition et musée à ranger dans un dossier par activité, avec redirection.
 7. **Systèmes intelligents** : fiches des autres modules Grove (potentiomètre, joystick, PIR miniature, RFID…), page Actionneurs à compléter avec le matériel de la classe, illustrations à l'échelle.
@@ -43,6 +43,28 @@ Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des mod�
 
 # Journal — du plus récent au plus ancien
 
+## 25 décembre 2026 — 3e « Programmer un robot » : activités 2 et 3, travail à la maison SysML (Claude) — tout est grisé en attendant l'accord de l'enseignant
+
+**Fait**
+- Activité 2 « Suivre une ligne » (TP noté) : `activites/3e/programmer-un-robot/activite-2-suivi-de-ligne/fiche-activite-2.pdf`.
+- Activité 3 « Éviter les obstacles » (TP noté, ancien titre « Mesurer une distance ») : `activite-3-mesure-de-distance/fiche-activite-3.pdf`.
+- Travail à la maison « Le mBot en SysML » : `maison-sysml/fiche-sysml.pdf` et l'application `maison-sysml/mbot-sysml.html` (glisser-déposer des diagrammes des cas d'utilisation et des blocs internes). Les QR codes de la fiche ouvrent `#etape1` et `#etape2`.
+- Synthèse de la séquence annoncée en grisé (PDF prêt, remis dans la conversation, pas déposé).
+- `activites/activites.js` (v5) : une fiche ou une ressource avec `disponible: false` s'affiche grisée « bientôt disponible », sans lien.
+- `activites/sequence.html` et `index.html` : champs facultatifs `etiquette` et `puce` pour une entrée hors activités numérotées (ici « Travail à la maison », puce ⌂), non comptée dans le nombre d'activités. `sequences.js` v24.
+- Ce travail avait d'abord été envoyé par erreur sur l'ancien dépôt `Site-internet` ; il est reporté ici le même soir.
+
+**Mémo enseignant**
+- **Ouvrir une fiche ou une ressource grisée** : dans `activites/sequences.js`, supprimer `, disponible: false` sur la ligne concernée, puis enregistrer. Lignes concernées : fiche d'activité 2, fiche d'activité 3, fiche du travail à la maison, application SysML. Pour la synthèse, déposer le PDF puis renseigner son `href`.
+- **Afficher les corrections dans les applications** : ajouter `?prof` à la fin de l'adresse, avant le `#` s'il y en a un. Un bouton « Correction (enseignant) » apparaît sous chaque exercice.
+  - Activité 1 : `https://mzv2026.github.io/Site-Internet-Technologie-Vauban/activites/3e/programmer-un-robot/activite-1-decouvrir-mbot/decouvrir-robot-mbot.html?prof`
+  - Travail à la maison : `https://mzv2026.github.io/Site-Internet-Technologie-Vauban/activites/3e/programmer-un-robot/maison-sysml/mbot-sysml.html?prof` (ou `?prof#etape2`)
+- **Dépôt public** : les PDF déposés restent accessibles à qui connaît leur adresse, même grisés. Les corrigés et les diaporamas enseignant (activités 2 et 3, défis de l'étape 4, SysML) ne sont jamais déposés.
+- **Après une mise à jour** : si un changement n'apparaît pas, recharger la page sans le cache (Ctrl + F5, ou Cmd + Maj + R sur Mac).
+
+**À vérifier sur le matériel**
+- Signe de la puissance de M1 dans le bloc « activer le moteur » (corrigé du défi « plus en douceur » de l'activité 2) : −30 et −120 supposés pour faire avancer la roue gauche.
+- Durées du contournement minuté (défi de l'activité 3) : quart de tour ≈ 0,4 s à vitesse 100.
 
 ## 25 décembre 2026 — VauPilot, logos de la famille, servomoteurs (Claude)
 

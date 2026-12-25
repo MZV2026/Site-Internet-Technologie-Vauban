@@ -80,8 +80,9 @@
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
 </script>
-<script src="sequences.js?v=23"></script>
-<script src="activites.js?v=4"></script>
+<script src="sequences.js?v=24"></script>
+<script src="activites.js?v=5"></script>
+<script>function nbAct(s){return s.activites.filter(a=>!a.etiquette).length}</script>
 <script>
 (function(){
   const {esc,icone,motif,ressource}=VBA, S=window.SEQUENCES||[];
@@ -96,10 +97,10 @@ menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')
    '<section class="hero-seq" style="background-image:'+motif(s.motif,s.couleur,s.couleur2)+'"><div>'+
    '<div class="kick"><span class="acc">'+esc(s.niveau)+'</span>'+(s.numero?'<span>'+esc(s.numero)+'</span>':'')+(s.discipline?'<span>'+esc(s.discipline)+'</span>':'')+'</div>'+
    '<h1>'+esc(s.titre)+'</h1><div class="pbx"><small>Problématique</small><p>'+esc(s.problematique)+'</p></div>'+
-   '<div class="meta"><span>'+s.activites.length+' activité'+(s.activites.length>1?'s':'')+'</span>'+(s.duree?'<span>⏱ '+esc(s.duree)+'</span>':'')+(s.modalite?'<span>👥 '+esc(s.modalite)+'</span>':'')+'</div>'+
+   '<div class="meta"><span>'+nbAct(s)+' activité'+(nbAct(s)>1?'s':'')+'</span>'+(s.duree?'<span>⏱ '+esc(s.duree)+'</span>':'')+(s.modalite?'<span>👥 '+esc(s.modalite)+'</span>':'')+'</div>'+
    (s.lienProjet?'<a class="proj" href="'+esc(s.lienProjet.href)+'" target="_blank" rel="noopener">'+esc(s.lienProjet.titre)+' ↗</a>':'')+
    '</div>'+icone(s.icone,'ico')+'</section>'+
-   '<div class="wrap"><div class="acts">'+s.activites.map((a,i)=>'<article class="act" id="activite-'+(i+1)+'"><div class="act-h"><span class="act-n">'+(i+1)+'</span><div><small>Activité '+(i+1)+'</small><h2>'+esc(a.titre)+'</h2>'+(a.resume?'<p>'+esc(a.resume)+'</p>':'')+'</div></div>'+
+   '<div class="wrap"><div class="acts">'+s.activites.map((a,i)=>'<article class="act" id="activite-'+(i+1)+'"><div class="act-h"><span class="act-n">'+(a.puce?esc(a.puce):(i+1))+'</span><div><small>'+(a.etiquette?esc(a.etiquette):'Activité '+(i+1))+'</small><h2>'+esc(a.titre)+'</h2>'+(a.resume?'<p>'+esc(a.resume)+'</p>':'')+'</div></div>'+
      '<div class="act-b"><div class="fiche"><h3>Fiche d\'activité</h3><ul class="res-list">'+(a.fiche?ressource(a.fiche):'<p class="none">—</p>')+'</ul></div>'+
      '<div><h3>Ressources</h3>'+(a.ressources&&a.ressources.length?'<ul class="res-list">'+a.ressources.map(ressource).join('')+'</ul>':'<p class="none">Pas de ressource supplémentaire.</p>')+'</div></div></article>').join('')+
    (s.synthese?'<article class="act" id="synthese"'+(s.synthese.href?'':' style="opacity:.75"')+'><div class="act-h"><span class="act-n">✓</span><div><small>Synthèse</small><h2>Ce qu\'il faut retenir</h2>'+(s.synthese.resume?'<p>'+esc(s.synthese.resume)+'</p>':'')+'</div></div><div class="act-b" style="grid-template-columns:1fr"><ul class="res-list">'+ressource(s.synthese)+'</ul></div></article>':'')+'</div>'+
