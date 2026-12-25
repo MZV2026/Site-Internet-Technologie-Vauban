@@ -48,6 +48,8 @@ nav button[aria-selected=true]{border-color:var(--teal);color:var(--teal);font-w
 .levier::after{content:"";position:absolute;width:42px;height:42px;border-radius:50%;background:#fff;top:5px;left:5px;transition:left .12s}
 .levier.on{background:var(--teal)}.levier.on::after{left:49px}.levier:disabled{opacity:.5;cursor:default}
 .t input[type=range]{width:100%;height:44px;accent-color:var(--teal);touch-action:pan-y;margin:0}
+.glisse{width:100%;min-width:0;padding-bottom:16px}.crans{display:flex;justify-content:space-between;padding:0 7px;margin-top:-10px;height:9px}.crans i{width:2px;height:6px;background:var(--doux);opacity:.6;margin:0 -1px;position:relative}
+.crans i[data-v]{height:10px;opacity:1}.crans i[data-v]::after{content:attr(data-v);position:absolute;top:11px;left:50%;transform:translateX(-50%);font:12px "Fira Sans",system-ui,Arial;color:var(--doux)}
 .lampe{width:74px;height:74px;border-radius:50%;background:var(--creux,#e0d6cc);border:5px solid #a89a90}
 .lampe.on{background:#ffd23e;border-color:#b98500;box-shadow:0 0 22px #ffcf3a}
 .gros{font-size:34px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}.gros small{font-size:17px;font-weight:500;color:var(--doux)}
@@ -120,21 +122,29 @@ body.pilotage::before{content:"";position:fixed;inset:0;z-index:-1;background:va
 #fonds i{background-size:cover;background-position:center}
 /* téléphone : 3 modules par rangée ; les icônes gardent leur taille, le texte et les boutons sont réduits */
 @media(max-width:999px){
- body.pilotage main{padding:8px 8px calc(66px + env(safe-area-inset-bottom));gap:8px}body.pilotage .etat{padding:6px 12px;align-items:center}body.pilotage .etat i{margin-top:0}body.pilotage .etat .b{min-height:44px;padding:4px 12px}
- body.pilotage #grille{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;grid-auto-flow:dense}
- body.pilotage .t{min-height:0;padding:6px 4px 9px;gap:4px;border-radius:10px}
- body.pilotage .t>strong{font-size:14px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
- body.pilotage .t:not(.faux)>small{display:none}.pilotage .t.faux>small{font-size:13px}
- body.pilotage .t .anim{margin-bottom:4px}body.pilotage .t .anim.grande{width:72px;height:72px}
- .pilotage .rond{width:70px;height:70px;font-size:14px;box-shadow:0 5px 0 #00494e}.pilotage .rond.on{box-shadow:0 1px 0 #00494e}.pilotage .rond:disabled{box-shadow:0 5px 0 #6d635d}
- .pilotage .levier{width:72px;height:44px}.pilotage .levier::after{width:34px;height:34px}.pilotage .levier.on::after{left:33px}.pilotage .levier+span{margin-top:3px!important;font-size:14px}
- .pilotage .gros{font-size:24px}.pilotage .gros small{font-size:14px}.pilotage .jauge text{font-size:30px}.pilotage .jauge .u{font-size:19px}
- .pilotage .t.curseur .zone{flex-direction:row;gap:10px;padding:0 8px}.pilotage .t.curseur .gros{order:3;width:76px;flex:none;text-align:right}.pilotage .t.curseur input{flex:1;min-width:0}
- .pilotage .t.courbe-t .zone{flex-direction:row;flex-wrap:wrap;gap:2px 10px}.pilotage .courbe{height:96px}
- .pilotage .manche{max-width:200px}.pilotage .pilote{flex-wrap:nowrap;gap:12px}.pilotage .pilote .infos{min-width:104px;font-size:14px}
- body.pilotage .etat.ok{padding:2px 12px;border-radius:9px;font-size:14px}body.pilotage .etat.ok small{display:none}nav button{font-size:15px;padding:0 4px;white-space:nowrap}}
+ body:not(.aide) main{padding:8px 8px calc(66px + env(safe-area-inset-bottom));gap:8px}body:not(.aide) .etat{padding:6px 12px;align-items:center}body:not(.aide) .etat i{margin-top:0}body:not(.aide) .etat .b{min-height:44px;padding:4px 12px}
+ body:not(.aide) #grille{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;grid-auto-flow:dense}
+ body:not(.aide) .t{min-height:0;padding:6px 4px 9px;gap:4px;border-radius:10px}
+ body:not(.aide) .t>strong{font-size:14px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ body:not(.aide) .t:not(.faux)>small{display:none}body:not(.aide) .t.faux>small{font-size:13px}
+ body:not(.aide) .t .anim{margin-bottom:4px}body:not(.aide) .t .anim.grande{width:72px;height:72px}
+ body:not(.aide) .rond{width:70px;height:70px;font-size:14px;box-shadow:0 5px 0 #00494e}body:not(.aide) .rond.on{box-shadow:0 1px 0 #00494e}body:not(.aide) .rond:disabled{box-shadow:0 5px 0 #6d635d}
+ body:not(.aide) .levier{width:72px;height:44px}body:not(.aide) .levier::after{width:34px;height:34px}body:not(.aide) .levier.on::after{left:33px}body:not(.aide) .levier+span{margin-top:3px!important;font-size:14px}
+ body:not(.aide) .gros{font-size:24px}body:not(.aide) .gros small{font-size:14px}body:not(.aide) .jauge text{font-size:30px}body:not(.aide) .jauge .u{font-size:19px}
+ body:not(.aide) .t.curseur .zone{flex-direction:row;gap:10px;padding:0 8px}body:not(.aide) .t.curseur .gros{order:3;width:76px;flex:none;text-align:right}body:not(.aide) .t.curseur .glisse{flex:1}
+ body:not(.aide) .t.courbe-t .zone{flex-direction:row;flex-wrap:wrap;gap:2px 10px}body:not(.aide) .courbe{height:96px}
+ body:not(.aide) .manche{max-width:200px}body:not(.aide) .pilote{flex-wrap:nowrap;gap:12px}body:not(.aide) .pilote .infos{min-width:104px;font-size:14px}
+ body:not(.aide) .etat.ok{padding:2px 12px;border-radius:9px;font-size:14px}body:not(.aide) .etat.ok small{display:none}nav button{font-size:15px;padding:0 4px;white-space:nowrap}}
 @media(max-width:999px) and (max-height:480px){header{padding:4px 10px}nav{position:static;flex:1;max-width:400px;margin-left:auto;border:0;background:none;padding:0}nav button{min-height:44px;border:0;border-radius:10px;color:#fff}nav button[aria-selected=true]{background:#fff;color:var(--ink)}#connecter{margin-left:6px}main,body.pilotage main{padding-bottom:10px}.pilotage .manche{max-width:180px}}
-@media(min-width:560px) and (max-width:999px){body.pilotage #grille{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.pilotage .t.large{grid-column:span 3}}
+@media(min-width:560px) and (max-width:999px){body:not(.aide) #grille{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}body:not(.aide) .t.large{grid-column:span 3}}
+/* mode Édition : on déplace les modules par leur poignée (à la souris, par n'importe quel endroit) */
+.t{position:relative}.poignee{display:none}
+body.edition .poignee{display:grid;place-items:center;position:absolute;top:0;right:0;width:44px;height:40px;border:0;background:none;padding:0;color:var(--doux);touch-action:none;cursor:grab;z-index:2}
+.poignee svg{width:18px;height:18px;fill:currentColor}
+body.edition .t{cursor:grab;user-select:none;-webkit-user-select:none}body.edition .t>strong{padding:0 24px}
+.t.prise{z-index:4;pointer-events:none;opacity:.93;box-shadow:0 10px 26px #0006;outline:3px solid var(--teal)}body.deplace{cursor:grabbing}
+#pEcran .aide-place{margin:0 0 8px;font-size:14px;color:var(--ink);display:none}body.edition #pEcran .aide-place{display:block}
+@media(max-width:999px){body.edition .t>strong{padding:0}body.edition .poignee{top:24px;right:-7px;height:54px}body.edition #pEcran{padding:8px}body.edition .t.large .poignee{top:0;right:0;height:44px}}
 /* icônes */
 .anim{fill:none;stroke:var(--doux);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .anim *{transition:transform .25s linear,opacity .25s,fill .25s,stroke .25s}
@@ -179,7 +189,7 @@ body.pilotage::before{content:"";position:fixed;inset:0;z-index:-1;background:va
 
 <section id="pFichier" aria-label="Projet : fichiers et exemples"><button id="nouveau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3H14L19 8V21H6ZM12.500 11V17M9.500 14H15.500"/></svg>Nouveau</button><button id="ouvrir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5H9L11 8H20V11M3 19L6 11H22L19 19Z"/></svg>Ouvrir</button><button id="enregistrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V15M7 10L12 15L17 10M4 20H20"/></svg>Enregistrer</button><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5H11V19H4ZM14 5H20V11H14ZM14 14H20V19H14Z"/></svg>Exemples<select id="exemples" aria-label="Ouvrir un exemple"><option value="">Choisir un exemple</option><option value="serre">Serre connectée</option><option value="robot">Robot</option></select></label><input type="file" id="fichier" hidden><p id="msgFichier" role="status"></p></section>
 
-<section id="pEcran" aria-label="Écran"><div id="grille"></div></section>
+<section id="pEcran" aria-label="Écran"><p class="aide-place">Glissez un module par ses points ⠿ pour le déplacer.</p><div id="grille"></div></section>
 
 <section id="pTable" aria-labelledby="hTable"><h2 id="hTable">Table d'équivalence</h2>
 <div class="titre"><label for="nomProjet">Projet</label><input id="nomProjet" maxlength="40" autocomplete="off"></div>
@@ -247,8 +257,8 @@ body.pilotage::before{content:"";position:fixed;inset:0;z-index:-1;background:va
 <dialog id="dConfirme" aria-labelledby="hConf"><h2 id="hConf">Remplacer le projet actuel ?</h2><p>L'écran et la table actuels seront effacés. Pensez à les enregistrer avant.</p><div class="rang"><button class="b" id="ouiNouveau">Remplacer</button><button class="b clair" data-ferme>Annuler</button></div></dialog>
 
 <script src="../vaublocks/vaublocks-televerser.js"></script>
-<script src="programme-compile.js?v=7"></script>
-<script src="icones.js?v=7"></script>
-<script src="appli.js?v=7"></script>
+<script src="programme-compile.js?v=8"></script>
+<script src="icones.js?v=8"></script>
+<script src="appli.js?v=8"></script>
 </body>
 </html>

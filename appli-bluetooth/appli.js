@@ -23,8 +23,8 @@ const sharp=a=>{const v=a*5/1023;return v<.35?30:Math.max(4,Math.min(30,Math.tru
 const MODULES={
  // actionneurs : o = lettre de l'ordre envoyé à la carte
  led:{n:'DEL',g:'tor',o:'W',p:D},relais:{n:'Relais',g:'tor',o:'W',p:D},pompe:{n:'Pompe (par un relais)',k:'Pompe',g:'tor',o:'W',p:D},ventilo:{n:'Moteur ou ventilateur (par un relais)',k:'Moteur',g:'tor',o:'W',p:D},buzzer:{n:'Buzzer',g:'tor',o:'W',p:D},
- ledv:{n:'DEL à luminosité variable',k:'DEL variable',g:'var',o:'P',p:['D3','D5','D6'],max:100,u:'%',f:v=>Math.round(v*2.55),dep:0},
- servo:{n:'Servomoteur 180°',k:'Servomoteur',g:'var',o:'S',p:D,max:180,u:'°',f:v=>v,dep:90},
+ ledv:{n:'DEL à luminosité variable',k:'DEL variable',g:'var',o:'P',p:['D3','D5','D6'],max:100,u:'%',f:v=>Math.round(v*2.55),dep:0,crans:[1,5,10,20,25,50],pas:5},
+ servo:{n:'Servomoteur 180°',k:'Servomoteur',g:'var',o:'S',p:D,max:180,u:'°',f:v=>v,dep:90,crans:[1,5,10,15,30,45,90],pas:10},
  // robot : le joystick donne x (droite) et y (avant), la carte reçoit la vitesse de chaque moteur en %
  moteurs:{n:'Robot à 2 moteurs (contrôleur Grove)',k:'Robot',g:'robot',o:'M',p:['I2C']},
  // capteurs qui mesurent : r = lettre de la lecture, c = conversion, seuil proposé pour le voyant
@@ -58,10 +58,11 @@ const suivi={};            // historique des courbes, par élément
 function verifier(o){     // ne garde d'un fichier que ce que l'appli connaît
  if(!o||!Array.isArray(o.elements))throw new Error('format');
  const el=[];for(const e of o.elements.slice(0,MAXI)){if(!Object.hasOwn(TYPES,e.type)||!Object.hasOwn(MODULES,e.module)||!modulesDe(e.type).includes(e.module)||!MODULES[e.module].p.includes(e.port))continue;
-  const x={id:el.length+1,type:e.type,nom:String(e.nom||TYPES[e.type].n).slice(0,24),module:e.module,port:e.port};if(e.type==='voyant'&&MODULES[e.module].g==='num'){x.seuil=Number.isFinite(+e.seuil)?+e.seuil:MODULES[e.module].seuil;x.sens=e.sens==='<'?'<':'>';}if(e.icone==='aucune'||Object.hasOwn(ICONES,e.icone))x.icone=e.icone;if(e.type==='jauge')x.style=Object.hasOwn(JAUGES,e.style)?e.style:'arc';if(e.type==='joystick')reglerRobot(x,e);el.push(x);}
+  const x={id:el.length+1,type:e.type,nom:String(e.nom||TYPES[e.type].n).slice(0,24),module:e.module,port:e.port};if(e.type==='voyant'&&MODULES[e.module].g==='num'){x.seuil=Number.isFinite(+e.seuil)?+e.seuil:MODULES[e.module].seuil;x.sens=e.sens==='<'?'<':'>';}if(e.icone==='aucune'||Object.hasOwn(ICONES,e.icone))x.icone=e.icone;if(e.type==='jauge')x.style=Object.hasOwn(JAUGES,e.style)?e.style:'arc';if(e.type==='joystick')reglerRobot(x,e);if(e.type==='curseur')reglerPas(x,e.pas);el.push(x);}
  const image=typeof o.image==='string'&&o.image.length<=IMAGE_MAX&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(o.image)?o.image:'';
  return{nom:String(o.nom||'Mon projet').slice(0,40),...(image?{image}:{}),fond:image&&o.fond==='perso'?'perso':Object.hasOwn(FONDS,o.fond)?o.fond:'sable',elements:el};}
 const IMAGE_MAX=600000;
+function reglerPas(x,pas){const M=MODULES[x.module];x.pas=M.crans.includes(+pas)?+pas:M.pas;}   // écart entre deux crans d'un curseur
 function reglerRobot(x,e){x.vmax=VMAX.includes(+e.vmax)?+e.vmax:60;x.inverse=['g','d','gd'].includes(e.inverse)?e.inverse:'';}
 function garder(){try{localStorage.setItem('appli-bt-projet',JSON.stringify(P));}catch(e){const z=$('msgFichier');if(z)z.textContent='Le téléphone n’a plus de place pour garder ce projet : enregistrez-le dans un fichier.';}}
 try{const t=localStorage.getItem('appli-bt-projet');if(t)P=verifier(JSON.parse(t));}catch(e){}
@@ -94,14 +95,24 @@ function dessiner(){fond();const g=$('grille');g.textContent='';for(const k in t
   const etiquette=e.nom+', '+M.n+' sur '+e.port;
   if(e.type==='bouton'){const b=w.b=document.createElement('button');b.className='rond';b.setAttribute('aria-label',etiquette);appuiLong(b,v=>changer(e,v?1:0));c.append(b);}
   if(e.type==='inter'){const b=w.b=document.createElement('button');b.className='levier';b.setAttribute('role','switch');b.setAttribute('aria-label',etiquette);b.onclick=()=>changer(e,etatW[e.id]?0:1);const s=w.txt=document.createElement('span');s.style.marginTop='8px';c.append(b,s);}
-  if(e.type==='curseur'){const s=w.txt=document.createElement('span');s.className='gros';const r=w.b=document.createElement('input');r.type='range';r.min=0;r.max=M.max;r.setAttribute('aria-label',etiquette);r.oninput=()=>changer(e,+r.value);c.append(s,r);}
+  if(e.type==='curseur'){const s=w.txt=document.createElement('span');s.className='gros';const r=w.b=document.createElement('input');r.type='range';r.min=0;r.max=M.max;r.step=e.pas;r.setAttribute('aria-label',etiquette);r.oninput=()=>{const v=+r.value;if(v!==etatW[e.id]&&e.pas>1)try{navigator.vibrate?.(8);}catch(x){}changer(e,v);};
+   const z=document.createElement('div');z.className='glisse';z.append(r);if(e.pas>1){const q=document.createElement('div');q.className='crans';for(let v=0;v<=M.max;v+=e.pas){const i=document.createElement('i');if(v%(M.max/2)===0)i.dataset.v=v;q.append(i);}z.append(q);}c.append(s,z);}
   if(e.type==='joystick'){const z=document.createElement('div');z.className='pilote';const b=w.m=document.createElement('div');b.className='manche';b.tabIndex=0;b.setAttribute('role','group');b.setAttribute('aria-label',etiquette+'. Flèches du clavier pour piloter.');b.innerHTML='<i></i>';w.k=b.firstChild;manche(b,v=>changer(e,v),()=>carteOk&&!w.pb);
    const q=document.createElement('div');q.className='infos';if(w.ic)q.append(w.ic);w.txt=document.createElement('span');w.al=document.createElement('span');w.al.className='alerte';q.append(w.txt,w.al);z.append(b,q);c.append(z);}
   if(e.type==='voyant'){if(w.ic){w.l=w.ic;w.l.removeAttribute('aria-hidden');}else{w.l=document.createElement('div');w.l.className='lampe';c.append(w.l);}w.l.setAttribute('role','img');}
   if(e.type==='valeur'){w.txt=document.createElement('span');w.txt.className='gros';c.append(w.txt);}
   if(e.type==='jauge'){c.insertAdjacentHTML('beforeend','<svg class="jauge" viewBox="0 0 150 110" role="img">'+JAUGES[e.style][1]('#e2a713')+'</svg>');w.j=c.lastChild;const u=w.j.querySelector('.u:not(.min):not(.max)');if(u)u.textContent=M.u;const a=w.j.querySelector('.min');if(a){a.textContent=arr(M.min);w.j.querySelector('.max').textContent=arr(M.max);}}
   if(e.type==='courbe'){w.svg=document.createElementNS('http://www.w3.org/2000/svg','svg');w.svg.setAttribute('class','courbe');w.svg.setAttribute('role','img');w.txt=document.createElement('strong');c.append(w.txt,w.svg);}
-  t.append(nom,c,pied);g.append(t);rafraichir(e);}}
+  const h=document.createElement('span');h.className='poignee';h.setAttribute('aria-hidden','true');h.innerHTML='<svg viewBox="0 0 18 18"><circle cx="6" cy="3" r="1.700"/><circle cx="12" cy="3" r="1.700"/><circle cx="6" cy="9" r="1.700"/><circle cx="12" cy="9" r="1.700"/><circle cx="6" cy="15" r="1.700"/><circle cx="12" cy="15" r="1.700"/></svg>';
+  c.inert=document.body.classList.contains('edition');w.t=t;t.append(nom,c,pied,h);t.onpointerdown=x=>deplacer(x,e,t,h);g.append(t);rafraichir(e);}}
+// glisser-déposer : l'ordre à l'écran change pendant le geste (propriété CSS « order »), le projet seulement quand on lâche
+function deplacer(x,e,t,h){if(!document.body.classList.contains('edition')||x.button||P.elements.length<2||(x.pointerType!=='mouse'&&!h.contains(x.target)))return;x.preventDefault();
+ const L=[...P.elements],T=f=>tuiles[f.id].t,ranger=()=>L.forEach((f,k)=>{T(f).style.order=k;}),avant=T(e).getBoundingClientRect(),dx=x.clientX-avant.left,dy=x.clientY-avant.top;let survol=null;ranger();t.classList.add('prise');document.body.classList.add('deplace');
+ const suivre=v=>{t.style.transform='';const r=t.getBoundingClientRect();t.style.transform='translate('+(v.clientX-dx-r.left)+'px,'+(v.clientY-dy-r.top)+'px)';};
+ const bouge=v=>{if(v.pointerId!==x.pointerId)return;if(v.clientY<100)scrollBy(0,-14);else if(v.clientY>innerHeight-110)scrollBy(0,14);
+  const c=document.elementFromPoint(v.clientX,v.clientY)?.closest?.('.t'),f=c&&L.find(q=>T(q)===c);if(f!==survol){survol=f;if(f&&f!==e){const vers=L.indexOf(f);L.splice(L.indexOf(e),1);L.splice(vers,0,e);ranger();}}suivre(v);};
+ const fin=v=>{if(v.pointerId!==undefined&&v.pointerId!==x.pointerId)return;for(const[n,g]of[['pointermove',bouge],['pointerup',fin],['pointercancel',fin]])removeEventListener(n,g);document.body.classList.remove('deplace');if(v.type==='pointerup'&&L.some((f,k)=>f!==P.elements[k])){P.elements=L;maj();}else dessiner();};
+ addEventListener('pointermove',bouge);addEventListener('pointerup',fin);addEventListener('pointercancel',fin);}
 function rafraichir(e){const w=tuiles[e.id];if(!w)return;const v=etatW[e.id],M=w.M,actif=carteOk&&!w.pb;
  if(w.b)w.b.disabled=!actif;
  if(e.type==='bouton'){w.b.classList.toggle('on',!!v);w.b.textContent=v?'Actif':'Appuyer';}
@@ -151,6 +162,7 @@ function table(){const z=$('lignes');z.textContent='';$('nomProjet').value=P.nom
   if(typesDe(e.module).length>1)champ(sortie(e.type)?'Commande':'Affichage',typesDe(e.module).map(t=>[t,TYPES[t].n]),e.type,v=>{e.type=v;reglerType(e);maj();});
   champ('Icône',[['','Automatique'],['aucune','Aucune'],...Object.entries(ICONES).map(([k,x])=>[k,x[0]])],e.icone||'',v=>{if(v)e.icone=v;else delete e.icone;});
   if(e.type==='joystick'){champ('Vitesse maximale',VMAX.map(v=>[v,v+' %']),e.vmax,v=>{e.vmax=+v;});champ('Sens',[['','Normal'],['g','Inverser le moteur gauche'],['d','Inverser le moteur droit'],['gd','Inverser les deux']],e.inverse,v=>{e.inverse=v;});}
+  if(e.type==='curseur')champ('Crans',M.crans.map(v=>[v,v===1?'Sans cran':'Tous les '+v+' '+M.u]),e.pas,v=>{e.pas=+v;etatW[e.id]=Math.round(etatW[e.id]/e.pas)*e.pas;parlerVite();});
   if(e.type==='jauge')champ('Style',Object.entries(JAUGES).map(([k,x])=>[k,x[0]]),e.style,v=>{e.style=v;});l.append(as);
   const pb=probleme(e);if(pb){const t=document.createElement('p');t.className='pb';t.textContent=pb+' Choisissez un autre port.';l.append(t);}
   z.append(l);});
@@ -167,8 +179,8 @@ function etapeAjout(n){$('listeModules').hidden=n===2;$('listeTypes').hidden=n!=
 function choisirType(m){const L=typesDe(m);if(L.length===1){ajouterElement(L[0],m);$('dAjout').close();return;}
  $('hAjout').textContent=MODULES[m].n+(MODULES[m].r?' : sous quelle forme ?':' : avec quelle commande ?');const z=$('listeTypes');z.textContent='';
  for(const t of L){const b=document.createElement('button');b.innerHTML=TYPES[t].i+'<strong>'+TYPES[t].n+'</strong><small>'+TYPES[t].d+'</small>';b.dataset.type=t;b.onclick=()=>{ajouterElement(t,m);$('dAjout').close();};z.append(b);}etapeAjout(2);}
-function reglerType(e){const M=MODULES[e.module];for(const k of ['seuil','sens','style','vmax','inverse'])if(!(e.type==='voyant'&&M.g==='num'&&(k==='seuil'||k==='sens'))&&!(e.type==='jauge'&&k==='style'))delete e[k];
- if(e.type==='voyant'&&M.g==='num'&&e.seuil===undefined){e.seuil=M.seuil;e.sens='>';}if(e.type==='jauge'&&!e.style)e.style='arc';if(e.type==='joystick')reglerRobot(e,{});etatW[e.id]=sortie(e.type)?depart(e):null;delete suivi[e.id];}
+function reglerType(e){const M=MODULES[e.module];for(const k of ['seuil','sens','style','vmax','inverse','pas'])if(!(e.type==='voyant'&&M.g==='num'&&(k==='seuil'||k==='sens'))&&!(e.type==='jauge'&&k==='style'))delete e[k];
+ if(e.type==='voyant'&&M.g==='num'&&e.seuil===undefined){e.seuil=M.seuil;e.sens='>';}if(e.type==='jauge'&&!e.style)e.style='arc';if(e.type==='joystick')reglerRobot(e,{});if(e.type==='curseur')reglerPas(e);etatW[e.id]=sortie(e.type)?depart(e):null;delete suivi[e.id];}
 function ajouterElement(t,m){let n=1;while(P.elements.some(e=>e.nom===court(m)+' '+n))n++;const e={id:Math.max(0,...P.elements.map(x=>x.id))+1,type:t,nom:court(m)+' '+n,module:m,port:portLibre(m)};reglerType(e);P.elements.push(e);maj();}
 $('ajouter').onclick=()=>{$('hAjout').textContent='Que voulez-vous ajouter ?';etapeAjout(1);$('dAjout').showModal();};
 $('retourAjout').onclick=()=>{$('hAjout').textContent='Que voulez-vous ajouter ?';etapeAjout(1);};
@@ -247,8 +259,8 @@ $('simuler').onclick=()=>{$('connecter').disabled=false;demarrer(carteSimulee())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)relacher();else eveil();});
 
 // ---------- trois modes : pilotage (l'écran seul), édition (table et apparence), mise en route ----------
-const onglets=[...document.querySelectorAll('nav button')],PANNEAUX={pilotage:['pEcran'],edition:['pFichier','pTable','pApparence'],aide:['pAide']};
-function mode(m){document.body.className=m;for(const b of onglets)b.setAttribute('aria-selected',b.dataset.m===m);for(const p of ['pFichier','pEcran','pTable','pApparence','pAide'])$(p).style.display=PANNEAUX[m].includes(p)?'':'none';scrollTo(0,0);toutRafraichir();}
+const onglets=[...document.querySelectorAll('nav button')],PANNEAUX={pilotage:['pEcran'],edition:['pFichier','pEcran','pTable','pApparence'],aide:['pAide']};
+function mode(m){document.body.className=m;for(const b of onglets)b.setAttribute('aria-selected',b.dataset.m===m);for(const p of ['pFichier','pEcran','pTable','pApparence','pAide'])$(p).style.display=PANNEAUX[m].includes(p)?'':'none';for(const k in tuiles)tuiles[k].c.inert=m==='edition';scrollTo(0,0);toutRafraichir();}
 for(const b of onglets)b.onclick=()=>{relacher();mode(b.dataset.m);};
 
 // ---------- installation du programme (ordinateur, câble USB) ----------
