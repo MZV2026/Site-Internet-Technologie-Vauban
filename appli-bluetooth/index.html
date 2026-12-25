@@ -92,7 +92,14 @@ svg.cab{width:100%;max-width:520px;height:auto;display:block}
 pre{background:#2b211d;color:#f1e7dc;border-radius:8px;padding:10px;font-size:13px;height:190px;overflow:auto;margin:8px 0 0;white-space:pre-wrap}
 progress{width:100%;accent-color:var(--teal)}
 a{color:var(--teal)}
-#pFichier{display:flex;flex-wrap:wrap;gap:10px 24px;padding:10px 14px}#pFichier .rang{align-items:center;gap:8px}#pFichier .b{min-height:44px;padding:6px 13px}#msgFichier{margin:0;align-self:center}#msgFichier:empty{display:none}
+/* fichiers : une seule ligne basse, en mode Édition seulement */
+body:not(.edition) #pFichier{display:none!important}
+#pFichier{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px}
+#pFichier button,#pFichier label{position:relative;min-height:44px;border:0;border-radius:9px;background:none;color:var(--teal);font-size:12px;line-height:1.1;font-weight:500;padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+#pFichier button:hover,#pFichier label:hover{background:#eef6f6}#pFichier svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#pFichier select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}#pFichier label:focus-within{outline:3px solid var(--or)}
+#msgFichier{grid-column:1/-1;margin:2px 8px 6px;font-size:13px;color:var(--doux);overflow-wrap:anywhere}#msgFichier:empty{display:none}
+@media(min-width:1000px){#pFichier{grid-template-columns:repeat(4,auto) 1fr;justify-content:start}#pFichier button,#pFichier label{flex-direction:row;gap:7px;font-size:15px;padding:3px 14px}#msgFichier{grid-column:auto;align-self:center;margin:0 8px}}
 /* apparence */
 #fonds{display:flex;flex-wrap:wrap;gap:10px}
 #fonds button{width:74px;border:0;background:none;padding:0;cursor:pointer;font-size:14px}
@@ -170,9 +177,7 @@ body.pilotage::before{content:"";position:fixed;inset:0;z-index:-1;background:va
 <main>
 <div class="etat" id="etat" role="status"><i></i><div><strong id="titre">Pas connecté</strong><small id="aide"></small></div><button class="b clair" id="simuler">Sans carte</button></div>
 
-<section id="pFichier" aria-label="Projet : fichiers et exemples"><div class="rang"><button class="b clair" id="nouveau">Nouveau</button><button class="b clair" id="ouvrir">Ouvrir</button><button class="b clair" id="enregistrer">Enregistrer</button></div>
-<div class="rang"><span>Exemples :</span><button class="b clair" data-ex="serre">Serre</button><button class="b clair" data-ex="robot">Robot</button></div>
-<input type="file" id="fichier" hidden><p id="msgFichier" role="status"></p></section>
+<section id="pFichier" aria-label="Projet : fichiers et exemples"><button id="nouveau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3H14L19 8V21H6ZM12.500 11V17M9.500 14H15.500"/></svg>Nouveau</button><button id="ouvrir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5H9L11 8H20V11M3 19L6 11H22L19 19Z"/></svg>Ouvrir</button><button id="enregistrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V15M7 10L12 15L17 10M4 20H20"/></svg>Enregistrer</button><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5H11V19H4ZM14 5H20V11H14ZM14 14H20V19H14Z"/></svg>Exemples<select id="exemples" aria-label="Ouvrir un exemple"><option value="">Choisir un exemple</option><option value="serre">Serre connectée</option><option value="robot">Robot</option></select></label><input type="file" id="fichier" hidden><p id="msgFichier" role="status"></p></section>
 
 <section id="pEcran" aria-label="Écran"><div id="grille"></div></section>
 
@@ -242,8 +247,8 @@ body.pilotage::before{content:"";position:fixed;inset:0;z-index:-1;background:va
 <dialog id="dConfirme" aria-labelledby="hConf"><h2 id="hConf">Remplacer le projet actuel ?</h2><p>L'écran et la table actuels seront effacés. Pensez à les enregistrer avant.</p><div class="rang"><button class="b" id="ouiNouveau">Remplacer</button><button class="b clair" data-ferme>Annuler</button></div></dialog>
 
 <script src="../vaublocks/vaublocks-televerser.js"></script>
-<script src="programme-compile.js"></script>
-<script src="icones.js"></script>
-<script src="appli.js"></script>
+<script src="programme-compile.js?v=7"></script>
+<script src="icones.js?v=7"></script>
+<script src="appli.js?v=7"></script>
 </body>
 </html>

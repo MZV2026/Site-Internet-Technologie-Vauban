@@ -176,9 +176,9 @@ for(const b of document.querySelectorAll('[data-ferme]'))b.onclick=()=>b.closest
 $('nomProjet').oninput=()=>{P.nom=$('nomProjet').value;garder();$('nomHaut').textContent=P.nom||'VauPilote';};
 let suivant=null;function remplacer(p){suivant=p;if(P.elements.length)$('dConfirme').showModal();else $('ouiNouveau').onclick();}
 $('nouveau').onclick=()=>remplacer({nom:'Mon projet',fond:'sable',elements:[]});
-for(const b of document.querySelectorAll('[data-ex]'))b.onclick=()=>remplacer(verifier(EXEMPLES[b.dataset.ex]));
+$('exemples').onchange=()=>{const k=$('exemples').value;$('exemples').value='';if(k)remplacer(verifier(EXEMPLES[k]));};
 $('ouiNouveau').onclick=()=>{$('dConfirme').close();charger(suivant);$('msgFichier').textContent='';};
-$('enregistrer').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({appli:'vauban-bluetooth',version:3,...P},null,1)],{type:'application/json'}));a.download=(P.nom.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'projet')+'.vaupilote.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('msgFichier').textContent='Fichier « '+a.download+' » enregistré dans les téléchargements.';};
+$('enregistrer').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({appli:'vauban-bluetooth',version:3,...P},null,1)],{type:'application/json'}));a.download=(P.nom.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'projet')+'.vaupilote.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('msgFichier').textContent='« '+a.download+' » est dans les téléchargements.';};
 $('ouvrir').onclick=()=>$('fichier').click();
 $('fichier').onchange=async()=>{const f=$('fichier').files[0];$('fichier').value='';if(!f)return;try{charger(verifier(JSON.parse(await f.text())));$('msgFichier').textContent='« '+P.nom+' » ouvert.';}catch(e){$('msgFichier').textContent='Ce fichier n’est pas un projet VauPilote.';}};
 
