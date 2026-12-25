@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banque de sons et musiques</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1730;--panel:#122544;--line:#315274;--text:#edf5ff;--muted:#a9bdd4;--accent:#42b8ed}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#17365a,var(--bg) 50%) fixed;color:var(--text);font:16px/1.45 system-ui,Segoe UI,sans-serif}
+header{padding:24px max(18px,calc((100vw - 1200px)/2));border-bottom:1px solid #284866;background:#0b1930dd}
+h1{font-size:clamp(24px,4vw,36px);margin:0 0 5px}header p{margin:0;color:var(--muted)}
+main{max-width:1200px;margin:22px auto;padding:0 16px 40px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+.panel,.stage{background:#10213b;border:1px solid var(--line);border-radius:16px;padding:18px}
+aside{display:grid;gap:18px}
+h2{font-size:18px;margin:0 0 12px}.group{margin:0 0 16px;border:0;padding:0}.group legend,.titre{font-weight:650;margin-bottom:7px;padding:0}
+button,select,input{font:inherit}
+button{border:1px solid #52789b;border-radius:10px;padding:8px 12px;background:#18385b;color:#fff;font-weight:650;cursor:pointer}
+button:hover{filter:brightness(1.18)}button:disabled{opacity:.5;cursor:default}
+button.primary{background:linear-gradient(135deg,#087eaf,#1765a5);border-color:#49bce8}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.types button{padding:11px 6px}
+.puces{display:flex;flex-wrap:wrap;gap:6px}.puces button{padding:6px 10px;font-size:14.5px;font-weight:550;border-radius:99px}
+button[aria-pressed=true]{background:#d9f1ff;color:#0b1930;border-color:#d9f1ff}
+input[type=search],select{width:100%;background:#0b1930;color:var(--text);border:1px solid #466587;border-radius:8px;padding:9px}
+.compte{color:var(--muted);margin:0 0 10px}
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.son{background:#0b1930;border:1px solid #2b4866;border-radius:12px;padding:10px 12px}
+.son.actif{border-color:var(--accent)}
+.ligne{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center}
+.jouer{width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center}
+.jouer svg{width:18px;height:18px;fill:currentColor}
+.nom{font-weight:650;overflow-wrap:anywhere}.info{color:var(--muted);font-size:14px}
+.outils{margin-top:10px;padding-top:10px;border-top:1px solid #2b4866;display:grid;gap:10px}
+.barre{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-variant-numeric:tabular-nums;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.decoupe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.decoupe span{font-size:14.5px}
+.msg{font-size:14.5px;color:#a9d8ee;min-height:1.4em}.msg.err{color:#ffc9b8}
+.note{font-size:14px;color:var(--muted)}
+#mes{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;font-size:14.5px}
+#mes li{display:flex;justify-content:space-between;gap:8px;align-items:start}#mes button{padding:0 8px;font-size:14px}
+#credits{width:100%;height:120px;background:#0b1930;color:var(--text);border:1px solid #466587;border-radius:8px;padding:8px;font:14px/1.4 system-ui;resize:vertical}
+.plus{margin-top:12px;width:100%}
+footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-size:14px}footer a{color:#8edcff}
+[hidden]{display:none!important}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.ligne{grid-template-columns:46px minmax(0,1fr)}.ligne>.choisir{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1>🎵 Banque de sons et musiques</h1><p>Choisis l'univers de ton jeu, écoute, puis télécharge le son pour Scratch. Tout est libre de droits, à condition de citer l'auteur.</p></header>
+<main>
+<aside>
+<section class="panel" aria-label="Filtres">
+<fieldset class="group" id="gUnivers"><legend>Univers du jeu</legend><div class="puces" id="univers"></div></fieldset>
+<fieldset class="group" id="gAmbiance"><legend>Ambiance</legend><div class="puces" id="ambiance"></div></fieldset>
+<fieldset class="group" id="gMoment" hidden><legend>À quel moment ?</legend><div class="puces" id="moment"></div></fieldset>
+<label class="titre" for="cherche" style="display:block">Chercher un titre</label><input type="search" id="cherche">
+</section>
+<section class="panel"><h2>Mes sons et mes crédits</h2>
+<p class="note" id="vide">Les sons que tu télécharges s'ajoutent ici, avec le texte à recopier dans l'écran « Crédits » de ton jeu.</p>
+<ul id="mes"></ul><div id="blocCredits" hidden><label class="titre" for="credits" style="display:block">Texte des crédits</label><textarea id="credits" readonly></textarea>
+<button class="primary plus" id="copier">Copier les crédits</button><p class="msg" id="copieMsg" role="status"></p></div></section>
+</aside>
+<section class="stage" aria-label="Sons">
+<div class="types" id="types"></div>
+<p class="compte" id="compte" role="status"></p>
+<ul class="liste" id="liste"></ul>
+<button class="plus" id="plus">Afficher plus de sons</button>
+</section>
+</main>
+<footer><strong>Dans Scratch :</strong> onglet « Sons », puis « Importer un son » en bas à gauche. Les fichiers viennent de <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> ; ils ne sont pas stockés sur ce site.</footer>
+<audio id="audio" preload="none"></audio>
+<script src="catalogue.js?v=1"></script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i), S=SONS;
+const PAGE=15, MAX=10e6, CLE='banque-sons-4e';
+const UNIV={jungle:'🌴 Jungle',egypte:'🏜️ Désert, Égypte',espace:'🚀 Espace',chateau:'🏰 Château',manoir:'👻 Manoir hanté',ocean:'🌊 Océan, île',foret:'🌲 Forêt',ville:'🏙️ Ville, enquête',neige:'❄️ Neige',grotte:'🕯️ Grotte, donjon',retro:'👾 Jeu rétro'};
+const AMB={M:'Mystérieuse',J:'Joyeuse',T:'Tendue',C:'Calme',E:'Épique',D:'Drôle',P:'Effrayante'};
+const MOM={deplacement:'Déplacement',mur:'Choc, mur',porte:'Porte',objet:'Objet ramassé',victoire:'Victoire',defaite:'Défaite',menu:'Boutons, menu',chrono:'Chrono, alerte',magie:'Magie, téléportation',combat:'Combat, danger'};
+const TYPES={M:'🎼 Musiques',A:'🍃 Ambiances',B:'🔔 Bruitages'};
+const f={type:'M',u:'',a:'',m:'',q:''}; let n=PAGE, courant=null, mes=[], elargi=false;
+try{mes=(JSON.parse(localStorage.getItem(CLE))||[]).filter(x=>S.some(s=>s.id===x.id))}catch(e){}
+const audio=$('audio'), sans=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const duree=s=>s<10?String(Math.round(s*10)/10).replace('.',',')+' s':s<60?Math.round(s)+' s':Math.floor(s/60)+' min '+String(Math.round(s%60)).padStart(2,'0');
+const temps=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const el=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k in e?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...c);return e};
+const LIRE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg>',STOP='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>';
+
+function puces(id,obj,cle,tous){const z=$(id);z.replaceChildren(...[['',tous],...Object.entries(obj)].map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){f[cle]=k;n=PAGE;filtres();liste()}});b.setAttribute('aria-pressed',f[cle]===k);return b}))}
+function filtres(){
+  $('types').replaceChildren(...Object.entries(TYPES).map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){f.type=k;n=PAGE;filtres();liste()}});b.setAttribute('aria-pressed',f.type===k);return b}));
+  $('gUnivers').hidden=f.type==='B';$('gAmbiance').hidden=f.type!=='M';$('gMoment').hidden=f.type!=='B';
+  puces('univers',UNIV,'u','Tous');puces('ambiance',AMB,'a','Toutes');puces('moment',MOM,'m','Tous');
+}
+function choix(){
+  elargi=false;
+  const q=sans(f.q.trim());
+  let l=S.filter(s=>s.k===f.type&&(!q||sans(s.t+' '+(s.o||'')+' '+s.a).includes(q)));
+  if(f.type==='B')return l.filter(s=>!f.m||s.m===f.m);
+  if(f.type==='M'&&f.a)l=l.filter(s=>s.h.includes(f.a));
+  if(f.u){const v=l.filter(s=>s.u.includes(f.u)||s.u.includes('*')).sort((x,y)=>x.u.includes('*')-y.u.includes('*'));if(v.length||!l.length)return v;elargi=true}
+  return l;
+}
+function liste(){
+  const l=choix(), propres=f.u&&f.type!=='B'?l.filter(s=>!s.u.includes('*')).length:l.length, sup=l.length-propres;
+  $('compte').textContent=elargi?'Pas de son de ce type pour cet univers. En voici '+l.length+' venus des autres univers.':!l.length?'Aucun son ne correspond. Essaie une autre ambiance ou un autre univers.':propres+(propres>1?' sons':' son')+(f.u&&f.type!=='B'?' pour cet univers':'')+(sup?', puis '+sup+' qui '+(sup>1?'vont':'va')+' avec tous les univers':'');
+  $('liste').replaceChildren(...l.slice(0,n).map(carte));$('plus').hidden=l.length<=n;
+}
+function carte(s){
+  const actif=courant===s.id, li=el('li',{className:'son'+(actif?' actif':'')});li.dataset.id=s.id;
+  const j=el('button',{type:'button',className:'jouer',innerHTML:actif&&!audio.paused?STOP:LIRE,onclick:()=>jouer(s)});j.setAttribute('aria-label',(actif&&!audio.paused?'Pause : ':'Écouter : ')+s.t);
+  const etiq=s.k==='M'?[...s.h].map(x=>AMB[x]).join(', '):s.k==='B'?MOM[s.m]:'Ambiance sonore';
+  li.append(el('div',{className:'ligne'},j,el('div',{},el('div',{className:'nom',textContent:s.t}),el('div',{className:'info',textContent:etiq+' · '+duree(s.d)+' · '+s.a})),
+    el('button',{type:'button',className:'choisir',textContent:actif?'Fermer':'Télécharger',onclick(){if(actif){audio.pause();courant=null;liste()}else ouvrir(s)}})));
+  if(actif)li.append(outils(s));
+  return li;
+}
+function outils(s){
+  const z=el('div',{className:'outils'}), msg=el('p',{className:'msg',style:'margin:0'});msg.id='msg';msg.setAttribute('role','status');
+  const long=s.d>35, r=el('input',{type:'range',min:0,max:s.d,step:.1,value:audio.currentTime||0,id:'pos',oninput(){aller(+r.value)}});r.setAttribute('aria-label','Position dans le morceau');
+  z.append(el('div',{className:'barre'},el('span',{id:'t0',textContent:temps(audio.currentTime||0)}),r,el('span',{textContent:temps(s.d)})));
+  const d=el('div',{className:'decoupe'});
+  if(long){
+    d.append(el('span',{id:'depuis',textContent:'À partir de '+temps(audio.currentTime||0)+' :'}));
+    for(const x of [30,60])if(s.d>x+5)d.append(el('button',{type:'button',className:x===30?'primary':'',textContent:'Extrait de '+(x===60?'1 min':x+' s'),onclick:()=>telecharger(s,x)}));
+    const b=el('button',{type:'button',textContent:'Morceau entier ('+(s.s/1e6).toFixed(1).replace('.',',')+' Mo)',onclick:()=>telecharger(s,0)});
+    if(s.s>MAX){b.disabled=true;b.textContent='Morceau entier : trop lourd pour Scratch'}
+    d.append(b);
+  }else d.append(el('button',{type:'button',className:'primary',textContent:'Télécharger le son',onclick:()=>telecharger(s,0)}));
+  z.append(d);
+  if(long)z.append(el('p',{className:'note',style:'margin:0',textContent:"Un extrait répété en boucle suffit pour un jeu, et le projet Scratch reste léger. Place le curseur là où l'extrait doit commencer."}));
+  z.append(msg);return z;
+}
+let cible=0;
+function aller(t){cible=t;if(audio.readyState)audio.currentTime=t;maj(t)}
+function maj(t){const a=$('t0');if(!a)return;a.textContent=temps(t);$('pos').value=t;const d=$('depuis');if(d)d.textContent='À partir de '+temps(t)+' :'}
+function charger(s){if(audio.dataset.id!==s.id){audio.pause();audio.src=s.f;audio.dataset.id=s.id;cible=0}}
+function ouvrir(s){charger(s);courant=s.id;liste()}
+function jouer(s){
+  if(courant===s.id&&!audio.paused)return audio.pause();
+  charger(s);courant=s.id;liste();
+  dire('Chargement…');audio.play().then(()=>{if(cible&&!audio.currentTime)audio.currentTime=cible}).catch(e=>{if(e.name!=='AbortError')dire("Ce son ne s'est pas chargé. Vérifie la connexion, ou choisis-en un autre.",1)});
+}
+function dire(t,err){const m=$('msg');if(m){m.textContent=t;m.className='msg'+(err?' err':'')}}
+function icone(){const b=document.querySelector('.son.actif .jouer');if(b){b.innerHTML=audio.paused?LIRE:STOP;const s=S.find(x=>x.id===courant);b.setAttribute('aria-label',(audio.paused?'Écouter : ':'Pause : ')+s.t)}}
+audio.addEventListener('playing',()=>{dire('');icone()});audio.addEventListener('pause',icone);
+audio.addEventListener('timeupdate',()=>{if(audio.currentTime){cible=audio.currentTime;maj(cible)}});
+audio.addEventListener('ended',()=>{audio.currentTime=0;cible=0;maj(0);icone()});
+
+function wav(b){const d=b.getChannelData(0),v=new DataView(new ArrayBuffer(44+d.length*2)),t=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  t(0,'RIFF');v.setUint32(4,36+d.length*2,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,d.length*2,true);
+  for(let i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([v],{type:'audio/wav'})}
+async function extrait(buf,debut,long){
+  const R=22050, c0=new OfflineAudioContext(1,1,44100), son=await c0.decodeAudioData(buf);
+  const deb=Math.min(debut,Math.max(0,son.duration-long)), dur=Math.min(long,son.duration), c=new OfflineAudioContext(1,Math.round(dur*R),R), s=c.createBufferSource(), g=c.createGain();
+  s.buffer=son;s.connect(g).connect(c.destination);
+  g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(1,.05);g.gain.setValueAtTime(1,dur-1);g.gain.linearRampToValueAtTime(0,dur);
+  s.start(0,deb);return wav(await c.startRendering());
+}
+let occupe=false;
+async function telecharger(s,long){
+  if(occupe)return;occupe=true;dire(long?"Préparation de l'extrait…":'Téléchargement…');
+  const depart=cible;
+  try{
+    const r=await fetch(s.f);if(!r.ok)throw Error(r.status);
+    const b=long?await extrait(await r.arrayBuffer(),depart,long):await r.blob();
+    const nom=s.t.replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim()+(long?' (extrait).wav':'.mp3'), a=el('a',{href:URL.createObjectURL(b),download:nom});
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    const x=mes.find(m=>m.id===s.id);if(x)x.e=!!long;else mes.push({id:s.id,e:!!long});sauver();
+    dire('« '+nom+' » est dans tes téléchargements. Le crédit est ajouté à ta liste.');
+  }catch(e){dire("Le téléchargement n'a pas abouti. Réessaie dans un instant, ou choisis un autre son.",1)}
+  occupe=false;
+}
+const credit=m=>{const s=S.find(x=>x.id===m.id);return (s.k==='M'?'Musique':'Son')+' : « '+(s.o||s.t)+' »'+(m.e?' (extrait)':'')+', '+s.a+', '+(s.l==='Public domain'?'domaine public':'licence '+s.l)+', Wikimedia Commons'};
+function sauver(){try{localStorage.setItem(CLE,JSON.stringify(mes))}catch(e){}liste2()}
+function liste2(){
+  $('vide').hidden=!!mes.length;$('blocCredits').hidden=!mes.length;
+  $('mes').replaceChildren(...mes.map(m=>{const s=S.find(x=>x.id===m.id),b=el('button',{type:'button',textContent:'Retirer',onclick(){mes=mes.filter(y=>y!==m);sauver()}});b.setAttribute('aria-label','Retirer '+s.t);return el('li',{},el('span',{textContent:s.t}),b)}));
+  $('credits').value=mes.map(credit).join('\n');$('copieMsg').textContent='';
+}
+$('copier').onclick=async()=>{try{await navigator.clipboard.writeText($('credits').value)}catch(e){$('credits').select();document.execCommand('copy')}$('copieMsg').textContent='Crédits copiés.'};
+$('cherche').oninput=e=>{f.q=e.target.value;n=PAGE;liste()};
+$('plus').onclick=()=>{n+=PAGE;liste()};
+filtres();liste();liste2();
+})();
+</script>
+</body></html>
