@@ -10,6 +10,9 @@
      disponible : false  → carte grisée « Bientôt disponible », page non consultable.
                   Supprimer la ligne pour ouvrir la séquence.
 
+     synthese   : { titre, type, href, resume } → bloc « Ce qu'il faut retenir » sous les activités,
+                  grisé « bientôt disponible » tant que href est vide.
+
    Champs d'une ressource :
      titre  : texte affiché
      type   : fiche | pdf | page | quiz | logiciel | video | image | doc
@@ -66,6 +69,9 @@ window.SEQUENCES = [
   couleur: '#3b1d5e', couleur2: '#ffd400', fond: '#efe9f7', motif: 'pixels', icone: 'jeu',
   dossier: '4e/mission-labyrinthe/',
   lienProjet: { titre: "Site du projet Mission Labyrinthe", href: '../projet-jeu-video-4e/mission-labyrinthe/' },
+  // synthèse grisée tant que href est vide ; pour l'ouvrir : déposer le PDF puis mettre
+  // href: '4e/mission-labyrinthe/synthese-mission-labyrinthe-1.pdf'
+  synthese: { titre: "Synthèse de cours (PDF, 2 pages)", type: 'pdf', href: '', resume: "Distribuée en fin de séquence." },
   activites: [
     { titre: "Du cahier des charges au synoptique", dossier: 'activite-1-cahier-des-charges/',
       resume: "Jouer au jeu exemple, lire le cahier des charges, classer les exigences et construire le synoptique des écrans.",

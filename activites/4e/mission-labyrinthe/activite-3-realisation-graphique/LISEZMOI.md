@@ -3,7 +3,7 @@
 
 Contenu du dossier :
 
-- `fiche-activite-3.pdf` : fiche d'activité (2 pages A4), validée par l'enseignant le 25 décembre 2026.
+- `fiche-activite-3.pdf` : fiche d'activité (2 pages A4), validée par l’enseignant le 25 décembre 2026 (version avec les générateurs).
 
 Le corrigé et le diaporama de correction ne doivent pas être déposés ici : le dépôt est public.
 

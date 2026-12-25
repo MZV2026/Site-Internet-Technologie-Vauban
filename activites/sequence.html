@@ -80,7 +80,7 @@
 const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
 </script>
-<script src="sequences.js?v=20"></script>
+<script src="sequences.js?v=21"></script>
 <script src="activites.js?v=4"></script>
 <script>
 (function(){
@@ -101,7 +101,8 @@ menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')
    '</div>'+icone(s.icone,'ico')+'</section>'+
    '<div class="wrap"><div class="acts">'+s.activites.map((a,i)=>'<article class="act" id="activite-'+(i+1)+'"><div class="act-h"><span class="act-n">'+(i+1)+'</span><div><small>Activité '+(i+1)+'</small><h2>'+esc(a.titre)+'</h2>'+(a.resume?'<p>'+esc(a.resume)+'</p>':'')+'</div></div>'+
      '<div class="act-b"><div class="fiche"><h3>Fiche d\'activité</h3><ul class="res-list">'+(a.fiche?ressource(a.fiche):'<p class="none">—</p>')+'</ul></div>'+
-     '<div><h3>Ressources</h3>'+(a.ressources&&a.ressources.length?'<ul class="res-list">'+a.ressources.map(ressource).join('')+'</ul>':'<p class="none">Pas de ressource supplémentaire.</p>')+'</div></div></article>').join('')+'</div>'+
+     '<div><h3>Ressources</h3>'+(a.ressources&&a.ressources.length?'<ul class="res-list">'+a.ressources.map(ressource).join('')+'</ul>':'<p class="none">Pas de ressource supplémentaire.</p>')+'</div></div></article>').join('')+
+   (s.synthese?'<article class="act" id="synthese"'+(s.synthese.href?'':' style="opacity:.75"')+'><div class="act-h"><span class="act-n">✓</span><div><small>Synthèse</small><h2>Ce qu\'il faut retenir</h2>'+(s.synthese.resume?'<p>'+esc(s.synthese.resume)+'</p>':'')+'</div></div><div class="act-b" style="grid-template-columns:1fr"><ul class="res-list">'+ressource(s.synthese)+'</ul></div></article>':'')+'</div>'+
    '<aside>'+(s.notions&&s.notions.length?'<div class="box"><h2>Ce que tu vas apprendre</h2><ul>'+s.notions.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul></div>':'')+
    '<div class="box"><h2>Toutes les activités</h2><ul>'+s.activites.map((a,i)=>'<li><a href="#activite-'+(i+1)+'" style="color:inherit">'+esc(a.titre)+'</a></li>').join('')+'</ul></div>'+
    '<a class="back" href="./#'+esc(s.niveau)+'">← Toutes les séquences de '+esc(s.niveau)+'</a></aside></div>';
