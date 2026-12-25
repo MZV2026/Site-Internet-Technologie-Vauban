@@ -43,6 +43,11 @@ Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des mod�
 
 # Journal — du plus récent au plus ancien
 
+## 25 décembre 2026 — Ménage sur GitHub (Claude, accord de l'enseignant)
+
+- Anciens dépôts `Site-internet` et `Projet-jeu-video-4e` : suppression décidée, contenu comparé et repris ici. Les anciennes adresses ne sont pas redirigées (jamais données aux élèves). **Seul dépôt à utiliser : `Site-Internet-Technologie-Vauban`.**
+- Retirés d'ici : 5 branches `claude/…` déjà intégrées à `main`, 22 captures de test (recréées par `vaublocks/tests/test-cablage.py`, ne pas les déposer).
+
 ## 25 décembre 2026 — 3e « Programmer un robot » : activités 2 et 3, travail à la maison SysML (Claude) — tout est grisé en attendant l'accord de l'enseignant
 
 **Fait**
