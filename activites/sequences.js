@@ -78,13 +78,13 @@ window.SEQUENCES = [
       ] },
     { titre: "Recenser les tâches et planifier", dossier: 'activite-2-taches-planning/',
       resume: "Lister les tâches du projet, les répartir dans le binôme et construire le planning.",
-      fiche: { titre: "Fiche d'activité 2", type: 'fiche', href: '' },
+      fiche: { titre: "Fiche d'activité 2", type: 'fiche', href: '4e/mission-labyrinthe/activite-2-taches-planning/fiche-activite-2.pdf' },
       ressources: [
         { titre: "Site Mission Labyrinthe (tâches et planning)", type: 'page', href: '../projet-jeu-video-4e/mission-labyrinthe/' }
       ] },
     { titre: "Réaliser l'univers graphique du jeu", dossier: 'activite-3-realisation-graphique/',
       resume: "Créer les écrans du jeu et le labyrinthe, puis insérer les personnages et les éléments graphiques dans Scratch.",
-      fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '' },
+      fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '4e/mission-labyrinthe/activite-3-realisation-graphique/fiche-activite-3.pdf' },
       ressources: [
         { titre: "Générateur de labyrinthes", type: 'logiciel', href: '../projet-jeu-video-4e/generateur-labyrinthe/' },
         { titre: "Scratch (éditeur en ligne)", type: 'logiciel', href: 'https://scratch.mit.edu/projects/editor/' }
