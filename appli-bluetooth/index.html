@@ -4,78 +4,171 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4c4143">
-<title>Appli Bluetooth (essai) — Technologie Vauban</title>
+<title>Appli Bluetooth — Technologie Vauban</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
 <style>
-:root{--ink:#3b2a24;--brun:#4c4143;--papier:#f2ebe5;--trait:#e0d6cc;--doux:#75665d;--teal:#00767d;--vert:#287a58;--rouge:#b3261e;--or:#e2a713}
+:root{--ink:#3b2a24;--brun:#4c4143;--papier:#f2ebe5;--trait:#e0d6cc;--doux:#75665d;--teal:#00767d;--nuit:#00575c;--vert:#287a58;--rouge:#b3261e;--or:#e2a713}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--papier);color:var(--ink);font:16px/1.45 "Fira Sans",system-ui,Arial,sans-serif}
-header{background:var(--brun);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px}
-header img{width:30px;height:30px}
-h1{font-size:18px;margin:0;font-weight:600}
-header span{margin-left:auto;font-size:13px;border:1px solid #ffffff80;border-radius:20px;padding:2px 10px}
-main{max-width:620px;margin:0 auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom));display:grid;gap:14px}
-section,details{background:#fff;border:1px solid var(--trait);border-radius:14px;padding:14px}
-h2{font-size:16px;margin:0 0 10px}
-button,select{font:inherit;color:inherit}
-.b{min-height:48px;border-radius:10px;border:1px solid var(--teal);background:var(--teal);color:#fff;padding:10px 16px;font-weight:600;cursor:pointer}
+header{background:var(--brun);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header img{width:30px;height:30px;border-radius:6px}
+h1{font-size:18px;margin:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#connecter{margin-left:auto;flex:none;min-height:44px;border-radius:10px;border:1px solid #fff;background:#fff;color:var(--ink);font-weight:600;padding:6px 14px;cursor:pointer}
+#connecter.on{background:transparent;color:#fff}
+main{padding:12px 14px calc(84px + env(safe-area-inset-bottom));display:grid;gap:14px}
+section{background:#fff;border:1px solid var(--trait);border-radius:14px;padding:14px;min-width:0}
+h2{font-size:17px;margin:0 0 10px}
+button,select,input{font:inherit;color:inherit}
+.b{min-height:46px;border-radius:10px;border:1px solid var(--teal);background:var(--teal);color:#fff;padding:9px 15px;font-weight:600;cursor:pointer}
 .b.clair{background:#fff;color:var(--teal)}
-.b:disabled{opacity:.5;cursor:default}
+.b:disabled,#connecter:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
-.etat{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
-.etat i{flex:none;width:14px;height:14px;border-radius:50%;background:#a89a90;margin-top:4px}
+.etat{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--trait);border-radius:14px;padding:10px 14px}
+.etat i{flex:none;width:14px;height:14px;border-radius:50%;background:#a89a90;margin-top:5px}
 .etat.ok i{background:var(--vert)}.etat.att i{background:var(--or)}.etat.err i{background:var(--rouge)}
-.etat strong{display:block}.etat small{display:block;color:var(--doux);font-size:14px}
-.rang{display:flex;gap:10px;flex-wrap:wrap}.rang .b{flex:1 1 150px}
-.ecran{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
-.ecran>div{border:1px solid var(--trait);border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
-.ecran small{color:var(--doux);font-size:14px}
-#bouton{width:118px;height:118px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-weight:600;box-shadow:0 7px 0 #00494e;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
-#bouton.on{transform:translateY(5px);box-shadow:0 2px 0 #00494e;background:#00575c}
-#bouton:disabled{background:#8d817a;box-shadow:0 7px 0 #6d635d;cursor:default}
-.jauge{width:100%;max-width:150px}.jauge text{font:600 25px "Fira Sans",system-ui,Arial;fill:var(--ink)}
-table{width:100%;border-collapse:collapse}
-th{font-size:13px;color:var(--doux);text-align:left;font-weight:500;padding:0 6px 6px 0}
-td{border-top:1px solid var(--trait);padding:8px 6px 8px 0}
-select{min-height:44px;border:1px solid #a89a90;border-radius:8px;background:#fff;padding:0 8px;width:100%}
+.etat div{flex:1;min-width:0}.etat strong{display:block}.etat small{display:block;color:var(--doux);font-size:14px}
+.rang{display:flex;gap:10px;flex-wrap:wrap}
+nav{position:fixed;inset:auto 0 0;z-index:6;background:#fff;border-top:1px solid var(--trait);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-height:56px;border:0;border-top:4px solid transparent;background:none;font-weight:500;color:var(--doux);cursor:pointer}
+nav button[aria-selected=true]{border-color:var(--teal);color:var(--teal);font-weight:600}
+/* écran */
+#grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.t{border:1px solid var(--trait);border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:176px;text-align:center}
+.t.large{grid-column:1/-1;min-height:0}
+@media(min-width:560px){.t.large{grid-column:span 2}}
+.t>strong{max-width:100%;overflow-wrap:anywhere;line-height:1.25}.t>small{color:var(--doux);font-size:14px;line-height:1.3}
+.t.faux{border-color:var(--rouge)}.t.faux>small{color:var(--rouge)}.sombre .t.faux>small{color:#ffb4ab}
+.rond{width:104px;height:104px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-weight:600;box-shadow:0 7px 0 #00494e;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.rond.on{transform:translateY(5px);box-shadow:0 2px 0 #00494e;background:var(--nuit)}
+.rond:disabled{background:#8d817a;box-shadow:0 7px 0 #6d635d;cursor:default}
+.levier{width:96px;height:52px;border-radius:30px;border:0;background:var(--arret,#8d817a);position:relative;cursor:pointer;touch-action:manipulation}
+.levier::after{content:"";position:absolute;width:42px;height:42px;border-radius:50%;background:#fff;top:5px;left:5px;transition:left .12s}
+.levier.on{background:var(--teal)}.levier.on::after{left:49px}.levier:disabled{opacity:.5;cursor:default}
+.t input[type=range]{width:100%;height:44px;accent-color:var(--teal);touch-action:pan-y;margin:0}
+.lampe{width:74px;height:74px;border-radius:50%;background:var(--creux,#e0d6cc);border:5px solid #a89a90}
+.lampe.on{background:#ffd23e;border-color:#b98500;box-shadow:0 0 22px #ffcf3a}
+.gros{font-size:34px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}.gros small{font-size:17px;font-weight:500;color:var(--doux)}
+.jauge{width:100%;max-width:150px}.jauge text{font:600 25px "Fira Sans",system-ui,Arial;fill:var(--ink)}.jauge .u{font-size:13px;fill:var(--doux);font-weight:500}
+.courbe{width:100%;height:120px;display:block}
+.vide{grid-column:1/-1;text-align:center;color:var(--doux);padding:24px 8px}
+.manche{width:100%;max-width:230px;aspect-ratio:1;border-radius:50%;border:3px solid var(--trait);background:var(--creux,#efe7df);position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;color:var(--doux)}
+.manche::before,.manche::after{content:"";position:absolute;background:var(--trait);left:50%;top:8%;width:2px;height:84%}.manche::after{left:8%;top:50%;width:84%;height:2px}
+.manche i{position:absolute;z-index:1;left:50%;top:50%;width:38%;height:38%;margin:-19%;border-radius:50%;background:var(--teal);box-shadow:0 5px 0 #00494e}
+.manche[aria-disabled=true]{cursor:default}.manche[aria-disabled=true] i{background:#8d817a;box-shadow:0 5px 0 #6d635d}
+.pilote{width:100%;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:center}.pilote .infos{display:flex;flex-direction:column;align-items:center;min-width:120px}.pilote .anim{width:84px;height:84px}
+.t .alerte{color:var(--rouge);font-size:14px}.sombre .t .alerte{color:#ffb4ab}
+/* table d'équivalence */
+.ligne{border-top:1px solid var(--trait);padding:12px 0;display:grid;grid-template-columns:34px 1fr auto;gap:8px 10px;align-items:center}
+.ligne svg.ico{width:32px;height:32px}
+.ligne input,.ligne select{min-height:44px;border:1px solid #a89a90;border-radius:8px;background:#fff;padding:0 8px;width:100%;min-width:0}
+.ligne .outils{display:flex;gap:4px}.outils button{width:44px;height:44px;border:1px solid var(--trait);border-radius:8px;background:#fff;cursor:pointer;font-size:18px}
+.outils button:disabled{opacity:.35;cursor:default}
+.ligne .lien{grid-column:1/-1;display:grid;grid-template-columns:34px minmax(0,1fr) 84px;gap:10px;align-items:center}
+.ligne .sens{font-size:24px;text-align:center;color:var(--teal);line-height:1}
+.ligne .aspect{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding-left:44px}.ligne .aspect label{font-size:14px;color:var(--doux)}
+.ligne .seuil{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;align-items:center;padding-left:44px;font-size:15px}
+.ligne .pb{grid-column:1/-1;margin:0;color:var(--rouge);font-size:15px;padding-left:44px}
+.titre{display:flex;gap:10px;align-items:center;margin-bottom:12px}.titre label{flex:none;font-weight:600}.titre input{flex:1;min-width:0;min-height:44px;border:1px solid #a89a90;border-radius:8px;padding:0 10px}
+#listeTypes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+#listeTypes button{display:grid;grid-template-columns:32px minmax(0,1fr);gap:2px 8px;align-items:center;text-align:left;border:1px solid var(--trait);border-radius:10px;background:#fff;padding:10px;cursor:pointer}
+#listeTypes svg{width:32px;height:32px;grid-row:span 2}#listeTypes small{color:var(--doux);line-height:1.25}
+#listeTypes h3{grid-column:1/-1;font-size:15px;margin:4px 0 0}
+#listeModules{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin:12px 0}
+#listeModules h3{grid-column:1/-1;font-size:16px;margin:6px 0 0}
+#listeModules button{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--trait);border-radius:10px;background:#fff;padding:10px 6px;cursor:pointer;font-size:14px;line-height:1.2}
+#listeModules button:hover,#listeTypes button:hover{border-color:var(--teal);background:#f3f9f9}#listeModules .anim{width:46px;height:46px;flex:none}
+dialog{overflow:auto;max-height:calc(100dvh - 24px);border:0;border-radius:16px;padding:18px;width:min(760px,calc(100vw - 24px));color:var(--ink)}dialog::backdrop{background:#2b211dcc}
+/* mise en route */
+details{border-top:1px solid var(--trait);padding:12px 0}
 summary{font-weight:600;cursor:pointer;min-height:28px}
 details[open] summary{margin-bottom:8px}
 details p,ol,ul{margin:8px 0}ol,ul{padding-left:22px}li{margin:5px 0}
-.att{border-left:4px solid var(--or);background:#fdf6e3;padding:8px 12px;border-radius:0 8px 8px 0}
-svg.cab{width:100%;height:auto;display:block}
+p.note{border-left:4px solid var(--or);background:#fdf6e3;padding:8px 12px;border-radius:0 8px 8px 0}
+svg.cab{width:100%;max-width:520px;height:auto;display:block}
 .cab text{font:600 17px "Fira Sans",system-ui,Arial;fill:var(--ink)}
-pre{background:#2b211d;color:#f1e7dc;border-radius:8px;padding:10px;font-size:13px;height:170px;overflow:auto;margin:8px 0 0;white-space:pre-wrap}
+pre{background:#2b211d;color:#f1e7dc;border-radius:8px;padding:10px;font-size:13px;height:190px;overflow:auto;margin:8px 0 0;white-space:pre-wrap}
 progress{width:100%;accent-color:var(--teal)}
 a{color:var(--teal)}
+/* apparence */
+#fonds{display:flex;flex-wrap:wrap;gap:10px}
+#fonds button{width:74px;border:0;background:none;padding:0;cursor:pointer;font-size:14px}
+#fonds i{display:block;height:44px;border-radius:10px;border:2px solid #a89a90;margin-bottom:3px}
+#fonds [aria-pressed=true] i{border:4px solid var(--teal)}#fonds [aria-pressed=true]{font-weight:600}
+/* écran de pilotage : la couleur choisie occupe toute la page */
+#pEcran{background:var(--fond);color:var(--ink)}
+#pEcran.sombre{--ink:#f3f6f8;--doux:#c3cdd4;--trait:#4d5b66;--surface:#ffffff14;--creux:#ffffff30;--accent:#5fd0d6;--arret:#61707b}
+.t{background:var(--surface,#fff)}
+body.pilotage{background:var(--fond)}
+body.pilotage #pEcran{border:0;border-radius:0;padding:0}
+body.pilotage #grille{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.t .anim{width:54px;height:54px;flex:none;margin-bottom:6px}.t .anim.grande{width:92px;height:92px}
+/* icônes */
+.anim{fill:none;stroke:var(--doux);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.anim *{transition:transform .25s linear,opacity .25s,fill .25s,stroke .25s}
+.anim .w1,.anim .w2,.anim .rayons,.anim .goutte{opacity:0}
+.anim.actif{stroke:var(--ink)}
+.i-lampe.actif .corps{fill:#ffd23e}.i-lampe.actif .rayons{opacity:1;stroke:#e2a713;animation:pulse 1.4s ease-in-out infinite}
+.i-luminosite .corps{fill:#ffd23e;fill-opacity:calc(.15 + .85*var(--n))}.i-luminosite .soleil{stroke:#e2a713;transform-origin:24px 24px;transform:scale(calc(.72 + .28*var(--n)));opacity:calc(.25 + .75*var(--n))}.i-luminosite.actif .soleil{animation:tour 14s linear infinite}
+.i-temperature .niv{fill:#e23b2e;stroke:none;transform-origin:24px 34px;transform:scaleY(calc(.05 + .95*var(--n)))}.i-temperature .bulle{fill:#e23b2e;stroke:none}
+.i-humidite .onde{fill:#3b9ae1;stroke:none;transform:translateY(calc(42px - 40px*var(--n)))}.i-humidite.actif .onde{animation:vague 2.4s linear infinite}
+.tourne{animation:tour calc(2.6s - 2s*var(--n)) linear infinite paused}.actif .tourne{animation-play-state:running}.i-moteur.actif,.i-pompe.actif{stroke:var(--accent,#00767d)}
+.i-pompe.actif .goutte{stroke:#3b9ae1;stroke-width:4;animation:tombe .9s linear infinite}.i-pompe.actif .g2{animation-delay:-.45s}
+.i-presence.actif .corps{fill:#5cb88a}.i-son.actif .corps,.i-ligne.actif .corps,.i-appui.actif .corps{fill:#5cb88a}
+.i-presence.actif .w1,.i-son.actif .w1,.i-ligne.actif .w1,.i-distance.actif .w1{animation:onde 1.2s ease-out infinite}.i-presence.actif .w2,.i-son.actif .w2{animation:onde 1.2s ease-out .25s infinite}
+.i-distance .objet{transform:translateX(calc(18px*var(--n)))}.i-distance.actif .corps{fill:#5cb88a}
+.i-eclair.actif .corps{fill:#ffd23e;animation:pulse .9s ease-in-out infinite}
+.i-angle .bras{transform-origin:24px 36px;transform:rotate(calc(180deg*var(--n) - 90deg));stroke:var(--accent,#00767d)}
+.i-robot .roue{stroke-width:7;stroke-linecap:butt;stroke-dasharray:4 2}.i-robot.g-av .rg,.i-robot.d-av .rd{stroke:var(--accent,#00767d);animation:roule .45s linear infinite}.i-robot.g-ar .rg,.i-robot.d-ar .rd{stroke:#d9822b;animation:roule .45s linear infinite reverse}.i-robot .oeil{stroke:#e2a713}
+.i-appui.actif .touche{transform:translateY(5px)}
+@keyframes roule{to{stroke-dashoffset:6}}@keyframes tour{to{rotate:360deg}}@keyframes pulse{50%{opacity:.45}}@keyframes onde{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+@keyframes tombe{0%{opacity:1;translate:0 0}100%{opacity:0;translate:0 18px}}@keyframes vague{to{translate:24px 0}}
+.jauge .fond{fill:none;stroke:var(--creux,#e0d6cc)}.jauge .creux{fill:var(--creux,#e0d6cc)}.jauge .plein{fill:none}.jauge .grad{fill:none;stroke:var(--doux)}.jauge .axe{fill:var(--ink)}
+.jauge .plein,.jauge .aiguille,.jauge .largeur,.jauge .hauteur{transition:stroke-dasharray .2s linear,transform .2s linear}
+.jauge .aiguille{transform-origin:75px 76px}.jauge .largeur{transform-origin:8px 69px}.jauge .hauteur{transform-origin:41px 100px}
+.fixe,.fixe *{animation:none!important}.fixe .w1,.fixe .w2,.fixe .rayons,.fixe .goutte{opacity:1!important}
+@media(prefers-reduced-motion:reduce){.anim *,.anim{animation:none!important}.actif .w1,.actif .w2,.actif .rayons,.actif .goutte{opacity:1!important}}
+/* grand écran */
+@media(min-width:1000px){
+ nav{position:static;border:0;background:none;padding:0;margin:0 auto;gap:6px}
+ nav button{white-space:nowrap;min-height:44px;padding:4px 18px;border:0;border-radius:10px;color:#fff}nav button[aria-selected=true]{background:#fff;color:var(--ink)}
+ #connecter{margin-left:0}main{padding:16px 20px 30px}
+ body.edition main{grid-template-columns:minmax(0,1.15fr) minmax(460px,1fr);align-items:start;grid-template-rows:auto auto 1fr}
+ body.edition .etat{grid-column:1/-1}body.edition #pEcran{display:block!important}body.edition #pApparence{grid-column:1;grid-row:3}body.edition #pTable{grid-column:2;grid-row:2/4}
+ #grille{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}body.pilotage #grille{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+ body.pilotage .t{min-height:250px;padding:16px 12px}
+ .aides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px;align-items:start}}
 </style>
 </head>
 <body>
-<header><img src="icone.svg" alt=""><h1>Appli Bluetooth</h1><span>premier essai</span></header>
+<header><img src="icone.svg" alt=""><h1 id="nomHaut">Appli Bluetooth</h1><nav role="tablist" aria-label="Mode"><button role="tab" data-m="pilotage">Pilotage</button><button role="tab" data-m="edition">Édition</button><button role="tab" data-m="aide">Mise en route</button></nav><button id="connecter">Connecter</button></header>
 <main>
-<section aria-label="Connexion">
-  <div class="etat" id="etat" role="status"><i></i><div><strong id="titre">Pas connecté</strong><small id="aide"></small></div></div>
-  <div class="rang"><button class="b" id="connecter">Connecter la carte</button><button class="b clair" id="simuler">Essayer sans carte</button></div>
-</section>
+<div class="etat" id="etat" role="status"><i></i><div><strong id="titre">Pas connecté</strong><small id="aide"></small></div><button class="b clair" id="simuler">Sans carte</button></div>
 
-<section aria-label="Commandes" class="ecran">
-  <div><strong>Bouton 1</strong><button id="bouton" disabled>Appuyer</button><small id="versDel"></small></div>
-  <div><strong>Jauge 1</strong>
-    <svg class="jauge" viewBox="0 0 150 105" role="img" aria-labelledby="valeur">
-      <path d="M17 88A58 58 0 0 1 133 88" fill="none" stroke="#e0d6cc" stroke-width="15" stroke-linecap="round"/>
-      <path id="arc" d="M17 88A58 58 0 0 1 133 88" fill="none" stroke="#e2a713" stroke-width="15" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200" visibility="hidden"/>
-      <text id="valeur" x="75" y="86" text-anchor="middle">–</text></svg>
-    <small id="versCapteur"></small></div>
-</section>
+<section id="pEcran" aria-label="Écran"><div id="grille"></div></section>
 
-<section><h2>Table d'équivalence</h2>
-<table><thead><tr><th>Dans l'appli</th><th>Sens</th><th>Sur la carte</th></tr></thead><tbody>
-<tr><td>Bouton 1</td><td>→</td><td><select id="brDel" aria-label="Broche de la DEL"></select></td></tr>
-<tr><td>Jauge 1</td><td>←</td><td><select id="brCapteur" aria-label="Broche du capteur"></select></td></tr>
-</tbody></table></section>
+<section id="pTable" aria-labelledby="hTable"><h2 id="hTable">Table d'équivalence</h2>
+<div class="titre"><label for="nomProjet">Projet</label><input id="nomProjet" maxlength="40" autocomplete="off"></div>
+<div id="lignes"></div>
+<div class="rang"><button class="b" id="ajouter">+ Ajouter un élément</button></div>
+<div class="rang" style="margin-top:12px"><button class="b clair" id="enregistrer">Enregistrer</button><button class="b clair" id="ouvrir">Ouvrir</button><button class="b clair" id="nouveau">Nouveau</button></div>
+<div class="rang" style="margin-top:12px;align-items:center"><span>Exemples :</span><button class="b clair" data-ex="serre">Serre</button><button class="b clair" data-ex="robot">Robot</button></div>
+<input type="file" id="fichier" hidden><p id="msgFichier" role="status" style="margin:8px 0 0"></p></section>
 
-<details id="dBranchement"><summary>1. Brancher le module HC-05</summary>
+<section id="pApparence" aria-labelledby="hApp"><h2 id="hApp">Couleur de fond</h2><div id="fonds"></div></section>
+
+<section id="pAide" aria-labelledby="hAide"><h2 id="hAide">Mise en route</h2><div class="aides">
+<details id="dProgramme"><summary>1. Mettre le programme dans la carte (ordinateur)</summary>
+<p>À faire une seule fois par carte, avec le câble USB, dans Chrome ou Edge sur un ordinateur.</p>
+<p class="note"><strong>Le module Bluetooth doit être débranché</strong> de la prise UART : il utilise la même liaison que le câble USB. Fermez aussi l'IDE Arduino et VAUBLOCKS.</p>
+<div class="rang"><button class="b" id="installer">Installer le programme sur la Uno</button></div>
+<p id="instMsg" role="status"></p><progress id="instBar" max="1" value="0" hidden></progress>
+<p><a href="programme/vauban_bluetooth.ino" download>Voir le programme Arduino</a></p></details>
+
+<details id="dBranchement"><summary>2. Brancher le module HC-05 et les capteurs</summary>
+<p>Une fois le programme installé, débranchez le câble USB, puis câblez :</p>
 <svg class="cab" viewBox="0 0 460 300" role="img" aria-label="Schéma : rouge vers VCC, jaune RX vers TXD, blanc TX vers RXD à travers 1 kilo-ohm, noir vers GND, et 2 kilo-ohms entre RXD et GND">
   <rect x="5" y="34" width="128" height="260" rx="10" fill="#e6f0f1" stroke="#00767d" stroke-width="2"/>
   <text x="69" y="20" text-anchor="middle">Prise UART</text>
@@ -92,116 +185,40 @@ a{color:var(--teal)}
   <g text-anchor="end"><text x="125" y="71">rouge, +</text><text x="125" y="121">jaune, RX</text><text x="125" y="171">blanc, TX</text><text x="125" y="271">noir, −</text></g>
   <text x="374" y="71">VCC (+)</text><text x="374" y="121">TXD</text><text x="374" y="171">RXD</text><text x="374" y="271">GND (−)</text>
 </svg>
-<p class="att"><strong>Lisez les noms écrits sur le module</strong>, pas la position des pattes : leur ordre change d'un modèle à l'autre. Vérifiez deux fois le + (VCC) et le − (GND) avant de brancher la carte.</p>
+<p class="note"><strong>Lisez les noms écrits sur le module</strong>, pas la position des pattes : leur ordre change d'un modèle à l'autre. Vérifiez deux fois le + (VCC) et le − (GND) avant de remettre l'alimentation.</p>
 <ul>
 <li>Câble Grove vers fils Dupont sur le connecteur <strong>UART</strong> du shield, interrupteur du shield sur <strong>5 V</strong>.</li>
 <li>Les deux résistances (1 kΩ et 2 kΩ) abaissent le signal de 5 V à 3,3 V pour la patte RXD. Sans résistance de 2 kΩ : deux de 1 kΩ à la suite.</li>
 <li>RX va avec TXD et TX avec RXD : c’est normal, ce que l’un envoie, l’autre le reçoit.</li>
 <li>STATE et EN restent libres.</li>
-<li>Puis une DEL Grove sur <strong>D4</strong> et le capteur de luminosité sur <strong>A0</strong>.</li>
-</ul></details>
-
-<details id="dProgramme"><summary>2. Mettre le programme dans la carte (ordinateur)</summary>
-<p>À faire une seule fois, avec le câble USB, dans Chrome ou Edge sur un ordinateur.</p>
-<p class="att"><strong>Débranchez d’abord le câble du module</strong> de la prise UART : le module et le câble USB utilisent la même liaison. Rebranchez-le une fois le programme installé.</p>
-<div class="rang"><button class="b" id="installer">Installer le programme sur la Uno</button></div>
-<p id="instMsg" role="status"></p><progress id="instBar" max="1" value="0" hidden></progress>
-<p><a href="programme/vauban_bluetooth.ino" download>Voir le programme Arduino</a></p></details>
+<li>Branchez les autres modules sur les ports écrits dans la table d'équivalence.</li>
+</ul>
+<p><strong>Pour un robot (contrôleur Grove I²C) :</strong></p>
+<ul>
+<li>contrôleur sur une prise <strong>I2C</strong> du shield ;</li>
+<li>moteur gauche sur OUT1 et OUT2, moteur droit sur OUT3 et OUT4 ;</li>
+<li>pile ou batterie des moteurs sur le bornier <strong>Power In</strong>, en respectant le + et le − (2,5 à 12 V, selon vos moteurs).</li>
+</ul>
+<p class="note"><strong>Premier essai roues en l'air.</strong> Si une roue tourne à l'envers, changez « Sens » dans la table, sans toucher aux fils.</p></details>
 
 <details id="dTelephone"><summary>3. Préparer le téléphone Android</summary>
 <ol><li>Mettez Chrome à jour (version 138 ou plus récente).</li>
 <li>Dans les <strong>réglages Bluetooth du téléphone</strong>, associez l'appareil « HC-05 ». Code : <strong>1234</strong> (ou 0000).</li>
-<li>Revenez ici, touchez « Connecter la carte », choisissez HC-05 et acceptez l'autorisation « Appareils à proximité ».</li>
+<li>Revenez ici, touchez « Connecter », choisissez HC-05 et acceptez l'autorisation « Appareils à proximité ».</li>
 <li>Pour installer l'appli : menu ⋮ de Chrome, puis « Ajouter à l'écran d'accueil ».</li></ol>
-<p>Sur iPhone, ce module ne peut pas être utilisé : Apple ne laisse pas les pages web ni les applis ordinaires dialoguer avec un HC-05.</p></details>
+<p>Le module HC-05 ne fonctionne pas avec un iPhone.</p></details>
 
-<details><summary>Messages échangés</summary><pre id="journal" aria-label="Messages échangés"></pre></details>
+<details><summary>Messages échangés avec la carte</summary><pre id="journal" aria-label="Messages échangés"></pre></details>
+</div></section>
 </main>
+
+
+<dialog id="dAjout" aria-labelledby="hAjout"><h2 id="hAjout">Ajouter un élément</h2><div id="listeModules"></div><div id="listeTypes"></div><div class="rang"><button class="b clair" id="retourAjout">← Retour</button><button class="b clair" data-ferme>Annuler</button></div></dialog>
+<dialog id="dConfirme" aria-labelledby="hConf"><h2 id="hConf">Remplacer le projet actuel ?</h2><p>L'écran et la table actuels seront effacés. Pensez à les enregistrer avant.</p><div class="rang"><button class="b" id="ouiNouveau">Remplacer</button><button class="b clair" data-ferme>Annuler</button></div></dialog>
+
 <script src="../vaublocks/vaublocks-televerser.js"></script>
 <script src="programme-compile.js"></script>
-<script>
-'use strict';
-const $=id=>document.getElementById(id);
-const attendre=ms=>new Promise(r=>setTimeout(r,ms));
-const PERIODE=200;          // l'appli parle à la carte 5 fois par seconde
-let lien=null;              // {ecrire(texte), fermer()} : vraie carte ou carte simulée
-let carteOk=false,appui=false,dernierRecu=0,minuteur=null,occupe=false;
-
-// ---------- table d'équivalence ----------
-for(const n of [2,3,4,5,6,7,8])$('brDel').add(new Option('DEL sur D'+n,n));
-for(const n of [0,1,2,3])$('brCapteur').add(new Option('Luminosité sur A'+n,n));
-$('brDel').value=4;   // montage conseillé : DEL sur D4
-try{const t=JSON.parse(localStorage.getItem('appli-bt')||'{}');if(t.d)$('brDel').value=t.d;if(t.a!=null)$('brCapteur').value=t.a;}catch(e){}
-if(!$('brDel').value)$('brDel').value=4;if(!$('brCapteur').value)$('brCapteur').value=0;
-function libelles(){$('versDel').textContent='→ DEL sur D'+$('brDel').value;$('versCapteur').textContent='← Luminosité sur A'+$('brCapteur').value;}
-for(const s of ['brDel','brCapteur'])$(s).onchange=()=>{libelles();jauge(null);try{localStorage.setItem('appli-bt',JSON.stringify({d:$('brDel').value,a:$('brCapteur').value}));}catch(e){}parler();};
-libelles();
-
-// ---------- affichage ----------
-function etat(genre,titre,aide){$('etat').className='etat '+genre;$('titre').textContent=titre;$('aide').textContent=aide||'';}
-function jauge(v){$('valeur').textContent=v==null?'–':v;$('arc').setAttribute('visibility',v?'visible':'hidden');$('arc').setAttribute('stroke-dasharray',(v||0)/1023*100+' 200');}
-const lignes=[];function noter(sens,t){lignes.push(sens+' '+t);if(lignes.length>60)lignes.shift();const j=$('journal');j.textContent=lignes.join('\n');j.scrollTop=j.scrollHeight;}
-function commandes(oui){$('bouton').disabled=!oui;if(!oui){appuyer(false);jauge(null);}}
-
-// ---------- dialogue : une ligne donne l'état complet voulu, avec deux chiffres de contrôle ----------
-function controle(t){let c=0;for(const x of t)c^=x.charCodeAt(0);return c.toString(16).toUpperCase().padStart(2,'0');}
-async function envoyer(t){if(!lien)return;const l=lien;noter('→',t);try{await l.ecrire(t+'*'+controle(t)+'\n');}catch(e){if(lien===l)perdu();}}
-function parler(){if(!lien)return;envoyer(carteOk?'W'+$('brDel').value+','+(appui?1:0)+';R'+$('brCapteur').value:'?');}
-function recu(brut){const m=/^(.*)\*([0-9A-F]{2})$/.exec(brut.trim());if(!m||controle(m[1])!==m[2]){if(brut.trim())noter('✗','ligne abîmée ignorée');return;}
- noter('←',m[1]);dernierRecu=Date.now();
- if(m[1].startsWith('VAUBAN-BT')){if(!carteOk){carteOk=true;commandes(true);etat('ok',lien.simule?'Carte simulée':'Carte connectée',lien.simule?'Aucune vraie carte : c’est une démonstration.':'La petite DEL « L » de la Uno est allumée.');}return;}
- const a=/^A(\d)=(\d+)$/.exec(m[1]);if(a&&a[1]===$('brCapteur').value)jauge(+a[2]);}
-function battre(){if(!lien)return;const muet=Date.now()-dernierRecu;
- if(carteOk&&muet>2000){carteOk=false;commandes(false);etat('att','La carte ne répond plus','Je réessaie. La carte éteint ses sorties toute seule.');}
- else if(!carteOk&&muet>5000)etat('err','Le module est là, mais la carte ne répond pas','Vérifiez que le programme est installé (étape 2) et que TXD va bien sur le fil jaune, RXD sur le fil blanc.');
- parler();}
-function demarrer(l){lien=l;carteOk=false;dernierRecu=Date.now();$('connecter').textContent='Déconnecter';$('simuler').hidden=true;etat('att','Module trouvé, j’attends la carte…');clearInterval(minuteur);minuteur=setInterval(battre,PERIODE);parler();}
-async function arreter(){const l=lien;clearInterval(minuteur);appuyer(false);if(l&&carteOk)await envoyer('W'+$('brDel').value+',0');lien=null;carteOk=false;commandes(false);$('connecter').textContent='Connecter la carte';$('simuler').hidden=false;accueil();if(l)await l.fermer();}
-async function perdu(){if(!lien)return;const l=lien;lien=null;clearInterval(minuteur);carteOk=false;commandes(false);$('connecter').textContent='Connecter la carte';$('simuler').hidden=false;etat('err','Liaison coupée','La carte éteint ses sorties toute seule. Rapprochez-vous, puis reconnectez.');try{await l.fermer();}catch(e){}}
-
-// ---------- liaison HC-05 (Bluetooth classique, vu par Chrome comme un port série) ----------
-async function ouvrirHC05(){const port=await navigator.serial.requestPort();etat('att','Connexion au module…','Cela peut prendre quelques secondes.');
- await port.open({baudRate:9600});const w=port.writable.getWriter(),r=port.readable.getReader(),dec=new TextDecoder(),enc=new TextEncoder();let ferme=false,file=Promise.resolve();
- const l={ecrire:t=>file=file.catch(()=>{}).then(()=>w.write(enc.encode(t))),
-  async fermer(){if(ferme)return;ferme=true;await Promise.race([file.catch(()=>{}),attendre(500)]);try{await r.cancel();}catch(e){}try{r.releaseLock();}catch(e){}try{w.releaseLock();}catch(e){}try{await port.close();}catch(e){}}};
- (async()=>{let buf='';try{for(;;){const{value,done}=await r.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;while((k=buf.indexOf('\n'))>=0){if(lien===l)recu(buf.slice(0,k));buf=buf.slice(k+1);}if(buf.length>200)buf='';}}catch(e){}if(!ferme&&lien===l)perdu();})();
- return l;}
-// ---------- carte simulée ----------
-function carteSimulee(){const rep=t=>setTimeout(()=>{if(lien===l)recu(t+'*'+controle(t));},40);
- const l={simule:true,async ecrire(t){t=t.split('*')[0];if(t==='?')return rep('VAUBAN-BT 1');const m=/R(\d)/.exec(t);if(m)rep('A'+m[1]+'='+Math.round(400+330*Math.sin(Date.now()/1400)));},async fermer(){}};return l;}
-
-const possible=()=>'serial' in navigator;
-const iPhone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const android=/Android/.test(navigator.userAgent);
-function accueil(){if(possible())etat('','Pas connecté',android?'Associez d’abord le HC-05 dans les réglages Bluetooth du téléphone.':'Associez d’abord le HC-05 dans les réglages Bluetooth de l’appareil.');
- else if(iPhone)etat('err','Pas possible sur iPhone ou iPad','Ce module Bluetooth n’y est pas accessible. Vous pouvez essayer sans carte.');
- else etat('err','Ce navigateur ne convient pas','Ouvrez cette page dans Chrome, à jour, sur un téléphone Android.');
- $('connecter').disabled=!possible();}
-$('connecter').onclick=async()=>{if(occupe)return;occupe=true;try{if(lien)return await arreter();demarrer(await ouvrirHC05());}
- catch(e){if(e.name==='NotFoundError')etat('','Aucun module choisi','S’il n’était pas dans la liste, associez-le d’abord dans les réglages Bluetooth (code 1234).');
-  else etat('err','Le module n’a pas répondu','Est-il allumé (sa DEL clignote) ? Est-il déjà connecté à un autre téléphone ? ('+(e.message||e.name)+')');}
- finally{occupe=false;}};
-$('simuler').onclick=()=>demarrer(carteSimulee());
-
-// ---------- bouton : allumé tant qu'on appuie ----------
-function appuyer(v){if(appui===v)return;appui=v;$('bouton').classList.toggle('on',v);$('bouton').textContent=v?'Allumé':'Appuyer';if(carteOk)parler();}
-const bt=$('bouton');
-bt.onpointerdown=e=>{if(bt.disabled)return;try{bt.setPointerCapture(e.pointerId);}catch(x){}appuyer(true);};
-for(const n of ['pointerup','pointercancel','lostpointercapture','blur'])bt.addEventListener(n,()=>appuyer(false));
-bt.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)appuyer(true);}};
-bt.onkeyup=e=>{if(e.key===' '||e.key==='Enter')appuyer(false);};
-bt.oncontextmenu=e=>e.preventDefault();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)appuyer(false);});
-
-// ---------- installation du programme (ordinateur, câble USB) ----------
-if(android||iPhone||!possible()){$('installer').disabled=true;$('instMsg').textContent='À faire depuis un ordinateur, avec Chrome ou Edge.';}
-$('installer').onclick=async()=>{const m=$('instMsg'),p=$('instBar');let port;try{port=await navigator.serial.requestPort();}catch(e){m.textContent='Aucune carte choisie.';return;}
- $('installer').disabled=true;p.hidden=false;p.value=0;m.textContent='Envoi à la carte…';
- try{await VBTeleverser.flasher(port,VBTeleverser.lireHex(window.BT_HEX),'uno',f=>{p.value=f;m.textContent='Envoi à la carte… '+Math.round(f*100)+' %';});m.textContent='✓ Programme installé. Rebranchez le module, puis passez à l’étape 3.';}
- catch(e){m.textContent='Échec : '+e.message+' Le module est-il bien débranché de la prise UART ?';}$('installer').disabled=false;p.hidden=true;};
-
-accueil();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script>
+<script src="icones.js"></script>
+<script src="appli.js"></script>
 </body>
 </html>
