@@ -21,7 +21,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
 9. Rubrique **Tutoriels** : autres tutoriels à ajouter (suiveur de ligne PID : tutoriel et diaporama à jour depuis le 18 décembre).
 10. **VauMaker (ex-Maquette Designer), galerie 3D et modèles à imprimer** : liste détaillée dans [`maquette-designer/JOURNAL_VAUMAKER.md`](maquette-designer/JOURNAL_VAUMAKER.md).
-11. **VauPilot (appli Bluetooth pour téléphone)** : essai du robot, puis lien avec VAUBLOCKS. Liste dans [`appli-bluetooth/JOURNAL_VAUPILOT.md`](appli-bluetooth/JOURNAL_VAUPILOT.md).
+11. **VauPilot (appli Bluetooth pour téléphone)** : robot validé le 25 décembre ; prochaine étape, le lien avec VAUBLOCKS. Liste dans [`appli-bluetooth/JOURNAL_VAUPILOT.md`](appli-bluetooth/JOURNAL_VAUPILOT.md).
 
 ## Règles de mise à jour
 

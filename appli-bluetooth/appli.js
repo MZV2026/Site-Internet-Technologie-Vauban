@@ -273,6 +273,12 @@ $('connecter').onclick=async()=>{if(occupe)return;occupe=true;$('connecter').dis
 $('simuler').onclick=()=>{$('connecter').disabled=false;demarrer(carteSimulee());};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)relacher();else eveil();});
 
+// ---------- plusieurs doigts : pendant qu'un doigt tient le joystick, Chrome ne fabrique pas de « clic » pour les autres ----------
+{const appuis=new Map();
+ addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!e.isPrimary){const b=e.target.closest?.('button:not(.rond)');if(b)appuis.set(e.pointerId,b);}},true);
+ addEventListener('pointercancel',e=>appuis.delete(e.pointerId),true);
+ addEventListener('pointerup',e=>{const b=appuis.get(e.pointerId);appuis.delete(e.pointerId);if(b&&!b.disabled&&b.contains(document.elementFromPoint(e.clientX,e.clientY)))b.click();},true);}
+
 // ---------- trois modes : pilotage (l'écran seul), édition (table et apparence), mise en route ----------
 const onglets=[...document.querySelectorAll('nav button')],PANNEAUX={pilotage:['pEcran'],edition:['pFichier','pEcran','pTable','pApparence'],aide:['pAide']};
 function mode(m){document.body.className=m;for(const b of onglets)b.setAttribute('aria-selected',b.dataset.m===m);for(const p of ['pFichier','pEcran','pTable','pApparence','pAide'])$(p).style.display=PANNEAUX[m].includes(p)?'':'none';for(const k in tuiles)tuiles[k].c.inert=m==='edition';scrollTo(0,0);toutRafraichir();}

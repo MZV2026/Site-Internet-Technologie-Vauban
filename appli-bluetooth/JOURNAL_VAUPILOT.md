@@ -8,12 +8,11 @@ VauPilot (« Connecte. Mesure. Pilote. ») est une page du site, installable sur
 
 ## Tâches restantes (mise à jour : 25 décembre 2026)
 
-1. **Robot au joystick** (contrôleur Grove I²C) : essai de l'enseignant à venir. Sens des roues, arrêt quand on coupe le Bluetooth (0,7 s prévu), réactivité. Premier essai roues en l'air.
-2. **Lien VAUBLOCKS ↔ VauPilot** : module Bluetooth sur la prise UART du schéma, blocs « bouton de l'appli appuyé », « valeur du curseur », « envoyer … à la jauge », « l'appli est connectée ». Exemple : la serre arrose seule, le téléphone surveille, règle le seuil et prend la main. Rappel à prévoir avant chaque téléversement : débrancher le module.
-3. **Table remplie à partir d'un montage VAUBLOCKS.**
-4. Déplacement des modules au doigt : geste refait le 25 décembre au soir, à confirmer sur téléphone.
-5. Autres contrôleurs de moteurs (Maker Drive, MDD10).
-6. iPhone : souhaité par l'enseignant, impossible avec un HC-05. Il faudrait un module BLE (HM-10) et le navigateur Bluefy.
+1. **Prochaine étape, le 26 décembre : lien VAUBLOCKS ↔ VauPilot** : module Bluetooth sur la prise UART du schéma, blocs « bouton de l'appli appuyé », « valeur du curseur », « envoyer … à la jauge », « l'appli est connectée ». Exemple : la serre arrose seule, le téléphone surveille, règle le seuil et prend la main. Rappel à prévoir avant chaque téléversement : débrancher le module.
+2. **Table remplie à partir d'un montage VAUBLOCKS.**
+3. Déplacement des modules au doigt : geste refait le 25 décembre au soir, à confirmer sur téléphone.
+4. Autres contrôleurs de moteurs (Maker Drive, MDD10).
+5. iPhone : souhaité par l'enseignant, impossible avec un HC-05. Il faudrait un module BLE (HM-10) et le navigateur Bluefy.
 
 ## À savoir
 
@@ -22,15 +21,17 @@ VauPilot (« Connecte. Mesure. Pilote. ») est une page du site, installable sur
 - **Programme de la carte** : `programme/vauban_bluetooth.ino` (version 3), installé depuis la page. Après un changement : `bash programme/compiler.sh`. Dialogue décrit en tête du fichier (9600 bauds, chiffres de contrôle, état complet à chaque ligne).
 - **Sécurités** : sorties éteintes après 1,5 s sans message, moteurs freinés après 0,7 s ; chien de garde ; la carte répond même si les fils I²C sont bloqués.
 - **Mise à jour de la page** : augmenter ensemble `CACHE` dans `sw.js` et les `?v=` dans `index.html` et `sw.js`, sinon le téléphone mélange deux versions.
+- **Sens des moteurs** : A = roue gauche, B = roue droite, comme dans VAUBLOCKS. Les moteurs sont montés en miroir : si une roue tourne à l'envers, inverser les deux fils de ce moteur (fait par l'enseignant), réglage « Sens » laissé sur « Normal ».
+- **Plusieurs doigts** : Chrome ne crée pas de clic pour un deuxième doigt ; `appli.js` le fait lui-même.
 - **Fond personnel** : l'image reste sur l'appareil, mais elle est contenue dans le fichier du projet.
 
 # Journal — du plus récent au plus ancien
 
 ## 25 décembre 2026 — Création (Claude, demande de l'enseignant)
 
-**Validé par l'enseignant sur la vraie carte, avec son téléphone Android** : connexion au HC-05 par la prise UART, DEL, luminosité, modules essayés dans l'appli ; servomoteur piloté par crans (le glissement continu le faisait trembler).
+**Validé par l'enseignant sur la vraie carte, avec son téléphone Android** : connexion au HC-05 par la prise UART, DEL, luminosité, modules essayés dans l'appli ; servomoteur piloté par crans (le glissement continu le faisait trembler) ; **robot au joystick** avec le contrôleur Grove I²C ; **arrêt de sécurité** : module débranché en marche, roues arrêtées environ une seconde après ; reconnexion.
 
-**Vérifié seulement en simulation** : robot au joystick, freinage de sécurité, fils I²C bloqués (Uno simulée avec simavr, faux HC-05 dans le navigateur).
+**Vérifié seulement en simulation** : fils I²C bloqués, deuxième doigt sur les boutons pendant le pilotage (Uno simulée avec simavr, faux HC-05 dans le navigateur).
 
 - **Trois modes** : Pilotage, Édition, Mise en route.
 - **Éléments** : bouton, interrupteur, curseur, joystick, voyant, jauge (4 styles), valeur, courbe. **Modules** : 8 actionneurs, 13 capteurs. Ports en conflit signalés, rien n'est alors envoyé pour ces lignes.
