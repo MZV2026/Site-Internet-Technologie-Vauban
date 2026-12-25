@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4c4143">
 <title>VauPilote — Technologie Vauban</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-192.png">
 <style>
 :root{--ink:#3b2a24;--brun:#4c4143;--papier:#f2ebe5;--trait:#e0d6cc;--doux:#75665d;--teal:#00767d;--nuit:#00575c;--vert:#287a58;--rouge:#b3261e;--or:#e2a713}
@@ -14,7 +14,10 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--papier);color:var(--ink);font:16px/1.45 "Fira Sans",system-ui,Arial,sans-serif}
 header{background:var(--brun);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
-header img{width:30px;height:30px;border-radius:6px}
+header picture{flex:none;display:flex}header img{height:42px;width:auto}
+/* l'état de la connexion est dans l'en-tête ; le cadre blanc n'apparaît que s'il a quelque chose à expliquer */
+#etatHaut{display:flex;align-items:center;gap:6px}#etatHaut::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#a89a90}#etatHaut.ok::before{background:#4cd08a}#etatHaut.att::before{background:var(--or)}#etatHaut.err::before{background:#ff8a7d}
+.etat.ok{display:none}
 h1{font-size:18px;margin:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #connecter{margin-left:auto;flex:none;min-height:44px;border-radius:10px;border:1px solid #fff;background:#fff;color:var(--ink);font-weight:600;padding:6px 14px;cursor:pointer}
 #connecter.on{background:transparent;color:#fff}
@@ -48,7 +51,13 @@ nav button[aria-selected=true]{border-color:var(--teal);color:var(--teal);font-w
 .levier::after{content:"";position:absolute;width:42px;height:42px;border-radius:50%;background:#fff;top:5px;left:5px;transition:left .12s}
 .levier.on{background:var(--teal)}.levier.on::after{left:49px}.levier:disabled{opacity:.5;cursor:default}
 .t input[type=range]{width:100%;height:44px;accent-color:var(--teal);touch-action:pan-y;margin:0}
-.glisse{width:100%;min-width:0;padding-bottom:16px}.crans{display:flex;justify-content:space-between;padding:0 7px;margin-top:-10px;height:9px}.crans i{width:2px;height:6px;background:var(--doux);opacity:.6;margin:0 -1px;position:relative}
+.glisse input[type=range]{-webkit-appearance:none;appearance:none;background:none;cursor:pointer;display:block}
+.glisse input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(var(--teal),var(--teal)) 0/calc(15px + var(--p,0)*(100% - 30px)) 100% no-repeat,var(--creux,#e0d6cc)}
+.glisse input::-moz-range-track{height:12px;border-radius:6px;background:var(--creux,#e0d6cc)}.glisse input::-moz-range-progress{height:12px;border-radius:6px;background:var(--teal)}
+.glisse input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-9px;border-radius:50%;border:3px solid #fff;background:var(--teal);box-shadow:0 1px 4px #0007}
+.glisse input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:3px solid #fff;background:var(--teal);box-shadow:0 1px 4px #0007}
+.glisse input:disabled{opacity:.55;cursor:default}
+.glisse{width:100%;min-width:0;padding-bottom:16px}.crans{display:flex;justify-content:space-between;padding:0 15px;margin-top:-5px;height:9px}.crans i{width:2px;height:6px;background:var(--doux);opacity:.6;margin:0 -1px;position:relative}
 .crans i[data-v]{height:10px;opacity:1}.crans i[data-v]::after{content:attr(data-v);position:absolute;top:11px;left:50%;transform:translateX(-50%);font:12px "Fira Sans",system-ui,Arial;color:var(--doux)}
 .lampe{width:74px;height:74px;border-radius:50%;background:var(--creux,#e0d6cc);border:5px solid #a89a90}
 .lampe.on{background:#ffd23e;border-color:#b98500;box-shadow:0 0 22px #ffcf3a}
@@ -84,6 +93,7 @@ nav button[aria-selected=true]{border-color:var(--teal);color:var(--teal);font-w
 #listeModules button:hover,#listeTypes button:hover{border-color:var(--teal);background:#f3f9f9}#listeModules .anim{width:46px;height:46px;flex:none}
 dialog{overflow:auto;max-height:calc(100dvh - 24px);border:0;border-radius:16px;padding:18px;width:min(760px,calc(100vw - 24px));color:var(--ink)}dialog::backdrop{background:#2b211dcc}
 /* mise en route */
+#pAide .logo{display:block;height:auto;width:min(300px,100%);margin:2px 0 16px}
 details{border-top:1px solid var(--trait);padding:12px 0}
 summary{font-weight:600;cursor:pointer;min-height:28px}
 details[open] summary{margin-bottom:8px}
@@ -116,7 +126,7 @@ body.pilotage #pEcran{border:0;border-radius:0;padding:0}
 body.pilotage #grille{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .t .anim{width:54px;height:54px;flex:none;margin-bottom:6px}.t .anim.grande{width:92px;height:92px}
 .zone{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0}
-.noms{min-width:0}.noms span{display:block;font-size:12px;opacity:.85;line-height:1.1}
+.noms{min-width:0}.noms span{font-size:13px;line-height:1.2;white-space:nowrap}
 #pEcran{background-image:var(--image);background-size:cover;background-position:center}body.pilotage #pEcran{background:none}
 body.pilotage::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--image) center/cover}
 #fonds i{background-size:cover;background-position:center}
@@ -131,11 +141,11 @@ body.pilotage::before{content:"";position:fixed;inset:0;z-index:-1;background:va
  body:not(.aide) .rond{width:70px;height:70px;font-size:14px;box-shadow:0 5px 0 #00494e}body:not(.aide) .rond.on{box-shadow:0 1px 0 #00494e}body:not(.aide) .rond:disabled{box-shadow:0 5px 0 #6d635d}
  body:not(.aide) .levier{width:72px;height:44px}body:not(.aide) .levier::after{width:34px;height:34px}body:not(.aide) .levier.on::after{left:33px}body:not(.aide) .levier+span{margin-top:3px!important;font-size:14px}
  body:not(.aide) .gros{font-size:24px}body:not(.aide) .gros small{font-size:14px}body:not(.aide) .jauge text{font-size:30px}body:not(.aide) .jauge .u{font-size:19px}
- body:not(.aide) .t.curseur .zone{flex-direction:row;gap:10px;padding:0 8px}body:not(.aide) .t.curseur .gros{order:3;width:76px;flex:none;text-align:right}body:not(.aide) .t.curseur .glisse{flex:1}
+ body:not(.aide) .t.curseur .zone{flex-direction:row;gap:8px;padding:0 4px}body:not(.aide) .t.curseur .gros{order:3;width:62px;flex:none;text-align:right}body:not(.aide) .t.curseur .glisse{flex:1}
  body:not(.aide) .t.courbe-t .zone{flex-direction:row;flex-wrap:wrap;gap:2px 10px}body:not(.aide) .courbe{height:96px}
  body:not(.aide) .manche{max-width:200px}body:not(.aide) .pilote{flex-wrap:nowrap;gap:12px}body:not(.aide) .pilote .infos{min-width:104px;font-size:14px}
- body:not(.aide) .etat.ok{padding:2px 12px;border-radius:9px;font-size:14px}body:not(.aide) .etat.ok small{display:none}nav button{font-size:15px;padding:0 4px;white-space:nowrap}}
-@media(max-width:999px) and (max-height:480px){header{padding:4px 10px}nav{position:static;flex:1;max-width:400px;margin-left:auto;border:0;background:none;padding:0}nav button{min-height:44px;border:0;border-radius:10px;color:#fff}nav button[aria-selected=true]{background:#fff;color:var(--ink)}#connecter{margin-left:6px}main,body.pilotage main{padding-bottom:10px}.pilotage .manche{max-width:180px}}
+nav button{font-size:15px;padding:0 4px;white-space:nowrap}}
+@media(min-width:560px) and (max-width:999px) and (max-height:480px){header{padding:4px 10px}nav{position:static;flex:1;max-width:400px;margin-left:auto;border:0;background:none;padding:0}nav button{min-height:44px;border:0;border-radius:10px;color:#fff}nav button[aria-selected=true]{background:#fff;color:var(--ink)}#connecter{margin-left:6px}main,body.pilotage main{padding-bottom:10px}.pilotage .manche{max-width:180px}}
 @media(min-width:560px) and (max-width:999px){body:not(.aide) #grille{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}body:not(.aide) .t.large{grid-column:span 3}}
 /* mode Édition : on déplace les modules par leur poignée (à la souris, par n'importe quel endroit) */
 .t{position:relative}.poignee{display:none}
@@ -183,7 +193,7 @@ body.edition .t{cursor:grab;user-select:none;-webkit-user-select:none}body.editi
 </style>
 </head>
 <body>
-<header><img src="icone.svg" alt=""><div class="noms"><span>VauPilote</span><h1 id="nomHaut">VauPilote</h1></div><nav role="tablist" aria-label="Mode"><button role="tab" data-m="pilotage">Pilotage</button><button role="tab" data-m="edition">Édition</button><button role="tab" data-m="aide">Mise en route</button></nav><button id="connecter">Connecter</button></header>
+<header><picture><source media="(min-width:1000px)" srcset="vaupilote-logo-fond-sombre.svg"><img src="symbole-fond-sombre.svg" alt="VauPilote"></picture><div class="noms"><span id="etatHaut" aria-live="polite">Pas connecté</span><h1 id="nomHaut">VauPilote</h1></div><nav role="tablist" aria-label="Mode"><button role="tab" data-m="pilotage">Pilotage</button><button role="tab" data-m="edition">Édition</button><button role="tab" data-m="aide">Mise en route</button></nav><button id="connecter">Connecter</button></header>
 <main>
 <div class="etat" id="etat" role="status"><i></i><div><strong id="titre">Pas connecté</strong><small id="aide"></small></div><button class="b clair" id="simuler">Sans carte</button></div>
 
@@ -199,7 +209,7 @@ body.edition .t{cursor:grab;user-select:none;-webkit-user-select:none}body.editi
 <section id="pApparence" aria-labelledby="hApp"><h2 id="hApp">Fond de l'écran</h2><div id="fonds"></div>
 <div class="rang" style="margin-top:12px"><button class="b clair" id="choisirFond">Mettre mon image</button><button class="b clair" id="retirerFond" hidden>Retirer mon image</button></div><input type="file" id="image" accept="image/*" hidden><p id="msgFond" role="status" style="margin:8px 0 0"></p></section>
 
-<section id="pAide" aria-labelledby="hAide"><h2 id="hAide">Mise en route</h2><div class="aides">
+<section id="pAide" aria-labelledby="hAide"><img class="logo" src="vaupilote-logo.svg" alt="VauPilote : connecte, pilote, mesure"><h2 id="hAide">Mise en route</h2><div class="aides">
 <details id="dProgramme"><summary>1. Mettre le programme dans la carte (ordinateur)</summary>
 <p>À faire une seule fois par carte, avec le câble USB, dans Chrome ou Edge sur un ordinateur.</p>
 <p class="note"><strong>Le module Bluetooth doit être débranché</strong> de la prise UART : il utilise la même liaison que le câble USB. Fermez aussi l'IDE Arduino et VAUBLOCKS.</p>
@@ -257,8 +267,8 @@ body.edition .t{cursor:grab;user-select:none;-webkit-user-select:none}body.editi
 <dialog id="dConfirme" aria-labelledby="hConf"><h2 id="hConf">Remplacer le projet actuel ?</h2><p>L'écran et la table actuels seront effacés. Pensez à les enregistrer avant.</p><div class="rang"><button class="b" id="ouiNouveau">Remplacer</button><button class="b clair" data-ferme>Annuler</button></div></dialog>
 
 <script src="../vaublocks/vaublocks-televerser.js"></script>
-<script src="programme-compile.js?v=8"></script>
-<script src="icones.js?v=8"></script>
-<script src="appli.js?v=8"></script>
+<script src="programme-compile.js?v=10"></script>
+<script src="icones.js?v=10"></script>
+<script src="appli.js?v=10"></script>
 </body>
 </html>

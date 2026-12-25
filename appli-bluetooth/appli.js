@@ -23,8 +23,8 @@ const sharp=a=>{const v=a*5/1023;return v<.35?30:Math.max(4,Math.min(30,Math.tru
 const MODULES={
  // actionneurs : o = lettre de l'ordre envoyé à la carte
  led:{n:'DEL',g:'tor',o:'W',p:D},relais:{n:'Relais',g:'tor',o:'W',p:D},pompe:{n:'Pompe (par un relais)',k:'Pompe',g:'tor',o:'W',p:D},ventilo:{n:'Moteur ou ventilateur (par un relais)',k:'Moteur',g:'tor',o:'W',p:D},buzzer:{n:'Buzzer',g:'tor',o:'W',p:D},
- ledv:{n:'DEL à luminosité variable',k:'DEL variable',g:'var',o:'P',p:['D3','D5','D6'],max:100,u:'%',f:v=>Math.round(v*2.55),dep:0,crans:[1,5,10,20,25,50],pas:5},
- servo:{n:'Servomoteur 180°',k:'Servomoteur',g:'var',o:'S',p:D,max:180,u:'°',f:v=>v,dep:90,crans:[1,5,10,15,30,45,90],pas:10},
+ ledv:{n:'DEL à luminosité variable',k:'DEL variable',g:'var',o:'P',p:['D3','D5','D6'],max:100,u:'%',f:v=>Math.round(v*2.55),dep:0,crans:[1,5,10,20,25,50],pas:10},
+ servo:{n:'Servomoteur 180°',k:'Servomoteur',g:'var',o:'S',p:D,max:180,u:'°',f:v=>v,dep:90,crans:[1,5,10,15,30,45,90],pas:15},
  // robot : le joystick donne x (droite) et y (avant), la carte reçoit la vitesse de chaque moteur en %
  moteurs:{n:'Robot à 2 moteurs (contrôleur Grove)',k:'Robot',g:'robot',o:'M',p:['I2C']},
  // capteurs qui mesurent : r = lettre de la lecture, c = conversion, seuil proposé pour le voyant
@@ -117,7 +117,7 @@ function rafraichir(e){const w=tuiles[e.id];if(!w)return;const v=etatW[e.id],M=w
  if(w.b)w.b.disabled=!actif;
  if(e.type==='bouton'){w.b.classList.toggle('on',!!v);w.b.textContent=v?'Actif':'Appuyer';}
  if(e.type==='inter'){w.b.classList.toggle('on',!!v);w.b.setAttribute('aria-checked',!!v);w.txt.textContent=v?'Allumé':'Éteint';}
- if(e.type==='curseur'){w.b.value=v;w.txt.textContent=v+' '+M.u;}
+ if(e.type==='curseur'){w.b.value=v;w.b.style.setProperty('--p',v/M.max);w.txt.textContent=v+' '+M.u;}
  if(e.type==='joystick'){const[g,d]=actif?vitesses(e):[0,0];w.k.style.transform='translate('+v[0]*82+'%,'+-v[1]*82+'%)';w.m.setAttribute('aria-disabled',!actif);w.txt.innerHTML='gauche '+g+' %<br>droite '+d+' %';w.al.textContent=actif&&mesures.I2C===0?'Le contrôleur ne répond pas : vérifiez la prise I2C.':'';
   if(w.ic)for(const[k,x]of[['g',g],['d',d]]){w.ic.classList.toggle(k+'-av',x>0);w.ic.classList.toggle(k+'-ar',x<0);}return;}
  const m=!sortie(e.type)&&actif&&e.port in mesures?mesures[e.port]:null;
@@ -203,7 +203,7 @@ $('image').onchange=async()=>{const f=$('image').files[0],z=$('msgFond');$('imag
 
 // ---------- dialogue : une ligne donne l'état complet voulu, avec deux chiffres de contrôle ----------
 let lien=null,carteOk=false,dernierRecu=0,minuteur=null,occupe=false,attente=null,ancien=false,veille=null;
-function etat(genre,titre,aide){$('etat').className='etat '+genre;$('titre').textContent=titre;$('aide').textContent=aide||'';}
+function etat(genre,titre,aide){$('etat').className='etat '+genre;$('titre').textContent=titre;$('etatHaut').className=genre;$('etatHaut').textContent=genre==='ok'?titre:genre==='att'?'Connexion…':'Pas connecté';$('aide').textContent=aide||'';}
 const lignesJ=[];function noter(s,t){lignesJ.push(s+' '+t);if(lignesJ.length>60)lignesJ.shift();const j=$('journal');if(j.closest('details').open){j.textContent=lignesJ.join('\n');j.scrollTop=j.scrollHeight;}}
 $('journal').closest('details').ontoggle=()=>{$('journal').textContent=lignesJ.join('\n');};
 function controle(t){let c=0;for(const x of t)c^=x.charCodeAt(0);return c.toString(16).toUpperCase().padStart(2,'0');}
