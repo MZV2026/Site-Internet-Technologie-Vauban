@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Générateur de personnages</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1730;--line:#315274;--text:#edf5ff;--muted:#a9bdd4;--accent:#42b8ed}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#17365a,var(--bg) 50%) fixed;color:var(--text);font:16px/1.45 system-ui,Segoe UI,sans-serif}
+header{padding:24px max(18px,calc((100vw - 1200px)/2));border-bottom:1px solid #284866;background:#0b1930dd}
+h1{font-size:clamp(24px,4vw,36px);margin:0 0 5px}header p{margin:0;color:var(--muted)}
+main{max-width:1200px;margin:22px auto;padding:0 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
+.panel{background:#10213b;border:1px solid var(--line);border-radius:16px;padding:18px}
+.gauche{display:grid;gap:18px}.vue{position:sticky;top:14px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:16px;margin:0 0 7px}
+button,select,input{font:inherit}
+button{border:1px solid #52789b;border-radius:10px;padding:8px 12px;background:#18385b;color:#fff;font-weight:650;cursor:pointer}
+button:hover{filter:brightness(1.18)}button.primary{background:linear-gradient(135deg,#087eaf,#1765a5);border-color:#49bce8}
+button[aria-pressed=true]{background:#d9f1ff;color:#0b1930;border-color:#d9f1ff}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.styles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.styles button{padding:11px 6px}
+.puces{display:flex;flex-wrap:wrap;gap:6px}.puces button{padding:6px 10px;font-size:14.5px;font-weight:550;border-radius:99px}
+.modeles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:12px}
+.modeles button{padding:8px 4px;display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:550;line-height:1.2}
+.modeles svg{width:60px;height:80px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}.options>.large{grid-column:1/-1}
+.couleurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.couleurs label{display:flex;align-items:center;gap:8px;font-size:14.5px;line-height:1.2}
+input[type=color]{width:42px;height:34px;padding:2px;background:#1a3454;border:1px solid #4b6c8c;border-radius:8px;flex:none;cursor:pointer}
+input[type=text]{width:100%;background:#0b1930;color:var(--text);border:1px solid #466587;border-radius:8px;padding:9px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.scene{background:#dbe7f2;border-radius:12px;display:grid;place-items:center;height:268px;margin:0 0 10px}
+.scene svg{width:192px;height:256px;display:block}
+.sens{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}.sens button{padding:7px 2px;font-size:14.5px}
+label.t{display:block;font-weight:650;margin-bottom:6px}.valeur{float:right;color:#8edcff}
+#couloir{width:100%;display:block;border-radius:10px;margin:8px 0 4px}
+.note{font-size:14px;color:var(--muted);margin:0 0 14px}
+.exports{display:grid;gap:8px}.exports div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{font-size:14.5px;color:#a9d8ee;min-height:1.4em;margin:8px 0 0}
+#gardes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+#gardes>div{display:grid;gap:4px}#gardes button{font-size:14px;padding:6px 4px;font-weight:550}#gardes .p{display:grid;justify-items:center;overflow-wrap:anywhere}#gardes svg{width:48px;height:64px}
+footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.vue{position:static;order:-1}}
+@media(max-width:560px){.options{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><h1>🧍 Générateur de personnages</h1><p>Crée ton héros ou tes ennemis, puis importe-les dans Scratch avec tous leurs costumes de marche.</p></header>
+<main>
+<div class="gauche">
+<section class="panel"><h2>1. Style et personnage de départ</h2>
+<div class="styles" id="styles"></div><div class="puces" id="univers"></div><div class="modeles" id="modeles"></div></section>
+<section class="panel"><h2>2. Personnalise-le</h2><div class="options" id="options"></div>
+<h3 style="margin-top:18px">Couleurs</h3><div class="couleurs" id="couleurs"></div>
+<button type="button" id="hasard" style="margin-top:16px">🎲 Au hasard</button></section>
+</div>
+<section class="panel vue"><h2>3. Vérifie et télécharge</h2>
+<div class="scene" id="scene"></div>
+<div class="sens" id="sens"></div>
+<label class="t" for="nom">Nom du personnage</label><input type="text" id="nom" maxlength="24" autocomplete="off" style="margin-bottom:14px">
+<label class="t" for="taille">Hauteur dans Scratch <span class="valeur" id="tailleVal"></span></label><input type="range" id="taille" min="14" max="60" step="1">
+<canvas id="couloir" width="728" height="152" role="img" aria-label="Le personnage dans un couloir de labyrinthe, à sa taille dans Scratch"></canvas>
+<p class="note" style="margin-bottom:4px">Aperçu dans un couloir large de 24 : c'est une case d'un labyrinthe de 20 cases de large.</p><p id="verdict" style="margin:0 0 14px;font-size:14.5px"></p>
+<div class="exports"><button type="button" class="primary" id="sprite">Télécharger pour Scratch (.sprite3)</button>
+<div><button type="button" id="png">Image (PNG)</button><button type="button" id="planche">Planche de costumes</button></div>
+<button type="button" id="garder">Garder ce personnage</button></div>
+<p class="msg" id="msg" role="status"></p>
+<div id="blocGardes" hidden><h3 style="margin-top:12px">Mes personnages</h3><div id="gardes"></div></div>
+</section>
+</main>
+<footer><strong>Dans Scratch :</strong> en bas à droite, survole le bouton du chat, puis clique sur « Importer un sprite » et choisis le fichier. Les costumes s'appellent bas 1, bas 2, bas 3, haut 1… Le costume 1 est la position de repos.</footer>
+<script src="dessin.js?v=1"></script><script src="modeles.js?v=1"></script><script src="sprite3.js?v=1"></script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i), CLE='generateur-personnages-4e';
+const ESP={humain:'Humain',robot:'Robot',fantome:'Fantôme',monstre:'Monstre'};
+const OPT={
+ espece:['Type',ESP],
+ coupe:['Cheveux',{aucun:'Aucun',courts:'Courts',longs:'Longs',frises:'Frisés',couettes:'Couettes'}],
+ visage:['Visage',{rien:'Rien',lunettes:'Lunettes',moustache:'Moustache',barbe:'Barbe',masque:'Masque',bandeau:'Cache-œil'}],
+ coiffe:['Sur la tête',{aucun:'Rien',aventurier:'Chapeau',casquette:'Casquette',couronne:'Couronne',sorcier:'Chapeau pointu',pirate:'Foulard',capuche:'Capuche',chevalier:'Heaume',astro:'Casque spatial',pharaon:'Coiffe égyptienne',antennes:'Antennes'}],
+ tenue:['Tenue',{tshirt:'T-shirt',tunique:'Tunique',robe:'Longue robe',combi:'Combinaison',armure:'Armure',bandes:'Bandelettes'}],
+ dos:['Dans le dos',{aucun:'Rien',sac:'Sac à dos',cape:'Cape'}],
+ objet:['Dans la main',{aucun:'Rien',torche:'Torche',epee:'Épée',baton:'Bâton magique'}]};
+const COIFFES_LIBRES=['aucun','aventurier','casquette','couronne','sorcier','pirate','antennes'];
+const PEAUX=['#f7d3b2','#f2c29b','#d99a6c','#b9794a','#8d5a3b','#6f432b'];
+const VUES=[['bas','⬇ Bas'],['haut','⬆ Haut'],['gauche','⬅ Gauche'],['droite','➡ Droite']];
+const visible=(p,c)=>{const e=p.espece;
+  if(c==='espece'||c==='coiffe')return true;
+  if(e==='monstre')return c==='coupe';if(e==='fantome')return c==='objet'||c==='dos';if(e==='robot')return c!=='coupe'&&c!=='visage';return true};
+let p={...BASE,...MODELES.jungle.l['Exploratrice'],style:'lisse'}, univers='jungle', modele='Exploratrice', nom='Exploratrice', taille=20, vue='bas', pas=0, gardes=[];
+const propre=q=>{const r={...BASE};for(const k in r)if(typeof q?.[k]==='string'&&(OPT[k]?q[k] in OPT[k][1]:/^#[0-9a-f]{6}$/i.test(q[k])))r[k]=q[k];r.style=q?.style==='pixel'?'pixel':'lisse';return r};
+try{const s=JSON.parse(localStorage.getItem(CLE));if(s){p=propre(s.p);nom=String(s.nom||'Personnage').slice(0,24);modele='';if(MODELES[s.univers])univers=s.univers;taille=Math.min(60,Math.max(14,+s.taille||20));gardes=(s.gardes||[]).slice(0,12).map(g=>({p:propre(g.p),nom:String(g.nom).slice(0,24)}))}}catch(e){}
+const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify({p,nom,univers,taille,gardes}))}catch(e){}};
+const bouton=(t,on,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(on!==null)b.setAttribute('aria-pressed',on);b.onclick=f;return b};
+// redessine les commandes sans perdre le focus du clavier
+function garderFocus(f){const a=document.activeElement,z=a?.closest?.('[id]')?.id,i=z&&a.id!==z?[...$(z).querySelectorAll('button,input')].indexOf(a):-1;f();if(i>=0)$(z)?.querySelectorAll('button,input')[i]?.focus()}
+function commandes(){garderFocus(()=>{
+  $('styles').replaceChildren(...[['lisse','✏️ Dessin lisse'],['pixel','👾 Pixel art']].map(([k,t])=>bouton(t,p.style===k,()=>{p.style=k;tout()})));
+  $('univers').replaceChildren(...Object.entries(MODELES).map(([k,u])=>bouton(u.nom,univers===k,()=>{univers=k;tout()})));
+  $('modeles').replaceChildren(...Object.entries(MODELES[univers].l).map(([n,m])=>{const b=bouton('',modele===n,()=>{p={...BASE,...m,style:p.style};modele=nom=n;$('nom').value=n;tout()});b.innerHTML=DESSIN.svg({...BASE,...m,style:p.style},'bas',0);b.append(n);return b}));
+  $('options').replaceChildren(...Object.entries(OPT).filter(([k])=>visible(p,k)).map(([k,[t,l]])=>{
+    const d=document.createElement('div');d.id='o-'+k;d.setAttribute('role','group');if(k==='coiffe'||k==='espece'||k==='tenue')d.className='large';
+    let choix=Object.entries(l);
+    if(k==='coiffe'&&(p.espece==='monstre'||p.espece==='fantome'))choix=choix.filter(([c])=>COIFFES_LIBRES.includes(c));
+    if(k==='coupe'&&p.espece==='monstre'){t='Cornes';choix=[['aucun','Sans'],['courts','Avec']]}
+    d.setAttribute('aria-label',t);const h=document.createElement('h3');h.textContent=t;const z=document.createElement('div');z.className='puces';
+    z.append(...choix.map(([c,x])=>bouton(x,p[k]===c||(t==='Cornes'&&c==='courts'&&p[k]!=='aucun'),()=>{p[k]=c;if(k==='espece'){p.peau=c==='humain'?'#f2c29b':c==='robot'?'#c9d3df':c==='fantome'?'#eef3ff':'#4fae4a';if((c==='monstre'||c==='fantome')&&!COIFFES_LIBRES.includes(p.coiffe))p.coiffe='aucun'}modele='';tout()})));
+    d.append(h,z);return d}));
+  const hu=p.espece==='humain'||p.espece==='robot', e=p.espece;
+  const c=[['peau',e==='humain'?'Peau':e==='robot'?'Tête':'Corps']];
+  if((e==='humain'&&(p.coupe!=='aucun'||['barbe','moustache'].includes(p.visage)))||(e==='monstre'&&p.coupe!=='aucun'))c.push(['cheveux',e==='monstre'?'Cornes':'Cheveux']);
+  if(hu)c.push(['haut',p.tenue==='tshirt'?'T-shirt':'Tenue'],['bas',{tshirt:'Pantalon',tunique:'Pantalon, ceinture',robe:'Ceinture',combi:'Bottes, ceinture',bandes:'Bandes'}[p.tenue]||'']);
+  if(hu&&!['combi','armure'].includes(p.tenue))c.push(['cChaussures','Chaussures']);
+  if(p.coiffe!=='aucun')c.push(['cCoiffe',OPT.coiffe[1][p.coiffe]]);
+  c.push(['cAccessoire','Accessoires']);
+  $('couleurs').replaceChildren(...c.filter(x=>x[1]).map(([k,t])=>{const l=document.createElement('label'),i=document.createElement('input');i.type='color';i.value=p[k];i.oninput=()=>{p[k]=i.value;modele='';dessiner();sauver()};l.append(i,t);return l}));
+  $('sens').replaceChildren(...VUES.map(([k,t])=>bouton(t,vue===k,()=>{vue=k;tout()})));
+  $('blocGardes').hidden=!gardes.length;
+  $('gardes').replaceChildren(...gardes.map((g,i)=>{const d=document.createElement('div'),b=bouton('',null,()=>{p={...g.p};nom=g.nom;$('nom').value=nom;modele='';tout()});b.className='p';b.innerHTML=DESSIN.svg(g.p,'bas',0);b.append(g.nom);const x=bouton('Retirer',null,()=>{gardes.splice(i,1);tout()});x.setAttribute('aria-label','Retirer '+g.nom);d.append(b,x);return d}));
+})}
+// images prêtes pour le couloir
+let images={};
+const image=svg=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+let tour=0;
+async function dessiner(){m=DESSIN.mesure(p);dimensions();scene();const t=++tour,n={};for(const v of ['droite','gauche'])for(const k of [0,1,2])n[v+k]=await image(DESSIN.svg(p,v,k));if(t===tour)images=n}
+const scene=()=>{$('scene').innerHTML=DESSIN.svg(p,vue,pas)};
+let m=DESSIN.mesure(p);
+const ech=()=>taille/(m.hauteur*2), milieu=()=>m.haut+m.bas; // 2 unités Scratch par case du dessin
+const cv=$('couloir'),cx=cv.getContext('2d');let xp=40,dir=1;
+function couloir(){
+  const z=2;cx.setTransform(z,0,0,z,0,0);cx.fillStyle='#101d38';cx.fillRect(0,0,364,76);cx.fillStyle='#e9edf5';cx.fillRect(8,26,348,24);cx.fillRect(80,0,24,26);cx.fillRect(200,50,24,26);cx.fillRect(290,0,24,26);
+  cx.fillStyle='#39c878';cx.fillRect(8,26,24,24);cx.fillStyle='#ffb52e';cx.fillRect(332,26,24,24);
+  const i=images[(dir>0?'droite':'gauche')+pas];if(i){const h=64*ech(),w=48*ech();cx.imageSmoothingEnabled=p.style!=='pixel';cx.drawImage(i,xp-w/2,38-milieu()*ech(),w,h)}
+}
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;let suite=0;
+setInterval(()=>{if(document.hidden)return;if(!calme){suite=(suite+1)%4;pas=[0,1,0,2][suite];xp+=dir*6;if(xp>338||xp<24)dir=-dir;scene()}couloir()},190);
+function dimensions(){const l=Math.round(m.largeur*2*ech());$('tailleVal').textContent=taille;$('verdict').textContent='Taille : '+l+' de large, '+taille+' de haut. '+(Math.max(l,taille)<=22?'Il passe dans un couloir de 24.':'Trop grand pour un couloir de 24 : réduis-le, ou prévois un labyrinthe avec moins de cases.')}
+function tout(){commandes();dessiner();sauver()}
+$('taille').value=taille;$('taille').oninput=e=>{taille=+e.target.value;dimensions();sauver()};
+$('nom').value=nom;$('nom').oninput=e=>{nom=e.target.value;sauver()};
+$('hasard').onclick=()=>{const t=o=>o[Math.floor(Math.random()*o.length)],teinte=()=>{const h=Math.random()*360,s=.45+Math.random()*.4,l=.35+Math.random()*.3,f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
+  const s=p.style,e=t(['humain','humain','humain','humain','robot','fantome','monstre']);p={...BASE,style:s,espece:e};
+  for(const k of ['coupe','visage','coiffe','tenue','dos','objet'])p[k]=t(Object.keys(OPT[k][1]));if(Math.random()<.5)p.visage='rien';
+  if((e==='monstre'||e==='fantome')&&!COIFFES_LIBRES.includes(p.coiffe))p.coiffe='aucun';
+  for(const k of ['haut','bas','cCoiffe','cAccessoire'])p[k]=teinte();p.cheveux=t(['#22181c','#5b3a24','#a4592a','#d9a441','#8a93a3','#7b4fd0','#2f86d6']);p.peau=e==='humain'?t(PEAUX):teinte();
+  modele='';nom=t(['Zéphyr','Nova','Pixel','Orion','Luma','Kaï','Azur','Rubis','Écho','Tikko']);$('nom').value=nom;tout()};
+
+const fichier=()=>(nom.replace(/[^\p{L}\p{N} _-]/gu,' ').replace(/\s+/g,' ').trim()||'Personnage');
+function telecharger(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('msg').textContent='« '+n+' » est dans tes téléchargements.'}
+const poses=()=>['bas','haut','gauche','droite'].flatMap(v=>[0,1,2].map(n=>({nom:v+' '+(n+1),v,n})));
+const toile=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function pixels(c,x0,y0,z,g){const k=c.getContext('2d');g.forEach((l,y)=>l.forEach((q,x)=>{if(q){k.fillStyle=q;k.fillRect(x0+x*z,y0+y*z,z,z)}}))}
+const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+async function poser(c,x,y,z,pose,q){if(q.style==='pixel')pixels(c,x,y,z,DESSIN.pixel(q,pose.v,pose.n));else c.getContext('2d').drawImage(await image(DESSIN.lisse(q,pose.v,pose.n).replace('width="48" height="64"',`width="${24*z}" height="${32*z}"`)),x,y,24*z,32*z)}
+async function sprite(){
+  const q={...p},l=[];
+  for(const o of poses()){
+    if(q.style==='pixel'){const c=toile(96,128);pixels(c,0,0,4,DESSIN.pixel(q,o.v,o.n));l.push({nom:o.nom,octets:new Uint8Array(await (await blob(c)).arrayBuffer()),format:'png',resolution:2,cx:48,cy:milieu()*2})}
+    else l.push({nom:o.nom,octets:SPRITE3.utf(DESSIN.lisse(q,o.v,o.n)),format:'svg',resolution:1,cx:24,cy:milieu()});
+  }
+  return SPRITE3.creer(fichier(),Math.round(ech()*1000)/10,l);
+}
+$('sprite').onclick=async()=>telecharger(new Blob([await sprite()],{type:'application/x.scratch.sprite3'}),fichier()+'.sprite3');
+$('png').onclick=async()=>{const c=toile(480,640);await poser(c,0,0,20,{v:vue,n:0},{...p});telecharger(await blob(c),fichier()+'.png')};
+$('planche').onclick=async()=>{const q={...p},z=8,L=192,H=256,c=toile(L*3+130,H*4),k=c.getContext('2d');k.fillStyle='#fff';k.fillRect(0,0,c.width,c.height);k.fillStyle='#1b2136';k.font='600 26px system-ui,sans-serif';
+  const P=poses();for(let i=0;i<12;i++){const y=Math.floor(i/3);if(i%3===0){k.fillStyle='#1b2136';k.fillText(P[i].v[0].toUpperCase()+P[i].v.slice(1),18,y*H+H/2+20)}await poser(c,130+i%3*L,y*H,z,P[i],q)}telecharger(await blob(c),fichier()+' (planche).png')};
+$('garder').onclick=()=>{if(gardes.length>=12){$('msg').textContent='Tu as déjà 12 personnages : retires-en un avant.';return}gardes.push({p:{...p},nom:nom.trim()||'Personnage'});$('msg').textContent='Personnage gardé sur cet ordinateur.';tout()};
+tout();
+})();
+</script>
+</body></html>
