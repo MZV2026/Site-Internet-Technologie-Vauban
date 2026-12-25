@@ -1,4 +1,4 @@
-// VauPilote (appli Bluetooth) — écran composé par l'élève et table d'équivalence, reliés à la carte par un module HC-05.
+// VauPilot (appli Bluetooth) — écran composé par l'élève et table d'équivalence, reliés à la carte par un module HC-05.
 // Le dialogue avec la carte est décrit au début de programme/vauban_bluetooth.ino.
 'use strict';
 const $=id=>document.getElementById(id);
@@ -86,7 +86,7 @@ function fond(){const perso=P.fond==='perso',[,c,s]=perso?['','#d8d2cc']:FONDS[P
  $('monFond').hidden=$('retirerFond').hidden=!P.image;$('monFond').firstChild.style.backgroundImage=P.image?'url("'+P.image+'")':'';$('choisirFond').textContent=P.image?'Changer mon image':'Mettre mon image';for(const b of $('fonds').children)b.setAttribute('aria-pressed',b.dataset.f===P.fond);}
 for(const[k,[n,c]]of Object.entries(FONDS)){const b=document.createElement('button');b.dataset.f=k;b.innerHTML='<i></i>'+n;b.firstChild.style.background=c;b.onclick=()=>{P.fond=k;garder();fond();};$('fonds').append(b);}
 {const b=document.createElement('button');b.id='monFond';b.dataset.f='perso';b.innerHTML='<i></i>Mon image';b.onclick=()=>{P.fond='perso';garder();fond();};$('fonds').append(b);}
-function dessiner(){fond();const g=$('grille');g.textContent='';for(const k in tuiles)delete tuiles[k];$('nomHaut').textContent=P.nom||'VauPilote';
+function dessiner(){fond();const g=$('grille');g.textContent='';for(const k in tuiles)delete tuiles[k];$('nomHaut').textContent=P.nom||'VauPilot';
  if(!P.elements.length){const d=document.createElement('p');d.className='vide';d.textContent='L’écran est vide. Passez en mode Édition pour ajouter un actionneur ou un capteur.';g.append(d);return;}
  for(const e of P.elements){const M=MODULES[e.module],pb=probleme(e),t=document.createElement('div');t.className='t'+(['courbe','curseur','joystick'].includes(e.type)?' large':'')+(e.type==='curseur'?' curseur':e.type==='courbe'?' courbe-t':'')+(pb?' faux':'');
   const nom=document.createElement('strong');nom.textContent=e.nom;const pied=document.createElement('small');pied.textContent=pb||((sortie(e.type)?'→ ':'← ')+M.n+' sur '+e.port);
@@ -185,14 +185,14 @@ function ajouterElement(t,m){let n=1;while(P.elements.some(e=>e.nom===court(m)+'
 $('ajouter').onclick=()=>{$('hAjout').textContent='Que voulez-vous ajouter ?';etapeAjout(1);$('dAjout').showModal();};
 $('retourAjout').onclick=()=>{$('hAjout').textContent='Que voulez-vous ajouter ?';etapeAjout(1);};
 for(const b of document.querySelectorAll('[data-ferme]'))b.onclick=()=>b.closest('dialog').close();
-$('nomProjet').oninput=()=>{P.nom=$('nomProjet').value;garder();$('nomHaut').textContent=P.nom||'VauPilote';};
+$('nomProjet').oninput=()=>{P.nom=$('nomProjet').value;garder();$('nomHaut').textContent=P.nom||'VauPilot';};
 let suivant=null;function remplacer(p){suivant=p;if(P.elements.length)$('dConfirme').showModal();else $('ouiNouveau').onclick();}
 $('nouveau').onclick=()=>remplacer({nom:'Mon projet',fond:'sable',elements:[]});
 $('exemples').onchange=()=>{const k=$('exemples').value;$('exemples').value='';if(k)remplacer(verifier(EXEMPLES[k]));};
 $('ouiNouveau').onclick=()=>{$('dConfirme').close();charger(suivant);$('msgFichier').textContent='';};
-$('enregistrer').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({appli:'vauban-bluetooth',version:3,...P},null,1)],{type:'application/json'}));a.download=(P.nom.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'projet')+'.vaupilote.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('msgFichier').textContent='« '+a.download+' » est dans les téléchargements.';};
+$('enregistrer').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({appli:'vauban-bluetooth',version:3,...P},null,1)],{type:'application/json'}));a.download=(P.nom.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'projet')+'.vaupilot.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('msgFichier').textContent='« '+a.download+' » est dans les téléchargements.';};
 $('ouvrir').onclick=()=>$('fichier').click();
-$('fichier').onchange=async()=>{const f=$('fichier').files[0];$('fichier').value='';if(!f)return;try{charger(verifier(JSON.parse(await f.text())));$('msgFichier').textContent='« '+P.nom+' » ouvert.';}catch(e){$('msgFichier').textContent='Ce fichier n’est pas un projet VauPilote.';}};
+$('fichier').onchange=async()=>{const f=$('fichier').files[0];$('fichier').value='';if(!f)return;try{charger(verifier(JSON.parse(await f.text())));$('msgFichier').textContent='« '+P.nom+' » ouvert.';}catch(e){$('msgFichier').textContent='Ce fichier n’est pas un projet VauPilot.';}};
 
 // fond personnel : l'image reste sur l'appareil (et dans le fichier du projet) ; elle est réduite, et ses informations cachées (lieu, date) disparaissent
 $('choisirFond').onclick=()=>$('image').click();

@@ -1,6 +1,6 @@
 {
-  "name": "VauPilote — Technologie Vauban",
-  "short_name": "VauPilote",
+  "name": "VauPilot — Technologie Vauban",
+  "short_name": "VauPilot",
   "description": "Commander une carte Arduino depuis un téléphone, par Bluetooth.",
   "lang": "fr",
   "start_url": "./",
