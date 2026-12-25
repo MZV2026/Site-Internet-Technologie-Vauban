@@ -54,6 +54,8 @@ Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des mod�
 - `activites/sequence.html` et `index.html` : champs facultatifs `etiquette` et `puce` pour une entrée hors activités numérotées (ici « Travail à la maison », puce ⌂), non comptée dans le nombre d'activités. `sequences.js` v24.
 - Ce travail avait d'abord été envoyé par erreur sur l'ancien dépôt `Site-internet` ; il est reporté ici le même soir.
 
+- Activité 1 : la vidéo de présentation (M_JHzd2nApQ) est remplacée par deux vidéos choisies par l'enseignant : « Magnetic Navigation, by Kivnon » (suivi d'un circuit magnétique et étiquettes RFID) puis « Comment Amazon fait pour vous livrer le soir même » (BFM Tech, juin 2026). `sequences.js` v25.
+
 **Mémo enseignant**
 - **Ouvrir une fiche ou une ressource grisée** : dans `activites/sequences.js`, supprimer `, disponible: false` sur la ligne concernée, puis enregistrer. Lignes concernées : fiche d'activité 2, fiche d'activité 3, fiche du travail à la maison, application SysML. Pour la synthèse, déposer le PDF puis renseigner son `href`.
 - **Afficher les corrections dans les applications** : ajouter `?prof` à la fin de l'adresse, avant le `#` s'il y en a un. Un bouton « Correction (enseignant) » apparaît sous chaque exercice.

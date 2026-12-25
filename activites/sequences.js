@@ -190,7 +190,8 @@ window.SEQUENCES = [
       resume: "Tester les modes du robot, comprendre comment il détecte les obstacles et suit une ligne, puis construire sa chaîne fonctionnelle.",
       fiche: { titre: "Fiche d'activité 1", type: 'fiche', href: '3e/programmer-un-robot/activite-1-decouvrir-mbot/fiche-activite-1.pdf' },
       ressources: [
-        { titre: "Vidéo de présentation", type: 'video', href: 'https://www.youtube.com/watch?v=M_JHzd2nApQ' },
+        { titre: "Vidéo : des robots qui suivent un circuit magnétique (Kivnon, 2 min 31)", type: 'video', href: 'https://www.youtube.com/watch?v=iOAJ6QBdaRs' },
+        { titre: "Vidéo : l'entrepôt robotisé d'Amazon en France (BFM Tech, 3 min 10)", type: 'video', href: 'https://www.youtube.com/watch?v=1J2n90dPz4c' },
         { titre: "Extrait de la notice du mBot", type: 'pdf', href: 'https://www.pearltrees.com/s/file/preview/178188955/Extrait%20notice.pdf?pearlId=245138889' },
         { titre: "Application : les éléments, les capteurs et la chaîne fonctionnelle du mBot", type: 'page', href: '3e/programmer-un-robot/activite-1-decouvrir-mbot/decouvrir-robot-mbot.html' }
       ] },
