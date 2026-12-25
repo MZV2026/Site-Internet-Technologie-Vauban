@@ -13,7 +13,7 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 ## Tâches restantes VauMaker (mise à jour : 25 décembre 2026)
 
 1. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; redessinées le 22 décembre d'après les plans ; vérifier au premier montage l'entraxe de la WL-BTU-N20 (15 mm ± 1) et de la W420 (40 ou 40,6 mm).
-2. **Modèles 3D à imprimer** (23 dans la galerie, 3 validés : FIT0564, G16, WT751). **L'enseignant n'a pas d'imprimante avant début janvier.** À imprimer d'abord, une pièce de chaque : équerre pour un microrupteur (valide aussi la double), plaque isolante MDD10, support Maker Line, cadre Maker Drive, équerres du télémètre et du Sharp. Puis : entretoise du driver corrigée, support de la Uno, support arrière du WT751 / GM25, support arrière FIT0564 / G16, support des servomoteurs, patte en T, cales, supports des barrettes 3 et 5 capteurs. Aussi, téléchargées depuis VauMaker : coque, lame de sumo, entretoises des petits capteurs de ligne. Passer ensuite leur état à `valide` dans `maquette-designer/modeles/modeles.js`.
+2. **Modèles 3D à imprimer** (23 dans la galerie, 3 validés : FIT0564, G16, WT751). **L'enseignant n'a pas d'imprimante avant début janvier.** À imprimer d'abord, une pièce de chaque : équerre pour un microrupteur (valide aussi la double), plaque isolante MDD10, support Maker Line, cadre Maker Drive, équerres du télémètre et du Sharp. Puis : entretoise du driver (version du 25 décembre, deux sens), support de la Uno, support arrière du WT751 / GM25, support arrière FIT0564 / G16, support des servomoteurs, patte en T, cales, supports des barrettes 3 et 5 capteurs. Aussi, téléchargées depuis VauMaker : coque, lame de sumo, entretoises des petits capteurs de ligne. Passer ensuite leur état à `valide` dans `maquette-designer/modeles/modeles.js`.
     - **Mesures attendues** : 3 entraxes des trous de fixation du support de la Uno (48,2, 38,4 et 62 mm relevés sur photo) ; équerre métal du GM25 (hauteur de l'axe, trous, sens de la semelle) ; trous de l'équerre MPSH02 du Sharp ; épaisseur du SEN0017 (8 mm supposés) ; moteurs N20 de l'enseignant ; portée réelle du SEN0147 posé sur le châssis.
     - **Coque** : première version en ligne le 23 décembre, à imprimer (pas avant début janvier). Suite : style (pente, arrondis, aérations, prénom en relief), puis base à finir dans Tinkercad.
     - **À confirmer** : couleur réelle du DF9GMS ; liens Cytron et AliExpress des fiches.
@@ -32,6 +32,14 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 7. Le dépôt est partagé avec d'autres fils (site complet, VAUBLOCKS, Concours Robotique Francfort) : récupérer `main` avant toute modification.
 
 # Journal — du plus récent au plus ancien
+
+## 25 décembre 2026 (soir) — Entretoise du contrôleur de moteurs I2C dans les deux sens (Claude)
+
+- **Demande de l'enseignant** (photo de son robot) : tourner le contrôleur de 180°, car les moteurs sont du côté de la prise USB.
+- **Une seule pièce pour les deux sens** : 5 trous et un creux ajoutés en haut du cadre, une deuxième patte entre deux prises Grove. Colonnes, pied, hauteur de 18 mm et dimensions extérieures inchangés. Dans le nouveau sens, le contrôleur est décalé de 3 mm vers la rangée du bouton RST (`DY2`, `DR2` dans `entretoise_driver.py`).
+- Contrôle par calcul dans les deux sens : aucune collision. **Pas encore imprimée.** Au premier montage : vérifier les 5 trous et le passage des câbles de chaque côté de la nouvelle patte.
+- STL, STEP, image, fiche de la galerie et notice PDF refaits. Dans VauMaker, le contrôleur empilé est dessiné avec les moteurs côté USB (`etageMdrv`, `mdrvSVG`), aussi pour les projets déjà enregistrés.
+- **Tests** : `test-coque.py` et `test-page.py` s'arrêtent sur le bouton de la coque tant que `COQUE_ACTIVE = false` (déjà le cas avant cette modification) : à adapter. Les autres passent.
 
 ## 25 décembre 2026 — Logo, support de la carte PCA9685 (Claude)
 
