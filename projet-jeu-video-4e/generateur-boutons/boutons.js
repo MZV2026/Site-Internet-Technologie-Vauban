@@ -93,9 +93,9 @@ function texture(c,o,fond,encre,W,H,y){const r=alea(9),T=o.texture;
 
 /* ---- pixel art : hauteur fixe de 19 cases ---- */
 const L5={A:'ehhvhhh',B:'uhhuhhu',C:'ehgggh e',D:'uhhhhhu',E:'vgguggv',F:'vgguggg',G:'ehgnhhf',H:'hhhvhhh',I:'e44444e',J:'72222ic',K:'hikokih',L:'ggggggv',M:'hrllhhh',N:'hhpljhh',O:'ehhhhhe',P:'uhhuggg',Q:'ehhhlid',R:'uhhukih',S:'fgge11u',T:'v444444',U:'hhhhhhe',V:'hhhhha4',W:'hhhllla',X:'hha4ahh',Y:'hhha444',Z:'v1248gv',0:'ehjlphe',1:'4c4444e',2:'eh1248v',3:'v2421he',4:'26aiv22',5:'vgu11he',6:'68guhhe',7:'v124888',8:'ehhehhe',9:'ehhf12c','!':'4444404','?':'eh12404','.':'00000cc',',':'0000448',':':'0cc0cc0','-':'000e000',"'":'4480000','+':'044v440','/':'01248g0','&':'cici lid',' ':'0000000'};
-L5.C='ehgggh'+'e';L5['&']='cik8lid';
+L5.C='ehggghe';L5['&']='cik8lid';L5['"']='aa00000';L5['(']='2488842';L5[')']='8422248';
 const ACC={'\u0301':['2','4'],'\u0300':['8','4'],'\u0302':['4','a'],'\u0308':['0','a']};
-function lettres(t){const r=[];for(const ch of t.replace(/’/g,"'").replace(/œ/gi,'OE').normalize('NFD').toUpperCase()){if(ch==='\u0327'){if(r.length)r[r.length-1].ced=1}else if(ACC[ch]){if(r.length)r[r.length-1].acc=ACC[ch]}else if(L5[ch])r.push({g:L5[ch]})}return r}
+function lettres(t){const r=[];for(const ch of t.replace(/[’‘]/g,"'").replace(/«\s*|\s*»|[“”]/g,'"').replace(/…/g,'...').replace(/œ/gi,'OE').normalize('NFD').toUpperCase()){if(ch==='\u0327'){if(r.length)r[r.length-1].ced=1}else if(ACC[ch]){if(r.length)r[r.length-1].acc=ACC[ch]}else if(L5[ch])r.push({g:L5[ch]})}return r}
 const bits=s=>parseInt(s,32);
 const HP=17;
 function largeurPixel(o,texte){const n=lettres(texte).length,ic=iconeDe(o,texte)?9:0;return Math.max(o.forme==='fleche'?22:17,(n?n*6-1:0)+ic+(n&&ic?4:0)+(n?12:8)+(o.forme==='fleche'?6:0))}
@@ -144,5 +144,7 @@ const largeur=(o,t=o.texte)=>o.style==='pixel'?largeurPixel(o,t):largeurLisse(o,
 function rendu(o,etat,H,z,l){const w=Math.max(l||0,largeur(o));if(o.style==='pixel')return pixelCanvas(pixel(o,etat,w),Math.max(1,Math.round(H*z/HP)));return lisse(o,etat,H,z,w)}
 // taille du bouton seul dans Scratch
 const taille=(o,H,l)=>{const w=Math.max(l||0,largeur(o));return [Math.round(o.style==='pixel'?w*H/HP:w*H),H]};
-return {rendu,taille,largeur,iconeDe,FORMES,TEXTURES,RELIEFS,POLICES,ICONES,MODELES,HP,pixel,pixelCanvas,lisse};
+// texte en pixels : liste de cases allumées, largeur et présence d'accents (hauteur 7, accents 3 au-dessus)
+const pixelsTexte=t=>{const p=[];let x=0;for(const {g:k,acc,ced} of lettres(t)){for(let b=0;b<7;b++)for(let a=0;a<5;a++)if(bits(k[b])>>(4-a)&1)p.push([x+a,b]);if(acc)acc.forEach((s,b)=>{for(let a=0;a<5;a++)if(bits(s)>>(4-a)&1)p.push([x+a,b-3])});if(ced)p.push([x+2,7],[x+1,8]);x+=6}return {pts:p,l:Math.max(0,x-1)}};
+return {pixelsTexte,rendu,taille,largeur,iconeDe,FORMES,TEXTURES,RELIEFS,POLICES,ICONES,MODELES,HP,pixel,pixelCanvas,lisse};
 })();

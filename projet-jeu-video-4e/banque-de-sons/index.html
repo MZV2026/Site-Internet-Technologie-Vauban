@@ -11,19 +11,18 @@ h1{font-size:clamp(24px,4vw,36px);margin:0 0 5px}header p{margin:0;color:var(--m
 main{max-width:1200px;margin:22px auto;padding:0 16px 40px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
 .panel,.stage{background:#10213b;border:1px solid var(--line);border-radius:16px;padding:18px}
 aside{display:grid;gap:18px}
-h2{font-size:18px;margin:0 0 12px}.group{margin:0 0 16px;border:0;padding:0}.group legend,.titre{font-weight:650;margin-bottom:7px;padding:0}
+h2{font-size:18px;margin:0 0 12px}.group{display:block;margin:0 0 16px}.titre{display:block;font-weight:650;margin-bottom:7px}
 button,select,input{font:inherit}
 button{border:1px solid #52789b;border-radius:10px;padding:8px 12px;background:#18385b;color:#fff;font-weight:650;cursor:pointer}
 button:hover{filter:brightness(1.18)}button:disabled{opacity:.5;cursor:default}
 button.primary{background:linear-gradient(135deg,#087eaf,#1765a5);border-color:#49bce8}
 :focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 .types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.types button{padding:11px 6px}
-.puces{display:flex;flex-wrap:wrap;gap:6px}.puces button{padding:6px 10px;font-size:14.5px;font-weight:550;border-radius:99px}
 button[aria-pressed=true]{background:#d9f1ff;color:#0b1930;border-color:#d9f1ff}
 input[type=search],select{width:100%;background:#0b1930;color:var(--text);border:1px solid #466587;border-radius:8px;padding:9px}
 .compte{color:var(--muted);margin:0 0 10px}
 .liste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.recherche{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}.recherche input{font-size:17px;padding:11px 12px}.exemples{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;font-size:14.5px;color:var(--muted)}.exemples button{padding:4px 10px;font-size:14.5px;font-weight:550;border-radius:99px}
+.recherche{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}.recherche input{font-size:17px;padding:11px 12px}
 .son{background:#0b1930;border:1px solid #2b4866;border-radius:12px;padding:10px 12px}
 .son.actif{border-color:var(--accent)}
 .ligne{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -51,9 +50,9 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-siz
 <main>
 <aside>
 <section class="panel" aria-label="Filtres">
-<fieldset class="group" id="gUnivers"><legend>Univers du jeu</legend><div class="puces" id="univers"></div></fieldset>
-<fieldset class="group" id="gAmbiance"><legend>Ambiance</legend><div class="puces" id="ambiance"></div></fieldset>
-<fieldset class="group" id="gMoment" hidden><legend>À quel moment ?</legend><div class="puces" id="moment"></div></fieldset>
+<label class="group" id="gUnivers"><span class="titre">Univers du jeu</span><select id="univers"></select></label>
+<label class="group" id="gAmbiance"><span class="titre">Ambiance</span><select id="ambiance"></select></label>
+<label class="group" id="gMoment" hidden><span class="titre">À quel moment ?</span><select id="moment"></select></label>
 </section>
 <section class="panel"><h2>Mes sons et mes crédits</h2>
 <p class="note" id="vide">Les sons que tu télécharges s'ajoutent ici, avec le texte à recopier dans l'écran « Crédits » de ton jeu.</p>
@@ -62,7 +61,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-siz
 </aside>
 <section class="stage" aria-label="Sons">
 <label class="titre" for="cherche" style="display:block">Chercher par mot-clé</label><div class="recherche"><input type="search" id="cherche" placeholder="piano, pluie, poursuite, pirate…" autocomplete="off"><button type="button" id="effacer">Effacer</button></div>
-<div class="exemples" id="exemples"><span>Exemples :</span></div>
+<p class="note" style="margin:0 0 14px">Exemples : un instrument (piano, tambour), un genre (jazz, rock), une situation (poursuite, combat), un thème (pirate, pluie, cheval).</p>
 <div class="types" id="types"></div>
 <p class="compte" id="compte" role="status"></p>
 <ul class="liste" id="liste"></ul>
@@ -102,11 +101,11 @@ const temps=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const el=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k in e?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...c);return e};
 const LIRE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg>',STOP='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>';
 
-function puces(id,obj,cle,tous){const z=$(id);z.replaceChildren(...[['',tous],...Object.entries(obj)].map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){f[cle]=k;n=PAGE;filtres();liste()}});b.setAttribute('aria-pressed',f[cle]===k);return b}))}
+function menu(id,obj,cle,tous){const m=$(id);m.replaceChildren(new Option(tous,''),...Object.entries(obj).map(([k,t])=>new Option(t,k)));m.value=f[cle];m.onchange=()=>{f[cle]=m.value;n=PAGE;filtres();liste()}}
 function filtres(){
   $('types').replaceChildren(...Object.entries(TYPES).map(([k,t])=>{const b=el('button',{type:'button',textContent:t,onclick(){f.type=k;n=PAGE;filtres();liste()}});b.setAttribute('aria-pressed',f.type===k);if(demande().length)b.textContent=t+' ('+choix(k).length+')';return b}));
   $('gUnivers').hidden=f.type==='B';$('gAmbiance').hidden=f.type!=='M';$('gMoment').hidden=f.type!=='B';
-  puces('univers',UNIV,'u','Tous');puces('ambiance',AMB,'a','Toutes');puces('moment',MOM,'m','Tous');
+  menu('univers',UNIV,'u','Tous les univers');menu('ambiance',AMB,'a','Toutes les ambiances');menu('moment',MOM,'m','Tous les moments');
 }
 function choix(type=f.type){
   elargi=false;
@@ -196,14 +195,13 @@ function liste2(){
   $('credits').value=mes.map(credit).join('\n');$('copieMsg').textContent='';
 }
 $('copier').onclick=async()=>{try{await navigator.clipboard.writeText($('credits').value)}catch(e){$('credits').select();document.execCommand('copy')}$('copieMsg').textContent='Crédits copiés.'};
-function chercher(t,libre){f.q=t;$('cherche').value=t;n=PAGE;
-  // si la rubrique ouverte est vide (ou pour un exemple), passer à celle qui contient des résultats
-  if(demande().length&&(libre||!choix().length)){const k=['M','A','B'].filter(k=>choix(k).length).sort((a,b)=>choix(b).length-choix(a).length)[0];if(k)f.type=k}
+function chercher(t){f.q=t;$('cherche').value=t;n=PAGE;
+  // si la rubrique ouverte est vide, passer à celle qui contient des résultats
+  if(demande().length&&!choix().length){const k=['M','A','B'].filter(k=>choix(k).length).sort((a,b)=>choix(b).length-choix(a).length)[0];if(k)f.type=k}
   filtres();liste()}
 $('cherche').oninput=e=>{f.q=e.target.value;n=PAGE;filtres();liste()};
 $('cherche').onkeydown=e=>{if(e.key==='Enter')chercher(e.target.value)};
 $('effacer').onclick=()=>{chercher('');$('cherche').focus()};
-$('exemples').append(...['piano','tambour','jazz','course','combat','pluie','applaudissements','clé'].map(t=>el('button',{type:'button',textContent:t,onclick:()=>chercher(t,true)})));
 $('plus').onclick=()=>{n+=PAGE;liste()};
 filtres();liste();liste2();
 })();

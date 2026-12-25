@@ -18,7 +18,6 @@ button:hover{filter:brightness(1.18)}button.primary{background:linear-gradient(1
 button[aria-pressed=true]{background:#d9f1ff;color:#0b1930;border-color:#d9f1ff}
 :focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 .styles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.styles button{padding:11px 6px}
-.puces{display:flex;flex-wrap:wrap;gap:6px}.puces button{padding:6px 10px;font-size:14.5px;font-weight:550;border-radius:99px}
 .modeles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
 .modeles button{padding:8px 4px;display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:550;line-height:1.2}
 .modeles svg{width:60px;height:80px}.modeles.decor svg{width:78px;height:58px}.rubriques{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}.rubriques button{padding:9px 4px}@media(max-width:560px){.rubriques{grid-template-columns:1fr 1fr}}
@@ -26,13 +25,14 @@ button[aria-pressed=true]{background:#d9f1ff;color:#0b1930;border-color:#d9f1ff}
 .couleurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
 .couleurs label{display:flex;align-items:center;gap:8px;font-size:14.5px;line-height:1.2}
 input[type=color]{width:42px;height:34px;padding:2px;background:#1a3454;border:1px solid #4b6c8c;border-radius:8px;flex:none;cursor:pointer}
+select{width:100%;background:#0b1930;color:var(--text);border:1px solid #466587;border-radius:8px;padding:9px}.options label{display:block}.options label>span{display:block;font-weight:650;margin-bottom:6px}
 input[type=text]{width:100%;background:#0b1930;color:var(--text);border:1px solid #466587;border-radius:8px;padding:9px}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .scene{background:#dbe7f2;border-radius:12px;display:grid;place-items:center;height:268px;margin:0 0 10px}
 .scene svg{width:192px;height:256px;display:block}.scene.o svg{width:90%;height:208px}.scene.nuit,.modeles.nuit .v,#gardes .nuit{background:#0b1026;border-radius:8px}
 .sens{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}.sens button{padding:7px 2px;font-size:14.5px}
 label.t{display:block;font-weight:650;margin-bottom:6px}.valeur{float:right;color:#8edcff}
-#couloir{width:100%;display:block;border-radius:10px;margin:8px 0 4px}
+
 .note{font-size:14px;color:var(--muted);margin:0 0 14px}
 .exports{display:grid;gap:8px}.exports div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .msg{font-size:14.5px;color:#a9d8ee;min-height:1.4em;margin:8px 0 0}
@@ -50,7 +50,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-siz
 <main>
 <div class="gauche">
 <section class="panel"><h2>1. Style, univers et modèle de départ</h2>
-<div class="styles" id="styles"></div><div class="puces" id="univers"></div><div class="rubriques" id="rubriques" role="group" aria-label="Rubrique"></div><div class="modeles" id="modeles"></div></section>
+<div class="styles" id="styles"></div><label class="t" for="univers">Univers</label><select id="univers"></select><div class="rubriques" id="rubriques" role="group" aria-label="Rubrique"></div><div class="modeles" id="modeles"></div></section>
 <section class="panel"><h2>2. Façon de dessiner</h2><div class="options" id="aspect"></div></section>
 <section class="panel"><h2 id="t2">3. Personnalise-le</h2><div class="options" id="options"></div>
 <h3 style="margin-top:18px" id="tCouleurs">Couleurs</h3><div class="couleurs" id="couleurs"></div>
@@ -60,9 +60,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-siz
 <div class="scene" id="scene"></div>
 <div class="sens" id="sens"></div>
 <label class="t" for="nom" id="lNom">Nom du personnage</label><input type="text" id="nom" maxlength="24" autocomplete="off" style="margin-bottom:14px">
-<label class="t" for="taille">Hauteur dans Scratch <span class="valeur" id="tailleVal"></span></label><input type="range" id="taille" min="8" max="60" step="1">
-<canvas id="couloir" width="728" height="152" role="img" aria-label="Le personnage dans un couloir de labyrinthe, à sa taille dans Scratch"></canvas>
-<p class="note" style="margin-bottom:4px">Aperçu dans un couloir large de 24 : c'est une case d'un labyrinthe de 20 cases de large.</p><p id="verdict" style="margin:0 0 14px;font-size:14.5px"></p>
+<p class="note" id="noteTaille"></p>
 <div class="exports"><button type="button" class="primary" id="sprite">Télécharger pour Scratch (.sprite3)</button>
 <div><button type="button" id="png">Image (PNG)</button><button type="button" id="planche">Planche de costumes</button></div>
 <button type="button" id="garder">Garder dans ma collection</button></div>
@@ -71,7 +69,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-siz
 </section>
 </main>
 <footer><strong>Dans Scratch :</strong> en bas à droite, survole le bouton du chat, puis clique sur « Importer un sprite » et choisis le fichier. Les costumes d'un personnage s'appellent bas 1, bas 2, bas 3, haut 1… Le costume 1 est la position de repos. Un véhicule en a deux (droite et gauche), un objet ou un bâtiment un seul.</footer>
-<script src="formes.js?v=2"></script><script src="pieces.js?v=2"></script><script src="objets.js?v=2"></script><script src="decors.js?v=3"></script><script src="dessin.js?v=2"></script><script src="modeles.js?v=2"></script><script src="sprite3.js?v=2"></script>
+<script src="formes.js?v=3"></script><script src="pieces.js?v=2"></script><script src="objets.js?v=2"></script><script src="decors.js?v=3"></script><script src="dessin.js?v=2"></script><script src="modeles.js?v=2"></script><script src="sprite3.js?v=2"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i), CLE='generateur-personnages-4e';
@@ -100,39 +98,37 @@ const VUES=[['bas','⬇ Bas'],['haut','⬆ Haut'],['gauche','⬅ Gauche'],['droi
 const visible=(p,c)=>{const e=p.espece;
   if(c==='espece'||c==='coiffe')return true;
   if(e==='monstre')return c==='coupe';if(e==='fantome')return c==='objet'||c==='dos';if(e==='robot')return c!=='coupe'&&c!=='visage';if(bete(p))return c!=='coupe';return true};
-let p={...BASE,...MODELES.jungle.l['Exploratrice'],style:'lisse'}, univers='jungle', modele='Exploratrice', nom='Exploratrice', taille=20, vue='bas', pas=0, gardes=[], obj=null, rub='personnages', tailles={objets:16,vehicules:14,batiments:48};
+let p={...BASE,...MODELES.jungle.l['Exploratrice'],style:'lisse'}, univers='jungle', modele='Exploratrice', nom='Exploratrice', vue='bas', pas=0, gardes=[], obj=null, rub='personnages';
 const O=()=>({...obj,...aspect()});
 const propre=q=>{const r={...BASE};for(const k in r)if(typeof q?.[k]==='string'&&((OPT[k]||ASPECT[k])?q[k] in (OPT[k]||ASPECT[k])[1]:/^#[0-9a-f]{6}$/i.test(q[k])))r[k]=q[k];r.style=q?.style==='pixel'?'pixel':'lisse';return r};
 const objetPropre=o=>o&&o.cat in DESSIN.CAT&&DESSIN.source(o.cat,o.univers)?.[o.nom]?{cat:o.cat,univers:o.univers,nom:o.nom,...Object.fromEntries(['A','B'].map(k=>[k,/^#[0-9a-f]{6}$/i.test(o[k])?o[k]:DESSIN.source(o.cat,o.univers)[o.nom][k]])),...garde1(propre(o),['style','trait','rendu'])}:null;
 const vignette=g=>g.o?DESSIN.objet(g.o):DESSIN.svg(g.p,'bas',0);
-try{const s=JSON.parse(localStorage.getItem(CLE));if(s){p=propre(s.p);nom=String(s.nom||'Personnage').slice(0,24);modele='';if(MODELES[s.univers])univers=s.univers;taille=Math.min(60,Math.max(8,+s.taille||20));for(const k in tailles)tailles[k]=Math.min(120,Math.max(8,+s.tailles?.[k]||tailles[k]));obj=objetPropre(s.obj);rub=obj?obj.cat:'personnages';gardes=(s.gardes||[]).slice(0,24).map(g=>({...(g.o?{o:objetPropre(g.o)}:{p:propre(g.p)}),nom:String(g.nom).slice(0,24)})).filter(g=>g.p||g.o)}}catch(e){}
-const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify({p,nom,univers,taille,tailles,obj,gardes}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem(CLE));if(s){p=propre(s.p);nom=String(s.nom||'Personnage').slice(0,24);modele='';if(MODELES[s.univers])univers=s.univers;obj=objetPropre(s.obj);rub=obj?obj.cat:'personnages';gardes=(s.gardes||[]).slice(0,24).map(g=>({...(g.o?{o:objetPropre(g.o)}:{p:propre(g.p)}),nom:String(g.nom).slice(0,24)})).filter(g=>g.p||g.o)}}catch(e){}
+const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify({p,nom,univers,obj,gardes}))}catch(e){}};
+const menu=(m,choix,v,f)=>{m.replaceChildren(...choix.map(([c,t])=>new Option(t,c)));m.value=v;m.onchange=()=>f(m.value)};
 const bouton=(t,on,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(on!==null)b.setAttribute('aria-pressed',on);b.onclick=f;return b};
 // redessine les commandes sans perdre le focus du clavier
-function garderFocus(f){const a=document.activeElement,z=a?.closest?.('[id]')?.id,i=z&&a.id!==z?[...$(z).querySelectorAll('button,input')].indexOf(a):-1;f();if(i>=0)$(z)?.querySelectorAll('button,input')[i]?.focus()}
+function garderFocus(f){const a=document.activeElement,z=a?.closest?.('[id]')?.id,i=z&&a.id!==z?[...$(z).querySelectorAll('button,input,select')].indexOf(a):-1;f();if(i>=0)$(z)?.querySelectorAll('button,input,select')[i]?.focus()}
 function commandes(){garderFocus(()=>{
   $('styles').replaceChildren(...[['lisse','✏️ Dessin lisse'],['pixel','👾 Pixel art']].map(([k,t])=>bouton(t,p.style===k,()=>{p.style=k;tout()})));
-  $('univers').replaceChildren(...Object.entries(MODELES).map(([k,u])=>bouton(u.nom,univers===k,()=>{univers=k;tout()})));
+  menu($('univers'),Object.entries(MODELES).map(([k,u])=>[k,u.nom]),univers,c=>{univers=c;tout()});
   $('rubriques').replaceChildren(...Object.entries(RUB).map(([k,t])=>bouton(t,rub===k,()=>{rub=k;tout()})));
   $('modeles').className='modeles'+(rub==='personnages'?'':' decor')+(p.rendu==='neon'?' nuit':'');
   const carte=(n,svg,on,f)=>{const b=bouton('',on,f),v=document.createElement('span');v.className='v';v.innerHTML=svg;b.append(v,n);return b};
   $('modeles').replaceChildren(...(rub==='personnages'
     ?Object.entries(MODELES[univers].l).map(([n,m])=>carte(n,DESSIN.svg({...BASE,...m,...maniere()},'bas',0),!obj&&modele===n,()=>{obj=null;p={...BASE,...m,...maniere()};modele=nom=n;$('nom').value=n;tout()}))
     :Object.entries(DESSIN.source(rub,univers)).map(([n,m])=>{const o={cat:rub,univers,nom:n,A:m.A,B:m.B};return carte(n,DESSIN.objet({...o,...aspect()}),!!obj&&obj.cat===rub&&obj.univers===univers&&obj.nom===n,()=>{obj=o;nom=n.slice(0,24);$('nom').value=nom;tout()})})));
-  const groupe=(k,t,choix,on,f)=>{const d=document.createElement('div'),h=document.createElement('h3'),z=document.createElement('div');d.id='o-'+k;d.setAttribute('role','group');d.setAttribute('aria-label',t);h.textContent=t;z.className='puces';z.append(...choix.map(([c,x])=>bouton(x,on(c),()=>f(c))));d.append(h,z);return d};
+  const groupe=(k,t,choix,on,f)=>{const l=document.createElement('label'),h=document.createElement('span'),m=document.createElement('select');l.id='o-'+k;h.textContent=t;menu(m,choix,choix.find(([c])=>on(c))?.[0],f);l.append(h,m);return l};
   const humain=!obj&&!['fantome','monstre'].includes(p.espece);
   $('aspect').replaceChildren(...Object.entries(ASPECT).filter(([k])=>k==='trait'||k==='rendu'||(humain&&(k==='silhouette'||(p.espece!=='robot'&&p.espece!=='panda'&&p.visage!=='masque'&&!['chevalier','ninja'].includes(p.coiffe))))).map(([k,[t,l]])=>groupe(k,t,Object.entries(l).filter(([c])=>!(c==='fin'&&p.style==='pixel')&&!(k==='trait'&&p.rendu==='neon'&&c==='sans')),c=>p[k]===c||(k==='trait'&&c==='noir'&&((p.trait==='fin'&&p.style==='pixel')||(p.trait==='sans'&&p.rendu==='neon'))),c=>{p[k]=c;tout()})));
   $('options').hidden=$('sens').hidden=$('planche').hidden=$('hasard').hidden=!!obj;
-  $('t2').textContent=obj?'3. Change ses couleurs':'3. Personnalise-le';$('tCouleurs').hidden=!!obj;$('taille').max=obj?.cat==='batiments'?120:60;$('taille').value=T();$('lNom').textContent=obj?'Nom':'Nom du personnage';
+  $('t2').textContent=obj?'3. Change ses couleurs':'3. Personnalise-le';$('tCouleurs').hidden=!!obj;$('lNom').textContent=obj?'Nom':'Nom du personnage';
   $('options').replaceChildren(...Object.entries(OPT).filter(([k])=>visible(p,k)).map(([k,[t,l]])=>{
-    const d=document.createElement('div');d.id='o-'+k;d.setAttribute('role','group');if(k==='coiffe'||k==='espece'||k==='tenue')d.className='large';
     let choix=Object.entries(l);
     if(k==='visage'&&bete(p))choix=choix.filter(([c])=>c!=='moustache'&&c!=='barbe');
     if(k==='coiffe'&&(p.espece==='monstre'||p.espece==='fantome'))choix=choix.filter(([c])=>COIFFES_LIBRES.includes(c));
     if(k==='coupe'&&p.espece==='monstre'){t='Cornes';choix=[['aucun','Sans'],['courts','Avec']]}
-    d.setAttribute('aria-label',t);const h=document.createElement('h3');h.textContent=t;const z=document.createElement('div');z.className='puces';
-    z.append(...choix.map(([c,x])=>bouton(x,p[k]===c||(t==='Cornes'&&c==='courts'&&p[k]!=='aucun'),()=>{p[k]=c;if(k==='espece'){[p.peau,p.cheveux]=[COULEURS_ESP[c][0],COULEURS_ESP[c][1]||p.cheveux];if(p.visage==='barbe'||p.visage==='moustache')p.visage='rien';if((c==='monstre'||c==='fantome')&&!COIFFES_LIBRES.includes(p.coiffe))p.coiffe='aucun'}modele='';tout()})));
-    d.append(h,z);return d}));
+    return groupe(k,t,choix,c=>p[k]===c||(t==='Cornes'&&c==='courts'&&p[k]!=='aucun'),c=>{p[k]=c;if(k==='espece'){[p.peau,p.cheveux]=[COULEURS_ESP[c][0],COULEURS_ESP[c][1]||p.cheveux];if(p.visage==='barbe'||p.visage==='moustache')p.visage='rien';if((c==='monstre'||c==='fantome')&&!COIFFES_LIBRES.includes(p.coiffe))p.coiffe='aucun'}modele='';tout()})}));
   const hu=p.espece!=='monstre'&&p.espece!=='fantome', e=p.espece;
   const c=[['peau',e==='humain'?'Peau':e==='robot'?'Tête':bete(p)?'Pelage':'Corps']];
   if(bete(p))c.push(['cheveux',e==='panda'?'Taches':'Museau']);
@@ -148,27 +144,17 @@ function commandes(){garderFocus(()=>{
   $('blocGardes').hidden=!gardes.length;
   $('gardes').replaceChildren(...gardes.map((g,i)=>{const d=document.createElement('div'),b=bouton('',null,()=>{if(g.o){obj=garde1(g.o,['cat','univers','nom','A','B']);univers=obj.univers;rub=obj.cat;Object.assign(p,garde1(g.o,['style','trait','rendu']))}else{obj=null;rub='personnages';p={...g.p}}nom=g.nom;$('nom').value=nom;modele='';tout()});b.className='p'+((g.o||g.p).rendu==='neon'?' nuit':'');b.innerHTML=vignette(g);b.append(g.nom);const x=bouton('Retirer',null,()=>{gardes.splice(i,1);tout()});x.setAttribute('aria-label','Retirer '+g.nom);d.append(b,x);return d}));
 })}
-// images prêtes pour le couloir
-let images={};
 const image=svg=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
-let tour=0;
-async function dessiner(){m=obj?DESSIN.mesureObjet(O()):DESSIN.mesure(p);dimensions();scene();const t=++tour,n={};if(obj){n.objet=await image(DESSIN.objet(O()));if(t===tour)images=n;return couloir()}for(const v of ['droite','gauche'])for(const k of [0,1,2])n[v+k]=await image(DESSIN.svg(p,v,k));if(t===tour)images=n}
+function dessiner(){m=obj?DESSIN.mesureObjet(O()):DESSIN.mesure(p);dimensions();scene()}
 const scene=()=>{$('scene').innerHTML=obj?DESSIN.objet(O()):DESSIN.svg(p,vue,pas);$('scene').className='scene'+(obj?' o':'')+(p.rendu==='neon'?' nuit':'')};
 let m=obj?DESSIN.mesureObjet(O()):DESSIN.mesure(p);
-const T=()=>obj?tailles[obj.cat]:taille, ech=()=>T()/(m.hauteur*2), milieu=()=>m.haut+m.bas; // 2 unités Scratch par case du dessin
-const cv=$('couloir'),cx=cv.getContext('2d');let xp=40,dir=1;
-function couloir(){
-  const z=2;cx.setTransform(z,0,0,z,0,0);cx.fillStyle='#101d38';cx.fillRect(0,0,364,76);cx.fillStyle='#e9edf5';cx.fillRect(8,26,348,24);cx.fillRect(80,0,24,26);cx.fillRect(200,50,24,26);cx.fillRect(290,0,24,26);
-  cx.fillStyle='#39c878';cx.fillRect(8,26,24,24);cx.fillStyle='#ffb52e';cx.fillRect(332,26,24,24);
-  if(!!images.objet!==!!obj)return;
-  if(obj){const [l,h]=DESSIN.CAT[obj.cat].map(x=>x*2*ech());cx.imageSmoothingEnabled=p.style!=='pixel';cx.drawImage(images.objet,170-l/2,38-milieu()*ech(),l,h);return}
-  const i=images[(dir>0?'droite':'gauche')+pas];if(i){const h=DESSIN.cadre(p)*2*ech(),w=48*ech();cx.imageSmoothingEnabled=p.style!=='pixel';cx.drawImage(i,xp-w/2,38-milieu()*ech(),w,h)}
-}
+const HAUT=80, milieu=()=>m.haut+m.bas; // hauteur à l'export, en unités de la scène : dans Scratch, la taille affichée est 100
+const ech=()=>HAUT/(m.hauteur*2);
 const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;let suite=0;
-setInterval(()=>{if(document.hidden)return;if(!calme&&!obj){suite=(suite+1)%4;pas=[0,1,0,2][suite];xp+=dir*6;if(xp>338||xp<24)dir=-dir;scene()}couloir()},190);
-function dimensions(){const l=Math.round(m.largeur*2*ech());$('tailleVal').textContent=T();$('verdict').textContent='Taille : '+l+' de large, '+T()+' de haut. '+(Math.max(l,T())<=22?'Il passe dans un couloir de 24.':obj?.cat==='batiments'?'Plus grand qu\'un couloir de 24 : garde-le pour le décor, l\'arrivée ou l\'écran d\'accueil.':'Trop grand pour un couloir de 24 : réduis-le, ou prévois un labyrinthe avec moins de cases.')}
+setInterval(()=>{if(document.hidden)return;if(!calme&&!obj){suite=(suite+1)%4;pas=[0,1,0,2][suite];scene()}},190);
+function dimensions(){$('noteTaille').textContent='Exporté en grand : environ '+HAUT+' de haut. Dans Scratch, à toi de régler sa taille pour ton jeu.'}
 function tout(){commandes();dessiner();sauver()}
-$('taille').oninput=e=>{obj?tailles[obj.cat]=+e.target.value:taille=+e.target.value;dimensions();sauver()};
+
 $('nom').value=nom;$('nom').oninput=e=>{nom=e.target.value;sauver()};
 $('hasard').onclick=()=>{const t=o=>o[Math.floor(Math.random()*o.length)],teinte=()=>{const h=Math.random()*360,s=.45+Math.random()*.4,l=.35+Math.random()*.3,f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
   const e=t(['humain','humain','humain','humain','humain','robot','fantome','monstre','chat','renard','panda','ours','lapin']);p={...BASE,...maniere(),espece:e,yeux:t(Object.keys(ASPECT.yeux[1])),silhouette:t(['ronde','ronde','elancee','mini'])};
@@ -185,18 +171,21 @@ function pixels(c,x0,y0,z,g){const k=c.getContext('2d');g.forEach((l,y)=>l.forEa
 const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 const grand=(t,l,h)=>t.replace(/width="\d+" height="\d+"/,`width="${l}" height="${h}"`);
 async function poser(c,x,y,z,pose,q){if(q.style==='pixel')pixels(c,x,y,z,DESSIN.pixel(q,pose.v,pose.n));else c.getContext('2d').drawImage(await image(grand(DESSIN.lisse(q,pose.v,pose.n),24*z,DESSIN.cadre(q)*z)),x,y,24*z,DESSIN.cadre(q)*z)}
+// côté d'une case en points (deux points par unité), pour garder des pixels entiers
+const point=()=>Math.max(2,Math.round(HAUT*2/m.hauteur));
+const agrandi=t=>t.replace(/width="([\d.]+)" height="([\d.]+)"/,(x,a,b)=>`width="${+(a*ech()).toFixed(2)}" height="${+(b*ech()).toFixed(2)}"`);
 async function sprite(){
   if(obj){const o=O(),n=fichier(),[L,H]=DESSIN.CAT[o.cat],l=[];
     for(const [t,inv] of o.cat==='vehicules'?[['droite',false],['gauche',true]]:[[n,false]]){
-      if(o.style==='pixel'){const c=toile(L*4,H*4);pixels(c,0,0,4,DESSIN.objetPixel(o,inv));l.push({nom:t,octets:new Uint8Array(await (await blob(c)).arrayBuffer()),format:'png',resolution:2,cx:L*2,cy:milieu()*2})}
-      else l.push({nom:t,octets:SPRITE3.utf(DESSIN.objetLisse(o,inv)),format:'svg',resolution:1,cx:L,cy:milieu()})}
-    return SPRITE3.creer(n,Math.round(ech()*1000)/10,l)}
+      if(o.style==='pixel'){const z=point(),c=toile(L*z,H*z);pixels(c,0,0,z,DESSIN.objetPixel(o,inv));l.push({nom:t,octets:new Uint8Array(await (await blob(c)).arrayBuffer()),format:'png',resolution:2,cx:L*z/2,cy:Math.round(milieu()*z/2)})}
+      else l.push({nom:t,octets:SPRITE3.utf(agrandi(DESSIN.objetLisse(o,inv))),format:'svg',resolution:1,cx:L*ech(),cy:milieu()*ech()})}
+    return SPRITE3.creer(n,100,l)}
   const q={...p},l=[];
   for(const o of poses()){
-    if(q.style==='pixel'){const c=toile(96,DESSIN.cadre(q)*4);pixels(c,0,0,4,DESSIN.pixel(q,o.v,o.n));l.push({nom:o.nom,octets:new Uint8Array(await (await blob(c)).arrayBuffer()),format:'png',resolution:2,cx:48,cy:milieu()*2})}
-    else l.push({nom:o.nom,octets:SPRITE3.utf(DESSIN.lisse(q,o.v,o.n)),format:'svg',resolution:1,cx:24,cy:milieu()});
+    if(q.style==='pixel'){const z=point(),c=toile(24*z,DESSIN.cadre(q)*z);pixels(c,0,0,z,DESSIN.pixel(q,o.v,o.n));l.push({nom:o.nom,octets:new Uint8Array(await (await blob(c)).arrayBuffer()),format:'png',resolution:2,cx:12*z,cy:Math.round(milieu()*z/2)})}
+    else l.push({nom:o.nom,octets:SPRITE3.utf(agrandi(DESSIN.lisse(q,o.v,o.n))),format:'svg',resolution:1,cx:24*ech(),cy:milieu()*ech()});
   }
-  return SPRITE3.creer(fichier(),Math.round(ech()*1000)/10,l);
+  return SPRITE3.creer(fichier(),100,l);
 }
 $('sprite').onclick=async()=>telecharger(new Blob([await sprite()],{type:'application/x.scratch.sprite3'}),fichier()+'.sprite3');
 $('png').onclick=async()=>{if(obj){const o=O(),[L,H]=DESSIN.CAT[o.cat],z=960/L,c=toile(960,H*z);if(o.style==='pixel')pixels(c,0,0,z,DESSIN.objetPixel(o));else c.getContext('2d').drawImage(await image(grand(DESSIN.objetLisse(o),960,H*z)),0,0,960,H*z);return telecharger(await blob(c),fichier()+'.png')}const c=toile(480,DESSIN.cadre(p)*20);await poser(c,0,0,20,{v:vue,n:0},{...p});telecharger(await blob(c),fichier()+'.png')};

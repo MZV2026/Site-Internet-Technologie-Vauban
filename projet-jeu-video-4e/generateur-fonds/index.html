@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Générateur de fonds</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1730;--line:#315274;--text:#edf5ff;--muted:#a9bdd4;--accent:#42b8ed}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#17365a,var(--bg) 50%) fixed;color:var(--text);font:16px/1.45 system-ui,Segoe UI,sans-serif}
+header{padding:24px max(18px,calc((100vw - 1200px)/2));border-bottom:1px solid #284866;background:#0b1930dd}
+h1{font-size:clamp(24px,4vw,36px);margin:0 0 5px}header p{margin:0;color:var(--muted)}
+main{max-width:1200px;margin:22px auto;padding:0 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 600px;gap:18px;align-items:start}
+.panel{background:#10213b;border:1px solid var(--line);border-radius:16px;padding:18px}
+.gauche{display:grid;gap:18px}.vue{position:sticky;top:14px}
+h2{font-size:18px;margin:0 0 12px}
+button,select,input,textarea{font:inherit}
+button{border:1px solid #52789b;border-radius:10px;padding:9px 12px;background:#18385b;color:#fff;font-weight:650;cursor:pointer}
+button:hover{filter:brightness(1.18)}button:disabled{opacity:.5;cursor:default}button.primary{background:linear-gradient(135deg,#087eaf,#1765a5);border-color:#49bce8}
+button[aria-pressed=true]{background:#d9f1ff;color:#0b1930;border-color:#d9f1ff}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.styles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.univers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.univers button{padding:4px 4px 6px;display:grid;gap:4px;font-size:13.500px;font-weight:550;line-height:1.200;background:#0b1930;border-color:#2b4866;color:var(--text)}
+.univers button[aria-pressed=true]{border:2px solid #d9f1ff;padding:3px 3px 5px;background:#1b3a5c}
+.univers canvas{width:100%;aspect-ratio:4/3;border-radius:7px;display:block;background:#1b3a5c}
+.champs{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}.large{grid-column:1/-1}
+.champs label>span{display:block;font-weight:650;margin-bottom:6px}
+input[type=text],select,textarea{width:100%;background:#0b1930;color:var(--text);border:1px solid #466587;border-radius:8px;padding:9px}textarea{resize:vertical;min-height:108px}
+.couleurs{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.couleurs label{display:flex;align-items:center;gap:8px}
+input[type=color]{width:42px;height:34px;padding:2px;background:#1a3454;border:1px solid #4b6c8c;border-radius:8px;cursor:pointer}
+#vue{width:100%;display:block;border-radius:10px;border:1px solid #34516e;aspect-ratio:4/3}
+.exports{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.exports .primary{grid-column:1/-1}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}.msg{font-size:14.500px;color:#a9d8ee;min-height:1.4em;margin:8px 0 0}
+footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;color:#a9bdd4;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:1080px){main{grid-template-columns:minmax(0,1fr)}.vue{position:static;order:-1}}
+@media(max-width:560px){.univers{grid-template-columns:repeat(3,minmax(0,1fr))}.champs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>🖼️ Générateur de fonds</h1><p>Crée les écrans de ton jeu : accueil, règles, crédits, victoire et défaite.</p></header>
+<main>
+<div class="gauche">
+<section class="panel"><h2>1. Choisis l'univers</h2><div class="styles" id="styles"></div><div class="univers" id="univers"></div></section>
+<section class="panel"><h2>2. Compose le paysage</h2><div class="champs">
+<label id="lMoment"><span>Moment</span><select id="moment"></select></label><label><span>Dans le ciel</span><select id="meteo"></select></label>
+<label><span>Bâtiment</span><select id="batiment"></select></label><label><span>Véhicule ou objet</span><select id="objet"></select></label>
+<label class="large"><span>Rendu</span><select id="rendu"></select></label></div>
+<button type="button" id="autre" style="margin-top:14px">Autre composition</button></section>
+<section class="panel"><h2>3. Choisis l'écran</h2><div class="champs">
+<label class="large"><span>Type d'écran</span><select id="ecran"></select></label>
+<label class="large" id="lTitre"><span>Titre</span><input type="text" id="titre" maxlength="28" autocomplete="off"></label>
+<label class="large" id="lTexte"><span>Texte (une idée par ligne)</span><textarea id="texte" maxlength="420"></textarea></label>
+<label id="lPolice"><span>Écriture</span><select id="police"></select></label><label id="lPanneau"><span>Panneau derrière le texte</span><select id="panneau"></select></label>
+<div class="couleurs large" id="lCouleurs"><label><input type="color" id="encre"> Titre</label><label><input type="color" id="bord"> Contour du titre</label></div></div></section>
+</div>
+<section class="panel vue"><h2>4. Vérifie et télécharge</h2>
+<canvas id="vue" width="960" height="720" role="img" aria-label="Aperçu de l'écran"></canvas>
+<div class="exports"><button type="button" class="primary" id="png">Télécharger cet écran (PNG)</button><button type="button" id="zip" style="grid-column:1/-1">Télécharger les 5 écrans et le fond seul (.zip)</button></div>
+<p class="msg" id="msg" role="status"></p>
+<p class="note">Laisse de la place pour tes boutons : tu les ajoutes dans Scratch, comme des sprites.</p></section>
+</main>
+<footer><strong>Dans Scratch :</strong> tout en bas à droite, survole le bouton « Choisir un arrière-plan », puis clique sur « Importer un arrière-plan ». Les images ont la taille exacte de la scène (480 × 360), en double définition.</footer>
+<script src="../generateur-personnages/formes.js?v=3"></script><script src="../generateur-personnages/pieces.js?v=2"></script><script src="../generateur-personnages/objets.js?v=2"></script><script src="../generateur-personnages/decors.js?v=3"></script><script src="../generateur-personnages/dessin.js?v=2"></script><script src="../generateur-personnages/sprite3.js?v=2"></script><script src="../generateur-boutons/boutons.js?v=2"></script><script src="fonds.js?v=1"></script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),F=FONDS,CLE='generateur-fonds-4e';
+const ECRANS={fond:'Fond seul',accueil:'Accueil',regles:'Règles',credits:'Crédits',gagne:'Victoire',perdu:'Défaite'};
+const TEXTES={fond:['',''],accueil:['Mon jeu',''],regles:['Règles du jeu','Déplace ton personnage avec les flèches.\nÉvite les ennemis.\nTrouve la sortie avant la fin du chrono !'],credits:['Crédits','Programmation : \nGraphismes : \nMusique : '],gagne:['Bravo !','Tu as trouvé la sortie !'],perdu:['Perdu','Essaie encore !']};
+const PANNEAUX={clair:['Clair','#ffffff',.86,'#1b2136'],sombre:['Sombre','#0b1026',.72,'#ffffff'],parchemin:['Parchemin','#f0dcae',.96,'#4a2c14'],ardoise:['Ardoise','#234a3b',.95,'#ffffff'],aucun:['Aucun','',0,'']};
+const LISTES={moment:F.MOMENTS,meteo:F.METEOS,rendu:F.RENDUS,ecran:ECRANS,police:Object.fromEntries(Object.entries(BOUTONS.POLICES).map(([k,v])=>[k,v[0]])),panneau:Object.fromEntries(Object.entries(PANNEAUX).map(([k,v])=>[k,v[0]]))};
+const existe=(u,n)=>!n||!!(DECORS.vehicules[u][n]||OBJETS[u][n]);
+let o={univers:'jungle',style:'lisse',moment:'jour',meteo:'aucune',rendu:'couleurs',ecran:'accueil',police:'bd',panneau:'clair',encre:'#ffe27a',bord:'#1b2136',numero:1,batiment:'Temple',objet:''},textes=structuredClone(TEXTES);
+try{const s=JSON.parse(localStorage.getItem(CLE));if(s?.o&&F.U[s.o.univers]){const q=o;q.univers=s.o.univers;for(const k in LISTES)if(s.o[k] in LISTES[k])q[k]=s.o[k];q.style=s.o.style==='pixel'?'pixel':'lisse';for(const k of ['encre','bord'])if(/^#[0-9a-f]{6}$/i.test(s.o[k]))q[k]=s.o[k];q.numero=Math.max(1,Math.min(9999,+s.o.numero||1));q.batiment=DECORS.batiments[q.univers][s.o.batiment]?s.o.batiment:'';q.objet=existe(q.univers,s.o.objet)?s.o.objet||'':'';for(const k in textes)if(Array.isArray(s.textes?.[k]))textes[k]=[String(s.textes[k][0]??'').slice(0,28),String(s.textes[k][1]??'').slice(0,420)]}}catch(e){}
+const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify({o,textes}))}catch(e){}};
+for(const k in LISTES)$(k).replaceChildren(...Object.entries(LISTES[k]).map(([v,t])=>new Option(t,v)));
+const bouton=(t,on,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',on);b.onclick=f;return b};
+const toile=(l,h)=>{const c=document.createElement('canvas');c.width=l;c.height=h;return c};
+async function paysage(q,c){const x=c.getContext('2d');
+  if(q.style==='pixel'){const g=F.pixels(q),z=c.width/F.L;g.forEach((l,y)=>{for(let a=0;a<l.length;){let n=1;while(l[a+n]===l[a])n++;x.fillStyle=l[a];x.fillRect(Math.floor(a*z),Math.floor(y*z),Math.ceil(n*z),Math.ceil(z));a+=n}})}
+  else{const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(F.svg(q));await i.decode();x.drawImage(i,0,0,c.width,c.height)}}
+/* ---- titre et texte ---- */
+function coupe(t,mesure,max){const r=[];for(const l of t.split('\n')){let c='';for(const m of l.trim().split(/\s+/)){const e=c?c+' '+m:m;if(mesure(e)>max&&c){r.push(c);c=m}else c=e}r.push(c)}while(r.length&&!r[r.length-1])r.pop();return r}
+function ecrire(q,x,[titre,texte]){
+  titre=titre.trim();texte=texte.replace(/\s+$/,'');const [,fond,op,encreT]=PANNEAUX[q.panneau],pix=q.style==='pixel',gauche=q.ecran==='regles'||q.ecran==='credits',yT=q.ecran==='accueil'?150:texte?112:300;
+  if(texte){
+    // le texte rétrécit s'il est long, sans descendre sous une taille lisible
+    const X=110,W=740,Y=212,HM=gauche?400:200;let l,tl,h;
+    if(pix){let k=gauche?4:8;for(;;k-=k>4?4:2){tl=k*11;l=coupe(texte,t=>BOUTONS.pixelsTexte(t).l*k,W-60);h=l.length*tl;if(h<=HM-50||k<=2)break}
+      const hp=Math.min(HM,h+56),y0=gauche?Y:Y+60;if(op){x.globalAlpha=op;x.fillStyle=fond;x.fillRect(X+4,y0,W-8,hp);x.fillRect(X,y0+4,W,hp-8);x.globalAlpha=1;x.fillStyle=encreT;x.fillRect(X+4,y0,W-8,4);x.fillRect(X+4,y0+hp-4,W-8,4);x.fillRect(X,y0+4,4,hp-8);x.fillRect(X+W-4,y0+4,4,hp-8)}
+      l.forEach((t,i)=>{const p=BOUTONS.pixelsTexte(t),a=gauche?X+30:Math.round((X+W/2-p.l*k/2)/4)*4,b=y0+30+i*tl+k;if(!op)lettrage(x,p.pts,a,b,k,q.bord,'#ffffff');else{x.fillStyle=encreT;for(const [u,v] of p.pts)x.fillRect(a+u*k,b+v*k,k,k)}})
+    }else{let k=gauche?38:52;for(;;k-=2){x.font=BOUTONS.POLICES[q.police==='affiche'?'ronde':q.police][1].replace('1px',k+'px');tl=k*1.350;l=coupe(texte,t=>x.measureText(t).width,W-70);h=l.length*tl;if(h<=HM-50||k<=20)break}
+      const hp=Math.min(HM,h+50),y0=gauche?Y:Y+60;if(op){x.globalAlpha=op;x.fillStyle=fond;x.beginPath();x.roundRect(X,y0,W,hp,26);x.fill();x.globalAlpha=1;x.strokeStyle=encreT;x.lineWidth=5;x.stroke()}
+      x.textAlign=gauche?'left':'center';x.textBaseline='middle';x.lineJoin='round';l.forEach((t,i)=>{const a=gauche?X+35:X+W/2,b=y0+25+(i+.5)*tl;if(!op){x.strokeStyle=q.bord;x.lineWidth=k*.22;x.strokeText(t,a,b);x.fillStyle='#ffffff'}else x.fillStyle=encreT;x.fillText(t,a,b)})}
+  }
+  if(titre){
+    if(pix){const p=BOUTONS.pixelsTexte(titre);let k=q.ecran==='accueil'||!texte?20:12;while(k>4&&p.l*k>860)k-=4;lettrage(x,p.pts,Math.round((480-p.l*k/2)/4)*4,yT-Math.round(3.500*k/4)*4,k,q.bord,q.encre)}
+    else{let k=q.ecran==='accueil'||!texte?128:96;const p=t=>BOUTONS.POLICES[q.police][1].replace('1px',t+'px');x.font=p(k);while(k>30&&x.measureText(titre).width>840){k-=4;x.font=p(k)}x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.strokeStyle=q.bord;x.lineWidth=k*.2;x.strokeText(titre,480,yT+k*.06);x.strokeText(titre,480,yT);x.fillStyle=q.encre;x.fillText(titre,480,yT)}
+  }
+}
+function lettrage(x,pts,a,b,k,bord,encre){const e=Math.max(4,Math.round(k/8)*4);x.fillStyle=bord;for(const [u,v] of pts)x.fillRect(a+u*k-e,b+v*k-e,k+2*e,k+2*e+(k>8?4:0));x.fillStyle=encre;for(const [u,v] of pts)x.fillRect(a+u*k,b+v*k,k,k)}
+async function ecran(q,t){const c=toile(960,720);await paysage(q,c);if(q.ecran!=='fond')ecrire(q,c.getContext('2d'),t);return c}
+/* ---- page ---- */
+let tour=0,minuteur;
+async function montrer(){const t=++tour,c=await ecran(o,textes[o.ecran]);if(t===tour)$('vue').getContext('2d').drawImage(c,0,0)}
+const bientot=()=>{clearTimeout(minuteur);minuteur=setTimeout(montrer,o.style==='pixel'?120:30)};
+const vues={};
+async function vignettes(){const st=o.style;for(const u in F.U){const cle=u+st;if(!vues[cle]){const c=toile(st==='pixel'?240:200,st==='pixel'?180:150);await paysage({univers:u,style:st,moment:'jour',meteo:'aucune',rendu:'couleurs',numero:1,batiment:F.U[u].bat,objet:''},c);vues[cle]=c;await new Promise(r=>setTimeout(r))}
+    if(o.style!==st)return;const z=document.querySelector(`[data-u="${u}"] canvas`);if(z&&!z.dataset.ok){z.width=vues[cle].width;z.height=vues[cle].height;z.getContext('2d').drawImage(vues[cle],0,0);z.dataset.ok=1}}}
+function choix(){
+  const u=o.univers,opt=(t,v)=>new Option(t,v),grp=(t,l)=>{const g=document.createElement('optgroup');g.label=t;g.append(...Object.keys(l).map(n=>opt(n,n)));return g};
+  $('batiment').replaceChildren(opt('Aucun',''),...Object.keys(DECORS.batiments[u]).map(n=>opt(n,n)));$('objet').replaceChildren(opt('Aucun',''),grp('Véhicules',DECORS.vehicules[u]),grp('Objets',OBJETS[u]));
+  $('batiment').value=o.batiment;$('objet').value=o.objet;$('lMoment').hidden=!!(F.U[u].nuit||F.U[u].interieur);
+}
+function champs(){
+  $('styles').replaceChildren(...[['lisse','✏️ Dessin lisse'],['pixel','👾 Pixel art']].map(([k,t],i)=>bouton(t,o.style===k,()=>{if(o.style===k)return;o.style=k;champs();vignettes();montrer();sauver();$('styles').children[i].focus()})));
+  $('univers').replaceChildren(...Object.entries(F.U).map(([k,u],i)=>{const b=bouton('',o.univers===k,()=>{o.univers=k;o.batiment=u.bat;o.objet=u.obj;[...$('univers').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));choix();montrer();sauver()});b.dataset.u=k;b.append(toile(4,3),u.nom);return b}));
+  for(const k in LISTES)$(k).value=o[k];$('encre').value=o.encre;$('bord').value=o.bord;choix();zone();
+}
+function zone(){const f=o.ecran==='fond';for(const k of ['lTitre','lTexte','lPanneau','lCouleurs'])$(k).hidden=f;$('lPolice').hidden=f||o.style==='pixel';[$('titre').value,$('texte').value]=textes[o.ecran]}
+for(const k of ['moment','meteo','rendu','police','panneau','batiment','objet','ecran'])$(k).onchange=e=>{o[k]=e.target.value;if(k==='ecran')zone();montrer();sauver()};
+for(const k of ['encre','bord'])$(k).oninput=e=>{o[k]=e.target.value;bientot();sauver()};
+$('titre').oninput=e=>{textes[o.ecran][0]=e.target.value;bientot();sauver()};$('texte').oninput=e=>{textes[o.ecran][1]=e.target.value;bientot();sauver()};
+$('autre').onclick=()=>{o.numero=o.numero%9999+1;montrer();sauver()};
+const blob=c=>new Promise(r=>c.toBlob(r,'image/png')), nomU=()=>F.U[o.univers].nom.replace(/[^\p{L} ]/gu,'').trim();
+function telecharger(f,n){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('msg').textContent='« '+n+' » est dans tes téléchargements.'}
+$('png').onclick=async()=>telecharger(await blob(await ecran({...o},textes[o.ecran])),ECRANS[o.ecran]+' '+nomU()+'.png');
+$('zip').onclick=async()=>{const b=$('zip');b.disabled=true;$('msg').textContent='Préparation des écrans…';try{const f=[],q={...o};for(const k in ECRANS)f.push([ECRANS[k]+' '+nomU()+'.png',new Uint8Array(await (await blob(await ecran({...q,ecran:k},textes[k]))).arrayBuffer())]);telecharger(new Blob([SPRITE3.zip(f)],{type:'application/zip'}),'Écrans '+nomU()+'.zip')}catch(e){$('msg').textContent="Les écrans n'ont pas pu être préparés. Réessaie."}b.disabled=false};
+champs();montrer().then(vignettes);
+})();
+</script>
+</body></html>

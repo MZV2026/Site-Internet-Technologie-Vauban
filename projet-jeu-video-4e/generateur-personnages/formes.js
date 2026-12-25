@@ -28,7 +28,13 @@ function svg(t,cs,z=4,ox=0,oy=0,trait=3){
 function pixels(t,cs,pose,L,H,ox=0,oy=0){
   for(const f of lire(t,cs)){const n=f.n;
     const seg=(x,y,a,b)=>{const u=b[0]-a[0],v=b[1]-a[1],q=u*u+v*v,s=q?Math.max(0,Math.min(1,((x-a[0])*u+(y-a[1])*v)/q)):0;return Math.hypot(x-a[0]-s*u,y-a[1]-s*v)};
-    for(let j=0;j<H;j++)for(let i=0;i<L;i++){const x=i+.5-ox,y=j+.5-oy;let d;
+    // cadre de la forme : inutile de tester toute la grille
+    let x0,x1,y0,y1;if(f.type==='e'){const a=Math.max(n[2],.51),b=Math.max(n[3],.51);[x0,x1,y0,y1]=[n[0]-a,n[0]+a,n[1]-b,n[1]+b]}
+    else if(f.type==='r')[x0,x1,y0,y1]=[n[0],n[0]+Math.max(n[2],1),n[1],n[1]+Math.max(n[3],1)];
+    else if(f.type==='c'){const a=n[2]+Math.max(n[3]/2,.55);[x0,x1,y0,y1]=[n[0]-a,n[0]+a,n[1]-a,n[1]+a]}
+    else{const m=f.type==='l'?Math.max(f.w/2,.5):0,X=f.pts.map(p=>p[0]),Y=f.pts.map(p=>p[1]);[x0,x1,y0,y1]=[Math.min(...X)-m,Math.max(...X)+m,Math.min(...Y)-m,Math.max(...Y)+m]}
+    const i0=Math.max(0,Math.floor(x0+ox)-1),i1=Math.min(L,Math.ceil(x1+ox)+1),j0=Math.max(0,Math.floor(y0+oy)-1),j1=Math.min(H,Math.ceil(y1+oy)+1);
+    for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const x=i+.5-ox,y=j+.5-oy;let d;
       if(f.type==='e')d=((x-n[0])/Math.max(n[2],.51))**2+((y-n[1])/Math.max(n[3],.51))**2<=1;
       else if(f.type==='r'){d=x>=n[0]&&x<n[0]+Math.max(n[2],1)&&y>=n[1]&&y<n[1]+Math.max(n[3],1);if(d&&n[4]>=.8){const ex=Math.min(x-n[0],n[0]+n[2]-x),ey=Math.min(y-n[1],n[1]+n[3]-y);if(ex<n[4]&&ey<n[4]&&Math.hypot(n[4]-ex,n[4]-ey)>n[4])d=false}}
       else if(f.type==='c')d=Math.abs(Math.hypot(x-n[0],y-n[1])-n[2])<=Math.max(n[3]/2,.55);
