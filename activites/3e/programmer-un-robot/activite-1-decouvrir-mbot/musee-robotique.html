@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musée de la robotique</title>
+<meta name="claude:search" content="Musée virtuel de la robotique pour la technologie en 3e. Vingt et une vitrines datées, du pigeon d'Archytas (Antiquité) aux humanoïdes d'usine de 2025, réparties en cinq salles. Chaque vitrine montre un dessin et décrit ce que la machine capte, traite et fait, ce qui est nouveau, la science utilisée et l'effet sur la société. Frise à l'échelle du temps et glossaire (automate, robot, autonomie, innovation de rupture).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Même musée que celui de 4e (hall, salles, vitrines), aux couleurs de la séquence 3e « Programmer un robot » */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1820);--ink:light-dark(#14212c,#e9f0f5);--soft:light-dark(#4b5d6b,#a9bac7);--wall:light-dark(#163b5c,#12304b);--wallink:#f3f9fd;--card:light-dark(#ffffff,#182530);--line:light-dark(#d5e0e8,#2d3e4b);--gold:#f6c200;--title:light-dark(#163b5c,#f6c200);--tint:light-dark(#e8f3fc,#1d2d3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* fond « robotique » : circuit imprimé discret sous les salles et le glossaire */
+.pcb,.glo{position:relative;isolation:isolate}
+.pcb::before,.glo::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--title);opacity:.095;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='none' stroke='%23000' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M0 40H70L100 70V130M320 40H250L220 70V96M0 200H50L80 230H150M320 200H270L240 230V262M60 0V20L30 50V120M60 320V290L90 260M200 0V44L170 74M200 320V280L170 250V200M0 280H28M320 280H290L270 300M120 0V24M120 320V300'/%3E%3Cg fill='%23000' stroke='none'%3E%3Ccircle cx='100' cy='136' r='6'/%3E%3Ccircle cx='220' cy='102' r='6'/%3E%3Ccircle cx='156' cy='230' r='6'/%3E%3Ccircle cx='240' cy='268' r='6'/%3E%3Ccircle cx='30' cy='126' r='6'/%3E%3Ccircle cx='96' cy='254' r='6'/%3E%3Ccircle cx='165' cy='79' r='6'/%3E%3Ccircle cx='34' cy='280' r='6'/%3E%3Ccircle cx='266' cy='304' r='6'/%3E%3Ccircle cx='120' cy='30' r='6'/%3E%3Ccircle cx='120' cy='294' r='6'/%3E%3C/g%3E%3Crect x='140' y='136' width='60' height='60' rx='5'/%3E%3Cpath d='M150 136v-9M163 136v-9M177 136v-9M190 136v-9M150 196v9M163 196v9M177 196v9M190 196v9M140 146h-9M140 159h-9M140 173h-9M140 186h-9M200 146h9M200 159h9M200 173h9M200 186h9'/%3E%3C/svg%3E") 0 0/320px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='none' stroke='%23000' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M0 40H70L100 70V130M320 40H250L220 70V96M0 200H50L80 230H150M320 200H270L240 230V262M60 0V20L30 50V120M60 320V290L90 260M200 0V44L170 74M200 320V280L170 250V200M0 280H28M320 280H290L270 300M120 0V24M120 320V300'/%3E%3Cg fill='%23000' stroke='none'%3E%3Ccircle cx='100' cy='136' r='6'/%3E%3Ccircle cx='220' cy='102' r='6'/%3E%3Ccircle cx='156' cy='230' r='6'/%3E%3Ccircle cx='240' cy='268' r='6'/%3E%3Ccircle cx='30' cy='126' r='6'/%3E%3Ccircle cx='96' cy='254' r='6'/%3E%3Ccircle cx='165' cy='79' r='6'/%3E%3Ccircle cx='34' cy='280' r='6'/%3E%3Ccircle cx='266' cy='304' r='6'/%3E%3Ccircle cx='120' cy='30' r='6'/%3E%3Ccircle cx='120' cy='294' r='6'/%3E%3C/g%3E%3Crect x='140' y='136' width='60' height='60' rx='5'/%3E%3Cpath d='M150 136v-9M163 136v-9M177 136v-9M190 136v-9M150 196v9M163 196v9M177 196v9M190 196v9M140 146h-9M140 159h-9M140 173h-9M140 186h-9M200 146h9M200 159h9M200 173h9M200 186h9'/%3E%3C/svg%3E") 0 0/320px;pointer-events:none}
+</style>
+</head>
+<body>
+
+<style>
+.hall{background:var(--wall);color:var(--wallink)}
+.hall h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.hall .lead{max-width:66ch;margin:14px 0 26px}
+.doors{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.door{display:flex;flex-direction:column;border-radius:14px 14px 4px 4px;overflow:hidden;background:#24506f;color:var(--wallink);text-decoration:none;border:3px solid transparent;transition:transform .2s}
+.door:hover{transform:translateY(-3px)}.door[aria-current=true]{border-color:var(--gold)}
+.door svg{display:block;width:100%;height:auto}
+.door span{padding:10px 12px 14px;display:block}
+.door b{display:block;font-family:Archivo,sans-serif;font-size:17px;line-height:1.2}
+.door small{font-size:14px}
+.door.all{background:var(--gold);color:#1c2430}
+@media(max-width:1000px){.doors{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.doors{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+.hall{position:relative;isolation:isolate;overflow:hidden}
+.deco{position:absolute;z-index:-1;top:0;right:max(calc(50vw - 640px),0px);width:min(1280px,100%);height:100%;pointer-events:none}
+.traces path{fill:none;stroke:#2f648c;stroke-width:3;stroke-linejoin:round}.traces circle{fill:#2f648c}
+.traces .flux{stroke:var(--gold);stroke-dasharray:26 900;animation:flux 7s linear infinite}.traces .f2{animation-delay:-3s;animation-duration:9s}
+@keyframes flux{from{stroke-dashoffset:926}to{stroke-dashoffset:0}}
+.rot{transform-box:fill-box;transform-origin:center;animation:rot 40s linear infinite}.inv{animation-direction:reverse;animation-duration:26.7s}
+@keyframes rot{to{transform:rotate(360deg)}}
+.bras,.avant{animation:bras 9s ease-in-out infinite alternate}.bras{transform-origin:1010px 172px}.avant{transform-origin:940px 70px;animation-name:avant}
+@keyframes bras{from{transform:rotate(-5deg)}to{transform:rotate(9deg)}}@keyframes avant{from{transform:rotate(7deg)}to{transform:rotate(-9deg)}}
+.machine{position:absolute;z-index:-1;top:0;right:max(calc(50vw - 640px),0px);width:540px;pointer-events:none}
+@media(max-width:1000px){.machine{width:37%}.t1{display:none}.hall .lead{max-width:56%}}
+@media(max-width:600px){.machine{display:none}.deco{opacity:.45}.hall .lead{max-width:none}}
+</style>
+<header class="hall band">
+ <svg class="deco" viewBox="0 0 1280 500" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+  <g class="traces">
+   <path class="t1" d="M640 70L690 20H1280"/><path d="M640 0V120L700 180H800"/><path d="M0 206H560L600 166H700"/><path d="M0 478H300L330 490H900L930 470H1280"/><path d="M1280 200H1180L1150 230"/><path d="M1240 0V90L1200 130"/>
+   <circle cx="806" cy="180" r="7"/><circle cx="706" cy="166" r="7"/><circle cx="1196" cy="134" r="7"/>
+   <path class="flux t1" d="M640 70L690 20H1280"/><path class="flux f2" d="M0 478H300L330 490H900L930 470H1280"/>
+  </g>
+ </svg>
+ <svg class="machine" viewBox="740 0 540 222" aria-hidden="true">
+  <g><g id="gears"></g>
+   <g class="bras"><path d="M1010 172L940 70" stroke="#e8702a" stroke-width="34" stroke-linecap="round"/><path d="M1010 172L940 70" stroke="#f39458" stroke-width="10" stroke-linecap="round"/>
+    <g class="avant"><path d="M940 70L804 82" stroke="#e8702a" stroke-width="26" stroke-linecap="round"/><circle cx="804" cy="82" r="15" fill="#0d2235"/><path d="M804 82V112" stroke="#9fb0bd" stroke-width="15"/><path d="M795 112l-10 22l8 12M813 112l10 22l-8 12" fill="none" stroke="#dfe8ee" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <circle cx="940" cy="70" r="22" fill="#0d2235"/><circle cx="940" cy="70" r="9" fill="#9fb0bd"/></g>
+   <path d="M962 214L984 168H1036L1058 214Z" fill="#c5571a"/><circle cx="1010" cy="170" r="25" fill="#0d2235"/><circle cx="1010" cy="170" r="10" fill="#9fb0bd"/>
+  </g>
+ </svg>
+ <div class="wrap">
+  <h1>Musée de la robotique</h1>
+  <p class="lead">De l'Antiquité à aujourd'hui, vingt et une étapes racontent comment on est passé de l'automate au robot. Mais sont-elles toutes des robots ? Lis les vitrines, compare ce que chaque machine capte, traite et fait, puis décide.</p>
+  <nav class="doors" id="doors" aria-label="Choisir une salle"></nav>
+ </div>
+</header>
+
+<style>
+.room-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
+.room-head h2{font-size:clamp(28px,4vw,42px);color:var(--title)}
+.ask{background:var(--tint);padding:16px 18px;border-radius:8px}.ask b{display:block;color:var(--title)}
+.scale{margin:26px 0 0}.scale p{margin:0 0 6px;font-size:15px;color:var(--soft)}
+.bar{position:relative;height:30px;background:var(--tint);border-radius:4px;margin:0 6px}
+.bar i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--soft);opacity:.45;border-radius:2px}
+.bar i.in{background:var(--title);opacity:1}
+.yrs{position:relative;height:22px;margin:2px 6px 0;font-size:13px;color:var(--soft)}.yrs span{position:absolute;transform:translateX(-50%)}
+.yrs span:first-child{transform:none}.yrs span:last-child{transform:translateX(-100%)}
+.mini{overflow-x:auto;margin:18px 0 0;padding-bottom:8px;scrollbar-width:thin}
+.mini ol{position:relative;list-style:none;margin:0;padding:4px 0 0;display:flex;justify-content:space-between;gap:2px}
+.mini ol::before{content:"";position:absolute;left:0;right:0;top:15px;height:3px;background:var(--line)}
+.mini li{flex:1 0 50px;position:relative}
+.mini button{width:100%;white-space:nowrap;min-height:52px;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink);font-size:14px;font-weight:700}
+.mini .dot{width:24px;height:24px;border-radius:50%;background:var(--card);border:3px solid var(--title)}
+.mini .on .dot{background:var(--gold);border-color:var(--ink)}
+@media(max-width:700px){.room-head{grid-template-columns:1fr;gap:16px}}
+</style>
+<div class="pcb">
+<main id="room" class="band" tabindex="-1" style="padding-bottom:14px">
+ <div class="wrap">
+  <div class="room-head">
+   <div><h2 id="rTitle"></h2><p id="rIntro"></p></div>
+   <div class="ask"><b>La question de la salle</b><span id="rAsk"></span></div>
+  </div>
+  <div class="scale"><p>Les vingt et une dates à l'échelle du temps. Les traits bien marqués sont celles de cette salle.</p><div class="bar" id="bar"></div><div class="yrs" id="yrs" aria-hidden="true"></div></div>
+  <nav class="mini" aria-label="Dates de la salle"><ol id="mini"></ol></nav>
+ </div>
+</main>
+
+<style>
+.tw{padding:0 max(5vw,16px) 30px}
+.nav{display:flex;gap:10px;justify-content:flex-end;max-width:1240px;margin:0 auto}
+.nav button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+.nav button:hover{border-color:var(--title)}
+.track{position:relative;max-width:1240px;margin:0 auto;display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 2px 22px;scrollbar-width:thin}
+.vit{flex:0 0 min(372px,86vw);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.vit figure{margin:0}.vit figure svg,.vit figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff}
+.vit figcaption{font-size:13px;padding:4px 18px;color:var(--soft);background:var(--tint)}
+.top{background:var(--wall);color:var(--wallink);padding:14px 18px;min-height:132px}
+.date{font-family:Archivo,sans-serif;font-size:30px;font-weight:800;line-height:1;color:var(--gold)}
+.top h3{font-size:19px;margin-top:6px}.top small{font-size:14px;display:block;margin-top:4px}
+.cta{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4}
+.cta th{width:86px;text-align:left;vertical-align:top;padding:7px 6px 7px 18px;color:var(--title)}.cta td{padding:7px 18px 7px 6px}
+.cta tr{border-bottom:1px solid var(--line);background:var(--tint)}
+.vit dl{margin:0;padding:14px 18px;display:grid;gap:10px;align-content:start}
+.vit dt{font-size:14px;font-weight:700;color:var(--soft)}.vit dd{margin:0;font-size:16px;line-height:1.45}
+.see{margin:auto 18px 18px;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:22px;border:2px solid var(--title);color:var(--title);font-weight:700;text-decoration:none}
+.see:hover{background:var(--tint)}
+</style>
+<section class="tw" aria-label="Vitrines">
+ <div class="nav"><button id="prev">← Précédente</button><button id="next">Suivante →</button></div>
+ <div class="track" id="track" tabindex="0"></div>
+</section>
+</div>
+
+<style>
+.glo{background:var(--tint)}.glo h2{font-size:clamp(26px,3vw,34px);margin-bottom:18px;color:var(--title)}
+.glo dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:18px 28px;margin:0}
+.glo dt{font-family:Archivo,sans-serif;font-weight:700;font-size:18px;color:var(--title)}.glo dd{margin:3px 0 0;font-size:16px}
+footer{padding:18px max(5vw,16px);font-size:14px;color:var(--soft)}footer p{max-width:1240px;margin:0 auto}
+</style>
+<section class="glo band"><div class="wrap">
+ <h2>Les mots du musée</h2>
+ <dl>
+  <div><dt>Automate</dt><dd>Machine qui enchaîne toute seule des mouvements réglés d'avance, sans tenir compte de ce qui l'entoure.</dd></div>
+  <div><dt>Robot</dt><dd>Machine programmable qui capte des informations, les traite et agit avec une certaine autonomie. Pour les robots industriels, on demande surtout qu'ils soient reprogrammables et aient plusieurs axes de mouvement.</dd></div>
+  <div><dt>Autonomie</dt><dd>Capacité à choisir ses actions sans qu'un humain commande chaque geste. Elle peut être nulle, partielle ou très grande.</dd></div>
+  <div><dt>Téléopération</dt><dd>Un humain pilote la machine à distance et prend les décisions à sa place.</dd></div>
+  <div><dt>Capteur</dt><dd>Élément qui transforme une grandeur physique (lumière, distance, contact…) en signal que la machine peut utiliser.</dd></div>
+  <div><dt>Actionneur</dt><dd>Élément qui convertit l'énergie reçue en action : moteur, vérin…</dd></div>
+  <div><dt>Invention</dt><dd>Une idée ou un objet qui n'existait pas encore, souvent à l'état de prototype.</dd></div>
+  <div><dt>Innovation</dt><dd>Une nouveauté réellement fabriquée, diffusée et utilisée.</dd></div>
+  <div><dt>Innovation de rupture</dt><dd>Une innovation qui change complètement la façon de faire et rend l'ancienne solution dépassée, au lieu de seulement l'améliorer.</dd></div>
+ </dl>
+</div></section>
+<footer><p>Musée virtuel réalisé pour la technologie en 3e (cycle 4). Les dessins sont des illustrations simplifiées, et non des plans exacts : le bouton « Voir des photos » montre les vraies machines. Les dates de l'Antiquité et du Moyen Âge sont approximatives. Les autres varient parfois de un ou deux ans selon les sources.</p></footer>
+
+<script>
+{
+/* ---------- Dessins (400 × 300) ---------- */
+const N='#1b2a36',S='#9fb0bd',L='#dfe8ee',Y='#f6c200',B='#2a7fc1',O='#e8702a',C='#c58a3a';
+const c=(x,y,r,f,s='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${s}/>`;
+const r=(x,y,w,h,f,q=0,s='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${s}/>`;
+const p=(d,f='none',s='')=>`<path d="${d}" fill="${f}" ${s}/>`;
+const l=(d,k,w,s='')=>`<path d="${d}" fill="none" stroke="${k}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${s}/>`;
+const e=(x,y,a,b,f,s='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${s}/>`;
+const gear=(x,y,q,f)=>c(x,y,q,'none',`stroke="${f}" stroke-width="7" stroke-dasharray="${(q*Math.PI/12).toFixed(2)}"`)+c(x,y,q-2,f)+c(x,y,q*.55,'#fff8e6')+l(`M${x-q*.6} ${y}h${q*1.2}M${x} ${y-q*.6}v${q*1.2}`,f,4)+c(x,y,q*.2,N);
+const whl=(x,y,q,h=S)=>c(x,y,q,N)+c(x,y,q*.58,h)+c(x,y,q*.18,N);
+const sc=(sky,floor,b,y=235)=>`<svg viewBox="0 0 400 300" role="img" aria-hidden="true">${r(0,0,400,300,sky)}${r(0,y,400,300-y,floor)}${b}</svg>`;
+const D={
+pigeon:sc('#cfe6f2','#d8c08f',
+ p('M0 235L70 206L150 228L250 200L400 232V240H0Z','#b9a56a')+[300,322,344,366].map(x=>r(x,150,11,76,'#f7f1e2')).join('')+r(290,140,96,11,'#efe4c8')+p('M286 140L338 112L390 140Z','#e6d6b0')+r(286,226,104,11,'#efe4c8')
+ +c(66,54,24,'#ffe08a')+r(58,204,14,46,'#8a5a33')+e(65,204,30,8,'#a9713f')+l('M66 200L112 160','#7b4e2b',3,'stroke-dasharray="5 6"')
+ +p('M112 152L92 132L150 128C166 112 196 108 214 116C228 96 256 100 258 118L276 126L256 134C246 160 200 176 160 168C140 164 126 160 112 152Z','#c58a4a',`stroke="${N}" stroke-width="3"`)
+ +p('M158 130C150 84 172 52 208 38C214 74 210 104 200 132Z','#dba765',`stroke="${N}" stroke-width="3"`)+l('M172 122L186 74M186 124L200 64','#8a5a33',3)+l('M132 154q30 10 66 2M140 142h20','#8a5a33',3)
+ +c(242,114,4,N)+[0,1,2].map(i=>l(`M${84-i*4} ${140+i*12}q-14 -6 -28 0t-26 0`,'#fff',5)).join('')),
+heron:sc('#efe2c6','#c99b62',
+ r(84,66,232,14,'#e9dcb9',2)+p('M76 66L200 20L324 66Z','#f3e8cc',`stroke="#a98a55" stroke-width="3"`)+[92,290].map(x=>r(x,80,20,120,'#fbf5e6')+l(`M${x+6} 84v112M${x+13} 84v112`,'#d9c79c',2)).join('')+r(112,80,178,120,'#7a2f35')
+ +[[150,O],[200,'#f3e8cc'],[250,B]].map(a=>c(a[0],122,10,'#e2b08c')+p(`M${a[0]-16} 184L${a[0]-9} 134h18L${a[0]+16} 184Z`,a[1])).join('')+l('M160 142L176 120M210 142L226 124M240 142L226 124','#e2b08c',6)+r(120,184,162,8,'#8a5a33')
+ +r(72,200,256,46,'#8a5a33',4)+r(92,206,216,34,'#fff3d8',3)+l('M106 224h186','#6f4526',9)+[130,154,178,226,250].map((x,i)=>l(`M${x} 224v${i%2?12:-12}`,O,5)).join('')+l('M130 214C138 238 146 238 154 232S170 208 178 212S214 240 226 214S244 236 250 234L282 206',Y,3)+whl(110,254,17,C)+whl(290,254,17,C)
+ +l('M282 206H350V214','#7b4e2b',3)+r(338,214,24,34,'#66757f',3)+l('M350 252v26M343 270l7 9l7 -9',O,4)),
+jazari:sc('#f3dfb4','#4f9fc0',
+ [0,1,2,3].map(i=>l(`M${10+i*100} ${276-(i%2)*8}q20 -10 40 0t40 0`,'#9ad0e4',4)).join('')
+ +p('M50 212H350C340 254 312 266 280 266H120C88 266 60 254 50 212Z','#a4552b',`stroke="${N}" stroke-width="3"`)+l('M66 226H334','#e9b64a',5)
+ +r(120,220,150,30,'#fff3d8',4)+l('M130 236h130','#6f4526',7)+[146,170,194,218,242].map((x,i)=>l(`M${x} 236v${i%2?10:-11}`,O,5)).join('')
+ +[[104,'#2a7fc1'],[164,'#b3303a'],[224,'#2f8f6b'],[284,'#7a4da0']].map((a,i)=>`<g transform="translate(${a[0]} 0)">`+p('M-22 212C-20 160 -12 150 0 150S20 160 22 212Z',a[1])+c(0,134,13,'#d9a27c')+p('M-15 130q15 -28 30 0q-15 -7 -30 0Z','#fff8e6')+(i%2?e(6,186,16,18,'#e9b64a',`stroke="${N}" stroke-width="2"`)+l('M-12 168L4 176M20 166L10 178','#d9a27c',5):l('M4 146L36 158','#6f4526',5)+l('M-8 168L16 154','#d9a27c',5))+'</g>').join('')
+ +r(326,96,12,116,'#7b4e2b')+r(306,64,52,38,'#c9d6de',4,`stroke="${N}" stroke-width="3"`)+r(311,80,42,18,'#4f9fc0')+l('M332 102v18','#4f9fc0',5)+p('M20 96q60 -60 120 -10q50 -40 100 0q34 -20 50 0Z','#b3303a')+[34,96,160,226,280].map(x=>l(`M${x} 96v8`,'#e9b64a',5)).join('')+l('M50 98V212','#7b4e2b',7)),
+lion:sc('#e6e0ee','#a3774f',
+ p('M0 0H92C70 90 70 170 92 235H0Z','#2c4f8f')+[[30,40],[52,110],[28,180]].map(a=>`<g transform="translate(${a[0]} ${a[1]})">`+p('M0 -14C8 -4 6 4 0 12C-6 4 -8 -4 0 -14Z',Y)+l('M-4 4C-16 2 -16 -10 -9 -11M4 4C16 2 16 -10 9 -11M-8 7h16',Y,3)+'</g>').join('')
+ +l('M116 164C92 150 92 118 108 106','#b9803f',8)+c(110,102,9,'#7b4e2b')
+ +l('M138 180L128 212L136 244M176 184L188 214L180 246','#a86f34',19)+l('M250 180L240 212L250 246M284 178L298 212L292 246','#a86f34',19)+[[128,212],[188,214],[240,212],[298,212]].map(a=>c(a[0],a[1],6,L)).join('')+[132,176,246,290].map(x=>r(x-12,240,34,12,'#8a5a33',5)).join('')
+ +p('M112 150C116 118 160 116 210 120H280C306 126 308 182 284 192C240 202 160 200 130 192C114 186 110 170 112 150Z','#cf9450',`stroke="${N}" stroke-width="3"`)
+ +e(172,157,36,24,'#fff3d8',`stroke="${N}" stroke-width="2"`)+gear(158,158,13,C)+gear(184,155,10,'#8b98a3')
+ +c(292,104,46,'#8a5a33')+Array.from({length:12},(_,i)=>c(292+44*Math.cos(i*Math.PI/6),104+44*Math.sin(i*Math.PI/6),12,'#7b4e2b')).join('')+c(298,104,31,'#dba765')+c(276,76,8,'#dba765')+c(318,78,8,'#dba765')+c(290,98,4,N)+c(314,98,4,N)+p('M296 108h16l-8 9Z',N)+l('M304 117v6M292 124q12 8 24 0',N,3)
+ +r(256,146,38,42,'#5a3a24',3,`stroke="${N}" stroke-width="2"`)+[[266,172],[276,164],[285,173]].map(a=>p(`M${a[0]} ${a[1]-14}q7 10 0 18q-7 -8 0 -18Z`,'#fff')).join('')+l('M266 176v8M276 168v16M285 177v7','#6fbf73',3)),
+sojourner:sc('#f3cfa6','#bd6233',
+ p('M0 236L90 206L170 224L260 196L400 226V236Z','#d58550')+c(60,54,12,'#fff3dc')
+ +p('M10 236L60 206H112L98 236Z','#cfd8de')+l('M98 236L142 262M60 236L104 264','#8ea0ac',5)+r(66,168,20,38,L,2)+l('M76 168V130',S,4)+p('M62 118h28l-6 14h-16Z',L)
+ +e(330,256,42,22,'#7c3818')+e(360,270,20,10,'#8d431f')
+ +l('M168 250L188 216L224 250M188 216L244 208L274 250',N,6)+[168,224,274].map(x=>c(x,250,17,'#dfe4e8',`stroke="${N}" stroke-width="5" stroke-dasharray="6 3"`)+c(x,250,5,N)).join('')
+ +r(164,178,122,34,'#e9b64a',4,`stroke="${N}" stroke-width="3"`)+r(154,166,142,13,'#24497d',2,`stroke="${N}" stroke-width="3"`)+[0,1,2,3,4,5].map(i=>l(`M${174+i*20} 168v9`,'#86b1dd',2)).join('')
+ +l('M168 166V116',N,3)+c(168,114,4,O)+l('M156 106q12 -10 24 0M150 98q18 -14 36 0',O,3)+c(274,192,5,N)+c(258,192,5,N)+l('M280 196L306 246M280 196L336 238','#e0332b',2,'stroke-dasharray="6 5"')),
+canard:sc('#f4e6cb','#a9713f',
+ r(110,205,180,60,'#6f4526',4)+r(100,196,200,14,'#8a5a33',3)+r(122,220,156,32,'#fff3d8',3)+gear(155,236,12,C)+gear(182,236,12,C)+l('M200 236h66','#8a5a33',7)+e(222,236,6,12,C)+e(244,236,5,9,C)
+ +l('M190 170v28M215 170v28M182 198h16M207 198h16',O,6)
+ +p('M112 130C130 95 200 88 240 108C262 118 262 92 258 74C252 44 300 38 304 68C306 90 290 104 288 126C284 168 240 178 196 176C150 174 118 160 96 118Z','#d9a441',`stroke="${N}" stroke-width="3"`)
+ +p('M302 62L338 72L302 82Z',O,`stroke="${N}" stroke-width="2"`)+c(286,64,5,N)
+ +e(196,136,52,30,'#fff3d8',`stroke="${N}" stroke-width="2"`)+gear(174,138,15,C)+gear(204,131,12,'#8b98a3')+gear(226,143,9,C)
+ +l('M118 128l22 6M116 142l24 2M124 156l20 -4','#8a5a33',3)),
+jacquard:sc('#ece7df','#b58b60',
+ r(70,60,16,190,'#7b4e2b')+r(250,60,16,190,'#7b4e2b')+r(60,50,216,18,'#8f5e36',3)+r(140,22,90,34,'#6f4526',3)
+ +[0,1,2,3,4,5,6].map(i=>`<g transform="translate(${282+i*1.5} ${26+i*30})">`+r(0,0,72,26,'#f7ecd0',2,`stroke="#7b4e2b" stroke-width="2"`)+[0,1,2,3,4].map(j=>((i*3+j*5)%4?c(11+j*12.5,8,3,N):'')+((i+j)%3?c(11+j*12.5,18,3,N):'')).join('')+'</g>').join('')
+ +l('M228 34C255 18 270 22 284 34','#7b4e2b',4)
+ +Array.from({length:15},(_,i)=>l(`M${98+i*10} 56V165`,i%3?'#c0392b':'#e9c46a',2)).join('')
+ +r(86,160,166,14,'#8f5e36')+p('M90 174H248L262 226H76Z','#8e2430')
+ +[0,1,2,3].map(i=>p(`M${112+i*38} 184l12 14l-12 14l-12 -14Z`,'#e9c46a')).join('')+r(66,224,206,14,'#7b4e2b',3)),
+theatre:sc('#2b1a2e','#5a3a24',
+ p('M0 0H400V36Q360 62 320 36Q280 62 240 36Q200 62 160 36Q120 62 80 36Q40 62 0 36Z','#a8202e')+p('M0 30C50 90 46 170 24 240H0Z','#8f1a27')+p('M400 30C350 90 354 170 376 240H400Z','#8f1a27')
+ +p('M200 40L90 236H310Z','#ffe9a3','opacity=".22"')
+ +[110,200,290].map((x,i)=>`<g transform="translate(${x} ${i==1?120:134})">`+r(-17,0,34,30,S,5)+r(-12,9,24,8,N,3)+c(-6,13,3,Y)+c(6,13,3,Y)+r(-26,34,52,48,'#7d8f9c',5)+r(-16,44,32,14,L,2)+l('M-30 40v36M30 40v36',S,9)+r(-20,84,15,30,S,3)+r(5,84,15,30,S,3)+'</g>').join('')
+ +r(120,254,160,34,'#f4e6cb',3)+`<text x="200" y="279" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="24" fill="#a8202e">R. U. R.</text>`),
+tortue:sc('#e9e2d3','#c79b6b',
+ r(300,110,60,10,'#7b4e2b')+r(326,120,8,116,'#7b4e2b')+p('M312 110l8 -44h24l8 44Z','#ffd95a')+p('M316 96L150 150V236H300Z','#fff2b0','opacity=".55"')
+ +whl(118,236,20)+whl(208,240,15)
+ +r(86,196,140,24,'#6b7a86',4)+r(98,170,30,28,B,3)+r(134,176,26,22,'#444f58',3)+c(180,184,13,C)+l('M130 190h40',O,3)
+ +p('M66 206C66 122 238 116 250 206Z','#b9d7e6',`opacity=".6" stroke="${N}" stroke-width="3"`)
+ +r(212,142,8,60,N)+r(204,120,26,26,'#444f58',4)+c(230,133,9,Y,`stroke="${N}" stroke-width="3"`)
+ +l('M262 176q8 14 0 28M272 170q12 20 0 40',O,3)),
+unimate:sc('#dbe3e8','#8d9aa3',
+ r(280,120,96,130,'#5b6973',4)+r(292,150,48,50,'#ff8a3c',3)+r(300,158,32,34,'#ffd27a',3)+l('M300 110q-8 -14 2 -26M328 110q-8 -14 2 -26M354 110q-8 -14 2 -26','#b7c2ca',5)
+ +r(40,186,130,62,'#7a8893',5)+r(52,198,44,36,L,3)+c(64,210,4,O)+c(80,210,4,Y)+l('M60 224h28',N,3)
+ +r(100,146,54,44,'#66757f',4)
+ +`<g transform="rotate(-6 127 140)">`+r(66,112,120,42,'#eef3f6',6,`stroke="${N}" stroke-width="3"`)+r(186,124,62,18,'#aab8c2',2)+r(246,118,16,30,N,3)+l('M262 124l22 -4l8 8M262 142l22 4l8 -8',N,6)+'</g>'
+ +l('M96 190C60 170 60 150 80 140',O,5)+r(284,104,26,22,'#ff6a2a',3,`stroke="#8a2f0c" stroke-width="2"`)
+ +r(196,226,60,12,'#66757f')+r(202,208,22,18,'#c9743f',2)+r(228,208,22,18,'#c9743f',2)),
+shakey:sc('#eef1ea','#b9c4b2',
+ p('M0 235L60 200V0H0Z','#dfe5d8')+r(300,186,54,50,O,2)+p('M300 186l14 -14h54l-14 14Z','#f3935a')+p('M354 186l14 -14v50l-14 14Z','#b9531a')
+ +whl(150,240,20)+whl(222,240,20)
+ +r(118,206,138,24,'#4d5a64',3)+l('M118 226h-22M256 226h24',N,4)+r(130,150,114,56,'#d6dde2',3,`stroke="${N}" stroke-width="3"`)+[0,1,2,3,4].map(i=>r(140+i*19,158,13,40,i%2?B:'#6b7a86',2)).join('')
+ +r(140,112,94,36,'#aebbc5',3,`stroke="${N}" stroke-width="3"`)+r(174,84,14,28,N)
+ +r(150,56,66,30,'#4d5a64',4)+r(214,62,18,18,N,2)+c(232,71,8,'#7fc4ee')+r(152,38,38,16,S,3)+c(190,46,6,Y)
+ +l('M140 112V42',N,3)+c(140,40,4,O)+l('M126 32q14 -12 28 0M118 24q22 -18 44 0',O,3)
+ +l('M196 46L298 176M240 71L298 180',Y,2,'stroke-dasharray="6 6"')),
+lunokhod:sc('#0c1220','#8f949b',
+ [[30,40],[90,20],[150,60],[220,24],[360,110],[20,120],[260,70],[180,110]].map(a=>c(a[0],a[1],1.8,'#fff')).join('')+c(330,56,30,'#3f8fd0')+p('M310 40q14 -12 28 -2q-2 14 -16 12zM326 66q16 -6 22 4q-8 12 -18 8z','#5aa86a')
+ +e(60,262,34,9,'#747a82')+e(330,270,44,10,'#747a82')
+ +'<g transform="translate(48 0)">'+[96,146,196,246].map(x=>c(x,232,22,'none',`stroke="#e1e6ea" stroke-width="5"`)+l(`M${x-20} 232h40M${x} 212v40M${x-14} 218l28 28M${x+14} 218l-28 28`,'#aab4bc',2)).join('')
+ +r(88,196,168,12,'#6b7a86',3)+p('M84 150H262L244 198H104Z','#c9d1d8',`stroke="${N}" stroke-width="3"`)+e(173,150,92,16,'#aab4bc',`stroke="${N}" stroke-width="3"`)
+ +`<g transform="rotate(-38 84 148)">`+e(0,148,86,15,'#24497d',`stroke="#dfe6ec" stroke-width="4"`)+l('M-50 140v16M-20 134v28M10 134v28M40 138v20','#86b1dd',2)+'</g>'
+ +c(232,174,9,N)+c(232,174,4,'#7fc4ee')+c(208,178,9,N)+c(208,178,4,'#7fc4ee')+l('M216 140V92',S,4)+p('M200 92l32 -14l-6 26Z',L)+'</g>'),
+irb:sc('#e3ebf0','#7e8d98',
+ r(110,226,110,18,N,3)+p('M126 226L140 178H190L204 226Z',O)+r(134,164,62,20,'#c5571a',4)
+ +l('M165 160L142 88',O,28)+l('M165 160L142 88','#f39458',10)+c(165,162,20,N)+c(165,162,8,S)
+ +l('M142 88L258 76',O,22)+c(142,88,18,N)+c(142,88,7,S)+l('M142 88L108 92','#c5571a',22)
+ +c(258,76,13,N)+l('M258 76V116',S,13)+l('M250 118l-8 20M266 118l8 20',N,6)
+ +r(234,140,48,20,B,3)+r(222,160,146,12,'#55636e')+r(236,172,12,64,'#55636e')+r(342,172,12,64,'#55636e')+r(296,142,42,18,B,3)
+ +r(24,140,62,104,'#c8d3db',4,`stroke="${N}" stroke-width="3"`)+r(34,152,42,26,'#12303f',2)+l('M40 160h20M40 168h28','#6fe08c',3)+[0,1,2].map(i=>c(42+i*13,192,4,[O,Y,B][i])).join('')+r(36,204,38,28,'#5b6973',2)+l('M42 212h26M42 218h26M42 224h26',L,2)+l('M86 226h28',N,6)),
+humanoide:sc('#e6f0f5','#b9c7cf',
+ r(250,200,60,36,'#91a3b0')+r(296,164,60,72,'#a6b6c1')+r(342,128,58,108,'#bccad3')
+ +`<g transform="translate(168 0)">`+r(-22,50,54,50,'#f7fafc',18,`stroke="#8ea0ac" stroke-width="3"`)+r(0,60,34,26,N,11)+c(22,73,3.5,'#7fc4ee')
+ +r(-40,112,26,72,'#d5dfe6',8)+r(-24,106,56,72,'#f7fafc',14,`stroke="#8ea0ac" stroke-width="3"`)+r(0,124,22,12,B,4)
+ +l('M4 120L38 150L64 138','#8ea0ac',17)+l('M4 120L38 150L64 138','#eef4f8',11)+c(38,150,7,S)+c(68,136,9,N)
+ +l('M-4 186L-24 212L-38 240','#8ea0ac',19)+l('M-4 186L-24 212L-38 240','#dfe8ee',13)+r(-56,238,42,14,N,6)
+ +l('M12 186L46 200L52 232','#8ea0ac',21)+l('M12 186L46 200L52 232','#f7fafc',15)+c(46,200,8,S)+r(36,232,46,15,N,6)+'</g>'
+ +l('M96 80q-14 40 0 80M80 90q-10 30 0 60','#9db4c2',4)),
+chirurgie:sc('#d8edeb','#a9c9c6',
+ r(196,0,8,300,'#fff')+`<text x="98" y="28" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="17" fill="${N}">New York</text><text x="302" y="28" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="17" fill="${N}">Strasbourg</text>`
+ +r(112,96,66,48,N,4)+r(118,102,54,36,'#e79a8e',2)+l('M126 128l18 -14l20 12','#8c3a30',4)+r(104,170,84,12,'#55726f')+r(140,144,10,26,N)+r(170,182,10,66,'#55726f')
+ +c(54,98,20,'#e2b08c')+p('M33 92q20 -30 42 0Z','#1f8f86')+r(56,100,20,12,'#fff',3)+p('M26 212C24 140 38 122 56 122C80 124 86 150 84 212Z','#1f8f86')+l('M62 146L88 164L112 158','#1b7d75',14)+c(116,158,8,'#f3e8df')+r(30,212,54,10,N,3)+r(52,222,8,26,N)
+ +r(214,196,172,14,'#fff',4,`stroke="#7a9694" stroke-width="2"`)+r(290,210,18,38,'#7a9694')+p('M226 196q10 -28 60 -30h50q38 2 44 30Z','#58b0a8')+e(306,168,20,6,'#e2b08c')
+ +[[236,64,282,96,300,162],[306,46,316,92,306,160],[374,64,344,100,314,162]].map(a=>l(`M${a[0]} ${a[1]}L${a[2]} ${a[3]}`,'#7f929c',14)+l(`M${a[2]} ${a[3]}L${a[4]} ${a[5]}`,N,5)+c(a[2],a[3],9,O)).join('')+r(222,44,164,16,'#66757f',4)
+ +l('M150 262C175 290 225 290 250 262',Y,5)+c(150,262,6,N)+c(250,262,6,N)),
+aspirateur:sc('#f0e4d2','#c9a06f',
+ r(20,60,150,112,'#5f86a8',10)+r(10,112,170,74,'#4c7090',12)+r(30,186,10,34,N)+r(150,186,10,34,N)+r(300,40,8,196,'#e2d3bd')
+ +e(210,256,150,30,'#d9b487')+l('M80 262C120 232 170 286 220 250','#fff3dc',16,'opacity=".75"')
+ +e(262,240,78,28,'#2a353e')+e(262,228,78,28,'#55636e',`stroke="${N}" stroke-width="2"`)+e(262,226,54,18,'#77868f')+e(262,224,14,6,'#7be08f')
+ +p('M184 232q4 22 78 26q74 -4 78 -26l0 9q-6 24 -78 26q-72 -2 -78 -26Z','#12181d')
+ +[[110,280],[150,272],[128,268],[180,284],[90,274]].map(a=>c(a[0],a[1],3,'#7b5a35')).join('')+l('M350 214q12 16 0 32M362 206q16 24 0 48',O,3)),
+cobot:sc('#eaf1f4','#c3ced5',
+ r(60,196,290,14,'#b98a56',3)+r(78,210,12,60,'#8f6a40')+r(320,210,12,60,'#8f6a40')
+ +c(330,74,24,'#d9a27c')+p('M305 70q24 -40 50 0q-8 -10 -25 -10t-25 10Z','#5a3825')+p('M290 196C288 128 304 104 332 104C362 104 376 130 374 196Z','#2a7fc1')+l('M306 138L276 168L238 176','#22699f',18)+c(234,178,10,'#d9a27c')
+ +r(96,180,50,16,N,3)+l('M121 178V130L172 70L214 118','#c9d6de',22)+l('M121 178V130L172 70L214 118','#f2f7fa',10)
+ +c(121,132,15,B)+c(172,70,14,B)+c(214,118,11,B)+l('M214 118V146',S,10)+l('M206 148v14M222 148v14',N,5)+r(200,162,28,30,Y,3)
+ +l('M250 100q10 14 0 28M260 94q14 20 0 40','#58b368',4)),
+entrepot:sc('#e5e9ec','#a7b1b8',
+ [0,1].map(i=>`<g opacity=".5" transform="translate(${20+i*300} 60)">`+r(0,0,70,150,'#8b98a3')+[0,1,2,3].map(j=>r(6,8+j*36,58,28,'#cdb089')).join('')+'</g>').join('')
+ +r(118,34,8,180,'#4c5a64')+r(270,34,8,180,'#4c5a64')+[0,1,2,3].map(j=>r(118,68+j*40,160,7,'#4c5a64')+[0,1,2].map(i=>r(130+i*48,(38+j*40),38-(i*j%3)*5,30,[C,'#d9a86c',B,'#b9773a'][(i+j)%4],2)).join('')).join('')
+ +r(156,204,84,12,N,3)+r(128,214,140,38,O,10,`stroke="${N}" stroke-width="3"`)+r(172,224,52,14,N,4)+c(184,231,3.5,'#7be08f')+whl(152,254,13)+whl(244,254,13)
+ +[40,330].map(x=>`<g transform="translate(${x} 262)">`+r(0,0,28,20,'#fff')+r(3,3,8,6,N)+r(17,3,8,6,N)+r(3,12,8,5,N)+r(15,12,4,5,N)+'</g>').join('')),
+classe:sc('#e8f3fc','#f4f7f9',
+ r(24,24,150,96,'#24333f',5)+r(32,32,134,80,'#fff',2)+r(40,40,72,14,Y,4)+r(40,56,92,14,B,4)+r(50,72,76,14,'#4caf6e',4)+r(50,88,56,14,O,4)
+ +l('M0 282C120 288 150 258 240 262S360 284 400 262',N,12)
+ +whl(170,226,34,Y)+whl(300,226,34,Y)
+ +r(150,164,176,40,B,8,`stroke="${N}" stroke-width="3"`)+r(176,126,112,40,'#2f3d48',5)+r(186,134,40,24,'#1f8f86',2)+c(242,146,5,O)+c(262,146,5,'#7be08f')+c(276,146,4,Y)
+ +r(312,150,34,34,'#e9eef2',4,`stroke="${N}" stroke-width="3"`)+r(340,152,18,13,N,3)+r(340,169,18,13,N,3)
+ +l('M366 148q12 18 0 36M378 140q16 26 0 52',O,3)+r(318,232,28,10,'#2f3d48',2)+c(326,244,3,'#ff5050')+c(338,244,3,'#ff5050')),
+mars:sc('#f0c79c','#b5592c',
+ p('M0 236L70 180L130 214L210 170L300 220L400 186V236Z','#cf7a45')+c(330,56,14,'#fff3dc')
+ +[86,152,236].map((x,i)=>c(x,250-(i==1?4:0),21,'#dfe4e8',`stroke="${N}" stroke-width="6"`)+c(x,250-(i==1?4:0),6,N)).join('')+l('M86 250L112 206L152 246M112 206L200 200L236 250',N,6)
+ +r(84,162,158,38,'#eef1f3',4,`stroke="${N}" stroke-width="3"`)+r(44,146,46,42,'#5b6973',4)+l('M52 150v34M62 150v34M72 150v34',S,3)
+ +r(204,84,9,78,L,0,`stroke="${N}" stroke-width="2"`)+r(186,62,56,26,'#eef1f3',4,`stroke="${N}" stroke-width="3"`)+c(230,75,7,N)+c(230,75,3,'#7fc4ee')+c(212,75,5,N)
+ +l('M240 178L282 158L298 200',S,9)+c(282,158,7,N)+r(286,198,26,18,N,3)+c(124,152,14,L,`stroke="${N}" stroke-width="2"`)
+ +e(338,254,24,14,'#7c3818')+e(366,264,14,8,'#8d431f')+l('M244 76L320 244M244 76L372 254','#2a7fc1',2,'stroke-dasharray="6 6"')
+ +l('M318 118h52M318 122h52',N,3)+l('M344 120v16',N,3)+r(334,134,20,14,'#dfe4e8',2,`stroke="${N}" stroke-width="2"`)+l('M336 148l-8 16M352 148l8 16',N,2)),
+humanoide2:sc('#dfe6ea','#8d9aa3',
+ r(0,40,400,8,'#b9c5cd')+[60,200,340].map(x=>r(x-24,44,48,7,'#fff8d2')).join('')
+ +r(236,176,150,14,'#4c5a64',3)+r(250,190,12,60,'#4c5a64')+r(362,190,12,60,'#4c5a64')+p('M300 176v-52h70v52Z','#aebbc5',`stroke="${N}" stroke-width="3"`)+c(320,142,6,N)+c(350,142,6,N)
+ +`<g transform="translate(140 0)">`+r(-20,48,42,46,'#2b353d',16)+r(-6,58,30,20,'#0c1216',8)+l('M2 68h14','#7fc4ee',4)+r(-6,94,14,12,'#66757f')
+ +p('M-36 108H36L26 176H-26Z','#3a464f',`stroke="${N}" stroke-width="3"`)+r(-14,120,28,16,'#5b6973',4)
+ +l('M30 116L52 150L98 140','#55636e',17)+c(52,150,8,S)+l('M100 134l14 -5M102 140h15M100 146l13 5',N,5)
+ +l('M-30 116L-46 152L-28 180','#4a5761',15)
+ +l('M-12 178L-18 214L-16 246','#4a5761',19)+l('M14 178L22 214L18 246','#55636e',19)+c(-18,214,8,S)+c(22,214,8,S)+r(-34,244,34,12,N,5)+r(6,244,36,12,N,5)+'</g>'
+ +r(236,112,60,42,'#c8d3db',3,`stroke="${N}" stroke-width="3"`)
+ +l('M166 68L300 126M166 68L300 172','#7fc4ee',2,'stroke-dasharray="6 6"'))
+};
+
+/* ---------- Vitrines : y = année (échelle), s = salle ---------- */
+const V=[
+{id:'pigeon',s:1,y:-375,k:'−IVe s.',d:'IVe siècle av. J.-C.',n:'Le pigeon volant d\'Archytas',w:'Tarente, Italie du Sud (monde grec)',q:'Archytas pigeon',
+ ca:'Rien.',tr:'Rien.',ac:'Un jet d\'air ou de vapeur, d\'après les récits.',
+ i:'Un oiseau de bois aurait volé tout seul. Il n\'en reste aucun vestige, seulement des textes écrits bien plus tard.',
+ sci:'L\'observation des oiseaux et les premières idées sur la force de l\'air.',so:'Le rêve d\'une créature artificielle existe déjà, dans la mythologie comme chez les savants.',
+ m:'On ne sait pas s\'il a vraiment volé : c\'est un récit, pas une preuve.'},
+{id:'heron',s:1,y:60,k:'Ier s.',d:'Ier siècle',n:'Les automates de Héron d\'Alexandrie',w:'Alexandrie, Égypte',q:'Hero of Alexandria automata',
+ ca:'Rien pour le théâtre. Un distributeur d\'eau réagit au poids d\'une pièce.',tr:'Une corde enroulée autour de chevilles, sur un axe : son trajet fixe l\'ordre des mouvements.',ac:'Des roues et des figurines, tirées par un poids qui descend.',
+ i:'Un théâtre miniature avance et joue son spectacle tout seul. Si on enroule la corde autrement, le mouvement change. Héron décrit aussi des portes de temple qui s\'ouvrent toutes seules.',
+ sci:'Les effets de l\'eau, de l\'air chauffé et des poids, décrits dans ses traités.',so:'Ces machines émerveillent dans les temples et les théâtres. Elles ne remplacent pas le travail humain.',
+ m:'Le spectacle s\'arrête quand le poids est en bas : il faut tout remonter à la main.'},
+{id:'jazari',s:1,y:1206,d:'1206',n:'Les machines d\'Al-Jazari',w:'Haute-Mésopotamie (Turquie actuelle)',q:'Al-Jazari automata',
+ ca:'Le niveau de l\'eau, grâce à des flotteurs.',tr:'Un axe tournant garni de chevilles, qui soulèvent des leviers au bon moment.',ac:'Des personnages qui frappent un tambour ou servent à boire, mus par l\'eau.',
+ i:'Son livre décrit des dizaines de machines et la façon de les construire : une horloge à eau (clepsydre) en forme d\'éléphant, un bateau avec quatre musiciens automates.',
+ sci:'L\'écoulement régulier de l\'eau, déjà utilisé depuis l\'Antiquité pour mesurer le temps.',so:'Certaines machines amusent la cour, d\'autres montent l\'eau pour les cultures. Le livre transmet ce savoir.',
+ m:'Il faut de l\'eau en réserve, et chaque machine est unique.'},
+{id:'lion',s:2,y:1515,d:'1515',n:'Le lion mécanique de Léonard de Vinci',w:'Présenté à François Ier, à Lyon',q:'Leonardo da Vinci mechanical lion',
+ ca:'Rien.',tr:'Un mécanisme de roues et de cames, d\'après les reconstitutions.',ac:'Des pattes, une tête et un poitrail qui s\'ouvre.',
+ i:'Le lion avance seul, puis son poitrail s\'ouvre sur des fleurs de lys. Vers 1495, Léonard dessine aussi un chevalier en armure capable de s\'asseoir et de bouger les bras.',
+ sci:'L\'étude du corps : Léonard observe muscles et articulations, puis les imite avec des câbles et des poulies.',so:'La machine sert à impressionner : c\'est un cadeau politique entre Florence et le roi de France.',
+ m:'L\'original a disparu et les plans sont incomplets : les lions exposés aujourd\'hui sont des reconstitutions.'},
+{id:'canard',s:2,y:1738,d:'1738',n:'Les automates de Vaucanson',w:'Paris, France',q:'Canard de Vaucanson',
+ ca:'Rien.',tr:'Un cylindre à cames, dont les bosses fixent l\'ordre des mouvements.',ac:'Leviers et soufflets, entraînés mécaniquement.',
+ i:'Un joueur de flûte joue vraiment de son instrument ; un canard bat des ailes et mange du grain. Sa « digestion » était pourtant un trucage.',
+ sci:'La mécanique des horlogers et l\'étude du corps des animaux.',so:'Le public est fasciné. L\'idée qu\'une machine peut imiter le vivant se répand.',
+ m:'Elle répète toujours les mêmes gestes. Pour en changer, il faut changer la mécanique.'},
+{id:'jacquard',s:2,y:1804,d:'1804',n:'Le métier à tisser Jacquard',w:'Lyon, France',q:'Jacquard loom punched cards',
+ ca:'La présence ou l\'absence de trous dans une carte.',tr:'Une chaîne de cartes perforées : un trou laisse passer une aiguille, sinon elle est repoussée.',ac:'Des crochets qui lèvent les fils.',
+ i:'Pour changer de motif, on change les cartes et non plus la machine. Le programme est séparé de la machine. Jacquard s\'appuie sur les idées de Falcon et de Vaucanson ; sa première machine, en 1801, n\'avait pas encore ces cartes.',
+ sci:'Le codage d\'une information en « trou » ou « pas de trou ».',so:'Un seul ouvrier tisse des motifs complexes. Des tisseurs, inquiets pour leur emploi, s\'opposent à la machine.',
+ m:'Elle ne remarque pas un fil cassé : l\'ouvrier doit surveiller.'},
+{id:'theatre',s:2,y:1920,d:'1920',n:'Le mot « robot »',w:'Prague, Tchécoslovaquie',q:'R.U.R. Čapek play robots',
+ ca:'Sans objet : c\'est une pièce de théâtre.',tr:'Sans objet.',ac:'Sans objet.',
+ i:'Dans sa pièce « R.U.R. », Karel Čapek invente des travailleurs artificiels. Son frère Josef propose de les appeler « robots », du tchèque « robota », la corvée.',
+ sci:'Aucune invention ici : c\'est la fiction qui donne son nom à une future technologie.',so:'La pièce pose une question toujours actuelle : que devient l\'humain si la machine travaille à sa place ? En 1942, l\'écrivain Isaac Asimov imagine des lois pour protéger les humains des robots.',
+ m:'Le mot existe quarante ans avant le premier robot d\'usine.'},
+{id:'tortue',s:3,y:1948,d:'1948-1949',n:'Les tortues Elmer et Elsie',w:'Bristol, Royaume-Uni',q:'Grey Walter tortoise robot',
+ ca:'La lumière (cellule photoélectrique) et les chocs (contact sous la coque).',tr:'Un petit circuit électronique à tubes, sans programme enregistré.',ac:'Deux moteurs électriques : avancer et tourner.',
+ i:'Elles se déplacent seules, cherchent la lumière, contournent les obstacles et rejoignent leur niche pour recharger leur batterie.',
+ sci:'L\'étude du cerveau : Grey Walter, neurophysiologiste, veut montrer que peu de liaisons suffisent pour un comportement complexe.',so:'Peu d\'effet immédiat hors des laboratoires, mais elles inspirent plus tard les robots mobiles.',
+ m:'Leur comportement est fixé par le câblage : on ne peut pas les reprogrammer.'},
+{id:'unimate',s:3,y:1961,d:'1961',n:'Unimate, premier robot industriel',w:'Usine General Motors, New Jersey, États-Unis',q:'Unimate robot',
+ ca:'La position de son propre bras.',tr:'Une mémoire magnétique (tambour) où la suite des positions est enregistrée.',ac:'Un bras de plus d\'une tonne, à énergie hydraulique (huile sous pression).',
+ i:'Un bras à tout faire : on enregistre de nouvelles positions et il change de tâche. George Devol dépose le brevet en 1954, Joseph Engelberger le fait entrer à l\'usine.',
+ sci:'L\'électronique et l\'enregistrement magnétique.',so:'Il prend en charge un travail dangereux : sortir des pièces de métal brûlantes d\'une presse. L\'automobile s\'équipe peu à peu et le travail à la chaîne change.',
+ m:'Il ne voit rien. Une pièce ou une personne mal placée n\'est pas détectée.'},
+{id:'shakey',s:3,y:1966,d:'1966-1972',n:'Shakey, le robot qui raisonne',w:'Stanford Research Institute, Californie, États-Unis',q:'Shakey the robot',
+ ca:'Images d\'une caméra, distances (télémètre) et chocs (détecteurs de contact).',tr:'Un gros ordinateur, à distance, relié par radio.',ac:'Des roues motorisées ; il pousse des blocs.',
+ i:'On lui donne un but, par exemple pousser un bloc, et il prépare lui-même les étapes pour y arriver.',
+ sci:'Les débuts de l\'intelligence artificielle : vision par ordinateur et recherche de chemin.',so:'Il reste au laboratoire, mais la méthode de recherche de chemin créée pour ce projet sert encore, par exemple dans les jeux vidéo.',
+ m:'Très lent, et seulement dans des pièces simples préparées pour lui.'},
+{id:'lunokhod',s:3,y:1970,d:'1970',n:'Lunokhod 1 roule sur la Lune',w:'Mer des Pluies, Lune (mission soviétique)',q:'Lunokhod 1',
+ ca:'Images de caméras, inclinaison, analyse du sol.',tr:'Surtout une équipe humaine sur Terre, qui pilote par radio.',ac:'Huit roues motorisées.',
+ i:'Premier véhicule à explorer un autre astre : 10,5 km en onze mois environ, plus de 20 000 images.',
+ sci:'Les ondes radio et l\'effet photovoltaïque : des cellules solaires rechargent ses batteries.',so:'On peut explorer un lieu mortel sans y risquer de vie humaine.',
+ m:'L\'aller-retour du signal prend plus de 2 secondes : il faut rouler lentement.'},
+{id:'irb',s:4,y:1974,d:'1974',n:'IRB 6, le bras électrique',w:'ASEA (aujourd\'hui ABB), Suède',q:'ASEA IRB 6 robot',
+ ca:'La position de chacun de ses 5 axes.',tr:'Un microprocesseur.',ac:'Des moteurs électriques ; il porte 6 kg.',
+ i:'Tout électrique et commandé par microprocesseur : plus précis et plus propre que l\'hydraulique.',
+ sci:'L\'électronique des semi-conducteurs, qui a permis le microprocesseur en 1971.',so:'Il polit, soude, assemble. Même une petite entreprise peut s\'équiper : le premier client est un petit atelier suédois.',
+ m:'On l\'installe à l\'écart des humains, car il ne détecte pas leur présence.'},
+{id:'sojourner',s:4,y:1997,d:'1997',n:'Sojourner roule sur Mars',w:'NASA, Ares Vallis, Mars',q:'Sojourner rover',
+ ca:'Images de trois caméras, dangers repérés par laser, composition des roches.',tr:'Un petit ordinateur embarqué, qui évite les obstacles sur un trajet choisi depuis la Terre.',ac:'Six roues motorisées.',
+ i:'Premier robot à rouler sur une autre planète. Il pèse 10,6 kg, a la taille d\'un four à micro-ondes et tient 83 jours martiens au lieu des 7 prévus.',
+ sci:'L\'effet photovoltaïque pour l\'énergie et la lumière laser pour repérer les obstacles.',so:'Le public suit ses images sur Internet, encore tout jeune. Il ouvre la voie aux rovers suivants, dont Perseverance.',
+ m:'Il reste à une douzaine de mètres de sa base, à cause de sa radio, et parcourt une centaine de mètres en tout.'},
+{id:'humanoide',s:4,y:2000,d:'2000',n:'ASIMO, l\'humanoïde qui marche',w:'Honda, Japon',q:'Honda ASIMO robot',
+ ca:'Son équilibre (gyroscope, accéléromètre), l\'effort sous ses pieds, des images.',tr:'Des ordinateurs embarqués qui prévoient le mouvement suivant.',ac:'Des moteurs électriques dans chaque articulation.',
+ i:'Une marche souple sur deux jambes, dans un petit corps : 1,20 m, 43 kg, 1,6 km/h.',
+ sci:'L\'étude de la marche humaine et de l\'équilibre.',so:'Il rend les robots sympathiques au grand public. Ses recherches ont aussi servi à des appareils d\'aide à la marche.',
+ m:'Il n\'a jamais été vendu pour un usage quotidien. Honda l\'arrête en 2022.'},
+{id:'chirurgie',s:4,y:2001,d:'2001',n:'L\'opération Lindbergh',w:'New York et Strasbourg',q:'robotic surgery system',
+ ca:'Les gestes du chirurgien et les images d\'une caméra.',tr:'Des ordinateurs qui transmettent les gestes ; le chirurgien décide de tout.',ac:'Les bras du robot Zeus, qui tiennent les instruments.',
+ i:'Le 7 septembre 2001, le professeur Jacques Marescaux, à New York, opère une patiente à Strasbourg.',
+ sci:'La fibre optique : la lumière transmet images et ordres presque sans délai.',so:'On imagine soigner des personnes loin de tout hôpital spécialisé. Le robot assiste le chirurgien, il ne le remplace pas.',
+ m:'Très coûteux, et la liaison ne doit jamais être coupée.'},
+{id:'aspirateur',s:4,y:2002,d:'2002',n:'Roomba, le robot à la maison',w:'iRobot, États-Unis',q:'Roomba first generation',
+ ca:'Les chocs, les murs et le vide des escaliers (infrarouge).',tr:'Un microcontrôleur avec des règles simples : tourner après un choc, longer un mur…',ac:'Des moteurs pour les roues, les brosses et l\'aspiration.',
+ i:'Un robot autonome à un prix accessible, vendu en grande quantité au public.',
+ sci:'Les règles simples de comportement, une idée proche des tortues de 1948.',so:'Le robot entre dans les foyers. Plus tard, les modèles avec caméra ou plan du logement posent la question de la vie privée.',
+ m:'Sans plan de la pièce, il passe plusieurs fois au même endroit.'},
+{id:'cobot',s:5,y:2008,d:'2008',n:'Le cobot, collègue de travail',w:'Universal Robots, Danemark',q:'Universal Robots UR5',
+ ca:'L\'effort et la position dans chaque articulation.',tr:'Un ordinateur qui arrête le bras si l\'effort est anormal.',ac:'Six articulations à moteur électrique.',
+ i:'Vendu en décembre 2008, il peut travailler à côté des employés, sans cage. On lui apprend un geste en guidant son bras à la main.',
+ sci:'La mesure des efforts et l\'étude des chocs que le corps humain peut supporter.',so:'L\'humain et le robot se partagent la tâche. Les petites entreprises peuvent s\'automatiser.',
+ m:'Plus lent et moins puissant qu\'un grand robot. Avec un outil dangereux, il faut quand même des protections.'},
+{id:'entrepot',s:5,y:2012,d:'2012',n:'Les robots d\'entrepôt',w:'Kiva Systems, racheté par Amazon, États-Unis',q:'Kiva robots warehouse',
+ ca:'Des codes collés au sol, lus par caméra, et les obstacles.',tr:'Un ordinateur central qui coordonne toute la flotte.',ac:'Des roues motrices et un plateau qui soulève l\'étagère.',
+ i:'C\'est l\'étagère qui vient à la personne. Des centaines de robots communiquent sans fil et se répartissent le travail.',
+ sci:'Les réseaux sans fil et les mathématiques des meilleurs trajets.',so:'Des livraisons plus rapides, moins de marche pour les employés, mais une cadence de travail plus élevée.',
+ m:'Il ne fonctionne que dans un bâtiment conçu pour lui.'},
+{id:'classe',s:5,y:2015,d:'2015',n:'mBot, le robot de ta classe',w:'Makeblock, Chine',q:'mBot robot Makeblock',
+ ca:'La distance (ultrasons), la ligne au sol (infrarouge), la lumière.',tr:'Un microcontrôleur, sur une carte compatible Arduino.',ac:'Deux moteurs, des DEL, un buzzer.',
+ i:'Un robot bon marché que l\'on programme par blocs, sans être spécialiste.',
+ sci:'Les ultrasons et l\'infrarouge, mis en œuvre par de petits modules bon marché.',so:'La robotique et la programmation deviennent des matières que tous les élèves peuvent apprendre.',
+ m:'Il ne fait que ce que ton programme a prévu.'},
+{id:'mars',s:5,y:2021,d:'2021',n:'Perseverance explore Mars',w:'NASA, cratère Jezero, Mars',q:'Perseverance rover',
+ ca:'Images en relief de plusieurs caméras, inclinaison, composition des roches.',tr:'Un ordinateur embarqué, qui dresse une carte des dangers tout en roulant.',ac:'Six roues motorisées et un bras de prélèvement.',
+ i:'Les humains choisissent les étapes, le rover choisit son chemin. Plus de 90 % de son trajet s\'est fait avec cette navigation autonome. En octobre 2026, il bat le record : plus de 45 km sur un autre monde.',
+ sci:'La vision en relief et les ondes radio, qui mettent de 3 à 22 minutes pour aller de Mars à la Terre.',so:'Il cherche des traces de vie ancienne et prépare de futures missions.',
+ m:'Aucune réparation possible sur place.'},
+{id:'humanoide2',s:5,y:2025,d:'2025',n:'Des humanoïdes à l\'usine',w:'Usine BMW, Caroline du Sud, États-Unis',q:'humanoid robot factory',
+ ca:'Images de caméras, position et effort des articulations.',tr:'Une intelligence artificielle entraînée sur de nombreux exemples.',ac:'Des moteurs électriques dans les jambes, les bras et les doigts.',
+ i:'Pendant près d\'un an, des robots de forme humaine placent des tôles sur une vraie chaîne de voitures. Leurs gestes sont en partie appris, et non programmés un par un.',
+ sci:'L\'apprentissage automatique : la machine s\'améliore à partir de données.',so:'Moins de gestes pénibles, mais quels métiers demain ? Et qui est responsable si le robot se trompe ?',
+ m:'Encore peu nombreux et chers. Une situation absente des exemples peut les tromper.'}
+];
+const R=[
+{id:'galerie',n:'Toute la galerie',sub:'Les 21 dates clés',t:'De l\'automate au robot, en 21 dates',i:'Toutes les vitrines, de la plus ancienne à la plus récente. Fais défiler avec les boutons ou clique sur une date.',a:'À partir de quelle vitrine peut-on vraiment parler de robot ?'},
+{id:'antiquite',s:1,pic:'heron',n:'Antiquité et Moyen Âge',sub:'IVe s. av. J.-C. à 1206',t:'Antiquité et Moyen Âge : du mythe aux premières machines',i:'Les Grecs imaginent des serviteurs artificiels fabriqués par le dieu Héphaïstos. Des ingénieurs construisent ensuite de vraies machines, mues par l\'eau, l\'air ou un poids.',a:'D\'où vient l\'énergie qui fait bouger ces machines, sans électricité ?'},
+{id:'automates',s:2,pic:'canard',n:'Le temps des automates',sub:'1515 à 1920',t:'Le temps des automates : imiter le vivant',i:'Grâce à la mécanique de précision, des machines enchaînent des mouvements compliqués. Puis une pièce de théâtre invente le mot « robot ».',a:'Ces machines s\'adaptent-elles à ce qui se passe autour d\'elles ?'},
+{id:'pionniers',s:3,pic:'tortue',n:'Les pionniers',sub:'1948 à 1972',t:'Les pionniers : sentir et décider',i:'Capteurs, mémoire, ordinateur : en vingt-cinq ans, on assemble tout ce qui fait un robot.',a:'Qui prend les décisions : la machine, son concepteur ou un pilote ?'},
+{id:'expansion',s:4,pic:'irb',n:'Hors du laboratoire',sub:'1974 à 2002',t:'Hors du laboratoire : usine, hôpital, maison',i:'Le microprocesseur rend les robots plus petits, plus précis et moins chers. Ils changent de lieu et de métier.',a:'À quel nouveau besoin chaque robot répond-il ?'},
+{id:'aujourdhui',s:5,pic:'cobot',n:'Parmi nous',sub:'2008 à aujourd\'hui',t:'Parmi nous : coopérer et apprendre',i:'Les robots travaillent à côté des humains, en équipe, très loin de la Terre, et commencent à apprendre par l\'exemple.',a:'Quels effets, positifs et négatifs, ces robots ont-ils sur la société ?'}];
+
+/* Photos du professeur (facultatif) : 'id de la vitrine':{f:'photos/fichier.jpg',c:'crédit et licence'} remplace le dessin */
+const P={};
+
+const $=s=>document.querySelector(s),doors=$('#doors'),track=$('#track'),mini=$('#mini'),mv=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+const url=q=>'https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search='+encodeURIComponent(q);
+const all=sc('#ffd84a','#e0ae00',r(70,190,260,8,N)+[90,130,185,230,262,290,312].map((x,i)=>c(x,194,9,i%2?B:O,`stroke="${N}" stroke-width="3"`)).join('')+gear(110,110,34,'#8a5a33')+gear(166,132,20,C)+r(232,74,76,62,'#fff',14,`stroke="${N}" stroke-width="4"`)+c(254,102,8,B)+c(286,102,8,B)+l('M256 122h28',N,4)+l('M270 74V54',N,4)+c(270,50,6,O));
+doors.innerHTML=R.map(o=>`<a class="door${o.s?'':' all'}" href="#${o.id}" data-id="${o.id}">${o.s?D[o.pic]:all}<span><b>${o.n}</b><small>${o.sub}</small></span></a>`).join('');
+const Y0=-400,Y1=2026,pos=y=>(y-Y0)/(Y1-Y0)*100;
+$('#yrs').innerHTML=[-400,1,500,1000,1500,2026].map(y=>`<span style="left:${pos(y)}%">${y<0?'400 av. J.-C.':y===1?'an 1':y}</span>`).join('');
+/* espaces insécables devant ? ! : ; et dans les guillemets */
+const nb=x=>x.replace(/ ([?!:;»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
+[...V,...R].forEach(o=>{for(const k in o)if(typeof o[k]==='string'&&k!=='q')o[k]=nb(o[k])});
+/* engrenages du hall */
+const roue=(x,y,z,m,f,k)=>{const R=z*m/2,a=2*Math.PI/z;let d='';for(let i=0;i<z;i++){const t=i*a,q=(r,b)=>`${(r*Math.cos(t+b)).toFixed(1)} ${(r*Math.sin(t+b)).toFixed(1)}`;d+=(i?'L':'M')+q(R-m*1.1,-a*.3)+'L'+q(R+m*.9,-a*.14)+'L'+q(R+m*.9,a*.14)+'L'+q(R-m*1.1,a*.3)}
+ return `<g transform="translate(${x} ${y})"><g class="rot ${k}"><path d="${d}Z" fill="${f}"/><circle r="${R*.62}" fill="#163b5c"/><path d="M${-R*.66} 0H${R*.66}M0 ${-R*.66}V${R*.66}" stroke="${f}" stroke-width="${R*.16}"/><circle r="${R*.24}" fill="${f}"/><circle r="${R*.1}" fill="#0d2235"/></g></g>`};
+$('#gears').innerHTML=roue(1190,70,24,6,'#3d769f','')+roue(1118,142,16,6,'#5b93b8','inv');
+let vs=[];
+function show(id,focus){
+ const o=R.find(x=>x.id===id)||R[0];vs=V.filter(v=>!o.s||v.s===o.s);
+ doors.querySelectorAll('a').forEach(d=>d.setAttribute('aria-current',d.dataset.id===o.id));
+ $('#rTitle').textContent=o.t;$('#rIntro').textContent=o.i;$('#rAsk').textContent=o.a;
+ $('#bar').innerHTML=V.map(v=>`<i class="${vs.includes(v)?'in':''}" style="left:${pos(v.y)}%" title="${v.d}"></i>`).join('');
+ mini.innerHTML=vs.map((v,i)=>`<li><button data-i="${i}" aria-label="${v.d}, ${v.n}"><span class="dot"></span>${v.k||v.d.slice(0,4)}</button></li>`).join('');
+ track.innerHTML=vs.map(v=>{const ph=P[v.id];return `<article class="vit"><figure>${ph?`<img src="${ph.f}" alt="${v.n}"><figcaption>${ph.c}</figcaption>`:D[v.id]}</figure>
+ <div class="top"><div class="date">${v.d}</div><h3>${v.n}</h3><small>${v.w}</small></div>
+ <table class="cta"><tr><th scope="row">Capte</th><td>${v.ca}</td></tr><tr><th scope="row">Traite</th><td>${v.tr}</td></tr><tr><th scope="row">Agit</th><td>${v.ac}</td></tr></table>
+ <dl><div><dt>Ce qui est nouveau</dt><dd>${v.i}</dd></div><div><dt>La science derrière</dt><dd>${v.sci}</dd></div><div><dt>Effets sur la société</dt><dd>${v.so}</dd></div><div><dt>Sa limite</dt><dd>${v.m}</dd></div></dl>
+ <a class="see" href="${url(v.q)}" target="_blank" rel="noopener">Voir des photos</a></article>`}).join('');
+ track.scrollLeft=0;mark(0);
+ if(focus){$('#room').focus({preventScroll:true});$('#room').scrollIntoView({behavior:mv,block:'start'})}
+}
+let sel=0,lock=0;
+function mark(i){sel=i;mini.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===i);if(j===i){const m=mini.parentElement,x=b.parentElement.offsetLeft;if(x<m.scrollLeft||x+54>m.scrollLeft+m.clientWidth)m.scrollLeft=x-m.clientWidth/2}})}
+function go(i){i=Math.max(0,Math.min(vs.length-1,i));lock=Date.now()+900;track.scrollTo({left:track.children[i].offsetLeft-2,behavior:mv});mark(i)}
+mini.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)go(+b.dataset.i)});
+$('#prev').addEventListener('click',()=>go(sel-1));$('#next').addEventListener('click',()=>go(sel+1));
+track.addEventListener('keydown',ev=>{const k={ArrowRight:1,ArrowLeft:-1}[ev.key];if(k){ev.preventDefault();go(sel+k)}});
+let t;track.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{if(Date.now()<lock)return;let b=0,d=1e9;[...track.children].forEach((a,i)=>{const z=Math.abs(a.offsetLeft-2-track.scrollLeft);if(z<d){d=z;b=i}});mark(b)},90)});
+addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+show(location.hash.slice(1),false);
+}
+</script>
+</body>
+</html>
