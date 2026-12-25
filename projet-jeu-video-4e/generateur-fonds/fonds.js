@@ -51,12 +51,17 @@ ecole:{nom:'🎒 École',sol:142,bat:'École',obj:'',plans:r=>relief('#9ad08a',1
 animaux:{nom:'🐱 Animaux',sol:142,bat:'Ferme',obj:'',plans:r=>relief('#a9d987',108,10,r)+relief('#8fcb6c',122,7,r)+[18,42,222].map(x=>rond('#5fb050',x,134+r(3),r(1,.8))).join('')+P('#c99a5a',[70,H],[96,134],[116,134],[124,H])+[0,1,2,3].map(i=>T('#a97c42',1.200,[78+i*13,H],[99+i*5,136])).join('')+barriere('#c08a52',146,-2,66)+barriere('#c08a52',146,128,L+2)+relief('#7ec455',156,2.500,r)+[24,60,150,200,232].map((x,i)=>E(['#ffffff','#ffd166','#ff8fa3','#ffffff','#ffd166'][i],x,168+r(5),1.800)).join('')+herbes('#58a240',160,12,r)}
 };
 function etoiles(r,n){let s='';for(let i=0;i<n;i++){const k=r(1,.4);s+=E('@'+(r()>.8?'ffe9a8':'ffffff'),r(L),r(108),k>.85?1.200:.7)}return s}
-const momentDe=o=>U[o.univers].interieur?'jour':U[o.univers].nuit?'nuit':o.moment;
+// paysages de chaque univers : celui d'origine, puis ceux de paysages.js
+const PREMIERS={jungle:'Temple dans la jungle',espace:'Lune',chateau:'Château',egypte:'Pyramides',manoir:'Manoir',ocean:'Plage',ville:'Centre-ville',sport:'Stade',militaire:'Campement',japon:'Mont enneigé',musique:'Scène',secours:'Quartier',ecole:'Cour',animaux:'Ferme'};
+const plus=PAYSAGES({E,R,P,T,relief,montagnes,nuage,rond,sapin,palmier,cerisier,mort,buisson,herbes,cailloux,barriere,ville,vagues,route,etoiles,mel,L,H});
+for(const u in U)U[u].paysages=[{nom:PREMIERS[u],sol:U[u].sol,objSol:U[u].objSol,plans:U[u].plans,ciel:U[u].ciel,nuit:U[u].nuit,interieur:U[u].interieur,devant:U[u].devant,bat:U[u].bat,obj:U[u].obj},...plus[u].map(p=>({bat:'',obj:'',...p}))];
+const lieu=o=>U[o.univers].paysages[o.paysage||0]||U[o.univers].paysages[0];
+const momentDe=o=>{const p=lieu(o);return p.interieur?'jour':p.nuit?'nuit':o.moment};
 
 /* ---- composition ---- */
 // rend {ciel:[haut,bas], formes:'…', devant:'…', decors:[…]} ; une couleur écrite @rrggbb garde son éclat la nuit
 function composer(o){
-  const u=U[o.univers],m=momentDe(o),r=alea(o.numero*13+Object.keys(U).indexOf(o.univers)),inverse=o.numero%2===0;
+  const u=lieu(o),m=momentDe(o),r=alea(o.numero*13+Object.keys(U).indexOf(o.univers)+(o.paysage||0)*101),inverse=o.numero%2===0;
   const ciel=(u.ciel&&u.ciel[m])||CIELS[m];let haut='';
   if(!u.interieur){
     if(!u.nuit&&m==='nuit')haut+=etoiles(r,60)+E('@f6efc4',40+r(150),26+r(10),11)+E('@e2d8a0',37+r(1),24,2.500);
@@ -68,14 +73,34 @@ function composer(o){
   const corps=u.plans(r,m),dev=u.devant?u.devant(r):'';
   const teinte=t=>t.replace(/([#@])([0-9a-f]{6})/g,(x,k,c)=>k==='@'||u.nuit||u.interieur?'#'+c:lumiere('#'+c,m));
   const decors=[];const place=(nom,cat,x,sol,k)=>{if(nom)decors.push({nom,cat,x,sol,k})};
-  place(o.batiment,'batiments',inverse?36:168,u.sol+4,3);
-  if(o.objet){const cat=DECORS.vehicules[o.univers][o.objet]?'vehicules':'objets';place(o.objet,cat,inverse?170:34,cat===(u.obj?'vehicules':'')&&u.objSol?u.objSol+6:u.sol+(cat==='vehicules'?22:20),2)}
+  if(!u.sansDecor)place(o.batiment,'batiments',inverse?36:168,u.sol+4,3);
+  if(o.objet){const cat=DECORS.vehicules[o.univers][o.objet]?'vehicules':'objets';place(o.objet,cat,inverse?170:34,cat==='vehicules'&&u.objSol?u.objSol+6:u.sol+(cat==='vehicules'?22:20),2)}
   let pluie='';
   if(o.meteo==='pluie')for(let i=0;i<90;i++){const x=r(L+20),y=r(H);pluie+=T('#d3ecff',.6,[x,y],[x-2.500,y+8])}
   if(o.meteo==='neige'){for(let i=0;i<110;i++)pluie+=E('#ffffff',r(L),r(H),r(1.600,.7))}
   if(o.meteo==='petales')for(let i=0;i<48;i++){const x=r(L),y=r(H);pluie+=P(r()>.5?'#ffb3cd':'#ff8fb5',[x,y],[x+2.200,y-1.300],[x+3.600,y+.4],[x+1.500,y+1.800])}
   return {ciel,formes:haut.replace(/@/g,'#')+teinte(corps),devant:teinte(dev)+pluie,decors,m,garde:u.nuit||u.interieur};
 }
+/* ---- fonds unis et textures : deux couleurs, un motif ---- */
+const MOTIFS={uni:'Uni',degrade:'Dégradé',halo:'Halo au centre',rayures:'Rayures obliques',bandes:'Bandes verticales',damier:'Damier',points:'Points',briques:'Briques',vagues:'Vagues',triangles:'Triangles',losanges:'Losanges',rayons:'Rayons',papier:'Papier',bois:'Planches',etoiles:'Étoiles',confettis:'Confettis'};
+// force : 0 à 100, de très discret à bien visible
+function motif(o){const a=o.couleur1,b=o.couleur2,k=(o.force??40)/100,r=alea(o.numero*17+3),c=mel(a,b,k),d=mel(a,b,k*.5);let s=R(a,0,0,L,H);const M=o.motif;
+  if(M==='degrade')for(let i=0;i<30;i++)s+=R(mel(a,b,k*i/29),0,i*6,L,6.2);
+  if(M==='halo')for(let i=16;i>0;i--)s+=E(mel(a,b,k*(1-i/16)),120,90,i*10.5,i*8);
+  if(M==='rayures')for(let x=-H;x<L;x+=28)s+=P(c,[x,H],[x+14,H],[x+14+H,0],[x+H,0]);
+  if(M==='bandes')for(let x=0;x<L;x+=24)s+=R(c,x,0,12,H);
+  if(M==='damier')for(let j=0;j<9;j++)for(let i=0;i<12;i++)if((i+j)%2)s+=R(c,i*20,j*20,20,20);
+  if(M==='points')for(let j=0;j<11;j++)for(let i=0;i<13;i++)s+=E(c,i*20+(j%2)*10,j*18,4.5);
+  if(M==='briques'){s=R(c,0,0,L,H);for(let j=0;j<13;j++)for(let i=-1;i<9;i++)s+=R(mel(a,b,k*r(.25)),i*30+(j%2)*15+.9,j*14+.9,28.2,12.2)}
+  if(M==='vagues')for(let j=0;j<10;j++){const y=j*20-6,p=[];for(let x=-4;x<=L+4;x+=4)p.push([x,y+5*Math.sin(x/L*18.85+j*1.6)]);s+=P(j%2?a:c,...p,[L+4,H+4],[-4,H+4])}
+  if(M==='triangles')for(let j=0;j<6;j++)for(let i=-1;i<13;i++){const x=i*20,y=j*30;s+=P(mel(a,b,k*r()),[x,y],[x+20,y],[x+10,y+30])+P(mel(a,b,k*r()),[x+10,y+30],[x+20,y],[x+30,y+30])}
+  if(M==='losanges')for(let j=0;j<8;j++)for(let i=0;i<9;i++){const x=i*30+(j%2)*15,y=j*26;s+=P(c,[x,y-13],[x+8,y],[x,y+13],[x-8,y])}
+  if(M==='rayons')for(let i=0;i<16;i++){const u=i/16*6.283,v=u+.196;s+=P(c,[120,90],[120+190*Math.cos(u),90+190*Math.sin(u)],[120+190*Math.cos(v),90+190*Math.sin(v)])}
+  if(M==='papier'){for(let i=0;i<150;i++)s+=E(mel(a,b,k*r(.45)),r(L),r(H),r(9,1),r(2.5,.6));for(let i=0;i<60;i++){const x=r(L),y=r(H);s+=T(d,.6,[x,y],[x+r(8,-8),y+r(4,-4)])}s+=R(d,0,0,L,3)+R(d,0,H-3,L,3)+R(d,0,0,3,H)+R(d,L-3,0,3,H)}
+  if(M==='bois')for(let j=0;j<8;j++){const y=j*22.5;s+=R(mel(a,b,k*r(.35)),0,y,L,21.5)+R(c,0,y+21.5,L,1.2);for(let i=0;i<3;i++){const p=[],v=y+4+i*6+r(2),f=r(6);for(let x=0;x<=L;x+=12)p.push([x,v+1.2*Math.sin(x/30+f)]);s+=T(d,.7,...p)}const x=r(L);s+=R(c,x,y,1.2,21.5)}
+  if(M==='etoiles')for(let i=0;i<34;i++){const x=(i%7)*36+r(26),y=Math.floor(i/7)*36+r(26),q=r(6,2.5);s+=P(c,...Array.from({length:10},(_,n)=>{const w=n/10*6.283-1.571,e=n%2?q*.42:q;return [x+e*Math.cos(w),y+e*Math.sin(w)]}))}
+  if(M==='confettis')for(let i=0;i<90;i++){const x=r(L),y=r(H),w=r(6.283),q=r(5,2.5),u=q*Math.cos(w),v=q*Math.sin(w);s+=i%3?P(mel(a,b,k*r(1,.4)),[x,y],[x+u,y+v],[x+u-v*.45,y+v+u*.45],[x-v*.45,y+u*.45]):E(mel(a,b,k*r(1,.4)),x,y,q*.45)}
+  return s}
 /* ---- rendus ---- */
 const lum=c=>{const [r,g,b]=rgb(c);return (r*.3+g*.59+b*.11)/255},VERTS=['#0f380f','#306230','#6f9a2b','#b5cc4a'];
 const RENDU={couleurs:c=>c,pastel:c=>mel(c,'#ffffff',.42),noirblanc:c=>{const v=lum(c)*255;return hex([v,v,v])},console:c=>VERTS[Math.min(3,Math.floor(lum(c)*4))]};
@@ -84,6 +109,7 @@ const element=(c,o,style)=>({cat:c.cat,univers:o.univers,nom:c.nom,A:source(c,o)
 const GARDE=new Set(['#ffd166','#fff0a8']); // fenêtres et lampes restent allumées la nuit
 const eclaire=(c,x)=>x.garde||GARDE.has(c)?(x.garde&&!GARDE.has(c)&&x.m==='nuit'?mel(c,'#101a4a',.22):c):lumiere(c,x.m);
 function svg(o){
+  if(o.genre==='uni')return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720">${o.motif==='degrade'?`<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.couleur1}"/><stop offset="1" stop-color="${mel(o.couleur1,o.couleur2,(o.force??40)/100)}"/></linearGradient></defs><rect width="960" height="720" fill="url(#c)"/>`:FORMES.svg(motif(o),{},4)}</svg>`;
   const x=composer(o),f=t=>FORMES.svg(t,{},4),q=RENDU[o.rendu]||RENDU.couleurs;
   const d=x.decors.map(c=>{const [a,b]=DESSIN.CAT[c.cat],s=DESSIN.objet(element(c,o,'lisse'),c.cat==='vehicules'&&c.x>120).replace(/width="\d+" height="\d+"/,`x="${(c.x-a*c.k/2)*4}" y="${(c.sol-b*c.k)*4}" width="${a*c.k*4}" height="${b*c.k*4}"`);
     return s.replace(/#[0-9a-f]{6}/g,h=>eclaire(h,x))}).join('');
@@ -91,6 +117,7 @@ function svg(o){
   return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720"><defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${q(x.ciel[0])}"/><stop offset=".68" stop-color="${q(x.ciel[1])}"/></linearGradient></defs><rect width="960" height="720" fill="url(#c)"/>${t}</svg>`;
 }
 function pixels(o){
+  if(o.genre==='uni'){const g=Array.from({length:H},()=>Array(L).fill(o.couleur1));FORMES.pixels(motif(o),{},(a,b,c)=>{g[b][a]=c},L,H);return g}
   const x=composer(o),g=Array.from({length:H},()=>Array(L)),q=RENDU[o.rendu]||RENDU.couleurs,N=9;
   for(let y=0;y<H;y++)for(let i=0;i<L;i++){const v=Math.min(1,y/(H*.68))*(N-1),b=Math.floor(v),t=v-b,haut=((i+y)%2?.75:.35);g[y][i]=mel(x.ciel[0],x.ciel[1],Math.min(N-1,b+(t>haut?1:0))/(N-1))}
   const pose=(a,b,c)=>{g[b][a]=c};
@@ -100,5 +127,5 @@ function pixels(o){
   FORMES.pixels(x.devant,{},pose,L,H);
   const memo={};return g.map(l=>l.map(c=>memo[c]||(memo[c]=q(c))));
 }
-return {svg,pixels,U,MOMENTS,METEOS,RENDUS,L,H,momentDe,mel};
+return {MOTIFS,svg,pixels,lieu,U,MOMENTS,METEOS,RENDUS,L,H,momentDe,mel};
 })();
