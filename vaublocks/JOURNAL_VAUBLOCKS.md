@@ -7,7 +7,7 @@
 
 Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno R3 + Grove Base Shield V2) : câblage graphique, modules Grove, blocs, génération du code, tests et charte graphique. Les entrées antérieures au 11 décembre 2026 ont été déplacées depuis le journal du site, sans modification.
 
-## Tâches restantes VAUBLOCKS (mise à jour : 25 décembre 2026)
+## Tâches restantes VAUBLOCKS (mise à jour : 27 décembre 2026)
 
 1. **Maquette « Manette joystick »** : essai dans l'interface réelle (vrai Blockly) avec la manette en main.
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **essayé avec la vraie manette le 23 décembre** : valeurs, sens des axes et les deux boutons validés. Déplacement du lutin confirmé le 23 décembre au soir.
@@ -71,6 +71,13 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules qui demandent de compléter le programme pont : télémètre à ultrasons, DHT22, RFID, servomoteurs, moteurs, afficheur 4 digits, écran LCD, bargraphe. Joystick et bouton essayés sur une vraie Uno le 23 décembre.
 
 # Journal — du plus récent au plus ancien
+
+## 27 décembre 2026 — Blocs de la rubrique Variables (Claude, demandes de l'enseignant)
+
+- **« mettre … à 0 »** remplace « définir … à », avec une case blanche contenant 0 au lieu d'une case vide.
+- **« ajouter 1 à … »** remplace « incrémenter … de 1 », comme dans Scratch.
+- Valable en mode Scène et pour la programmation de la carte (espace de blocs commun). Les anciens projets s'ouvrent normalement ; une case restée vide dans un ancien bloc le reste. **Validé par l'enseignant.**
+- Technique : textes `VARIABLES_SET` et `MATH_CHANGE_TITLE` de `Blockly.Msg`, et `registerToolboxCategoryCallback('VARIABLE', …)` pour la case à 0. Faux Blockly des tests complété en conséquence ; 71 cas du générateur conformes.
 
 ## 25 décembre 2026 — Carte PCA9685, nouveau slogan (Claude)
 
