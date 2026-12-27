@@ -67,7 +67,7 @@ with sync_playwright() as p:
     for k, v in res.items(): print(k, ":", v)
     # Nano : le bon chargeur (115 200 ou 57 600 bauds) est trouvé tout seul, puis retenu
     pg.unroute("**/compilation.test/**"); fini = "document.querySelector('.uploadbar').classList.contains('ok')||document.querySelector('.uploadbar').classList.contains('err')"
-    pg.click('.board-card[data-board="nano"]')
+    pg.click('.board-card[data-board="seeed"]')
     for bauds in (57600, 115200):
         essais = []
         for _ in range(2):
