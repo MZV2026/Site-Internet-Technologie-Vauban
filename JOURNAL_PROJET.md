@@ -6,7 +6,7 @@
 
 Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connectés, Mes activités, Robotique et projets, et Tutoriels. **VAUBLOCKS, VauMaker et VauPilot ont leur propre journal : [`appli-bluetooth/JOURNAL_VAUPILOT.md`](appli-bluetooth/JOURNAL_VAUPILOT.md), [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md) et [`maquette-designer/JOURNAL_VAUMAKER.md`](maquette-designer/JOURNAL_VAUMAKER.md).**
 
-## Tâches restantes (mise à jour : 25 décembre 2026)
+## Tâches restantes (mise à jour : 27 décembre 2026)
 
 Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches restantes » et dans le journal [Mission Labyrinthe](https://github.com/MZV2026/Site-Internet-Technologie-Vauban/blob/main/projet-jeu-video-4e/JOURNAL_PROJET_MISSION_LABYRINTHE.md).
 
@@ -14,7 +14,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : validé avec la vraie manette le 23 décembre.
 3. **Essai sur carte Arduino** des programmes VAUBLOCKS : 14 modules validés le 21 décembre avec le téléversement intégré (détail dans le journal VAUBLOCKS) ; restent la manette réelle, le RFID avec un vrai badge et les nouveaux modules (eau, sol, son, DHT22, écran LCD, bargraphe).
 3 bis. **Serveur de compilation VAUBLOCKS** à faire installer au lycée par le service informatique (pas avant mi-janvier) : note `vaublocks/serveur-compilation/LISEZMOI.md`, et en attendant `tester-sur-mon-pc.bat` sur le PC de l'enseignant.
-4. **Fiches d'activités à déposer** : Mission Labyrinthe partie 2 (activités 1 à 4), Ariane (5e EIST), musée des objets techniques (4e), robot mBot (3e : fiches 2, 3 et travail à la maison déposées le 25 décembre, grisées) ; liens à renseigner dans `activites/sequences.js`.
+4. **Fiches d'activités à déposer** : Mission Labyrinthe partie 2 (activités 1 à 4), Ariane (5e EIST), musée des objets techniques (4e), robot mBot (3e : fiches 2, 3 et travail à la maison déposées le 25 décembre, fiche 4 le 27, toutes grisées) ; liens à renseigner dans `activites/sequences.js`.
 5. **Barème** de Mission Labyrinthe (probablement sur 40).
 6. **Organisation du site** (à décider) : tuile « Robotique et projets » (rubrique à créer ou à fusionner avec « Mes séquences en cours ») ; menu du haut (« Ressources », « À propos ») ; pages Ariane, ébullition et musée à ranger dans un dossier par activité, avec redirection.
 7. **Systèmes intelligents** : fiches des autres modules Grove (potentiomètre, joystick, PIR miniature, RFID…), page Actionneurs à compléter avec le matériel de la classe, illustrations à l'échelle.
@@ -42,6 +42,21 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des modèles 3D et aux supports imprimés (10 → 21 décembre 2026) sont dans [`maquette-designer/JOURNAL_VAUMAKER.md`](maquette-designer/JOURNAL_VAUMAKER.md).
 
 # Journal — du plus récent au plus ancien
+
+## 27 décembre 2026 — 3e « Programmer un robot » : activité 4 « Une IA règle la vitesse du robot » (Claude) — fiche grisée
+
+**Fait**
+- Nouvelle activité 4 (prolongement de l'ancienne S23A4 sur les panneaux) : l'IA (extension Teachable Machine du lutin, mBlock 5 en ligne) reconnaît STOP / 30 / fin 30 / aucun panneau à la webcam ; la variable `Vitesse`, partagée en mode Live, règle la puissance du mBot (0 %, 30 %, 60 %).
+- Robots en USB (la plupart) : posés sur leur support, roues dans le vide. Robots en Bluetooth : défi suivi de ligne de l'activité 2 avec la variable `Vitesse`.
+- Fiche déposée en grisé : `activites/3e/programmer-un-robot/activite-4-ia-vitesse/fiche-activite-4.pdf` (+ LISEZMOI). Ressource : vidéo Plein Gaz « Comment fonctionne le nouveau limiteur de vitesse intelligent obligatoire sur les voitures neuves » (3 min 07), https://www.youtube.com/watch?v=n-BwYu8TiHc (choix de l'enseignant).
+- Corrigé et diaporama avec correction (15 diapositives) remis à l'enseignant, hors dépôt.
+- Travail à la maison SysML remonté entre l'activité 1 et l'activité 2 (demande de l'enseignant). `sequence.html` numérote désormais les activités sans compter les entrées hors série (`numAct`) : l'ordre affiché reste 1, ⌂, 2, 3, 4. `sequences.js?v=26`.
+
+**À vérifier (enseignant, sur un mBot)**
+- Le lutin et le mBot partagent-ils bien la variable `Vitesse` en mode Live ? Sinon, passer par des messages (« envoyer à tous ») reçus par le mBot.
+- Libellés exacts des blocs mBlock 5 en français (« résultat de la reconnaissance », « avancer à la puissance … % »).
+
+**Mémo** : pour ouvrir la fiche, retirer `, disponible: false` sur la ligne « Fiche d'activité 4 » de `activites/sequences.js`.
 
 ## 25 décembre 2026 — Ménage sur GitHub (Claude, accord de l'enseignant)
 
