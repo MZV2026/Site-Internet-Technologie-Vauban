@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261225b"></script>
+<script src="grove-modules.js?v=20261227a"></script>
 <script src="vaublocks-scene.js?v=20261223b"></script>
 <script src="vaublocks-pont.js?v=20261224b"></script>
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
@@ -270,7 +270,7 @@ const CATALOGUE=[
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur','switch'],['Microrupteur','microsw'],['Touche tactile','touch'],['Joystick','joy']]],
 ['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD 2 × 16 (rétroéclairage couleur)','lcd'],['Afficheur 4 digits','disp4'],['Bargraphe 10 DEL','ledbar']]],
 ['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Servomoteur standard 180° (MG946R)','servostd'],['Servomoteur standard à rotation continue (FS5106R)','cservostd'],['Relais','relay'],['Carte 16 servomoteurs (I²C)','pca'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur Maker Drive (2 moteurs)','mkdrive'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
-['communication / identification',[['Lecteur RFID 125 kHz','rfid'],['Module Bluetooth'],['Émetteur infrarouge'],['Récepteur infrarouge']]]
+['communication / identification',[['Lecteur RFID 125 kHz','rfid'],['Module Bluetooth'],['Émetteur infrarouge','irem'],['Récepteur infrarouge','irrec']]]
 ];
 // chaque famille est rangée par fonction (ordre des groupes = ordre d'affichage) ; dans un groupe, ordre alphabétique
 const FONCTIONS=[
@@ -344,6 +344,9 @@ line5:[['vb_line5_pos','position de la ligne sous','Number','Écart entre la lig
 ['vb_line5_count','nombre de capteurs sur le noir de','Number','De 0 (tout est blanc) à 5 (tout est noir, par exemple sur la ligne d\'arrivée).'],
 ['vb_line5_read','noir (1) ou blanc (0) vu par','Number','Donne 1 si le capteur choisi voit du noir, 0 s\'il voit du blanc. Utilisable dans un calcul ou comme condition.',{num:[['n° 1 (à gauche)','1'],['n° 2','2'],['n° 3 (au milieu)','3'],['n° 4','4'],['n° 5 (à droite)','5']],types:['Number','Boolean']}]],
 ultra:[['vb_ultra_cm','distance en cm mesurée par','Number','Distance de l’obstacle en centimètres.']],
+irem:[['vb_irem_flash','envoyer un éclair infrarouge avec','stmt','Envoie un éclair invisible très court (0,6 ms) à 38 kHz, la seule lumière que le récepteur infrarouge sait voir. Pour une barrière infrarouge, ce bloc est inutile : « faisceau coupé » envoie déjà ses éclairs.']],
+irrec:[['vb_irrec_cut','faisceau coupé :','Boolean','Vrai quand un objet passe entre l’émetteur et le récepteur infrarouges. Le bloc envoie 3 éclairs avec l’émetteur et regarde si le récepteur les voit (6 ms). Place les deux modules face à face, chacun dans un tube noir pour éviter les reflets. Avec deux barrières, le 1er récepteur va avec le 1er émetteur, le 2e avec le 2e.'],
+['vb_irrec_signal','reçoit un signal infrarouge :','Boolean','Vrai quand le récepteur voit une télécommande ou un autre émetteur à 38 kHz. Le bloc écoute pendant 0,12 seconde au plus.']],
 led:[['vb_led_on','allumer','stmt','Allume la DEL.'],['vb_led_off','éteindre','stmt','Éteint la DEL.']],
 buzzer:[['vb_buzzer_on','faire sonner','stmt','Fait sonner le buzzer (buzzer actif : un son fixe).'],['vb_buzzer_off','arrêter le son de','stmt','Arrête le buzzer.']],
 relay:[['vb_relay_on','activer','stmt','Ferme le contact du relais (le voyant s’allume).'],['vb_relay_off','désactiver','stmt','Ouvre le contact du relais.']],
@@ -579,7 +582,7 @@ function varOf(b){const id=b.getFieldValue('VAR'),map=ws.getVariableMap?ws.getVa
 if(!varInfo[id]){let c=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'');if(!c)c='variable';if(/^[0-9]/.test(c))c='v_'+c;if(C_RESERVED.has(c))c+='_var';
 const taken=Object.values(varInfo).map(x=>x.c);let u=c,n=2;while(taken.includes(u))u=c+'_'+n++;varInfo[id]={name,c:u,kinds:new Set(),set:false,used:false};}
 varInfo[id].used=true;return varInfo[id];}
-const BOOL_BLOCKS=['vb_between','logic_compare','logic_boolean','logic_operation','logic_negate','vb_line_black','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_micro_pressed','vb_switch_on','vb_touch','vb_water_detect','vb_reflect_black','vb_sen17_black','vb_gris_c1','vb_mline_cross','vb_mline_lost','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in'];
+const BOOL_BLOCKS=['vb_between','logic_compare','logic_boolean','logic_operation','logic_negate','vb_line_black','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_micro_pressed','vb_switch_on','vb_touch','vb_water_detect','vb_reflect_black','vb_sen17_black','vb_gris_c1','vb_mline_cross','vb_mline_lost','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in','vb_irrec_cut','vb_irrec_signal'];
 function kindOf(b){if(!b)return 'int';if(BOOL_BLOCKS.includes(b.type))return 'bool';if(b.type==='vb_temp_read'||b.type==='vb_timer'||b.type==='vb_dht_temp'||b.type==='vb_dht_hum')return 'float';if(b.type==='vb_rfid_num')return 'long';
 // calculs : une division ou une puissance donne un nombre à virgule, sinon le résultat suit les nombres utilisés
 if(b.type==='math_arithmetic'||b.type==='math_constrain'){if(['DIVIDE','POWER'].includes(b.getFieldValue('OP')))return 'float';
@@ -654,6 +657,10 @@ if(b.type==='vb_joy_x'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
 if(b.type==='vb_joy_y'){const i=pinOf(b);return i?'analogRead('+nextPin(i.port)+')':'0';}
 if(b.type==='vb_joy_pressed'){const i=pinOf(b);return i?'(analogRead('+i.port+') >= 1000)':'false';}
 if(b.type==='vb_ultra_cm'){const i=pinOf(b);return i?'telemetre_'+digitalPin(i.port)+'.MeasureInCentimeters()':'0';}
+if(b.type==='vb_irrec_signal'){const i=pinOf(b);if(!i)return 'false';needs.irSignal=true;return 'signalInfrarouge('+digitalPin(i.port)+')';}
+if(b.type==='vb_irrec_cut'){const i=pinOf(b);if(!i)return 'false';const r=INSTS.filter(o=>o.type==='irrec'&&o.port),e=INSTS.filter(o=>o.type==='irem'&&o.port),k=r.indexOf(i),em=e[k]||(e.length===1?e[0]:null);
+if(!em){warn('Le bloc « faisceau coupé » a besoin d\'un émetteur infrarouge branché en face de « '+i.label+' ».');return 'false';}
+needs.irCut=true;needs.irTone=true;return 'faisceauCoupe('+digitalPin(em.port)+', '+digitalPin(i.port)+')';}
 if(b.type==='vb_rfid_present'){const i=pinOf(b);if(!i)return 'false';needs.rfid=true;return 'badgePresent(rfid_'+digitalPin(i.port)+')';}
 if(b.type==='vb_rfid_num'){const i=pinOf(b);if(!i)return '0';needs.rfid=true;return 'numeroBadge(rfid_'+digitalPin(i.port)+')';}
 if(b.type==='vb_rfid_is'){const i=pinOf(b);if(!i)return 'false';needs.rfid=true;const n=badgeNum(b.getFieldValue('BADGE'));if(!n){warn('Numéro de badge incorrect : « '+b.getFieldValue('BADGE')+' » (exemple attendu : 0012345678 ou 188,57934).');return 'false';}return '(badgePresent(rfid_'+digitalPin(i.port)+') && numeroBadge(rfid_'+digitalPin(i.port)+') == '+n+')';}
@@ -679,6 +686,7 @@ needs.pcaRoues=true;
 if(q==='roues')return ind+'roulerRobot('+v('G')+', '+v('D')+');\n';
 const m=b.getFieldValue('MODE')||'av',x=v('SPEED'),[g,d]={av:[1,1],ar:[-1,-1],g:[-1,1],d:[1,-1]}[m];
 return ind+'roulerRobot('+(g>0?x:neg(x))+', '+(d>0?x:neg(x))+');  // '+{av:'avancer',ar:'reculer',g:'pivoter à gauche',d:'pivoter à droite'}[m]+'\n';}
+if(b.type==='vb_irem_flash'){const i=pinOf(b);if(!i)return ind+'// émetteur infrarouge non branché\n';needs.irFlash=true;needs.irTone=true;return ind+'eclairInfrarouge('+digitalPin(i.port)+');\n';}
 if(['vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off'].includes(b.type)){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(/_on$/.test(b.type)?'HIGH':'LOW')+');\n':ind+'// module non branché\n';}
 if(['vb_lcd_text','vb_lcd_value','vb_lcd_color','vb_lcd_clear'].includes(b.type)){const i=pinOf(b);if(!i)return ind+'// écran non branché\n';
  if(b.type==='vb_lcd_clear')return ind+'ecran.clear();\n';
@@ -782,6 +790,10 @@ if(needs.barNiveau)glob+='\n// nombre de DEL allumées (0 à 10) → état du ba
 if(needs.sharp)glob+='\n// distance du capteur Sharp GP2Y0A41SK0F en cm (courbe de la fiche Sharp, de 4 à 30 cm ; moyenne de 10 mesures)\n// Plus près que 4 cm, le capteur se trompe : sa mesure remonte (6, 7, 8...). On suit donc le mouvement de l\'objet :\n// 0 = mesure normale, 1 = il arrive à 4 cm, 2 = il est trop près (on garde 4), 3 = il repasse par 4 cm en reculant\nint distanceSharp(int broche) {\n  static byte etats[8];  // un état par broche (A0 à A7)\n  byte &etat = etats[broche - A0];\n  long somme = 0;\n  for (int i = 0; i < 10; i++) somme += analogRead(broche);\n  float volts = somme / 10 * 5.0 / 1023.0;\n  int cm = 30;  // rien de plus près que 30 cm\n  if (volts >= 0.35) cm = constrain(12.08 * pow(volts, -1.058), 4, 30);\n  if (cm > 10) etat = 0;\n  else if (cm <= 4) { if (etat == 0) etat = 1; else if (etat == 2) etat = 3; }\n  else if (cm >= 6) { if (etat == 1) etat = 2; else if (etat == 3) etat = 0; }\n  if (etat == 1 || etat == 2) return 4;\n  return cm;\n}\n';
 if(needs.mlinePos)glob+='\n// position de la ligne sous la Maker Line (sortie AN) : 0 = centrée, positif = à gauche, négatif = à droite (-80 à 80) ; 100 ou -100 = ligne perdue\nint positionMakerLine(int broche) {\n  static int position = 0;  // gardée en mémoire pour savoir de quel côté la ligne a été perdue\n  int v = analogRead(broche);\n  if (v > 972) position = 0;  // croisement : les 5 capteurs voient la ligne\n  else if (v >= 90 && v <= 934) position = constrain(map(v, 102, 921, 80, -80), -80, 80);\n  else if (v > 934) position = -100;  // perdue à droite\n  else if (v >= 52) position = 100;   // perdue à gauche\n  else position = (position < 0) ? -100 : 100;  // perdue, le capteur ne sait pas de quel côté\n  return position;\n}\n';
 if(needs.mlineLost)glob+='\n// vrai si aucun capteur de la Maker Line ne voit la ligne\nbool lignePerdue(int broche) {\n  int v = analogRead(broche);\n  return v < 90 || (v > 934 && v <= 972);\n}\n';
+if(needs.irFlash)glob+='\n// éclair infrarouge de 0,6 ms, clignotant à 38 kHz\nvoid eclairInfrarouge(int emetteur) {\n  tone(emetteur, 38000);\n  delayMicroseconds(630);\n  noTone(emetteur);\n}\n';
+if(needs.irCut)glob+='\n// barrière infrarouge : envoie 3 éclairs à 38 kHz ; vrai si le récepteur n\'en voit aucun\nbool faisceauCoupe(int emetteur, int recepteur) {\n  int vus = 0;\n  for (int i = 0; i < 3; i++) {\n    tone(emetteur, 38000);\n    delayMicroseconds(630);\n    if (digitalRead(recepteur) == LOW) vus++;  // LOW = infrarouge reçu\n    noTone(emetteur);\n    delayMicroseconds(1400);\n  }\n  return vus == 0;\n}\n';
+if(needs.irSignal)glob+='\n// vrai si le récepteur voit un signal à 38 kHz (télécommande) ; écoute pendant 0,12 seconde au plus\nbool signalInfrarouge(int recepteur) {\n  return pulseIn(recepteur, LOW, 120000) > 0;\n}\n';
+if(needs.irTone&&INSTS.some(o=>o.port&&(o.type==='mkdrive'||/^mdd10/.test(o.type))&&pinsOf(o).some(p=>p==='D3'||p==='D11')))warn('L\'émetteur infrarouge et la vitesse d\'un moteur sur la broche 3 ou 11 utilisent la même horloge de la carte : ce moteur peut s\'arrêter.');
 if(needs.son)glob+='\n// niveau sonore : moyenne de 32 mesures (comme l\'exemple du fabricant)\nint niveauSonore(int broche) {\n  long somme = 0;\n  for (int i = 0; i < 32; i++) somme += analogRead(broche);\n  return somme / 32;\n}\n';
 const disps=plugged.filter(i=>i.type==='disp4'&&needs[i.uid]);
 if(disps.length){head+='#include "TM1637.h"  // bibliothèque Seeed « Grove 4-Digit Display » à installer\n';disps.forEach(i=>{const n=digitalPin(i.port);glob+='TM1637 afficheur_'+n+'('+n+', '+(+n+1)+');  // '+i.label+' : CLK = D'+n+', DIO = D'+(+n+1)+'\n';init+='  afficheur_'+n+'.init();\n  afficheur_'+n+'.set(BRIGHT_TYPICAL);\n';});

@@ -6,12 +6,12 @@
     "reliability": "to_verify"
   },
   "manufacturer": {
-    "value": "Seeed Studio / Grove, à confirmer selon référence",
-    "reliability": "to_verify"
+    "value": "Seeed Studio",
+    "reliability": "manufacturer_declared"
   },
   "reference": {
     "value": "101020026",
-    "reliability": "to_verify"
+    "reliability": "manufacturer_declared"
   },
   "family": {
     "value": "communication/identification",
@@ -19,7 +19,7 @@
   },
   "connection": {
     "type": "numérique",
-    "reliability": "to_verify"
+    "reliability": "manufacturer_declared"
   },
   "board_compatibility": [
     "arduino_uno_r3",
@@ -36,7 +36,9 @@
     "reliability": "to_verify"
   },
   "programming": {
-    "blocks": [],
+    "blocks": [
+      "vb_irem_flash"
+    ],
     "libraries": [],
     "generator": null
   },
@@ -51,5 +53,5 @@
     "physical_tested": false
   },
   "status": "partial",
-  "notes": "Fiche d’inventaire : les caractéristiques techniques détaillées n’ont pas été retrouvées comme validées."
+  "notes": "Carte 20 x 20 mm, 28 mm avec la DEL (photo cotée ; Gotronic : 20 x 30 x 13 mm). DEL 940 nm. Portée annoncée 10 m. Blocs ajoutés le 27/12/2026, non essayés sur la carte."
 }

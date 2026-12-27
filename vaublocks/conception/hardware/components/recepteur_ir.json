@@ -6,12 +6,12 @@
     "reliability": "to_verify"
   },
   "manufacturer": {
-    "value": "Seeed Studio / Grove, à confirmer selon référence",
-    "reliability": "to_verify"
+    "value": "Seeed Studio",
+    "reliability": "manufacturer_declared"
   },
   "reference": {
     "value": "101020016",
-    "reliability": "to_verify"
+    "reliability": "manufacturer_declared"
   },
   "family": {
     "value": "communication/identification",
@@ -19,7 +19,7 @@
   },
   "connection": {
     "type": "numérique",
-    "reliability": "to_verify"
+    "reliability": "manufacturer_declared"
   },
   "board_compatibility": [
     "arduino_uno_r3",
@@ -30,13 +30,16 @@
     "reliability": "to_verify"
   },
   "electrical": {
-    "voltage": null,
+    "voltage": "3,3 ou 5 V CC (Gotronic)",
     "current": null,
     "logic_level": null,
-    "reliability": "to_verify"
+    "reliability": "manufacturer_declared"
   },
   "programming": {
-    "blocks": [],
+    "blocks": [
+      "vb_irrec_cut",
+      "vb_irrec_signal"
+    ],
     "libraries": [],
     "generator": null
   },
@@ -51,5 +54,5 @@
     "physical_tested": false
   },
   "status": "partial",
-  "notes": "Fiche d’inventaire : les caractéristiques techniques détaillées n’ont pas été retrouvées comme validées."
+  "notes": "Carte 20 x 20 x 13 mm (Gotronic). Démodulateur 38 kHz, sortie BASSE quand il reçoit. Portée annoncée 10 m. Blocs ajoutés le 27/12/2026, non essayés sur la carte."
 }

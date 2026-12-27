@@ -175,7 +175,20 @@ const cases = [
    ['pointArret[i] = 1500;\n  pointArret[3] = constrain(1510, 1300, 1700);', 'tournerServo(3, 40);', 'tournerServo(3, -40);', 'arreterServo(3);', 'orienterServo(15, 45);'], ['ATTENTION', 'roulerRobot']],
   ['64. Carte 16 servomoteurs avec contrôleur de moteurs I2C', [{ uid: 'P', type: 'pca', port: 'I2C1', label: 'Carte' }, { uid: 'M', type: 'mdrv', port: 'I2C2', label: 'Ctrl' }],
    () => [loop(seq(B('vb_pca_stop', { f: { INST: 'P', CANAL: '0' } }), B('vb_motor_stop', { f: { INST: 'M', MOTOR: 'A' } })))],
-   ['moteurs.init();', 'pcaDemarrer();', 'void arreterServo(byte canal)'], ['ATTENTION', 'pointArret', 'impulsionServo']]
+   ['moteurs.init();', 'pcaDemarrer();', 'void arreterServo(byte canal)'], ['ATTENTION', 'pointArret', 'impulsionServo']],
+  ['67. Barrière infrarouge', [{ uid: 'E', type: 'irem', port: 'D4', label: 'Émetteur' }, { uid: 'I', type: 'irrec', port: 'D8', label: 'Récepteur' }, { uid: 'D', type: 'led', port: 'D3', label: 'DEL' }],
+   () => [loop(B('controls_if', { i: { IF0: B('vb_irrec_cut', { f: { INST: 'I' } }), DO0: on(), ELSE: off() } }))],
+   ['pinMode(4, OUTPUT);  // Émetteur', 'pinMode(8, INPUT);  // Récepteur', 'if (faisceauCoupe(4, 8)) {', 'bool faisceauCoupe(int emetteur, int recepteur) {'], ['ATTENTION', 'eclairInfrarouge', 'signalInfrarouge']],
+  ['68. Deux barrières : chaque récepteur avec son émetteur', [{ uid: 'E1', type: 'irem', port: 'D2', label: 'É1' }, { uid: 'E2', type: 'irem', port: 'D4', label: 'É2' }, { uid: 'I1', type: 'irrec', port: 'D6', label: 'R1' }, { uid: 'I2', type: 'irrec', port: 'D8', label: 'R2' }, ...base().slice(0, 1), { uid: 'D', type: 'led', port: 'D3', label: 'DEL' }],
+   () => [loop(seq(B('controls_if', { i: { IF0: B('vb_irrec_cut', { f: { INST: 'I1' } }), DO0: on() } }), B('controls_if', { i: { IF0: B('vb_irrec_cut', { f: { INST: 'I2' } }), DO0: off() } })))],
+   ['faisceauCoupe(2, 6)', 'faisceauCoupe(4, 8)'], ['ATTENTION']],
+  ['69. Récepteur sans émetteur : signalé', [{ uid: 'I', type: 'irrec', port: 'D8', label: 'Récepteur' }, ...base()],
+   () => [loop(B('controls_if', { i: { IF0: B('vb_irrec_cut', { f: { INST: 'I' } }), DO0: on() } }))], ['ATTENTION : Le bloc « faisceau coupé »', 'if (false) {'], ['bool faisceauCoupe']],
+  ['70. Éclair et télécommande', [{ uid: 'E', type: 'irem', port: 'D5', label: 'Émetteur' }, { uid: 'I', type: 'irrec', port: 'D8', label: 'Récepteur' }, ...base()],
+   () => [loop(seq(B('vb_irem_flash', { f: { INST: 'E' } }), B('controls_if', { i: { IF0: B('vb_irrec_signal', { f: { INST: 'I' } }), DO0: on() } })))],
+   ['eclairInfrarouge(5);', 'if (signalInfrarouge(8)) {', 'pulseIn(recepteur, LOW, 120000)'], ['ATTENTION', 'faisceauCoupe']],
+  ['71. Infrarouge et moteur PWM sur D3 : signalé', [{ uid: 'E', type: 'irem', port: 'D7', label: 'Émetteur' }, { uid: 'K', type: 'mkdrive', port: 'D3', label: 'Maker Drive' }],
+   () => [loop(B('vb_irem_flash', { f: { INST: 'E' } }))], ['ATTENTION', 'broche 3 ou 11'], []]
 ];
 let ok = 0;
 for (const [name, insts, t, must, mustNot] of cases) {
