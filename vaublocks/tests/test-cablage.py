@@ -8,7 +8,7 @@ STUB = """
 window.Blockly={Msg:{},Blocks:{},setLocale(){},Themes:{Zelos:{}},Theme:{defineTheme:()=>({})},
 FieldDropdown:class{constructor(o){this.o=o}},FieldLabel:class{constructor(t){this.t=t}},Events:{isEnabled:()=>true,disable(){},enable(){}},svgResize(){},
 defineBlocksWithJsonArray(){},
-inject(){window.__blocks=[];return {getTopBlocks:()=>[],getAllBlocks:()=>window.__blocks,addChangeListener(){},clear(){},updateToolbox(t){window.__toolbox=t;},scrollCenter(){}};}};
+inject(){window.__blocks=[];return {getTopBlocks:()=>[],getAllBlocks:()=>window.__blocks,addChangeListener(){},clear(){},registerToolboxCategoryCallback(){},updateToolbox(t){window.__toolbox=t;},scrollCenter(){}};}};
 """
 def start(pg):
     # page neuve (carte + shield seuls), puis le montage de départ des tests : luminosité sur A0, DEL sur D4

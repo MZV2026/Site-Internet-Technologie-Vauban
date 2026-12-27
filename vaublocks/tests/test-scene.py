@@ -6,7 +6,7 @@ STUB = """
 window.__live={blocks:{blocks:[]}};window.Blockly={Msg:{},Blocks:{},setLocale(){},Themes:{Zelos:{}},Theme:{defineTheme:()=>({})},
 FieldDropdown:class{constructor(o){this.o=o}},FieldLabel:class{constructor(t){this.t=t}},Events:{isEnabled:()=>true,disable(){},enable(){},CLICK:'click'},svgResize(){},
 defineBlocksWithJsonArray(a){window.__defs=a;},serialization:{workspaces:{save(){return window.__live;},load(){}}},
-inject(){window.__blocks=[];return {getTopBlocks:()=>[],getAllBlocks:()=>window.__blocks,addChangeListener(){},clear(){},updateToolbox(t){window.__toolbox=t;},scrollCenter(){}};}};
+inject(){window.__blocks=[];return {getTopBlocks:()=>[],getAllBlocks:()=>window.__blocks,addChangeListener(){},clear(){},registerToolboxCategoryCallback(){},updateToolbox(t){window.__toolbox=t;},scrollCenter(){}};}};
 """
 N=lambda v:{"shadow":{"type":"math_number","fields":{"NUM":v}}}
 T=lambda v:{"shadow":{"type":"text","fields":{"TEXT":v}}}

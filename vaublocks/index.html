@@ -237,7 +237,7 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 if(!window.Blockly){$('status').textContent='Blockly ne se charge pas : vérifie la connexion Internet.';return;}
 Blockly.setLocale(Blockly.Msg);
 // libellés plus clairs que « Entrées en ligne / Entrées externes » (disposition des cases d'un bloc)
-Object.assign(Blockly.Msg,{INLINE_INPUTS:'Disposition : cases sur une ligne',EXTERNAL_INPUTS:'Disposition : cases empilées à droite',DUPLICATE_BLOCK:'Dupliquer'});
+Object.assign(Blockly.Msg,{INLINE_INPUTS:'Disposition : cases sur une ligne',EXTERNAL_INPUTS:'Disposition : cases empilées à droite',DUPLICATE_BLOCK:'Dupliquer',VARIABLES_SET:'mettre %1 à %2',MATH_CHANGE_TITLE:'ajouter %2 à %1'});
 // thème Blockly de la charte B « VAUBAN modernisé » (couleurs du site adoucies, police Fira Sans)
 // blocs des modules Grove : même bleu que les modules du schéma de câblage (#1565c0) ; le turquoise et le terracotta passent aux autres catégories
 const VB_COL={start:['#008e96','#33a5ac','#006a70'],capteur:['#1565c0','#3d83d1','#0d47a1'],actionneur:['#1565c0','#3d83d1','#0d47a1'],logic:['#e53157','#ec6683','#b8203f'],math:['#e53157','#ec6683','#b8203f'],loop:['#c99a2a','#ddb859','#9f7816'],variable:['#982a58','#b05a7c','#741d42'],
@@ -435,6 +435,8 @@ const VbMetrics=Blockly.MetricsManager?class extends Blockly.MetricsManager{getS
  try{const c=contenu||this.getContentMetrics(enCoord);if(!c||!(c.height>0))return m;const pad=12/(enCoord?(this.workspace_.scale||1):1),bas=m.top+m.height,droite=m.left+m.width;
   const top=Math.max(m.top,c.top-pad),left=Math.max(m.left,c.left-pad);return {top,left,height:bas-top,width:droite-left};}catch(e){return m;}}}:null;
 const ws=Blockly.inject('blocklyDiv',{...(VbMetrics?{plugins:{metricsManager:VbMetrics}}:{}),toolbox:$('toolbox'),trashcan:false,renderer:'zelos',theme:vaublocksTheme,grid:{spacing:40,length:4,colour:'#e3d8cc',snap:true},zoom:{controls:false,wheel:true,startScale:ZOOM0,maxScale:1.8,minScale:.5,scaleSpeed:1.1},move:{scrollbars:true,drag:true,wheel:true}});
+// rubrique Variables : « mettre … à » arrive avec une case blanche contenant 0
+ws.registerToolboxCategoryCallback('VARIABLE',w=>Blockly.Variables.flyoutCategory(w,false).map(b=>b.type==='variables_set'?{...b,inputs:{VALUE:{shadow:{type:'math_number',fields:{NUM:0}}}}}:b));
 // blocs de la bibliothèque plus petits que ceux du programme (taille fixe, comme dans Scratch) : ils cachent moins l'espace de travail
 const ECH_BIBLIO=.7;
 try{const fl=ws.getFlyout();if(fl&&fl.getFlyoutScale)fl.getFlyoutScale=()=>ECH_BIBLIO;}catch(e){}
