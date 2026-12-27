@@ -22,6 +22,7 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 10. **Lien avec VauPilot** (appli Bluetooth) : prochaine étape. Module HC-05 sur la prise UART et blocs de dialogue avec l'appli ; voir [`appli-bluetooth/JOURNAL_VAUPILOT.md`](../appli-bluetooth/JOURNAL_VAUPILOT.md).
 11. **Carte 16 servomoteurs PCA9685** : à essayer sur la vraie carte, avec une alimentation séparée pour les servomoteurs (UBEC 5 V ou 4 NiMH).
 12. **Émetteur et récepteur infrarouges** (27 décembre) : à essayer sur la carte (essais 35 et 36 du protocole).
+13. **« Vider la carte » avec un afficheur** (27 décembre) : à essayer sur la carte avec l'écran LCD, puis l'afficheur 4 digits et le bargraphe (essai 38 du protocole).
 
 ## Règles de mise à jour (communes au site)
 
@@ -72,6 +73,16 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules qui demandent de compléter le programme pont : télémètre à ultrasons, DHT22, RFID, servomoteurs, moteurs, afficheur 4 digits, écran LCD, bargraphe. Joystick et bouton essayés sur une vraie Uno le 23 décembre.
 
 # Journal — du plus récent au plus ancien
+
+## 27 décembre 2026 — Seeeduino Nano, chargeur trouvé tout seul, afficheurs éteints au vidage (Claude, demandes de l'enseignant)
+
+- **Première vraie Nano essayée et validée par l'enseignant** : Seeeduino Nano (rouge, USB-C) sur le Grove Shield pour Nano, envoi réussi du premier coup, sans la case « ancien chargeur ».
+- **Carte « Seeeduino Nano » ajoutée** (nom interne `seeed`), dessinée d'après la photo de l'enseignant, avec sa prise Grove I2C sur la carte. Dans la liste des ports : « I2C carte » (mêmes fils A4 et A5 que la prise I2C du shield ; ordre SCL, SDA, 5V, GND de haut en bas). **Prise I2C validée par l'enseignant.**
+- **Arduino Nano bleue retirée** : l'enseignant n'en a pas. Un ancien fichier enregistré avec elle s'ouvre avec la Seeeduino, aux mêmes ports.
+- **Chargeur de la Nano trouvé automatiquement** : sans réponse à 115 200 bauds, la page essaie à 57 600 (ou l'inverse) et retient sur le poste la vitesse qui marche. Testé avec une carte simulée seulement ; la carte de l'enseignant n'en a pas besoin.
+- **« Vider la carte » éteint les afficheurs du montage** : écran LCD (texte et lumière), afficheur 4 digits, bargraphe. Le module doit être présent dans le schéma. Compilé avec les vraies bibliothèques Seeed, **pas encore essayé sur la carte**.
+- Limite : VauPilot n'est prévu que pour la Uno.
+- Tests : générateur 71/71, câblage, téléversement (deux vitesses), éditeur, moniteur et scène conformes. Fichiers : `index.html`, `vaublocks-televerser.js`, `tests/test-cablage.py`, `tests/test-televerser.py`.
 
 ## 27 décembre 2026 — Émetteur et récepteur infrarouges Grove (Claude, fil « Concours Robotique Francfort »)
 

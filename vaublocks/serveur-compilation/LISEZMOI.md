@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-VAUBLOCKS est l'application de programmation par blocs du site de technologie (page statique hébergée sur GitHub Pages). Les élèves programment une carte **Arduino Uno** (ou Nano) branchée en USB sur leur poste.
+VAUBLOCKS est l'application de programmation par blocs du site de technologie (page statique hébergée sur GitHub Pages). Les élèves programment une carte **Arduino Uno** (ou Seeeduino Nano) branchée en USB sur leur poste.
 
 Pour que le téléversement soit transparent pour l'élève (un seul bouton « Téléverser », comme dans mBlock), la page a besoin d'un **compilateur Arduino** : c'est le rôle de ce petit serveur.
 
