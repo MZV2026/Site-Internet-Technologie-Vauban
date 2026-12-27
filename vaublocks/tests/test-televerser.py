@@ -7,7 +7,7 @@ STUB = open(pathlib.Path(__file__).with_name('test-scene.py')).read().split('STU
 FAKE = """
 window.__flash=new Uint8Array(32768).fill(255);window.__cmds=[];window.__ports=[];
 function fakePort(){let ctrl=null,buf=[],addr=0,prog=false;const send=a=>ctrl&&ctrl.enqueue(new Uint8Array(a));
- const handle=()=>{for(;;){if(!buf.length)return;const c=buf[0];let need={0x30:2,0x75:2,0x50:2,0x51:2,0x55:4}[c];
+ const handle=()=>{if(window.__baudOK&&window.__baudOK!==window.__baud){buf=[];return;}for(;;){if(!buf.length)return;const c=buf[0];let need={0x30:2,0x75:2,0x50:2,0x51:2,0x55:4}[c];
   if(c===0x64||c===0x74){if(buf.length<4)return;const n=(buf[1]<<8)|buf[2];need=c===0x64?5+n:5;}if(!need){buf.shift();continue;}if(buf.length<need)return;const m=buf.splice(0,need);window.__cmds.push(c);
   if(c===0x30&&window.__flaky&&!window.__late){window.__late=1;setTimeout(()=>send([0x14,0x10]),300);continue;}
   if(c===0x64&&window.__flaky&&!window.__dropped){window.__dropped=1;continue;}
@@ -65,4 +65,14 @@ with sync_playwright() as p:
     res["carte capricieuse : message / mémoire correcte"] = [pg.inner_text('#upMsg'), pg.evaluate("n=>Array.from(window.__flash.slice(0,n))", len(data)) == list(data)]
     res["erreurs JS"] = err
     for k, v in res.items(): print(k, ":", v)
+    # Nano : le bon chargeur (115 200 ou 57 600 bauds) est trouvé tout seul, puis retenu
+    pg.unroute("**/compilation.test/**"); fini = "document.querySelector('.uploadbar').classList.contains('ok')||document.querySelector('.uploadbar').classList.contains('err')"
+    pg.click('.board-card[data-board="nano"]')
+    for bauds in (57600, 115200):
+        essais = []
+        for _ in range(2):
+            pg.evaluate("b=>{window.__baudOK=b;window.__dtr=[];window.__flash.fill(255);}", bauds); pg.click('#upload'); pg.wait_for_timeout(300); pg.wait_for_function(fini, timeout=30000)
+            essais.append([pg.inner_text('#upMsg')[:12], pg.evaluate("window.__baud"), pg.evaluate("window.__dtr.length/2"), pg.is_checked('#nanoOld')])
+        print(f"Nano, chargeur à {bauds} bauds : [message, vitesse, essais, case ancien chargeur] au 1er puis au 2e envoi :", essais, "/ carte envoyée au serveur :", sent[-1]["carte"])
+    print("erreurs JS :", err)
     b.close()

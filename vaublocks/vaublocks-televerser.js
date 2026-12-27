@@ -51,13 +51,17 @@ async function tentative(port,image,carte,progres){const baud=BAUDS[carte]||1152
   etape='fin';await cmd(w,r,[0x51,0x20]);
  }catch(e){e.etape=etape;throw e;}
  finally{await r.fermer();try{w.releaseLock();}catch(e){}try{await port.close();}catch(e){}}}
-async function flasher(port,image,carte,progres,essai){let derniere=null;
- for(let k=1;k<=3;k++){try{if(k>1&&essai)essai(k);await tentative(port,image,carte,progres);return k;}
-  catch(e){derniere=e;if(/open|déjà|already|in use|Failed to open/i.test(e.message||''))break;await sleep(400);}}
+// Nano : deux chargeurs existent (115 200 ou 57 600 bauds) et rien ne les distingue à l'œil. Sans réponse, on essaie l'autre ;
+// celui qui répond est retenu sur ce poste (« vb-nano-old », la case du réglage professeur).
+const AUTRE={nano:'nano_old',nano_old:'nano'};
+function retenirNano(carte){if(!AUTRE[carte])return;try{localStorage.setItem('vb-nano-old',carte==='nano_old'?'1':'');}catch(e){}const c=document.getElementById('nanoOld');if(c)c.checked=carte==='nano_old';}
+async function flasher(port,image,carte,progres,essai){let derniere=null;const max=AUTRE[carte]?4:3;
+ for(let k=1;k<=max;k++){try{if(k>1&&essai)essai(k);await tentative(port,image,carte,progres);retenirNano(carte);return k;}
+  catch(e){derniere=e;if(e.sync&&AUTRE[carte])carte=AUTRE[carte];if(/open|déjà|already|in use|Failed to open/i.test(e.message||''))break;await sleep(400);}}
  const e=derniere||new Error('échec');
  if(e.sync)throw new Error('la carte ne répond pas. Vérifie : câble USB branché, bonne carte choisie (Uno / Nano), moniteur série de l’IDE Arduino et pupitre du mode Scène fermés.');
  if(/open|already|in use|Failed to open/i.test(e.message||''))throw new Error('la carte est déjà utilisée par un autre logiciel : ferme le moniteur série de l’IDE Arduino (ou l’IDE) puis réessaie.');
- throw new Error('échange interrompu pendant l’étape « '+(e.etape||'?')+' » ('+e.message+') après 3 essais. Débranche puis rebranche le câble USB et réessaie.');}
+ throw new Error('échange interrompu pendant l’étape « '+(e.etape||'?')+' » ('+e.message+') après plusieurs essais. Débranche puis rebranche le câble USB et réessaie.');}
 
 // port de la carte : réutilise celui déjà autorisé (aucune fenêtre après la première fois).
 // À appeler directement dans le clic : le navigateur n'ouvre la fenêtre de choix que pendant un geste de l'élève.

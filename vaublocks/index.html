@@ -13,7 +13,7 @@
 <script src="vaublocks-scene.js?v=20261223b"></script>
 <script src="vaublocks-pont.js?v=20261224b"></script>
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
-<script src="vaublocks-televerser.js?v=20261219c"></script>
+<script src="vaublocks-televerser.js?v=20261227a"></script>
 <script src="vaublocks-moniteur.js?v=20261221a"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
@@ -219,7 +219,7 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 <div class="tip only-carte t-soon"><span class="tip-ico" aria-hidden="true">🚧</span><div><b>Bientôt</b><p>Mode <strong>LIVE</strong> : voir les capteurs bouger en direct pendant que le programme tourne. Déjà possible dans le mode Scène « avec la carte ».</p></div></div>
 </div></details>
 <details class="tip-prof only-carte"><summary>Pour le professeur</summary><p>Le code est généré dans le navigateur. Le bouton « Téléverser » l'envoie au <strong>serveur de compilation VAUBLOCKS</strong> (arduino-cli), puis transmet le programme compilé à la carte par USB (Web Serial). Installation du serveur : <a href="serveur-compilation/LISEZMOI.md">note pour le service informatique</a>.</p>
-<label class="prof-lab">Adresse du serveur de compilation<input type="url" id="srvUrl" placeholder="https://compilation.mon-etablissement.lu"></label><label class="prof-chk"><input type="checkbox" id="nanoOld"> Arduino Nano à ancien chargeur (« Old Bootloader »)</label><p><button type="button" id="srvTest">Tester le serveur</button> <span id="srvEtat"></span></p><p class="tip-small">Réglage gardé sur ce poste. Pour tous les postes : constante <code>VB_SERVEUR</code> dans <code>vaublocks/index.html</code>.</p></details>
+<label class="prof-lab">Adresse du serveur de compilation<input type="url" id="srvUrl" placeholder="https://compilation.mon-etablissement.lu"></label><label class="prof-chk"><input type="checkbox" id="nanoOld"> Arduino Nano à ancien chargeur (« Old Bootloader ») — trouvé automatiquement au premier envoi</label><p><button type="button" id="srvTest">Tester le serveur</button> <span id="srvEtat"></span></p><p class="tip-small">Réglage gardé sur ce poste. Pour tous les postes : constante <code>VB_SERVEUR</code> dans <code>vaublocks/index.html</code>.</p></details>
 </div></section>
 </div></div>
 </main>
@@ -1597,7 +1597,7 @@ async function poserPont(){if(upEnCours)return;let port=VBPont.port();
  upEnCours=true;const suivi=(t,f)=>{pontPose={t,f,err:false};const m=$('pontMsg'),b=$('pontFill');if(m&&b){m.textContent=t;b.style.width=Math.round(f*100)+'%';}else drawPupitre();};
  try{suivi('Redémarrage de la carte…',0.03);await VBPont.disconnect();if(window.VBMoniteur&&VBMoniteur.ouvert())await VBMoniteur.fermer();
   const carte=board==='nano'?($('nanoOld').checked?'nano_old':'nano'):'uno';
-  await VBTeleverser.flasher(port,VBTeleverser.lireHex(window.VB_PONT_HEX),carte,f=>suivi('Envoi à la carte… '+Math.round(f*100)+' %',f),k=>suivi('Nouvel essai ('+k+' sur 3)…',0.03));
+  await VBTeleverser.flasher(port,VBTeleverser.lireHex(window.VB_PONT_HEX),carte,f=>suivi('Envoi à la carte… '+Math.round(f*100)+' %',f),k=>suivi('Nouvel essai ('+k+')…',0.03));
   suivi('✓ Programme pont installé. Connexion…',1);await new Promise(r=>setTimeout(r,300));await VBPont.connect(port);pontPose=null;$('status').textContent='Programme pont installé.';}
  catch(e){pontPose={t:'Installation impossible : '+(e&&e.message||e),f:0,err:true};}
  finally{upEnCours=false;drawPupitre();}}
