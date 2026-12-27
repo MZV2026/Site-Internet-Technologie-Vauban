@@ -20,10 +20,20 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 
 h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 a{color:inherit}button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* Fond thématique de chaque salle : couleur + motif en filigrane */
+body{background:light-dark(var(--room-l,#fff),var(--room-d,#16110f));transition:background-color .4s}
+.bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--pat,none);background-size:var(--pat-size,160px);opacity:var(--pat-o,1)}
+body.night #room{--ink:#f3ece9;--soft:#c9cde4;color:#f3ece9}
+body.night #room .kicker{color:#f2b134!important}
+#room:focus{outline:none}
+body.night #room .need{--ink:#1d1615;--soft:#5d4f4c;color:#1d1615;background:#eef0fa}
+:root[data-theme=dark] body.night #room .need{--ink:#f3ece9;--soft:#bfb1ad;color:#f3ece9;background:#2a2f4a}
+.glo{background:light-dark(rgba(255,255,255,.82),rgba(22,17,15,.85))!important;backdrop-filter:blur(2px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="bgfx" aria-hidden="true"></div>
 
 <style>
 .hall{background:var(--wall);color:var(--wallink)}
@@ -324,13 +334,32 @@ const P={
 'eclairage-2':{f:'photos/eclairage-2.jpg',c:'Bougie allumée — <a href="https://commons.wikimedia.org/wiki/File:Candle_(Slava_celebration).jpg" target="_blank" rel="noopener">Wikimedia Commons</a> (auteur et licence sur la page)'},
 'telephone-1':{f:'photos/telephone-1.jpg',c:'Téléphone de Graham Bell (1876), illustration d\'époque'}};
 
+/* Motifs de fond par salle (SVG en filigrane, une tuile répétée) */
+const T=(w,c,inner)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w}" viewBox="0 0 ${w} ${w}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const BG={
+eclairage:{l:'#fdf6e3',d:'#211b10',z:140,s:T(140,'rgba(201,138,18,.22)','<path d="M40 52a14 14 0 0 1 8 25v7H32v-7a14 14 0 0 1 8-25z"/><path d="M34 90h12M40 30v8M22 38l6 6M58 38l-6 6M16 60h8M64 60h-8"/><circle cx="108" cy="112" r="3" fill="rgba(201,138,18,.25)" stroke="none"/><path d="M108 96v6M108 122v6M92 112h6M118 112h6"/>')},
+telephone:{l:'#eef4f3',d:'#111c1b',z:160,s:T(160,'rgba(7,153,155,.2)','<circle cx="48" cy="48" r="26"/><circle cx="48" cy="48" r="8"/><circle cx="48" cy="28" r="4"/><circle cx="63" cy="34" r="4"/><circle cx="68" cy="50" r="4"/><circle cx="31" cy="34" r="4"/><circle cx="28" cy="50" r="4"/><path d="M80 120c6-10 12 10 18 0s12 10 18 0 12 10 18 0 12 10 18 0"/><path d="M118 40l8 2 1 10-5 3c2 5 5 8 10 10l3-5 10 1 2 8c-1 4-4 6-8 6-17-1-28-12-29-29 0-4 3-6 8-6z"/>')},
+photo:{l:'#f3f1ef',d:'#1a1817',z:120,s:T(120,'rgba(73,63,64,.18)','<rect x="0" y="14" width="120" height="44"/><rect x="8" y="20" width="8" height="6" rx="1"/><rect x="32" y="20" width="8" height="6" rx="1"/><rect x="56" y="20" width="8" height="6" rx="1"/><rect x="80" y="20" width="8" height="6" rx="1"/><rect x="104" y="20" width="8" height="6" rx="1"/><rect x="8" y="46" width="8" height="6" rx="1"/><rect x="32" y="46" width="8" height="6" rx="1"/><rect x="56" y="46" width="8" height="6" rx="1"/><rect x="80" y="46" width="8" height="6" rx="1"/><rect x="104" y="46" width="8" height="6" rx="1"/><rect x="40" y="80" width="40" height="28" rx="4"/><circle cx="60" cy="94" r="8"/>')},
+musique:{l:'#f6f0f8',d:'#1b1520',z:180,s:T(180,'rgba(122,60,140,.18)','<path d="M0 40h180M0 50h180M0 60h180M0 70h180M0 80h180"/><ellipse cx="40" cy="70" rx="7" ry="5" fill="rgba(122,60,140,.2)"/><path d="M47 70V38"/><ellipse cx="100" cy="55" rx="7" ry="5" fill="rgba(122,60,140,.2)"/><path d="M107 55V25l26-6v26"/><ellipse cx="126" cy="45" rx="7" ry="5" fill="rgba(122,60,140,.2)"/><path d="M60 140a14 14 0 1 0 0.1 0M60 132v-20"/>')},
+television:{l:'#eff1f6',d:'#14161c',z:140,s:T(140,'rgba(60,70,110,.16)','<path d="M0 6h140M0 18h140M0 30h140"/><rect x="30" y="60" width="56" height="40" rx="6"/><path d="M48 52l10 8 10-8M50 110h16M58 100v10"/><path d="M100 120h8v-12h8v12h8v-12h8" />')},
+temps:{l:'#f5f1ea',d:'#1d1a14',z:170,s:T(170,'rgba(140,105,50,.2)','<circle cx="50" cy="50" r="30"/><path d="M50 30v20l14 8"/><path d="M50 22v4M50 74v4M22 50h4M74 50h4"/><circle cx="125" cy="125" r="18"/><circle cx="125" cy="125" r="6"/><path d="M125 100v7M125 143v7M100 125h7M143 125h7M107 107l5 5M138 138l5 5M143 107l-5 5M112 138l-5 5"/>')},
+automobile:{l:'#f1f1f1',d:'#171717',z:160,s:T(160,'rgba(60,60,60,.16)','<path d="M0 140h20M40 140h20M80 140h20M120 140h20"/><path d="M20 70v-8l8-3 9-13h24l10 13 8 3v8z"/><circle cx="34" cy="72" r="6"/><circle cx="66" cy="72" r="6"/><circle cx="125" cy="40" r="14"/><circle cx="125" cy="40" r="4"/><path d="M125 26v10M125 44v10M111 40h10M129 40h10"/>')},
+espace:{l:'#0f1630',d:'#0a0f22',z:220,night:1,s:T(220,'rgba(255,255,255,.55)','<circle cx="20" cy="30" r="1.2" fill="#fff" stroke="none"/><circle cx="90" cy="14" r="1.6" fill="#fff" stroke="none"/><circle cx="160" cy="44" r="1" fill="#fff" stroke="none"/><circle cx="200" cy="120" r="1.4" fill="#fff" stroke="none"/><circle cx="60" cy="100" r="1" fill="#fff" stroke="none"/><circle cx="120" cy="170" r="1.6" fill="#fff" stroke="none"/><circle cx="30" cy="190" r="1.2" fill="#fff" stroke="none"/><circle cx="180" cy="200" r="1" fill="#fff" stroke="none"/><circle cx="140" cy="90" r="0.8" fill="#fff" stroke="none"/><g stroke="rgba(255,255,255,.22)"><circle cx="70" cy="160" r="12"/><ellipse cx="70" cy="160" rx="22" ry="6"/><path d="M170 150l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>')},
+communications:{l:'#edf3f8',d:'#111821',z:180,s:T(180,'rgba(40,100,160,.18)','<circle cx="40" cy="40" r="5"/><path d="M28 28a17 17 0 0 0 0 24M52 28a17 17 0 0 1 0 24M20 20a28 28 0 0 0 0 40M60 20a28 28 0 0 1 0 40"/><circle cx="120" cy="110" r="5"/><circle cx="160" cy="150" r="5"/><circle cx="100" cy="160" r="5"/><circle cx="150" cy="80" r="5"/><path d="M124 114l32 32M116 114l-13 41M124 107l22-23M155 150l-50 9"/>')},
+velo:{l:'#eef5ee',d:'#121a13',z:180,s:T(180,'rgba(46,125,70,.18)','<circle cx="45" cy="60" r="26"/><circle cx="45" cy="60" r="3"/><path d="M45 34v52M19 60h52M27 42l36 36M63 42l-36 36"/><path d="M100 140h12a6 6 0 0 0 0-12h-12a6 6 0 0 0 0 12zM118 140h12a6 6 0 0 0 0-12h-12a6 6 0 0 0 0 12zM136 140h12a6 6 0 0 0 0-12h-12a6 6 0 0 0 0 12z"/>')},
+ordinateur:{l:'#eef4f1',d:'#101916',z:160,s:T(160,'rgba(20,110,90,.2)','<path d="M0 30h40l10 10h40M90 40v40h30M0 110h30l10-10h50l10 10h60M60 0v20l10 10M130 0v60l-10 10"/><circle cx="90" cy="40" r="3"/><circle cx="120" cy="80" r="3"/><circle cx="70" cy="30" r="3"/><circle cx="120" cy="70" r="3"/><rect x="40" y="130" width="24" height="18" rx="2"/><path d="M44 130v-4M52 130v-4M60 130v-4M44 148v4M52 148v4M60 148v4"/>')}
+};
+function setBg(id){const b=BG[id];const st=document.documentElement.style;if(!b){st.removeProperty('--pat');return}
+ st.setProperty('--room-l',b.l);st.setProperty('--room-d',b.d);st.setProperty('--pat-size',b.z+'px');
+ st.setProperty('--pat','url("data:image/svg+xml,'+encodeURIComponent(b.s)+'")');document.body.classList.toggle('night',!!b.night)}
+
 const $=s=>document.querySelector(s);
 const doors=$('#doors'),track=$('#track'),mini=$('#mini');
 doors.innerHTML=R.map(r=>`<a class="door${r.common?' common':''}" href="#${r.id}" data-id="${r.id}">${svg(r.ic)}<b>${r.common?'Exemple commun':r.short}</b><small>${r.common?'L\'éclairage, pour toute la classe':r.v.length+' vitrines'}</small></a>`).join('');
 
 let cur=null;
 function show(id,focus){
- const r=R.find(x=>x.id===id)||R[0];cur=r;
+ const r=R.find(x=>x.id===id)||R[0];cur=r;setBg(r.id);
  doors.querySelectorAll('.door').forEach(d=>d.setAttribute('aria-current',d.dataset.id===r.id));
  $('#rKicker').textContent=r.common?'Salle commune':'Ta salle';
  $('#rTitle').textContent=r.name;$('#rIntro').textContent=r.intro;
