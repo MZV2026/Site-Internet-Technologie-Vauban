@@ -252,6 +252,13 @@ with sync_playwright() as p:
     res["Nano : en-tête du code"] = pg.locator("#code").text_content().split("\n")[1]
     res["Nano : DEL sur A6 refusée"] = pg.evaluate("()=>{const i=VB_TEST.insts().find(x=>x.type==='led');return 1}") and (pg.click('[data-mod="'+pg.evaluate("VB_TEST.insts().find(x=>x.type==='led').uid")+'"]') or pg.click('[data-conn="A6"]') or pg.locator("#wiringMsg").inner_text())
     res["Nano : enregistrement"] = pg.evaluate("VB_TEST.projData().carte")
+    # Seeeduino Nano : une prise I2C de plus sur la carte
+    pg.click('.board-card[data-board="seeed"]')
+    res["Seeeduino Nano : connecteurs"] = pg.evaluate("Object.keys(VB_TEST.conn()).join(' ')")
+    pg.evaluate("()=>{VB_TEST.addInst('lcd','I2C carte');VB_TEST.refreshAll();}")
+    res["Seeeduino Nano : 7 modules, croisements / ports"] = [pg.get_attribute("#wiring svg", "data-crossings"), pg.evaluate("VB_TEST.insts().map(i=>i.type+'@'+i.port).join(' ')"), pg.evaluate("VB_TEST.projData().carte"), pg.locator("#code").text_content().split("\n")[1]]
+    pg.locator('#wiring').screenshot(path='seeeduino.png')
+    pg.click('.board-card[data-board="nano"]'); res["retour à la Nano : ports"] = pg.evaluate("VB_TEST.insts().map(i=>i.type+'@'+i.port).join(' ')")
     pg.click('.board-card[data-board="microbit"]')
     res["micro:bit : en préparation (carte inchangée)"] = pg.evaluate("VB_TEST.board()") + " / " + pg.locator("#wiringMsg").inner_text()[:40]
     pg.click('#unoCarte'); pg.click('.uno-choix[data-board="uno"]')
