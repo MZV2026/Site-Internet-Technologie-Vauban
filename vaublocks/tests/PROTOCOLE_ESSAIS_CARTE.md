@@ -217,7 +217,7 @@ Pour chacun : ajouter le module en mode Libre, le brancher, écrire le petit pro
 | 35 | Barrière infrarouge : émetteur (D4) et récepteur (D8) face à face, chacun dans un tube noir, + DEL (D3) — à tester | si « faisceau coupé » alors allumer la DEL sinon l'éteindre | la DEL s'allume quand la main passe ; distance maximale entre les modules : ___ cm |
 | 36 | Récepteur infrarouge (D8) + DEL (D3) — à tester | si « reçoit un signal infrarouge » alors allumer la DEL sinon l'éteindre | la DEL s'allume avec une télécommande de télévision |
 | 37 | Seeeduino Nano + Grove Shield Nano, avec un module I2C sur la prise de la carte rouge — **validé le 27/12** | choisir « Seeeduino Nano », port « I2C carte » pour le module I2C, téléverser | l'envoi marche sans cocher « ancien chargeur » ; le module répond |
-| 38 | « Vider la carte » avec un afficheur (écran LCD, afficheur 4 digits ou bargraphe) — à tester | afficher un texte ou un nombre, puis cliquer sur « Vider la carte », module toujours dans le schéma | l'écran s'efface et sa lumière s'éteint ; il se rallume au programme suivant |
+| 38 | « Vider la carte » avec un afficheur (écran LCD — **validé le 27/12** ; afficheur 4 digits et bargraphe à tester) | afficher un texte ou un nombre, puis cliquer sur « Vider la carte », module toujours dans le schéma | l'écran s'efface et sa lumière s'éteint ; il se rallume au programme suivant |
 
 **En mode Scène, avec la carte** : ultrasons, DHT22 et Sharp **validés le 24/12** ; SEN0017 à tester.
 

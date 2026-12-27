@@ -13,7 +13,7 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **essayé avec la vraie manette le 23 décembre** : valeurs, sens des axes et les deux boutons validés. Déplacement du lutin confirmé le 23 décembre au soir.
 3. **Essai sur carte Arduino** (protocole `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md`) — **validés du 19 au 23 décembre** sur la Uno avec le téléversement intégré : DEL, luminosité, joystick X/Y, température, PIR miniature, ultrasons, bouton, potentiomètre, buzzer, afficheur 4 digits, contrôleur de moteurs, microrupteur, interrupteur, touche tactile, DHT22, bruit, présence d'eau, humidité du sol, écran LCD, bargraphe, relais, barrettes 3 et 5 capteurs, Maker Reflect, SEN0147, Sharp ; manette en mode Scène. **Validés le 24 décembre** : bloc « répéter … fois », ultrasons, DHT22 et Sharp en mode Scène, Maker Line (sortie AN), shield de puissance MDD10 avec le shield Grove au-dessus, Maker Drive avec les blocs de déplacement. **Restent** : SEN0017 (carte et scène), RFID, servomoteur avec vitesse sur un servomoteur de meilleure qualité (le DF9GMS saccade même avec l'exemple « balayage »).
 4. **En attente de l'enseignant** : liste des maquettes (mode Maquettes) et photos.
-5. **micro:bit V2 + BitMaker V2** : environnement MakeCode à construire (reporté par l'enseignant).
+5. **micro:bit V2 + BitMaker V2** : environnement MakeCode à construire. **Prochaine étape, prévue le 28 décembre par l'enseignant.**
 6. **Modules suivants** : écran LCD, interrupteur, touche tactile **faits le 21 décembre** (avec microrupteur, présence d'eau, humidité du sol, son, DHT22, bargraphe) ; bloc « répéter … fois » **fait et validé le 24 décembre**. Autres montages avec la carte Uno annoncés par l'enseignant : attendre ses références.
    **Suiveur de ligne** : essai de l'enseignant prévu sur un robot avec la barrette 3 capteurs, le shield de puissance et les blocs de déplacement ; puis PID (réglage de Kp et Kd, distance d'arrêt).
 7. **Mode Scène** : voir la liste « ce qui n'est pas encore pris en charge » ci-dessous.
@@ -22,7 +22,7 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 10. **Lien avec VauPilot** (appli Bluetooth) : prochaine étape. Module HC-05 sur la prise UART et blocs de dialogue avec l'appli ; voir [`appli-bluetooth/JOURNAL_VAUPILOT.md`](../appli-bluetooth/JOURNAL_VAUPILOT.md).
 11. **Carte 16 servomoteurs PCA9685** : à essayer sur la vraie carte, avec une alimentation séparée pour les servomoteurs (UBEC 5 V ou 4 NiMH).
 12. **Émetteur et récepteur infrarouges** (27 décembre) : à essayer sur la carte (essais 35 et 36 du protocole).
-13. **« Vider la carte » avec un afficheur** (27 décembre) : à essayer sur la carte avec l'écran LCD, puis l'afficheur 4 digits et le bargraphe (essai 38 du protocole).
+13. **« Vider la carte » avec un afficheur** : **écran LCD validé le 27 décembre** ; restent l'afficheur 4 digits et le bargraphe (essai 38 du protocole).
 
 ## Règles de mise à jour (communes au site)
 
@@ -80,7 +80,7 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - **Carte « Seeeduino Nano » ajoutée** (nom interne `seeed`), dessinée d'après la photo de l'enseignant, avec sa prise Grove I2C sur la carte. Dans la liste des ports : « I2C carte » (mêmes fils A4 et A5 que la prise I2C du shield ; ordre SCL, SDA, 5V, GND de haut en bas). **Prise I2C validée par l'enseignant.**
 - **Arduino Nano bleue retirée** : l'enseignant n'en a pas. Un ancien fichier enregistré avec elle s'ouvre avec la Seeeduino, aux mêmes ports.
 - **Chargeur de la Nano trouvé automatiquement** : sans réponse à 115 200 bauds, la page essaie à 57 600 (ou l'inverse) et retient sur le poste la vitesse qui marche. Testé avec une carte simulée seulement ; la carte de l'enseignant n'en a pas besoin.
-- **« Vider la carte » éteint les afficheurs du montage** : écran LCD (texte et lumière), afficheur 4 digits, bargraphe. Le module doit être présent dans le schéma. Compilé avec les vraies bibliothèques Seeed, **pas encore essayé sur la carte**.
+- **« Vider la carte » éteint les afficheurs du montage** : écran LCD (texte et lumière), afficheur 4 digits, bargraphe. Le module doit être présent dans le schéma. **Écran LCD validé par l'enseignant sur la carte** ; afficheur 4 digits et bargraphe compilés, pas encore essayés.
 - Limite : VauPilot n'est prévu que pour la Uno.
 - Tests : générateur 71/71, câblage, téléversement (deux vitesses), éditeur, moniteur et scène conformes. Fichiers : `index.html`, `vaublocks-televerser.js`, `tests/test-cablage.py`, `tests/test-televerser.py`.
 
