@@ -21,6 +21,7 @@ Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno 
 9. **Mode avancé** (idée de l'enseignant, 19 décembre ; **pas prioritaire**, bouton grisé « Bientôt » depuis le 24 décembre) : programmer sans passer par l'affectation des entrées / sorties ni le câblage graphique ; le **port se choisit directement dans chaque bloc** (ex. « allumer DEL sur [D4 ▾] », « luminosité sur [A0 ▾] »). À concevoir : liste des ports proposés selon le type de module (analogique, numérique, I²C), contrôle des conflits de broches dans le code, passage d'un mode à l'autre sans perdre le programme.
 10. **Lien avec VauPilot** (appli Bluetooth) : prochaine étape. Module HC-05 sur la prise UART et blocs de dialogue avec l'appli ; voir [`appli-bluetooth/JOURNAL_VAUPILOT.md`](../appli-bluetooth/JOURNAL_VAUPILOT.md).
 11. **Carte 16 servomoteurs PCA9685** : à essayer sur la vraie carte, avec une alimentation séparée pour les servomoteurs (UBEC 5 V ou 4 NiMH).
+12. **Émetteur et récepteur infrarouges** (27 décembre) : à essayer sur la carte (essais 35 et 36 du protocole).
 
 ## Règles de mise à jour (communes au site)
 
@@ -71,6 +72,14 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules qui demandent de compléter le programme pont : télémètre à ultrasons, DHT22, RFID, servomoteurs, moteurs, afficheur 4 digits, écran LCD, bargraphe. Joystick et bouton essayés sur une vraie Uno le 23 décembre.
 
 # Journal — du plus récent au plus ancien
+
+## 27 décembre 2026 — Émetteur et récepteur infrarouges Grove (Claude, fil « Concours Robotique Francfort »)
+
+- **Deux modules ajoutés** dans « Communication / identification » : émetteur 101020026 (`irem`) et récepteur 101020016 (`irrec`), dessinés d'après les photos cotées transmises par l'enseignant. Mis en ligne avec son accord.
+- **Trois blocs** : « faisceau coupé » (barrière : 3 éclairs à 38 kHz, environ 6 ms), « reçoit un signal infrarouge » (écoute 0,12 s au plus), « envoyer un éclair infrarouge ». Avec deux barrières, le 1er récepteur va avec le 1er émetteur, le 2e avec le 2e.
+- **À savoir** : mettre chaque module dans un tube noir, sinon les reflets faussent la réception. L'émetteur utilise la même horloge que la vitesse d'un moteur sur la broche 3 ou 11 : un avertissement s'affiche.
+- Tests 67 à 71 ajoutés, 71 cas du générateur conformes. **Pas encore compilé ni essayé sur la carte** : essais 35 et 36 du protocole.
+- **Usage prévu** : portiques de chronométrage du suiveur de ligne, avec un afficheur 4 digits (104030003) par portique. Programmes Arduino gardés dans le Projet claude.ai « Concours Robotique Francfort ».
 
 ## 27 décembre 2026 — Blocs de la rubrique Variables (Claude, demandes de l'enseignant)
 

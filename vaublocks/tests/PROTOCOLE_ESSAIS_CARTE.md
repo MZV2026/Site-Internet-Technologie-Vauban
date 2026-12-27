@@ -214,6 +214,8 @@ Pour chacun : ajouter le module en mode Libre, le brancher, écrire le petit pro
 | 32 | Robot suiveur : barrette 3 capteurs + MDD10 — à tester | si position = 0 avancer, si > 0 tourner à gauche en avançant, sinon à droite | le robot suit la ligne à 40 % de vitesse |
 | 33 | Bloc « répéter … fois » — **validé le 24/12** | répéter 3 fois : allumer, attendre, éteindre | 3 clignotements |
 | 34 | Carte 16 servomoteurs PCA9685 (I2C), servomoteurs alimentés à part (UBEC 5 V ou 4 NiMH, masse commune) — à tester | servomoteur 180° sur un canal : 0°, 90°, 180° ; rotation continue sur un autre : avant, arrêt, arrière | le bon canal répond ; vérifier + et − avant de brancher l'alimentation |
+| 35 | Barrière infrarouge : émetteur (D4) et récepteur (D8) face à face, chacun dans un tube noir, + DEL (D3) — à tester | si « faisceau coupé » alors allumer la DEL sinon l'éteindre | la DEL s'allume quand la main passe ; distance maximale entre les modules : ___ cm |
+| 36 | Récepteur infrarouge (D8) + DEL (D3) — à tester | si « reçoit un signal infrarouge » alors allumer la DEL sinon l'éteindre | la DEL s'allume avec une télécommande de télévision |
 
 **En mode Scène, avec la carte** : ultrasons, DHT22 et Sharp **validés le 24/12** ; SEN0017 à tester.
 
