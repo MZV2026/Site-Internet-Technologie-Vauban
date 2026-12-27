@@ -183,7 +183,7 @@ window.SEQUENCES = [
   titre: "Programmer un robot",
   problematique: "Comment programmer un robot pour qu'il se déplace de façon autonome ?",
   duree: '6 h', modalite: 'en binômes',
-  notions: ["Chaîne d'information et chaîne d'énergie d'un robot", "Capteurs : module à ultrasons, module de suivi de ligne", "Des grandeurs physiques aux données d'un programme", "Programmation par blocs (mBlock)"],
+  notions: ["Chaîne d'information et chaîne d'énergie d'un robot", "Capteurs : module à ultrasons, module de suivi de ligne", "Des grandeurs physiques aux données d'un programme", "Programmation par blocs (mBlock)", "Intelligence artificielle : apprentissage et reconnaissance d'images"],
   couleur: '#163b5c', couleur2: '#f6c200', fond: '#e8f3fc', motif: 'circuit', icone: 'robot',
   dossier: '3e/programmer-un-robot/',
   activites: [
@@ -196,6 +196,12 @@ window.SEQUENCES = [
         { titre: "Extrait de la notice du mBot", type: 'pdf', href: 'https://www.pearltrees.com/s/file/preview/178188955/Extrait%20notice.pdf?pearlId=245138889' },
         { titre: "Application : les éléments, les capteurs et la chaîne fonctionnelle du mBot", type: 'page', href: '3e/programmer-un-robot/activite-1-decouvrir-mbot/decouvrir-robot-mbot.html' }
       ] },
+    { titre: "Le mBot en SysML", dossier: 'maison-sysml/', etiquette: 'Travail à la maison', puce: '⌂',
+      resume: "Compléter le diagramme des cas d'utilisation et le diagramme des blocs internes du robot, puis les relier à la chaîne fonctionnelle.",
+      fiche: { titre: "Fiche du travail à la maison", type: 'fiche', href: '3e/programmer-un-robot/maison-sysml/fiche-sysml.pdf', disponible: false },
+      ressources: [
+        { titre: "Application : compléter les diagrammes SysML", type: 'page', href: '3e/programmer-un-robot/maison-sysml/mbot-sysml.html', disponible: false }
+      ] },
     { titre: "Suivre une ligne", dossier: 'activite-2-suivi-de-ligne/',
       resume: "TP : exploiter les valeurs du module de suivi de ligne et programmer le robot pour qu'il suive une ligne noire.",
       fiche: { titre: "Fiche d'activité 2", type: 'fiche', href: '3e/programmer-un-robot/activite-2-suivi-de-ligne/fiche-activite-2.pdf', disponible: false },
@@ -204,11 +210,11 @@ window.SEQUENCES = [
       resume: "TP : exploiter la distance mesurée par le module à ultrasons et programmer le robot pour qu'il ralentisse, change de direction ou recule selon la distance.",
       fiche: { titre: "Fiche d'activité 3", type: 'fiche', href: '3e/programmer-un-robot/activite-3-mesure-de-distance/fiche-activite-3.pdf', disponible: false },
       ressources: [] },
-    { titre: "Le mBot en SysML", dossier: 'maison-sysml/', etiquette: 'Travail à la maison', puce: '⌂',
-      resume: "Compléter le diagramme des cas d'utilisation et le diagramme des blocs internes du robot, puis les relier à la chaîne fonctionnelle.",
-      fiche: { titre: "Fiche du travail à la maison", type: 'fiche', href: '3e/programmer-un-robot/maison-sysml/fiche-sysml.pdf', disponible: false },
+    { titre: "Une IA règle la vitesse du robot", dossier: 'activite-4-ia-vitesse/',
+      resume: "Entraîner une intelligence artificielle à reconnaître des panneaux avec la webcam (mBlock 5), puis programmer le mBot pour qu'il adapte sa vitesse au panneau reconnu.",
+      fiche: { titre: "Fiche d'activité 4", type: 'fiche', href: '3e/programmer-un-robot/activite-4-ia-vitesse/fiche-activite-4.pdf', disponible: false },
       ressources: [
-        { titre: "Application : compléter les diagrammes SysML", type: 'page', href: '3e/programmer-un-robot/maison-sysml/mbot-sysml.html', disponible: false }
+        { titre: "Vidéo : le limiteur de vitesse intelligent obligatoire sur les voitures neuves (Plein Gaz, 3 min 07)", type: 'video', href: 'https://www.youtube.com/watch?v=n-BwYu8TiHc' }
       ] }
   ],
   synthese: { titre: "Synthèse de cours (PDF, 2 pages)", type: 'pdf', href: '', resume: "Distribuée en fin de séquence." }
