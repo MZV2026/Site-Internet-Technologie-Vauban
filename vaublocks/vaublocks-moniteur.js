@@ -93,6 +93,7 @@ function disposition(d){const box=$('moniteur');
  $('monFenetre2').hidden=d==='fenetre';$('monPlein').hidden=d==='plein';$('monRanger').hidden=d==='dock';aDessiner();}
 function attacher(){const box=$('moniteur');if(!box)return;
  $('monOuvrir').onclick=async()=>{if(M.ouvert){await fermer();return;}
+  if(document.body.dataset.carte==='microbit'&&window.VBMicrobit){try{await ouvrir(VBMicrobit.port,115200);}catch(e){etat(VBMicrobit.expliquer(e));}return;}
   if(!navigator.serial){etat('Moniteur possible seulement dans Chrome ou Edge sur ordinateur');return;}
   try{const port=window.VBTeleverser?await VBTeleverser.choisirPort():await navigator.serial.requestPort();await ouvrir(port);}
   catch(e){etat(e&&e.name==='NotFoundError'?'Aucun port choisi':/open|in use|already/i.test(e&&e.message||'')?'Port occupé : ferme l’IDE Arduino ou le pupitre du mode Scène':'Ouverture impossible : '+(e&&e.message||e));}};

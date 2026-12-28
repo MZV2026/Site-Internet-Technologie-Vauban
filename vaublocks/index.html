@@ -14,7 +14,8 @@
 <script src="vaublocks-pont.js?v=20261224b"></script>
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
 <script src="vaublocks-televerser.js?v=20261227a"></script>
-<script src="vaublocks-moniteur.js?v=20261221a"></script>
+<script src="vaublocks-moniteur.js?v=20261228a"></script>
+<script src="vaublocks-microbit.js?v=20261228a"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
 /* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
@@ -149,6 +150,15 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 /* console série repliée par défaut (bouton « Voir la console série ») ; toujours visible en fenêtre ou en plein écran */
 .moniteur.replie:not(.fenetre):not(.plein){display:none}.monvoir{display:block;width:calc(100% - 20px);margin:0 10px 10px;padding:8px 12px;font-size:13px;text-align:left;background:#f6f1eb;border:1px solid var(--line)}.monvoir[aria-expanded="true"]{margin-bottom:0;border-radius:10px 10px 0 0}
 #codePanel #code{min-height:0;max-height:none;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere}
+/* fenêtres 2 et 3 aux couleurs de la carte choisie (attribut data-carte posé par majCartes) ; pour une nouvelle carte ou pour la scène, ajouter une ligne */
+body[data-carte="uno"]{--cf:#e9f6f7;--ch:#c9eaed;--cb:#7cc5ca;--ct:#00595f}
+body[data-carte="seeed"]{--cf:#fdefef;--ch:#f8d0d2;--cb:#e39a9f;--ct:#8f1822}
+body[data-carte="microbit"]{--cf:#f3effd;--ch:#ddd1f7;--cb:#b39ce6;--ct:#4d2f99}
+body:not(.mode-scene) #wsPanel,body:not(.mode-scene) #codePanel{background:var(--cf);border-color:var(--cb)}
+body:not(.mode-scene) #wsPanel>h2,body:not(.mode-scene) #codePanel>h2{background:var(--ch);border-bottom-color:var(--cb);color:var(--ct)}
+body:not(.mode-scene) #wsPanel>h2 .num,body:not(.mode-scene) #codePanel>h2 .num{background:var(--ct)}
+body:not(.mode-scene) #blocklyDiv .blocklySvg{background-color:var(--cf)!important}
+.carte-nom{margin-left:auto;flex:none;padding:3px 11px;border-radius:99px;background:var(--ct);color:#fff;font:600 13px 'Fira Sans',sans-serif;white-space:nowrap}.mode-scene .carte-nom{display:none}
 </style>
 </head>
 <body>
@@ -171,7 +181,7 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 <button type="button" class="uno-choix" data-board="empile" data-court="+ Puissance + Grove" role="menuitemradio" aria-checked="false" tabindex="-1"><svg viewBox="0 0 76 60" aria-hidden="true"><rect x="1" y="12" width="12" height="11" rx="1" fill="#c9ced3" stroke="#7d848b"/><rect x="5" y="6" width="60" height="48" rx="2" fill="#00878f"/><rect x="9" y="3" width="65" height="54" rx="2" fill="#1f2a86" stroke="#0f1650"/><rect x="12" y="17" width="8" height="8.6" fill="#17181b"/><rect x="12" y="25.6" width="8" height="8.8" fill="#2e9e5b"/><rect x="12" y="34.4" width="8" height="8.6" fill="#17181b"/><circle cx="16" cy="10.5" r="4.4" fill="#c9ced3"/><circle cx="16" cy="49.5" r="4.4" fill="#c9ced3"/><g fill="#17181b"><rect x="24" y="5.5" width="34" height="3"/><rect x="30" y="51.5" width="28" height="3"/><rect x="28" y="14" width="7" height="7"/><rect x="28" y="24" width="7" height="7"/><rect x="28" y="34" width="7" height="7"/></g><g fill="#f2c230"><rect x="68" y="10" width="2.6" height="5"/><rect x="68" y="21" width="2.6" height="5"/><rect x="65" y="33" width="2.6" height="5"/><rect x="68" y="44" width="2.6" height="5"/></g><g fill="none" stroke="#fff" stroke-width=".6"><rect x="60" y="8" width="12" height="9"/><rect x="60" y="19" width="12" height="9"/><rect x="60" y="31" width="12" height="9"/><rect x="60" y="42" width="12" height="9"/></g><rect x="5" y="6" width="52" height="48" rx="2" fill="#23272d" stroke="#0e1013"/><g fill="#f6f3ec"><rect x="9" y="10" width="6" height="8"/><rect x="9" y="21" width="6" height="8"/><rect x="9" y="32" width="6" height="8"/><rect x="9" y="43" width="6" height="8"/><rect x="21" y="13" width="4.5" height="8"/><rect x="21" y="26" width="4.5" height="8"/><rect x="21" y="39" width="4.5" height="8"/><rect x="30" y="13" width="4.5" height="8"/><rect x="30" y="26" width="4.5" height="8"/><rect x="30" y="39" width="4.5" height="8"/><rect x="39" y="13" width="4.5" height="8"/><rect x="39" y="26" width="4.5" height="8"/><rect x="39" y="39" width="4.5" height="8"/><rect x="48" y="13" width="4.5" height="8"/><rect x="48" y="26" width="4.5" height="8"/><rect x="48" y="39" width="4.5" height="8"/></g></svg><span><b>Puissance + Grove</b><small>2 gros moteurs, et le shield Grove posé au-dessus</small></span></button>
 </div></div>
 <button type="button" class="board-card" data-board="seeed" role="radio" aria-checked="false"><svg viewBox="0 0 76 60" aria-hidden="true"><rect x="10" y="4" width="56" height="52" rx="2" fill="#1d1f23"/><g fill="#f6f3ec"><rect x="11" y="5" width="12.5" height="7" rx="1"/><rect x="11" y="48" width="12.5" height="7" rx="1"/><rect x="24.5" y="5" width="12.5" height="7" rx="1"/><rect x="24.5" y="48" width="12.5" height="7" rx="1"/><rect x="38" y="5" width="12.5" height="7" rx="1"/><rect x="38" y="48" width="12.5" height="7" rx="1"/><rect x="51.5" y="5" width="12.5" height="7" rx="1"/><rect x="51.5" y="48" width="12.5" height="7" rx="1"/></g><rect x="12" y="19" width="53" height="22" rx="1.5" fill="#c4212f"/><rect x="50" y="24" width="6.5" height="12.5" rx="1" fill="#f6f3ec"/><rect x="8" y="25" width="9" height="9" rx="1" fill="#c9ced3" stroke="#7d848b"/><rect x="34" y="25" width="9" height="9" fill="#26282b" transform="translate(-5 0) rotate(45 38.5 29.5)"/></svg><span><b>Seeeduino Nano</b><small>+ Grove Shield Nano</small></span></button>
-<button type="button" class="board-card soon" data-board="microbit" role="radio" aria-checked="false"><svg viewBox="0 0 76 60" aria-hidden="true"><rect x="8" y="6" width="60" height="46" rx="5" fill="#1f2328"/><g fill="#ff4d3d"><rect x="29.0" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="29.0" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="29.0" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="29.0" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="29.0" y="31.6" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="31.6" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="31.6" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="31.6" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="31.6" width="2.2" height="2.2" rx=".4"/></g><circle cx="17" cy="29" r="5" fill="#2e333a" stroke="#555"/><circle cx="59" cy="29" r="5" fill="#2e333a" stroke="#555"/><rect x="8" y="46" width="60" height="9" fill="#d9a520"/><g fill="#1f2328"><circle cx="16" cy="50" r="2.4"/><circle cx="28" cy="50" r="2.4"/><circle cx="38" cy="50" r="2.4"/><circle cx="48" cy="50" r="2.4"/><circle cx="60" cy="50" r="2.4"/></g></svg><span><b>micro:bit V2</b><small>bientôt</small></span></button></div>
+<button type="button" class="board-card" data-board="microbit" role="radio" aria-checked="false"><svg viewBox="0 0 76 60" aria-hidden="true"><rect x="8" y="6" width="60" height="46" rx="5" fill="#1f2328"/><g fill="#ff4d3d"><rect x="29.0" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="14.0" width="2.2" height="2.2" rx=".4"/><rect x="29.0" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="18.4" width="2.2" height="2.2" rx=".4"/><rect x="29.0" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="22.8" width="2.2" height="2.2" rx=".4"/><rect x="29.0" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="27.200000000000003" width="2.2" height="2.2" rx=".4"/><rect x="29.0" y="31.6" width="2.2" height="2.2" rx=".4"/><rect x="33.4" y="31.6" width="2.2" height="2.2" rx=".4"/><rect x="37.8" y="31.6" width="2.2" height="2.2" rx=".4"/><rect x="42.2" y="31.6" width="2.2" height="2.2" rx=".4"/><rect x="46.6" y="31.6" width="2.2" height="2.2" rx=".4"/></g><circle cx="17" cy="29" r="5" fill="#2e333a" stroke="#555"/><circle cx="59" cy="29" r="5" fill="#2e333a" stroke="#555"/><rect x="8" y="46" width="60" height="9" fill="#d9a520"/><g fill="#1f2328"><circle cx="16" cy="50" r="2.4"/><circle cx="28" cy="50" r="2.4"/><circle cx="38" cy="50" r="2.4"/><circle cx="48" cy="50" r="2.4"/><circle cx="60" cy="50" r="2.4"/></g></svg><span><b>micro:bit V2</b><small>+ BitMaker V2</small></span></button></div>
 <div class="steps only-scene">
 <div class="step"><b>1</b><span>Lutins, décor et sons<small>Je choisis mes lutins, mes arrière-plans et mes sons.</small></span></div>
 <div class="step"><b>2</b><span>Programmation<small>Je construis les scripts avec les blocs.</small></span></div>
@@ -189,7 +199,7 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 <p class="note">L'élève branche chaque module sur le schéma, ou choisit le port dans les listes : les deux restent synchronisés. Les blocs bleus Grove proposés dépendent des modules du montage. VAUBLOCKS réutilise ensuite automatiquement ces ports dans les blocs et le code. Le contrôle des conflits sera renforcé avec le configurateur matériel.</p>
 </section>
 <div class="layout">
-<section class="panel" id="wsPanel"><h2><b class="num" aria-hidden="true">2</b>Programmation — glisse les blocs dans l'espace de travail</h2><div class="ws-wrap"><div id="blocklyDiv"></div><div id="wsTools" role="toolbar" aria-label="Affichage de l'espace de travail">
+<section class="panel" id="wsPanel"><h2><b class="num" aria-hidden="true">2</b>Programmation — glisse les blocs dans l'espace de travail<span class="carte-nom"></span></h2><div class="ws-wrap"><div id="blocklyDiv"></div><div id="wsTools" role="toolbar" aria-label="Affichage de l'espace de travail">
 <button type="button" data-ws="full" id="wsFull" title="Plein écran" aria-label="Plein écran" aria-pressed="false"><svg class="ico-max" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><svg class="ico-min" viewBox="0 0 24 24"><path d="M14 4v6h6M20 4l-6 6M10 20v-6H4M4 20l6-6"/></svg></button>
 <button type="button" data-ws="in" title="Agrandir les blocs" aria-label="Agrandir"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
 <button type="button" data-ws="out" title="Réduire les blocs" aria-label="Réduire"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg></button>
@@ -202,7 +212,7 @@ button.vb-done{background:#2e9e4f!important;color:#fff!important;box-shadow:0 0 
 <div class="side">
 <section class="panel only-scene" id="scenePanel"><h2><b class="num" aria-hidden="true">3</b>Scène<span class="sc-xy" id="scXY">480 × 360</span><button type="button" id="scFull" class="sc-fullbtn" title="Scène en grand écran" aria-label="Scène en grand écran" aria-pressed="false">⛶</button></h2><div class="stage-bar"><button class="primary" id="scFlag" disabled title="Démarrer les scripts « quand 🚩 est cliqué »">🚩 Drapeau vert</button><button id="scStop" disabled title="Tout arrêter">⏹ Stop</button><span class="sc-io"><button id="scOpen" title="Ouvrir un projet de scène (.vaub) ou un projet Scratch (.sb3)">📂 Ouvrir</button><button id="scSave" title="Enregistrer le projet de scène (.vaub)">💾 Enregistrer</button></span></div><div class="stage" id="stage"><p class="stage-empty">Chargement de la scène…</p></div><div id="scPupitre" class="pupitre"></div></section>
 <section class="panel only-scene" id="spritesPanel"><h2><b class="num" aria-hidden="true">1</b>Lutins, arrière-plans et sons</h2><div id="spritesBody"></div></section>
-<section class="panel only-carte" id="codePanel"><h2><b class="num" aria-hidden="true">3</b>Code à téléverser sur la carte</h2><details id="codeBox" class="codebox"><summary>Voir le code Arduino <span id="codeLignes"></span></summary><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div></details><div class="uploadbar"><div class="upbtns"><button type="button" class="primary" id="upload" title="Compiler le programme et l’envoyer sur la carte branchée en USB (Chrome ou Edge)">⬆ Téléverser sur la carte</button><button type="button" id="vider" title="Vider la carte : envoyer un programme vide, la carte s’arrête (DEL, buzzer, moteurs…) sans passer par l’IDE Arduino">🧹 Vider la carte</button></div><div class="upbar" aria-hidden="true"><div id="upFill"></div></div><p id="upMsg" aria-live="polite">Branche la carte en USB puis clique sur « Téléverser ».</p><pre id="upErr" hidden></pre></div><button type="button" id="monVoir" class="monvoir" aria-expanded="false" aria-controls="moniteur" title="Afficher le moniteur série : ce que la carte envoie, en texte ou en courbe">🖥 Voir la console série</button><div id="moniteur" class="moniteur replie"><div class="montitre" id="monTitre" title="Glisser pour déplacer la fenêtre"><b>Moniteur série</b><span>⠿ glisser pour déplacer · coin en bas à droite pour redimensionner</span></div><div class="monbar"><button type="button" id="monOuvrir" title="Lire ce que la carte envoie (bloc « afficher sur le moniteur série »)">▶ Lire la carte</button><span class="monvues" role="group" aria-label="Affichage"><button type="button" data-vue="texte">🗒 Texte</button><button type="button" data-vue="courbe">📈 Courbe</button></span><span class="monfen"><button type="button" id="monFenetre2" title="Sortir le moniteur dans une fenêtre déplaçable et redimensionnable">⧉ Fenêtre</button><button type="button" id="monPlein" title="Moniteur en plein écran (Échap pour sortir)">⛶ Plein écran</button><button type="button" id="monRanger" title="Remettre le moniteur sous le bouton Téléverser" hidden>✕ Ranger</button></span></div><p id="monEtat" class="monetat" aria-live="polite">Moniteur fermé</p><pre id="monTexte" class="montexte"></pre><div id="monGraphe" class="mongraphe" hidden><div id="monLegende" class="monlegende"></div><div class="moncv"><canvas id="monCourbe"></canvas></div><div class="monopts"><label>Durée affichée <select id="monFenetre"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">tout</option></select></label><label title="Échelle fixe adaptée aux capteurs analogiques (0 à 1023)"><input type="checkbox" id="mon1023"> échelle 0–1023</label><button type="button" id="monCSV" title="Enregistrer toutes les mesures (s’ouvre dans un tableur)">⬇ Mesures .csv</button></div></div><div class="monbar bas"><button type="button" id="monPause">⏸ Pause</button><button type="button" id="monEffacer">Effacer</button><label class="monbaud">Vitesse <select id="monBaud"><option>9600</option><option>19200</option><option>57600</option><option>115200</option></select> bauds</label></div></div></section>
+<section class="panel only-carte" id="codePanel"><h2><b class="num" aria-hidden="true">3</b>Code à téléverser sur la carte<span class="carte-nom"></span></h2><details id="codeBox" class="codebox"><summary>Voir le code <span id="codeLang">Arduino</span> <span id="codeLignes"></span></summary><pre id="code">// Le code apparaîtra ici.</pre><div class="code-actions"><button id="copy">Copier</button><button id="download">Télécharger .ino</button></div></details><div class="uploadbar"><div class="upbtns"><button type="button" class="primary" id="upload" title="Compiler le programme et l’envoyer sur la carte branchée en USB (Chrome ou Edge)">⬆ Téléverser sur la carte</button><button type="button" id="vider" title="Vider la carte : envoyer un programme vide, la carte s’arrête (DEL, buzzer, moteurs…) sans passer par l’IDE Arduino">🧹 Vider la carte</button></div><div class="upbar" aria-hidden="true"><div id="upFill"></div></div><p id="upMsg" aria-live="polite">Branche la carte en USB puis clique sur « Téléverser ».</p><pre id="upErr" hidden></pre></div><button type="button" id="monVoir" class="monvoir" aria-expanded="false" aria-controls="moniteur" title="Afficher le moniteur série : ce que la carte envoie, en texte ou en courbe">🖥 Voir la console série</button><div id="moniteur" class="moniteur replie"><div class="montitre" id="monTitre" title="Glisser pour déplacer la fenêtre"><b>Moniteur série</b><span>⠿ glisser pour déplacer · coin en bas à droite pour redimensionner</span></div><div class="monbar"><button type="button" id="monOuvrir" title="Lire ce que la carte envoie (bloc « afficher sur le moniteur série »)">▶ Lire la carte</button><span class="monvues" role="group" aria-label="Affichage"><button type="button" data-vue="texte">🗒 Texte</button><button type="button" data-vue="courbe">📈 Courbe</button></span><span class="monfen"><button type="button" id="monFenetre2" title="Sortir le moniteur dans une fenêtre déplaçable et redimensionnable">⧉ Fenêtre</button><button type="button" id="monPlein" title="Moniteur en plein écran (Échap pour sortir)">⛶ Plein écran</button><button type="button" id="monRanger" title="Remettre le moniteur sous le bouton Téléverser" hidden>✕ Ranger</button></span></div><p id="monEtat" class="monetat" aria-live="polite">Moniteur fermé</p><pre id="monTexte" class="montexte"></pre><div id="monGraphe" class="mongraphe" hidden><div id="monLegende" class="monlegende"></div><div class="moncv"><canvas id="monCourbe"></canvas></div><div class="monopts"><label>Durée affichée <select id="monFenetre"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">tout</option></select></label><label title="Échelle fixe adaptée aux capteurs analogiques (0 à 1023)"><input type="checkbox" id="mon1023"> échelle 0–1023</label><button type="button" id="monCSV" title="Enregistrer toutes les mesures (s’ouvre dans un tableur)">⬇ Mesures .csv</button></div></div><div class="monbar bas"><button type="button" id="monPause">⏸ Pause</button><button type="button" id="monEffacer">Effacer</button><label class="monbaud">Vitesse <select id="monBaud"><option>9600</option><option>19200</option><option>57600</option><option>115200</option></select> bauds</label></div></div></section>
 <section class="panel" id="aide"><h2>💡 À savoir</h2><div class="tips">
 <div id="alertes"></div>
 <div id="conseil" class="tip conseil" aria-live="polite"></div>
@@ -302,15 +312,15 @@ const slotsOf=t=>TYPES[t].pins||1;
 const pcaInst=()=>INSTS.find(i=>i.type==='pca'),estServo=t=>['servo','cservo'].includes(blocksTypeOf(t));
 const servosPca=()=>INSTS.filter(i=>canalDe(i)).sort((a,b)=>+canalDe(a)-canalDe(b));
 const nomPort=i=>canalDe(i)?'le canal '+canalDe(i):listeEt(connsOf(i));
-const portPlus=(p,k)=>p[0]+(+p.slice(1)+k);
+const portPlus=(p,k)=>p[0]==='P'?(k?nextPin(p):p):p[0]+(+p.slice(1)+k);
 // module relié par plusieurs câbles (barrette suiveuse : 3 câbles sur Dn, Dn+2 et Dn+4) : connecteurs occupés et ports possibles
 function connsOf(i,port){const p=port||i.port,c=TYPES[i.type].cables;return !p?[]:c?c.map(k=>portPlus(p,k)):[p];}
-function portOk(i,id){const t=TYPES[i.type];if(t.ports&&!t.ports.includes(id))return false;return !t.cables||connsOf(i,id).every(c=>CONN[c]&&CONN[c].kind===t.kind);}
+function portOk(i,id){const t=TYPES[i.type];if(!mbOk(i.type))return false;if(t.ports&&!t.ports.includes(id))return false;return !t.cables||connsOf(i,id).every(c=>CONN[c]&&CONN[c].kind===t.kind);}
 const listeEt=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l[l.length-1];
 // connecteurs encore disponibles pour un type de branchement (un joystick occupe la place de deux)
-function freeSlots(kind){const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind&&!(estServo(i.type)&&(canalDe(i)||(!i.port&&pcaInst())))).reduce((n,i)=>n+slotsOf(i.type),0);}
+function freeSlots(kind){if(estMicrobit()){const n=k=>INSTS.filter(i=>TYPES[i.type].kind===k).reduce((s,i)=>s+slotsOf(i.type),0),l=5-n('A')-n('D');return Math.max(0,kind==='A'?Math.min(3-n('A'),l):kind==='D'?l:1-n('I'));}const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind&&!(estServo(i.type)&&(canalDe(i)||(!i.port&&pcaInst())))).reduce((n,i)=>n+slotsOf(i.type),0);}
 // raison pour laquelle un module ne peut pas être ajouté ('' si c'est possible)
-function addBlock(t){if(blocksTypeOf(t)==='mdrv'&&INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'))return puissance?'le shield de puissance commande déjà 2 moteurs':'un seul contrôleur de moteurs';if(t==='pca'&&INSTS.some(i=>i.type==='pca'))return 'une seule carte 16 servomoteurs';if(TYPES[t].kind==='S')return board==='uno'?'':'seulement avec l’Arduino Uno';if(estServo(t)&&pcaInst()&&INSTS.filter(i=>estServo(i.type)&&(canalDe(i)||!i.port)).length<16)return '';return freeSlots(TYPES[t].kind)>=slotsOf(t)?'':TYPES[t].cables?'il faut '+slotsOf(t)+' broches libres à la suite':'plus de connecteur libre';}
+function addBlock(t){if(!mbOk(t))return 'pas encore avec la micro:bit';if(blocksTypeOf(t)==='mdrv'&&INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'))return puissance?'le shield de puissance commande déjà 2 moteurs':'un seul contrôleur de moteurs';if(t==='pca'&&INSTS.some(i=>i.type==='pca'))return 'une seule carte 16 servomoteurs';if(TYPES[t].kind==='S')return board==='uno'?'':'seulement avec l’Arduino Uno';if(estServo(t)&&pcaInst()&&INSTS.filter(i=>estServo(i.type)&&(canalDe(i)||!i.port)).length<16)return '';return freeSlots(TYPES[t].kind)>=slotsOf(t)?'':TYPES[t].cables?'il faut '+slotsOf(t)+' broches libres à la suite':'plus de connecteur libre';}
 function canAdd(t){return !addBlock(t);}
 let INSTS=[],uidSeq=0,montageMode='libre',maquetteId='';
 let sceneBoard='';  // mode Scène : '' (sans carte), 'maquette' ou 'libre'
@@ -318,9 +328,9 @@ function montageKind(){return montageMode==='scene'?(sceneBoard||'libre'):montag
 function relabel(){const c={};INSTS.forEach(i=>{c[i.type]=(c[i.type]||0)+1;});const n={};INSTS.forEach(i=>{n[i.type]=(n[i.type]||0)+1;i.label=TYPES[i.type].name+(c[i.type]>1?' '+n[i.type]:'');});}
 function addInst(type,port){INSTS.push({uid:'m'+(++uidSeq),type,port:port||null});relabel();}
 function instOf(uid){return INSTS.find(i=>i.uid===uid);}
-function nextPin(p){return p[0]+(+p.slice(1)+1);}
+function nextPin(p){if(p[0]==='P')return VBMicrobit.VOISINE[p]||p;return p[0]+(+p.slice(1)+1);}
 // broches occupées ; un module I²C occupe le bus (A4 = SDA, A5 = SCL sur l'Uno), partagé entre modules I²C
-function pinsOf(i,port){const p=port||i.port;if(!p)return [];if(TYPES[i.type].kind==='I')return ['A4','A5'];if(TYPES[i.type].kind==='S')return p.split('·');return Array.from({length:slotsOf(i.type)},(_,k)=>portPlus(p,k));}
+function pinsOf(i,port){const p=port||i.port;if(!p)return [];if(TYPES[i.type].kind==='I')return p[0]==='I'&&estMicrobit()?['P20','P19']:['A4','A5'];if(TYPES[i.type].kind==='S')return p.split('·');return Array.from({length:slotsOf(i.type)},(_,k)=>portPlus(p,k));}
 // types qui utilisent les blocs d'un autre type (le relais qui commande la pompe utilise les blocs du relais)
 const BLOCK_ALIAS={relayp:'relay',mdrvm:'mdrv'};const blocksTypeOf=t=>(TYPES[t]&&TYPES[t].blocksOf)||BLOCK_ALIAS[t]||t;
 // broche lue par un bloc : la 2e broche du connecteur pour la position Y du joystick (joystick sur A0 : X = A0, Y = A1)
@@ -576,6 +586,8 @@ try{if(i&&f.getText&&f.getText()!==i.label){const ev=Blockly.Events.isEnabled();
 const OPS={EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>='};
 let warnings=[],needs={};
 function warn(m){if(!warnings.includes(m))warnings.push(m);}
+// moniteur série : une case laissée vide veut dire « écrire seulement le texte »
+function valeurMon(b){const v=stmt(b,'V');return v&&v.type==='vb_case'&&!String(v.getFieldValue('NUM')||'').trim()?null:v;}
 function digitalPin(p){return p.slice(1);}
 // variables Blockly -> variables C++ globales (nom sans accent ni espace, type déduit des valeurs reçues)
 const C_RESERVED=new Set(['int','float','long','bool','char','void','if','else','for','while','do','return','true','false','setup','loop','delay','HIGH','LOW','INPUT','OUTPUT','A0','A1','A2','A3','A4','A5','map','constrain','min','max','abs','Servo','switch','case','break','const','new','delete','class','struct','unsigned','signed','double','byte','word','boolean','string','String','millis','pow','NOIR','NOIR3','chronoDebut','positionLigne','nombreNoirs','positionLigne3','nombreNoirs3','moteurs','positionMakerLine','lignePerdue','round','tour','tour2','tour3','tour4','tour5','fin','fin2','fin3','fin4','fin5']);
@@ -747,7 +759,7 @@ if(b.type==='math_change'){const v=varOf(b),d=stmt(b,'DELTA');v.set=true;v.kinds
 if(b.type==='vb_wait_until'){const c=stmt(b,'COND');if(!c){warn('Un bloc « attendre jusqu’à ce que » n\'a pas de condition : il est ignoré.');return ind+'// attente sans condition : ignorée\n';}return ind+'while (!('+cond(c)+')) {\n'+ind+'}\n';}
 if(b.type==='vb_timer_reset'){needs.timer=true;return ind+'chronoDebut = millis();  // chronomètre à zéro\n';}
 if(b.type==='vb_stop')return ind+'while (true) {  // fin du programme\n'+ind+'}\n';
-if(b.type==='vb_serial'){needs.mon=true;const txt=String(b.getFieldValue('TXT')||'').replace(/\\/g,'\\\\').replace(/"/g,'\\"'),v=stmt(b,'V');if(!v)return ind+'Serial.println("'+txt+'");\n';return (txt?ind+'Serial.print("'+txt+' ");\n':'')+ind+'Serial.println('+valCode(v)+');\n';}
+if(b.type==='vb_serial'){needs.mon=true;const txt=String(b.getFieldValue('TXT')||'').replace(/\\/g,'\\\\').replace(/"/g,'\\"'),v=valeurMon(b);if(!v)return ind+'Serial.println("'+txt+'");\n';return (txt?ind+'Serial.print("'+txt+' ");\n':'')+ind+'Serial.println('+valCode(v)+');\n';}
 if(b.type==='vb_delay'){const v=Math.max(0,Number(b.getFieldValue('MS'))||0),s=(b.getFieldValue('UNIT')||'ms')==='s';return ind+'delay('+Math.round(s?v*1000:v)+');'+(s?'  // '+String(v).replace('.',',')+' s':'')+'\n';}
 // « répéter … fois » : compteur tour, puis tour2, tour3… quand les boucles sont imbriquées ; le nombre de fois n'est calculé qu'une fois
 if(b.type==='vb_repeat'){const c=stmt(b,'TIMES');let n='0';if(c)n=valCode(c);else warn('Un bloc « répéter … fois » n\'a pas de nombre : il est ignoré.');
@@ -769,6 +781,7 @@ const c=esc(code).replace(/\b(void|if|else|for|while|return|int|long|float|bool|
 return c+(com?'<span class="'+(/ATTENTION/.test(com)?'w':'c')+'">'+esc(com)+'</span>':'');}).join('\n');}
 function generate(show=true){
 syncLabels();warnings=[];needs={};varInfo={};
+if(typeof VBMicrobit!=='undefined'&&board==='microbit')return genererPython(show);
 const tops=ws.getTopBlocks(true),setups=tops.filter(b=>b.type==='vb_setup'),loops=tops.filter(b=>b.type==='vb_loop');
 if(setups.length>1)warn('Il y a plusieurs blocs « Au démarrage de la carte » : seul le premier est utilisé.');
 if(loops.length>1)warn('Il y a plusieurs blocs « Répéter indéfiniment » : seul le premier est utilisé.');
@@ -846,10 +859,21 @@ const warnTxt=warnings.length?warnings.map(w=>'// ATTENTION : '+w).join('\n')+'\
 const cablage=plugged.length?'// Câblage : '+plugged.map(i=>TYPES[i.type].kind==='S'?i.label+' empilé (cavaliers '+i.port.split('·').reverse().map((p,k)=>['PWM2','DIR2','PWM1','DIR1'][k]+' '+p).join(', ')+')':canalDe(i)?i.label+' sur le canal '+canalDe(i)+' de la carte 16 servomoteurs':i.label+' sur '+i.port+(TYPES[i.type].pins===2?' (utilise '+pinsOf(i).join(' et ')+')':TYPES[i.type].cables?' ('+TYPES[i.type].cables.length+' câbles ; utilise '+pinsOf(i).join(', ')+')':TYPES[i.type].kind==='I'?' (bus I2C : SDA = A4, SCL = A5)':'')).join(', ')+'\n':'';
 const code=warnTxt+'// Programme généré par VAUBLOCKS — prototype Grove\n// '+BOARDS[board].name+' + '+(plugged.some(i=>TYPES[i.type].kind==='S')?'shield de puissance SHIELD-MDD10'+(plugged.some(i=>i.type==='mdd10g')?' + '+BOARDS[board].shield:''):BOARDS[board].shield)+'\n'+(BOARDS[board].ide?'// Arduino IDE : '+BOARDS[board].ide+'\n':'')+cablage+(head?'\n'+head:'')+(glob?'\n'+glob:'')+'\nvoid setup() {\n'+init+setupBody+'}\n\nvoid loop() {\n'+loopBody+'}\n';
 $('code').innerHTML=colorCode(code);{const n=code.split('\n').length,cl=$('codeLignes');if(cl)cl.textContent='('+n+' ligne'+(n>1?'s':'')+')';}
-{const cb=$('codeBox');if(warnings.length&&cb&&!cb.open)cb.open=true;}if(warnings.length)$('status').textContent='⚠ '+warnings.length+(warnings.length>1?' points à vérifier':' point à vérifier')+' : voir le haut du code';
-else if(show)$('status').textContent='Code généré · '+ws.getAllBlocks(false).length+' blocs';
-return code;
+afficherCode(show);return code;
 }
+function afficherCode(show){{const cb=$('codeBox');if(warnings.length&&cb&&!cb.open)cb.open=true;}if(warnings.length)$('status').textContent='⚠ '+warnings.length+(warnings.length>1?' points à vérifier':' point à vérifier')+' : voir le haut du code';
+else if(show)$('status').textContent='Code généré · '+ws.getAllBlocks(false).length+' blocs';
+}
+// micro:bit : le programme est écrit en Python par vaublocks-microbit.js
+function genererPython(show){const tops=ws.getTopBlocks(true),nb=t=>tops.filter(b=>b.type===t).length,perdus=tops.length-nb('vb_setup')-nb('vb_loop');
+if(nb('vb_setup')>1)warn('Il y a plusieurs blocs « Au démarrage de la carte » : seul le premier est utilisé.');
+if(nb('vb_loop')>1)warn('Il y a plusieurs blocs « Répéter indéfiniment » : seul le premier est utilisé.');
+if(tops.length&&!nb('vb_loop'))warn('Il manque le bloc « Répéter indéfiniment » : la boucle principale est vide.');
+if(perdus)warn(perdus>1?perdus+' groupes de blocs sont posés en dehors du programme : ils sont ignorés.':'Un bloc est posé en dehors du programme : il est ignoré.');
+const corps=VBMicrobit.generer({ws,stmt,valeurMon,instOf,TYPES,warn,isNum,varOf,kindOf,varInfo:()=>varInfo}),br=INSTS.filter(i=>i.port);
+const code=warnings.map(w=>'# ATTENTION : '+w+'\n').join('')+(warnings.length?'\n':'')+'# Programme généré par VAUBLOCKS\n# '+BOARDS[board].name+' + '+BOARDS[board].shield+'\n'+(br.length?'# Câblage : '+br.map(i=>i.label+' sur '+i.port).join(', ')+'\n':'')+'\n'+corps;
+$('code').innerHTML=VBMicrobit.colorer(code);{const n=code.split('\n').length-1,cl=$('codeLignes');if(cl)cl.textContent='('+n+' lignes)';}
+afficherCode(show);return code;}
 // --- fin générateur ---
 // --- câblage graphique : shield Grove et modules à l'échelle (unités SVG = millimètres) ---
 // cotes mesurées sur la vue de dessus du fabricant (Grove Base Shield V2, contour Arduino Uno 68,58 × 53,34 mm)
@@ -862,10 +886,20 @@ uno:{name:'Arduino Uno R3',shield:'Grove Base Shield V2.1',ide:'',size:{w:68.58,
 // Seeeduino Nano (Seeed) : mêmes broches que l'Arduino Nano, prise USB-C et une prise Grove I2C de plus sur la carte (photo de l'enseignant)
 seeed:{name:'Seeeduino Nano',shield:'Grove Shield pour Arduino Nano',ide:'Outils › Type de carte › Arduino Nano (processeur ATmega328P)',size:{w:45,h:41},
  kindMsg:{A:'est une entrée analogique : branche-le sur un connecteur A0, A2 ou A6.',D:'se branche sur un connecteur numérique D2, D4 ou D6.',I:'se branche sur un connecteur I2C : celui du shield (I2C) ou celui de la carte rouge (I2C carte).'}},
-microbit:{name:'micro:bit V2',shield:'',soon:true}};
+// micro:bit V2 debout dans le BitMaker V2 (TinkerGen, Seeed 114992653, 70 × 57 mm) : programme en Python, voir vaublocks-microbit.js
+microbit:{name:'micro:bit V2',shield:'BitMaker V2',ide:'',size:{w:57,h:70},
+ kindMsg:{A:'est une entrée analogique : branche-le sur P0, P1 ou P2.',D:'se branche sur P0, P1, P2, P8 ou P15.',I:'se branche sur le connecteur I2C.'}}};
 let board='uno',puissance=false;
-const estNano=()=>board==='seeed';
+const estNano=()=>board==='seeed',estMicrobit=()=>board==='microbit';
+// un connecteur accepte son type de module ; sur le BitMaker, P0, P1 et P2 servent aussi bien en analogique qu'en numérique (alt)
+const accepte=(c,k)=>c.kind===k||(c.alt||'')===k;
+const mbOk=t=>!estMicrobit()||VBMicrobit.MODULES.includes(t);
 function buildConn(){Object.keys(CONN).forEach(k=>delete CONN[k]);Object.assign(SH,{w:BOARDS[board].size.w,h:BOARDS[board].size.h});
+if(estMicrobit()){
+// BitMaker V2, d'après la photo du fabricant : A à gauche (P8, I2C, P15), B à droite (P0, P1, P2), ouvertures vers l'extérieur ; GND en haut à gauche, en bas à droite
+[['P8','P14',24],['I2C','',35.6],['P15','P16',47.2]].forEach(([id,p2,y])=>{const i2c=id==='I2C';CONN[id]={x:SH.x+0.4,y:SH.y+y,w:8.5,h:10.2,kind:i2c?'I':'D',cote:'L',dir:[-1,0],ax:SH.x+0.4,ay:SH.y+y+5.1,pins:['GND','VCC',i2c?'SDA':p2,i2c?'SCL':id]};});
+[['P0','P1',24],['P1','P2',35.6],['P2','P12',47.2]].forEach(([id,p2,y])=>{CONN[id]={x:SH.x+48.1,y:SH.y+y,w:8.5,h:10.2,kind:'A',alt:'D',cote:'R',inv:true,dir:[1,0],ax:SH.x+56.6,ay:SH.y+y+5.1,pins:[id,p2,'VCC','GND']};});
+return;}
 if(estNano()){
 // Grove Shield pour Arduino Nano (Seeed 103100124, Gotronic : 45 × 41 × 11 mm) : 8 connecteurs couchés,
 // D2, D4, D6, UART sur le bord du haut et A0, A2, A6, I2C sur le bord du bas (photo du fabricant, de gauche à droite)
@@ -912,7 +946,7 @@ return t+'<g class="legende"><text x="'+(X+41.4)+'" y="'+(Y+SH.h+17)+'" font-siz
 // de bas en haut : Uno, shield de puissance, shield Grove (broches des trois cartes alignées) ; les borniers sont cachés sous le shield Grove
 function empileSVG(){const X=SH.x,Y=SH.y,i=INSTS.find(o=>TYPES[o.type].kind==='S'),u=unoSVG(),k=u.lastIndexOf('<path',u.indexOf('fill="#23272d"')),fin=u.indexOf('<g class="legende">');
 return u.slice(0,k)+'<g transform="translate('+(X+5)+' '+(Y-2.8)+')">'+DRAW.mdd10(cavDessin(i))+'</g>'+u.slice(k,fin)+'<g class="legende"><text x="'+(X+41)+'" y="'+(Y+SH.h+8)+'" font-size="2.6" fill="#77716c" text-anchor="middle">Grove Base Shield V2, au-dessus du shield de puissance SHIELD-MDD10</text><text x="'+(X+41)+'" y="'+(Y+SH.h+11.2)+'" font-size="2.3" fill="#77716c" text-anchor="middle">plaque isolante entre les deux · moteurs et batterie sur les borniers du dessous</text></g>';}
-function shieldSVG(){return estNano()?nanoSVG():puissance==='grove'?empileSVG():puissance?puissanceSVG():unoSVG();}
+function shieldSVG(){return estMicrobit()?bitmakerSVG():estNano()?nanoSVG():puissance==='grove'?empileSVG():puissance?puissanceSVG():unoSVG();}
 // connecteurs Grove dont la broche est prise par un cavalier du shield de puissance
 // déplace un cavalier (n : 0 DIR1, 1 PWM1, 2 DIR2, 3 PWM2) ; un module qui utilisait la broche choisie est débranché
 function deplacerCavalier(n,pin){const i=INSTS.find(o=>TYPES[o.type].kind==='S');if(!i)return;const c=[...cavsDe(i)],nom=CAVALIERS[n][0],avant=c[n];if(avant===pin)return;
@@ -920,6 +954,18 @@ function deplacerCavalier(n,pin){const i=INSTS.find(o=>TYPES[o.type].kind==='S')
  c[n]=pin;const pris=INSTS.filter(o=>o!==i&&o.port&&pinsOf(o).includes(pin));pris.forEach(o=>{o.port=null;});const complet=c.every(Boolean);i.port=complet?c.join('·'):null;i.cav=complet?null:c;picked=null;const reste=cavManquants();
  wiringMsg((avant?'Cavalier '+nom+' : '+avant+' → '+pin+'. Déplace-le aussi sur la vraie carte, puis téléverse de nouveau le programme.':'Cavalier '+nom+' sur '+pin+'. '+(reste.length?'Il reste à indiquer '+listeEt(reste)+'.':'Les 4 cavaliers sont indiqués : vérifie une dernière fois qu’ils sont aux mêmes places sur ta carte.'))+(avant&&CONN[avant]?' '+avant+' est libéré.':'')+(pris.length?' La broche '+pin+' était utilisée par '+pris.map(o=>'« '+o.label+' »').join(', ')+' : à rebrancher ailleurs.':''));refreshAll();}
 const connPris=id=>puissance==='grove'&&INSTS.some(i=>TYPES[i.type].kind==='S'&&cavPris(i).includes(id));
+// BitMaker V2 vu de dessus, d'après la photo du fabricant ; la micro:bit est debout dans la fente, écran de DEL tourné vers les connecteurs Grove
+function bitmakerSVG(){const X=SH.x,Y=SH.y,R=(x,y,w,h,c,rx,x2)=>'<rect x="'+(X+x)+'" y="'+(Y+y)+'" width="'+w+'" height="'+h+'" rx="'+(rx||0.3)+'" fill="'+c+'"'+(x2||'')+'/>',T=(x,y,s,c,x2)=>'<text x="'+(X+x)+'" y="'+(Y+y)+'" font-size="'+s+'" fill="'+(c||'#fff')+'" text-anchor="middle"'+(x2||'')+'>';let t='';
+t+=R(0,0,57,70,'#17191c',2,' stroke="#0a0b0d" stroke-width="0.7"');
+t+=R(6,0.6,8.5,6.4,'#f0ebe0',0.6,' stroke="#a9a193" stroke-width="0.3"')+T(10.2,9.2,1.4)+'batterie</text>'+R(23.5,-0.8,8,5.6,'#c9ced3',0.7,' stroke="#7d848b" stroke-width="0.35"')+T(27.5,7.2,1.4)+'alimentation</text>'+R(41,2.2,8,3.6,'#3a3f46',0.5)+R(41.6,2.6,3.2,2.8,'#d6d6d6',0.4)+T(45,8.2,1.4)+'3,3 V · 5 V</text>';
+t+=R(0.8,11.4,55.4,9.4,'#2c2f35',1,' stroke="#0a0b0d" stroke-width="0.4"')+R(2.5,14.7,52,2.6,'#0b0c0e',0.4)+R(2.9,15.1,51.2,1.6,'#1f6f5c',0.3);
+for(let k=0;k<5;k++)t+=R(22.6+k*2.6,16.7,1.4,0.7,'#ff5a45',0.2);
+t+=T(28.5,13.8,1.7,'#e8e8e8')+'micro:bit debout, écran vers le bas du dessin</text>';
+t+=R(20.5,24,16,5.4,'#f6f3ec',2.6)+T(28.5,27.6,2.5,'#17191c',' font-weight="700"')+'BitMaker V2</text>'+T(14.5,23.4,2,'#fff',' font-weight="700"')+'A</text>'+T(42.5,23.4,2,'#fff',' font-weight="700"')+'B</text>';
+[[23.5,36],[33.5,36]].forEach(([x,y])=>{t+='<circle cx="'+(X+x)+'" cy="'+(Y+y)+'" r="1.7" fill="#fff" stroke="#8a6a3a" stroke-width="0.5"/>';});
+[[25,44.5],[30,44.5],[25,49.5],[30,49.5]].forEach(([x,y])=>{t+=R(x-0.2,y,3.2,3.2,'#f2f2f2',0.4,' stroke="#9aa0a6" stroke-width="0.25"')+'<circle cx="'+(X+x+1.4)+'" cy="'+(Y+y+1.6)+'" r="1" fill="#dfe7ee"/>';});t+=T(29,55.4,1.6)+'4 DEL de couleur · P13</text>';
+['0','1','2','VCC','GND'].forEach((n,k)=>{t+=R(1.2+k*11,60.6,10.6,8.8,'#c08a4a',1)+'<rect x="'+(X+3.7+k*11)+'" y="'+(Y+64.4)+'" width="5.6" height="3.2" rx="1.6" fill="#fff"/>'+T(6.5+k*11,63.3,1.9,'#3b2410',' font-weight="700"')+n+'</text>';});
+return t+'<g class="legende">'+'<text x="'+(X+28.5)+'" y="'+(Y+75)+'" font-size="2.6" fill="#77716c" text-anchor="middle">BitMaker V2 · 57 × 70 mm</text><text x="'+(X+28.5)+'" y="'+(Y+78.2)+'" font-size="2.3" fill="#77716c" text-anchor="middle">d\'après la photo du fabricant</text></g>';}
 // Seeeduino Nano (43 × 18 mm, prise USB-C) montée sur le Grove Shield pour Nano (45 × 41 mm)
 function nanoSVG(){const X=SH.x,Y=SH.y;let t='';
 t+='<rect x="'+X+'" y="'+Y+'" width="45" height="41" rx="1" fill="#1d1f23" stroke="#0e1013" stroke-width="0.9"/>';
@@ -963,6 +1009,9 @@ let t='<g data-conn="'+id+'" tabindex="0" role="button" aria-label="Connecteur '
 t+='<rect x="'+(c.x-0.9)+'" y="'+(c.y-0.9)+'" width="'+(c.w+1.8)+'" height="'+(c.h+1.8)+'" rx="1" fill="'+(ok?'#008e96':'transparent')+'" opacity="0.6"/>';
 t+='<rect x="'+(c.x+0.3)+'" y="'+(c.y+0.4)+'" width="'+c.w+'" height="'+c.h+'" rx="0.9" fill="#0b0d10" opacity="0.5"/><rect x="'+c.x+'" y="'+c.y+'" width="'+c.w+'" height="'+c.h+'" rx="0.9" fill="#f6f3ec" stroke="'+(used?'#008e96':'#a9a193')+'" stroke-width="'+(used?0.8:0.35)+'"/>';
 if(c.horiz){t+='<rect x="'+(c.x+1)+'" y="'+(c.y+0.8)+'" width="'+(c.w-2)+'" height="'+(c.h-1.6)+'" rx="0.5" fill="#e4ddd0"/>';[0,1,2,3].forEach(k=>{t+='<circle cx="'+(c.x+2.1+k*2.13)+'" cy="'+(c.y+c.h/2)+'" r="0.45" fill="#d9a520"/>';});const up=c.dir[1]<0;t+='<text x="'+(c.x+c.w/2)+'" y="'+(up?c.y+c.h+2.7:c.y-1)+'" font-size="2.4" font-weight="bold" fill="#fff" text-anchor="middle">'+id+'</text>';return t+'</g>';}
+if(c.cote){const g=c.cote==='L',nx=g?c.x+c.w+4.6:c.x-4.6;t+='<rect x="'+(g?c.x+0.7:c.x+c.w-5.3)+'" y="'+(c.y+1)+'" width="4.6" height="'+(c.h-2)+'" rx="0.5" fill="#e4ddd0"/>';
+[0,1,2,3].forEach(k=>{t+='<circle cx="'+(g?c.x+3:c.x+c.w-3)+'" cy="'+(c.y+2.1+k*2)+'" r="0.45" fill="#d9a520"/><text x="'+(g?c.x+c.w+0.5:c.x-0.5)+'" y="'+(c.y+2.5+k*2)+'" font-size="1.15" fill="#e8e8e8" text-anchor="'+(g?'start':'end')+'">'+c.pins[k]+'</text>';});
+return t+'<rect x="'+(nx+(g?0:-5.6))+'" y="'+(c.y+3.3)+'" width="5.6" height="3.6" rx="0.8" fill="#f6f3ec"/><text x="'+(nx+(g?2.8:-2.8))+'" y="'+(c.y+6)+'" font-size="2.4" font-weight="bold" fill="#1d1f23" text-anchor="middle">'+id+'</text></g>';}
 const sx=c.side?c.x+0.7:c.x+1,sw=c.side?4.6:c.w-2;t+='<rect x="'+sx+'" y="'+(c.y+1)+'" width="'+sw+'" height="'+(c.h-2)+'" rx="0.5" fill="#e4ddd0"/>';
 const px=c.side?c.x+3:c.x+c.w/2;[0,1,2,3].forEach(k=>{t+='<circle cx="'+px+'" cy="'+(c.y+2.1+k*2)+'" r="0.45" fill="#d9a520"/>';});
 if(c.carte){c.pins.forEach((p,k)=>{t+='<text x="'+(c.x-0.5)+'" y="'+(c.y+2.5+k*2)+'" font-size="1.15" fill="#fff" text-anchor="end">'+p+'</text>';});return t+'<text x="'+(c.x+c.w/2)+'" y="'+(c.y-0.35)+'" font-size="1.5" font-weight="bold" fill="#fff" text-anchor="middle">I2C</text></g>';}
@@ -973,7 +1022,7 @@ else t+='<text x="'+(c.x+c.w/2+1.5)+'" y="'+(c.y+c.h+2.9)+'" font-size="2.6" fon
 return t+'</g>';}
 const KIND_MSG=new Proxy({},{get:(o,k)=>(BOARDS[board].kindMsg||{})[k]});
 let picked=null,lastCrossings=0;
-function portsFor(kind){return Object.keys(CONN).filter(id=>CONN[id].kind===kind);}
+function portsFor(kind){return Object.keys(CONN).filter(id=>accepte(CONN[id],kind));}
 // disposition : modules à gauche, à droite, au-dessus ou en dessous du shield ;
 // recherche par échanges successifs de la disposition sans croisement la plus courte
 const SIDE_DIR={L:[-1,0],R:[1,0],T:[0,-1],B:[0,1]};
@@ -1055,7 +1104,7 @@ function layout(){
 const mq=maquetteCourante();if(mq)return layoutSupport(mq);
 const placed=INSTS.filter(i=>i.port&&!canalDe(i)&&TYPES[i.type].kind!=='S');  // le shield de puissance fait partie de la carte
 let cfg={L:[],R:[],T:[],B:[]};
-placed.forEach(i=>{(groupePca(i)?cfg.R:i.type==='ultra'||TYPES[i.type].dir==='out'?cfg.T:CONN[i.port].kind==='A'?cfg.L:cfg.R).push(i);});
+placed.forEach(i=>{(groupePca(i)?cfg.R:i.type==='ultra'||TYPES[i.type].dir==='out'?cfg.T:(CONN[i.port].cote?CONN[i.port].cote==='L':CONN[i.port].kind==='A')?cfg.L:cfg.R).push(i);});
 cfg.T.sort((a,b)=>CONN[a.port].ax-CONN[b.port].ax);
 cfg.L.sort((a,b)=>CONN[a.port].ay-CONN[b.port].ay);cfg.R.sort((a,b)=>CONN[a.port].ay-CONN[b.port].ay||CONN[b.port].ax-CONN[a.port].ax);
 let best=evalCfg(cfg);
@@ -1151,10 +1200,10 @@ if(rot){const m=shieldDessin.match(/<g class="legende">([\s\S]*?)<\/g>/);
 s+=shieldDessin;
 if(L.paletteY)s+='<text x="'+(L.x0+1)+'" y="'+(L.paletteY+1)+'" font-size="2.8" fill="#77716c">Modules à brancher</text>';
 const target=picked&&instOf(picked);
-Object.keys(CONN).forEach(id=>{if(CONN[id].kind==='S')return;const c=CONN[id],used=INSTS.find(i=>connsOf(i).includes(id)),pris=connPris(id),ok=target&&c.kind===TYPES[target.type].kind&&!used&&!pris&&portOk(target,id);s+=connSVG(id,c,ok,used);if(pris)s+='<g pointer-events="none"><title>Broche prise par un cavalier du shield de puissance</title><path d="M'+c.x+' '+(c.y+0.6)+'l'+c.w+' 9M'+(c.x+c.w)+' '+(c.y+0.6)+'l-'+c.w+' 9" stroke="#e53935" stroke-width="1.1" stroke-linecap="round"/></g>';});
+Object.keys(CONN).forEach(id=>{if(CONN[id].kind==='S')return;const c=CONN[id],used=INSTS.find(i=>connsOf(i).includes(id)),pris=connPris(id),ok=target&&accepte(c,TYPES[target.type].kind)&&!used&&!pris&&portOk(target,id);s+=connSVG(id,c,ok,used);if(pris)s+='<g pointer-events="none"><title>Broche prise par un cavalier du shield de puissance</title><path d="M'+c.x+' '+(c.y+0.6)+'l'+c.w+' 9M'+(c.x+c.w)+' '+(c.y+0.6)+'l-'+c.w+' 9" stroke="#e53935" stroke-width="1.1" stroke-linecap="round"/></g>';});
 let plugsSVG='';INSTS.forEach(i=>{if(!i.port)return;if(canalDe(i)){const p=pcaInst();if(geo[i.uid]&&p){const c=cableServo(geo[p.uid],geo[i.uid],+canalDe(i),TYPES[i.type]);plugsSVG+=c.w+c.p;}return;}cablesOf(i,geo[i.uid]).forEach(cb=>{const k=CONN[cb.port];
 // fiches orientées comme les connecteurs où elles sont enfoncées
-const pa=k.horiz?{cx:k.x+k.w/2,cy:k.y+k.h/2,w:10.6,h:5.6}:k.side?{cx:k.x+2.6,cy:k.y+k.h/2,w:5.2,h:10.2}:{cx:k.x+k.w/2,cy:k.y+k.h/2,w:5.6,h:10.6};
+const pa=k.horiz?{cx:k.x+k.w/2,cy:k.y+k.h/2,w:10.6,h:5.6}:k.cote==='R'?{cx:k.x+k.w-2.6,cy:k.y+k.h/2,w:5.2,h:10.2}:k.side||k.cote?{cx:k.x+2.6,cy:k.y+k.h/2,w:5.2,h:10.2}:{cx:k.x+k.w/2,cy:k.y+k.h/2,w:5.6,h:10.6};
 if(k.mini){const rang=TYPES[i.type].cables?+cb.port.slice(1)-+i.port.slice(1):0,f=cableFils(cb,k.kind==='I'||rang+1<slotsOf(i.type)),q=cb.plug;s+='<g pointer-events="none">'+f.wires+'</g>';plugsSVG+=f.tops+groveCable(cb.k,[q]).plugs;return;}
 const vx=cb.k[2]-cb.k[0],vy=cb.k[3]-cb.k[1],c=groveCable(cb.k,[pa,cb.plug],!k.horiz&&(k.inv?vx>0:vx<0)&&Math.abs(vx)>Math.abs(vy));s+='<g pointer-events="none">'+c.wires+'</g>';plugsSVG+=c.plugs;});});
 INSTS.forEach(i=>{const t=TYPES[i.type],g=geo[i.uid],sel=picked===i.uid;if(!g)return;
@@ -1208,7 +1257,8 @@ if(con){const id=con.dataset.conn,c=CONN[id];
 if(!picked){const u=INSTS.find(i=>connsOf(i).includes(id));wiringMsg(u?'Connecteur '+id+' : '+u.label+'.':'Choisis d\'abord un module.');return;}
 const i=instOf(picked),t=TYPES[i.type],u=INSTS.find(x=>x.port===id&&x!==i);
 if(c.kind==='U'||(c.kind==='I'&&t.kind!=='I')){wiringMsg('Le connecteur '+id+' est réservé '+(c.kind==='I'?'aux modules I²C':'à la liaison série')+'. Le module « '+i.label+' » '+KIND_MSG[t.kind]);return;}
-if(c.kind!==t.kind){wiringMsg('Le module « '+i.label+' » '+KIND_MSG[t.kind]);return;}
+if(!mbOk(i.type)){wiringMsg('« '+i.label+' » n’est pas encore disponible avec la micro:bit.');return;}
+if(!accepte(c,t.kind)){wiringMsg('Le module « '+i.label+' » '+KIND_MSG[t.kind]);return;}
 if(u){wiringMsg('Le connecteur '+id+' est déjà utilisé par « '+u.label+' ».');return;}
 const clash=pinClash(i,id);if(clash){wiringMsg(clash);return;}
 plug(i,id);picked=null;wiringMsg('« '+i.label+' » branché sur '+listeEt(connsOf(i))+'.');refreshAll();}
@@ -1252,7 +1302,7 @@ const present=[...new Set(INSTS.map(i=>i.type))],cats=[];
 ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[{kind:'block',type:'vb_setup'},{kind:'block',type:'vb_loop'}]}].concat(cats,[{kind:'category',name:'Logique',categorystyle:'logic_category',contents:['controls_if','logic_compare','vb_between','logic_operation','logic_negate','logic_boolean','math_number'].map(type=>type==='logic_compare'?{kind:'block',type,inputs:{A:caseVide(),B:caseVide()}}:type==='vb_between'?{kind:'block',type,inputs:{A:caseVide(),B:caseVide(),C:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Calculs',categorystyle:'math_category',contents:[{kind:'block',type:'math_number'}].concat(['ADD','MINUS','MULTIPLY','DIVIDE'].map(OP=>({kind:'block',type:'math_arithmetic',fields:{OP},inputs:{A:caseVide(),B:caseVide()}})),[{kind:'block',type:'math_constrain',inputs:{VALUE:caseVide(),LOW:caseVide(),HIGH:caseVide()}}])},{kind:'category',name:'Contrôle',categorystyle:'loop_category',contents:['vb_repeat','vb_delay','vb_wait_until','vb_timer','vb_timer_reset','vb_serial','vb_stop'].map(type=>type==='vb_repeat'?{kind:'block',type,inputs:{TIMES:ombre(10)}}:type==='vb_serial'?{kind:'block',type,inputs:{V:caseVide()}}:{kind:'block',type})},{kind:'category',name:'Variables',categorystyle:'variable_category',custom:'VARIABLE'}])});
 }
 // cartes du haut de la page : « Uno + shield de puissance » = carte Uno avec le module mdd10 dans le montage
-function majCartes(){const b=puissance==='grove'?'empile':puissance?'puissance':board;document.querySelectorAll('.board-card[data-board]').forEach(c=>c.setAttribute('aria-checked',c.dataset.board===b));$('unoCarte').setAttribute('aria-checked',board==='uno');
+function majCartes(){const b=puissance==='grove'?'empile':puissance?'puissance':board;document.querySelectorAll('.board-card[data-board]').forEach(c=>c.setAttribute('aria-checked',c.dataset.board===b));$('unoCarte').setAttribute('aria-checked',board==='uno');document.body.dataset.carte=board;document.querySelectorAll('.carte-nom').forEach(n=>{n.textContent=BOARDS[board].name.replace(' R3','');});{const mb=board==='microbit';$('codeLang').textContent=mb?'Python':'Arduino';$('download').textContent=mb?'Télécharger .hex':'Télécharger .ino';$('download').title=mb?'Fichier à glisser sur le lecteur MICROBIT, si l’envoi direct ne marche pas':'';$('upload').title=mb?'Envoyer le programme à la micro:bit branchée en USB (Chrome ou Edge)':'Compiler le programme et l’envoyer sur la carte branchée en USB (Chrome ou Edge)';}
  // la carte Uno garde le dessin et le nom du dernier montage choisi dans son menu
  document.querySelectorAll('.uno-choix').forEach(c=>{const on=c.dataset.board===b;c.setAttribute('aria-checked',on);if(on){$('unoIcone').innerHTML=c.querySelector('svg').outerHTML;$('unoCourt').textContent=c.dataset.court;}});$('boardSub').innerHTML=BOARDS[board].name+'<br>'+(puissance==='grove'?'Shield de puissance + shield Grove':puissance?'Shield de puissance SHIELD-MDD10':BOARDS[board].shield);}
 function choisirCarte(b){const mdd=INSTS.find(i=>TYPES[i.type].kind==='S'),ty=b==='empile'?'mdd10g':'mdd10';
@@ -1356,8 +1406,8 @@ function majConseil(){try{
  const code=($('code')&&$('code').textContent)||'';
  if(/ATTENTION/.test(code))return conseil('att','Le code signale un problème','Lis la ligne « ATTENTION » en haut du code : elle dit quel bloc corriger.');
  if(!dejaTeleverse)return conseil('info','Teste sur la carte','Branche la carte en USB, puis clique sur <kbd>⬆ Téléverser sur la carte</kbd>.');
- if(/Serial\.print/.test(code))return conseil('ok','Ta carte envoie des valeurs','Clique sur <kbd>🖥 Voir la console série</kbd> sous le bouton : <kbd>🗒 Texte</kbd> pour lire, <kbd>📈 Courbe</kbd> pour voir comment elles changent.');
- if(/analogRead\(/.test(code))return conseil('ok','Des nombres de 0 à 1023','Ton capteur donne un nombre, pas des lux ni des degrés : affiche-le avec « afficher sur le moniteur série » pour choisir ton seuil.');
+ if(/Serial\.print|^\s*print\(/m.test(code))return conseil('ok','Ta carte envoie des valeurs','Clique sur <kbd>🖥 Voir la console série</kbd> sous le bouton : <kbd>🗒 Texte</kbd> pour lire, <kbd>📈 Courbe</kbd> pour voir comment elles changent.');
+ if(/analogRead\(|read_analog/.test(code))return conseil('ok','Des nombres de 0 à 1023','Ton capteur donne un nombre, pas des lux ni des degrés : affiche-le avec « afficher sur le moniteur série » pour choisir ton seuil.');
  return conseil('ok','Ça marche ?','Change un seuil ou une durée, téléverse et observe. Clic droit sur un bloc : <strong>❓ Aide sur ce bloc</strong>.');
 }catch(e){}}
 let conseilMinuteur=0;function majConseilBientot(){clearTimeout(conseilMinuteur);conseilMinuteur=setTimeout(majConseil,250);}
@@ -1378,7 +1428,14 @@ function codeVide(){const pca=INSTS.some(i=>i.type==='pca'),mot=INSTS.some(i=>bl
  '}\n\nvoid loop() {\n}\n';}
 $('upload').onclick=()=>televerserCode(false);
 $('vider').onclick=()=>televerserCode(true);
-async function televerserCode(vide){if(upEnCours)return;$('upErr').hidden=true;if(!vide&&!cavaliersPrets()){upEtat('Indique d’abord la place des 4 cavaliers du shield de puissance ('+listeEt(cavManquants())+').',0,'err');return;}
+// micro:bit : envoi direct depuis le navigateur, sans serveur de compilation
+async function televerserMicrobit(vide){if(!navigator.usb){upEtat(VBMicrobit.expliquer({code:'unsupported'}),0,'err');return;}
+ const code=vide?'# Programme « carte vide » envoyé par VAUBLOCKS\nfrom microbit import *\ndisplay.clear()\n':generate(true);upEnCours=true;$('upload').disabled=$('vider').disabled=true;let rouvrir=!!(window.VBMoniteur&&VBMoniteur.ouvert());if(rouvrir)await VBMoniteur.fermer();
+ try{await VBMicrobit.televerser(code,(t,f)=>upEtat(t,f,f>=1?'ok':''));if(vide){upEtat('✓ Carte vidée : elle ne fait plus rien (programme vide).',1,'ok');$('status').textContent='Carte vidée.';}
+  else{$('status').textContent='Programme envoyé à la micro:bit.';if(/^\s*print\(/m.test(code)){rouvrir=true;if(window.VBMoniteur)VBMoniteur.vue(/print\([^"]|print\("[^"]*", /.test(code)?'courbe':'texte');}}}
+ catch(e){upEtat(VBMicrobit.expliquer(e),0,'err');rouvrir=false;}
+ finally{upEnCours=false;$('upload').disabled=$('vider').disabled=false;if(rouvrir&&window.VBMoniteur)try{await VBMoniteur.ouvrir(VBMicrobit.port,115200);}catch(e){}}}
+async function televerserCode(vide){if(upEnCours)return;$('upErr').hidden=true;if(estMicrobit())return televerserMicrobit(vide);if(!vide&&!cavaliersPrets()){upEtat('Indique d’abord la place des 4 cavaliers du shield de puissance ('+listeEt(cavManquants())+').',0,'err');return;}
  const srv=serveurCompil();if(!srv){upEtat('Le serveur de compilation n’est pas encore installé : utilise « Télécharger .ino » puis Arduino IDE (voir l’aide).',0,'err');return;}
  if(!window.VBTeleverser){upEtat('Module de téléversement non chargé : recharge la page.',0,'err');return;}
  let port;try{port=await VBTeleverser.choisirPort();}catch(e){upEtat(e&&e.name==='NotFoundError'?'Aucun port choisi : clique de nouveau sur « Téléverser » et choisis la carte.':'Téléversement impossible : '+(e&&e.message||e),0,'err');return;}
@@ -1418,16 +1475,15 @@ if(Blockly.svgResize)Blockly.svgResize(ws);}
 document.querySelector('.modesel').addEventListener('change',e=>{if(e.target.name==='montageMode')setMode(e.target.value);});
 // affichage par défaut : la carte et le shield seuls, l'élève ajoute ses modules
 buildMontage();refreshAll();wiringMsg('Commence par ajouter tes modules avec les menus ci-dessus (Capteurs, Actionneurs…).');
-// --- choix de la carte : Arduino Uno + Grove Base Shield, Seeeduino Nano + Grove Shield Nano (micro:bit V2 en préparation) ---
+// --- choix de la carte : Arduino Uno + Grove Base Shield, Seeeduino Nano + Grove Shield Nano, micro:bit V2 + BitMaker V2 ---
 function setBoard(b,quiet){if(!BOARDS[b])return;
- if(BOARDS[b].soon){wiringMsg('micro:bit V2 : environnement en préparation. Choisis pour l’instant une carte Arduino.');return;}
- if(b===board){return;}
+ if(b===board){return;}if(b==='microbit')VBMicrobit.precharger();
  const prev=board;board=b;if(b!=='uno'){INSTS=INSTS.filter(i=>TYPES[i.type].kind!=='S');puissance=false;}buildConn();
  // les modules gardent leur port s'il existe sur la nouvelle carte (I2C1… → I2C sur la Nano), sinon ils sont débranchés
  const lost=[];INSTS.forEach(i=>{if(!i.port||canalDe(i))return;let p=i.port;if(!CONN[p]&&/^I2C/.test(p))p=Object.keys(CONN).find(k=>CONN[k].kind==='I'&&!INSTS.some(o=>o!==i&&o.port===k));
-  if(p&&CONN[p]&&!INSTS.some(o=>o!==i&&o.port===p)&&CONN[p].kind===TYPES[i.type].kind&&portOk(i,p))i.port=p;else{lost.push(i.label);i.port=null;}});
+  if(p&&CONN[p]&&!INSTS.some(o=>o!==i&&o.port===p)&&accepte(CONN[p],TYPES[i.type].kind)&&portOk(i,p))i.port=p;else{lost.push(i.label);i.port=null;}});
  picked=null;buildMontage();refreshAll();syncLabels();generate(false);
- if(!quiet)wiringMsg('Carte : '+BOARDS[b].name+' + '+BOARDS[b].shield+'.'+(lost.length?' Modules à rebrancher : '+lost.join(', ')+'.':''));}
+ if(!quiet)wiringMsg('Carte : '+BOARDS[b].name+' + '+BOARDS[b].shield+'.'+(b==='microbit'?' Mets l’interrupteur du BitMaker sur 3,3 V.':'')+(lost.length?' Modules à rebrancher : '+lost.join(', ')+'.':''));}
 document.querySelector('.boardsel').addEventListener('click',e=>{const c=e.target.closest('.board-card[data-board],.uno-choix');if(c){ouvrirUno(false,!!c.closest('.uno-pop'));choisirCarte(c.dataset.board);}else if(e.target.closest('#unoCarte'))ouvrirUno($('unoPop').hidden);});
 // menu des montages de la carte Uno : flèches, Origine, Fin, Échap ; se ferme aussi d'un clic à côté
 function ouvrirUno(o,retour){const p=$('unoPop');if(p.hidden===!o)return;p.hidden=!o;$('unoCarte').setAttribute('aria-expanded',o);if(o)(p.querySelector('[aria-checked="true"]')||p.querySelector('.uno-choix')).focus();else if(retour)$('unoCarte').focus();}
@@ -1476,9 +1532,12 @@ function autoRestaurer(){let restaure=false;
  autoPret=true;autoSauver();
  if(restaure){$('status').textContent='Ton travail a été retrouvé tel que tu l’avais laissé.';wiringMsg('Travail précédent retrouvé (sauvegarde automatique du navigateur). « Nouveau programme » pour repartir de zéro.');}}
 setInterval(autoSauver,2000);window.addEventListener('pagehide',autoSauver);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoSauver();});
-{const sm=setMode;setMode=function(m){autoSauver();sm(m);autoSauver();};}
+{const sm=setMode;let retour=null;setMode=function(m){autoSauver();const avant=montageMode;
+ if(m==='scene'&&avant!=='scene'&&board==='microbit'){retour=INSTS.map(i=>[i,i.port]);setBoard('uno',true);}
+ sm(m);if(m!=='scene'&&avant==='scene'&&retour){const l=retour;retour=null;setBoard('microbit',true);l.forEach(([i,p])=>{if(INSTS.includes(i))i.port=p;});refreshAll();}
+ autoSauver();};}
 setTimeout(autoRestaurer,0);
-window.VB_TEST={insts:()=>INSTS,refreshAll,drawPupitre,sceneGroveCats,addInst,projData,projLoad,setBoard,board:()=>board,conn:()=>CONN,aideBloc,loadWs:st=>loadWs(st),vueHaut,codeVide,famOf:t=>CATALOGUE.findIndex(([f,items])=>items.some(x=>x[1]===t))};  // accès pour les tests automatiques
+window.VB_TEST={addBlock,choisirCarte,insts:()=>INSTS,refreshAll,drawPupitre,sceneGroveCats,addInst,projData,projLoad,setBoard,board:()=>board,conn:()=>CONN,aideBloc,loadWs:st=>loadWs(st),vueHaut,codeVide,famOf:t=>CATALOGUE.findIndex(([f,items])=>items.some(x=>x[1]===t))};  // accès pour les tests automatiques
 // --- fin câblage graphique ---
 ws.addChangeListener(e=>{if(montageMode==='scene'){if(window.VBScene)VBScene.onWsEvent(e);}else if(!e.isUiEvent)generate(false);});
 // moteur du mode Scène (scène, lutins, interpréteur) : vaublocks-scene.js
@@ -1620,7 +1679,7 @@ if(window.VBPont)VBPont.onChange(()=>{drawPupitre();if(VBPont.etat()==='ok')$('s
 
 $('reset').onclick=()=>{if(montageMode==='scene'){if(confirm('Recommencer un nouveau projet de scène ? Les lutins, arrière-plans et scripts actuels seront effacés (pense à enregistrer avant).')&&window.VBScene)VBScene.reset();return;}if(confirm('Effacer le programme ?')){ws.clear();generate(false);}};
 $('copy').onclick=async()=>{if(!cavaliersPrets()){$('status').textContent='Copie impossible : indique d’abord la place des cavaliers du shield de puissance.';return;}try{await navigator.clipboard.writeText(generate(false));$('status').textContent='Code copié.';}catch(e){$('status').textContent='Copie non disponible dans ce contexte.';}};
-$('download').onclick=()=>{if(!cavaliersPrets()){$('status').textContent='Indique d’abord la place des cavaliers du shield de puissance.';return;}const blob=new Blob([generate(true)],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vaublocks-prototype.ino';a.click();URL.revokeObjectURL(a.href);};
+$('download').onclick=async()=>{if(estMicrobit()){try{const h=await VBMicrobit.fichierHex(generate(true)),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'application/octet-stream'}));a.download='vaublocks-microbit.hex';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('status').textContent='Fichier téléchargé : glisse-le sur le lecteur MICROBIT.';}catch(e){$('status').textContent='Téléchargement impossible : '+(e&&e.message||e);}return;}if(!cavaliersPrets()){$('status').textContent='Indique d’abord la place des cavaliers du shield de puissance.';return;}const blob=new Blob([generate(true)],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vaublocks-prototype.ino';a.click();URL.revokeObjectURL(a.href);};
 generate(false);$('status').textContent='Prêt · Blockly chargé';
 try{const mb=$('monVoir'),mo=$('moniteur'),voir=v=>{mo.classList.toggle('replie',!v);mb.setAttribute('aria-expanded',v?'true':'false');mb.textContent=v?'🖥 Masquer la console série':'🖥 Voir la console série';};voir(localStorage.getItem('vb-mon-visible')==='1');mb.onclick=()=>{const v=mo.classList.contains('replie');voir(v);try{localStorage.setItem('vb-mon-visible',v?'1':'0');}catch(e){}};}catch(e){}
 try{const cb=$('codeBox');if(localStorage.getItem('vb-code-ouvert')==='1')cb.open=true;cb.addEventListener('toggle',()=>{try{localStorage.setItem('vb-code-ouvert',cb.open?'1':'0');}catch(e){}});}catch(e){}
