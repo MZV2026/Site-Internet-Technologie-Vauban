@@ -47,7 +47,7 @@ with sync_playwright() as p:
     essai('LED', prog(S(MB('allume', None, {"X": N(2), "Y": N(0)}), MB('allume', None, {"X": N(9), "Y": N(0)}), MB('inverse', None, {"X": N(2), "Y": N(0)}), MB('inverse', None, {"X": N(4), "Y": N(1)}), vrai(MB('point', None, {"X": N(4), "Y": N(1)})), MB('eteint', None, {"X": N(0), "Y": N(0)}), stop)))
     essai('LED, graphe 400/1000 (attendu 10 DEL, 2 lignes du bas)', prog(S(MB('graphe', None, {"V": N(400), "MAX": N(1000)}), stop)))
     essai('Radio', prog(S(B("controls_if", None, {"IF0": V(MB('recu')), "DO0": S(MB('nombre', None, {"V": V(MB('recunb'))}), B("controls_if", None, {"IF0": V(MB('recutxt', {"TXT": "salut"})), "DO0": S(MB('recumtr'))}))}), MB('envnb', None, {"V": N(5)}), MB('envtxt', {"TXT": 'dit "é"'}), B("vb_delay", {"MS": 1, "UNIT": "s"})), S(MB('groupe', {"N": 7}))), True)
-    choisir('microbit'); essai('BitMaker', prog(S(MB('rvb', {"N": "x", "C": "0, 60, 0"}), MB('rvb', {"N": "2", "C": "60, 0, 0"}), stop)), True); essai('carte vide', pg.evaluate("VBMicrobit.VIDE"))
+    choisir('microbit'); essai('BitMaker', prog(S(MB('rvb', {"N": "x", "C": "0, 60, 0"}), MB('rvb', {"N": "2", "C": "60, 0, 0"}), stop)), True); essai('carte vide', pg.evaluate("VBMicrobit.vide('microbit')"))
     choisir('mbseule'); c = prog(S(MB('rvb', {"N": "x", "C": "0, 60, 0"}))); print('carte seule, DEL de couleur :', [l for l in c.split('\n') if 'ATTENTION' in l])
     pg.evaluate("VB_TEST.choisirCarte('uno')"); c = pg.evaluate("document.querySelector('#code').textContent"); print('même programme sur Uno :', [l for l in c.split('\n') if 'ATTENTION' in l or 'ignoré' in l]); choisir('mbseule')
     # événements

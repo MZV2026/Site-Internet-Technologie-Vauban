@@ -2,6 +2,7 @@
 
 - `microbit-usb.js` : @microbit/microbit-connection 1.0.3 et @microbit/microbit-fs 0.11.0 (et leurs dépendances), regroupés avec esbuild. © Micro:bit Educational Foundation and contributors, licence MIT.
 - `micropython-v2.hex` : MicroPython pour micro:bit V2, repris de l'éditeur Python officiel (https://github.com/microbit-foundation/python-editor-v3, https://github.com/microbit-foundation/micropython-microbit-v2). Licence MIT.
+- Registres et broches de la REKA:BIT et de la SUMO:BIT (dans `../vaublocks-microbit.js`) : repris des extensions MakeCode officielles https://github.com/CytronTechnologies/pxt-rekabit et https://github.com/CytronTechnologies/pxt-sumobit. Licence MIT, Copyright (c) 2021 et 2024 Cytron Technologies.
 
 Copyright (c) 2024-2025 Micro:bit Educational Foundation and contributors
 

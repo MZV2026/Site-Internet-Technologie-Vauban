@@ -38,7 +38,17 @@ class P:
         return False
     def read_digital(s): return 1
     def read_analog(s): return 500
+    PULL_UP = 1
+    def set_pull(s, v): s.pull = v
     def write_digital(s, v): note('pin', s.n, v)
+REG = {12: 48, 25: 1, 26: 44, 27: 0, 28: 90, 31: 2, 32: 228, 35: 5}; CARTE = [8, 9]; ETEINTE = [0]  # REKA:BIT (8) et SUMO:BIT (9)
+class I2C:
+    def scan(s): return CARTE if T[0] >= ETEINTE[0] else []
+    def write(s, a, b, repeat=False):
+        assert a in (8, 9)
+        if len(b) == 1: s.r = b[0]
+        else: assert len(b) == 2; note('i2c', a, b[0], b[1])
+    def read(s, a, n): assert n == 1; return bytes([REG.get(s.r, 0)])
 class Acc:
     def get_x(s): return 100
     def get_y(s): return -200
@@ -65,8 +75,8 @@ def sleep(ms):
     T[0] += ms
     if APPUIS is None: tic(20)
     elif T[0] > 6000: raise Fin
-m = M(); d = dict(Image=Image, display=D(), button_a=B('a'), button_b=B('b'), pin_logo=P('logo'), accelerometer=Acc(), microphone=Mic(), compass=Bou(), audio=Au(), Sound=So, sleep=sleep, running_time=lambda: T[0], temperature=lambda: 21)
-for k in (0, 1, 2, 8, 12, 13, 14, 15, 16): d['pin%d' % k] = P(k)
+m = M(); d = dict(i2c=I2C(), Image=Image, display=D(), button_a=B('a'), button_b=B('b'), pin_logo=P('logo'), accelerometer=Acc(), microphone=Mic(), compass=Bou(), audio=Au(), Sound=So, sleep=sleep, running_time=lambda: T[0], temperature=lambda: 21)
+for k in (0, 1, 2, 8, 9, 12, 13, 14, 15, 16): d['pin%d' % k] = P(k)
 def set_volume(v): assert type(v) is int and 0 <= v <= 255; note('volume', v)
 d['set_volume'] = set_volume
 for k in d: setattr(m, k, d[k])
@@ -87,9 +97,9 @@ def receive():
 ra.on = lambda: note('radio.on'); ra.config = lambda group: note('groupe', group); ra.send = send; ra.receive = receive
 ne = M()
 class NP:
-    def __init__(s, p, n): assert p.n == 13 and n == 4; s.l = [(0, 0, 0)] * 4
+    def __init__(s, p, n): assert (p.n, n) in ((13, 4), (8, 2)); s.l = [(0, 0, 0)] * n
     def __setitem__(s, k, v): assert len(v) == 3; s.l[k] = v
     def show(s): note('pixels', tuple(s.l))
-    def clear(s): s.l = [(0, 0, 0)] * 4; s.show()
+    def clear(s): s.l = [(0, 0, 0)] * len(s.l); s.show()
 ne.NeoPixel = NP
 sys.modules['microbit'] = m; sys.modules['music'] = mu; sys.modules['radio'] = ra; sys.modules['neopixel'] = ne

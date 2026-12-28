@@ -3,13 +3,13 @@
 (function(){'use strict';
 const BASE=(typeof document!=='undefined'&&document.currentScript)?document.currentScript.src.replace(/[^/]*$/,''):'';
 // broche du 2e fil (blanc) de chaque connecteur du BitMaker
-const VOISINE={P0:'P1',P1:'P2',P2:'P12',P8:'P14',P15:'P16'};
+const VOISINE={P0:'P1',P1:'P2',P2:'P12',P8:'P14',P15:'P16'},VOISINE_REKA={P0:'P1',P1:'P9',P2:'P12',P13:'P14',P15:'P16'};
 // modules traduits en Python ; en ajouter un ici quand ses blocs sont écrits plus bas
 const MODULES=['led','button','light','pot','temp','switch','microsw','touch','buzzer'];
-const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels evenements attendre occupe'.split(' '));
+const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels evenements attendre occupe i2c carte lire_carte moteur rouler servo adversaire aucun_adversaire seuils regler_bords bord_blanc tension'.split(' '));
 
 // ---- blocs propres à la micro:bit : mêmes familles, noms et couleurs que MakeCode
-const COUL={base:'#1e88e5',entree:'#c400c4',musique:'#d9381e',led:'#5c2d91',radio:'#d6007f',bitmaker:'#3d4452'};
+const COUL={base:'#1e88e5',entree:'#c400c4',musique:'#d9381e',led:'#5c2d91',radio:'#d6007f',bitmaker:'#3d4452',moteurs:'#b35900',sumo:'#00695c',del:'#3d4452'};
 // [nom français, nom dans MicroPython, dessin 5 × 5 ligne par ligne] (dessins repris de MicroPython)
 const ICONES=[["cœur","HEART","0101011111111110111000100"],["petit cœur","HEART_SMALL","0000001010011100010000000"],["content","HAPPY","0000001010000001000101110"],["sourire","SMILE","0000000000000001000101110"],["triste","SAD","0000001010000000111010001"],["perplexe","CONFUSED","0000001010000000101010101"],["en colère","ANGRY","1000101010000001111110101"],["endormi","ASLEEP","0000011011000000111000000"],["surpris","SURPRISED","0101000000001000101000100"],["idiot","SILLY","1000100000111110010100111"],["fabuleux","FABULOUS","1111111011000000101001110"],["bof","MEH","0101000000000100010001000"],["oui","YES","0000000001000101010001000"],["non","NO","1000101010001000101010001"],["triangle","TRIANGLE","0000000100010101111100000"],["losange","DIAMOND","0010001010100010101000100"],["petit losange","DIAMOND_SMALL","0000000100010100010000000"],["carré","SQUARE","1111110001100011000111111"],["petit carré","SQUARE_SMALL","0000001110010100111000000"],["cible","TARGET","0010001110110110111000100"],["damier","CHESSBOARD","0101010101010101010101010"],["maison","HOUSE","0010001110111110111001010"],["personnage","STICKFIGURE","0010011111001000101010001"],["fantôme","GHOST","1111110101111111111110101"],["crâne","SKULL","0111010101111110111001110"],["canard","DUCK","0110011100011110111000000"],["lapin","RABBIT","1010010100111101101011110"],["vache","COW","1000110001111110111000100"],["girafe","GIRAFFE","1100001000010000111001010"],["tortue","TORTOISE","0000001110111110101000000"],["serpent","SNAKE","1100011011010100111000000"],["papillon","BUTTERFLY","1101111111001001111111011"],["parapluie","UMBRELLA","0111011111001001010001100"],["ciseaux","SCISSORS","1100111010001001101011001"],["t-shirt","TSHIRT","1101111111011100111001110"],["épée","SWORD","0010000100001000111000100"],["noire","MUSIC_CROTCHET","0010000100001001110011100"],["croches","MUSIC_QUAVERS","0111101001010011101111011"]],
 FLECHES=[["haut","ARROW_N","0010001110101010010000100"],["haut droite","ARROW_NE","0011100011001010100010000"],["droite","ARROW_E","0010000010111110001000100"],["bas droite","ARROW_SE","1000001000001010001100111"],["bas","ARROW_S","0010000100101010111000100"],["bas gauche","ARROW_SW","0000100010101001100011100"],["gauche","ARROW_W","0010001000111110100000100"],["haut gauche","ARROW_NW","1110011000101000001000001"]];
@@ -21,6 +21,11 @@ const SONS=[['rire','GIGGLE'],['content','HAPPY'],['bonjour','HELLO'],['mystéri
 const GESTES=[['secouée','shake'],['logo vers le haut','up'],['logo vers le bas','down'],['écran vers le haut','face up'],['écran vers le bas','face down'],['penchée à gauche','left'],['penchée à droite','right'],['en chute libre','freefall']];
 const TEINTES=[['rouge','60, 0, 0'],['orange','60, 20, 0'],['jaune','50, 40, 0'],['vert','0, 60, 0'],['turquoise','0, 40, 40'],['bleu','0, 0, 60'],['violet','35, 0, 50'],['rose','60, 5, 25'],['blanc','35, 35, 35'],['éteint','0, 0, 0']];
 const lst=(name,options)=>({type:'field_dropdown',name,options}),nbr=name=>({type:'input_value',name,check:'Number'}),txt=(name,text)=>({type:'field_input',name,text}),cst=(name,value,max,precision)=>({type:'field_number',name,value,min:0,max,precision});
+// REKA:BIT et SUMO:BIT (Cytron) : registres et broches repris des extensions MakeCode officielles pxt-rekabit et pxt-sumobit (licence MIT, voir microbit/LICENCES.md)
+let carteActive='mbseule';
+const MOTEURS=()=>carteActive==='mbsumo'?[['gauche','g'],['droit','d'],['gauche et droit','x']]:[['gauche (MOTOR 1)','g'],['droit (MOTOR 2)','d'],['gauche et droit','x']];
+const SERVOS=()=>(carteActive==='mbsumo'?[1,2]:[1,2,3,4]).map(n=>[(carteActive==='mbsumo'?'':'S')+n,String(n)]);
+const VIRAGE=[['sur place','P'],['en avançant','A']];
 // [type, famille, texte, champs, 'i' instruction · 'n' nombre · 'b' vrai ou faux, bulle d'aide, valeurs de départ]
 const BLOCS=[
 ['nombre','base','montrer nombre %1',[nbr('V')],'i','Affiche un nombre sur l’écran de 25 DEL. Un nombre à plusieurs chiffres défile.',{V:0}],
@@ -62,8 +67,28 @@ const BLOCS=[
 ['recunb','radio','radio : nombre reçu',[],'n','Nombre contenu dans le dernier message (0 si c’était un texte).'],
 ['recutxt','radio','radio : le message est « %1 »',[txt('TXT','salut')],'b','Vrai si le dernier message reçu est exactement ce texte.'],
 ['recumtr','radio','radio : montrer le message reçu',[],'i','Affiche le dernier message sur l’écran.'],
-['rvb','bitmaker','DEL de couleur %1 en %2',[lst('N',[['toutes','x'],['Pixel0 (haut)','0'],['Pixel1 (droite)','1'],['Pixel2 (bas)','2'],['Pixel3 (gauche)','3']]),lst('C',TEINTES)],'i','Les 4 DEL de couleur du BitMaker (broche P13).']];
-const FAMILLES=[['base','Base'],['entree','Entrée'],['musique','Musique'],['led','LED'],['radio','Radio'],['bitmaker','BitMaker']];
+['rvb','bitmaker','DEL de couleur %1 en %2',[lst('N',[['toutes','x'],['Pixel0 (haut)','0'],['Pixel1 (droite)','1'],['Pixel2 (bas)','2'],['Pixel3 (gauche)','3']]),lst('C',TEINTES)],'i','Les 4 DEL de couleur du BitMaker (broche P13).'],
+['av','moteurs','⬆ avancer à %1 % de vitesse',[nbr('V')],'i','Les deux moteurs tournent en avant (0 à 100 %). Si le robot recule ou tourne, inverse les 2 fils d’un moteur sur son bornier.',{V:50}],
+['ar','moteurs','⬇ reculer à %1 % de vitesse',[nbr('V')],'i','Les deux moteurs tournent en arrière (0 à 100 %).',{V:50}],
+['tg','moteurs','↰ tourner à gauche %1 à %2 %',[lst('MODE',VIRAGE),nbr('V')],'i','Sur place : moteur gauche en arrière, moteur droit en avant. En avançant : moteur gauche arrêté, moteur droit en avant.',{V:50}],
+['td','moteurs','↱ tourner à droite %1 à %2 %',[lst('MODE',VIRAGE),nbr('V')],'i','Sur place : moteur gauche en avant, moteur droit en arrière. En avançant : moteur gauche en avant, moteur droit arrêté.',{V:50}],
+['stop','moteurs','⏹ arrêter le robot',[],'i','Arrête les deux moteurs.'],
+['mot','moteurs','⚙ faire tourner le moteur %1 en %2 à %3 %',[lst('M',MOTEURS),lst('S',[['avant','1'],['arrière','-1']]),nbr('V')],'i','Commande un seul moteur, ou les deux, à la vitesse choisie (0 à 100 %).',{V:50}],
+['motstop','moteurs','⚙ arrêter le moteur %1',[lst('M',MOTEURS)],'i','Arrête un seul moteur, ou les deux.'],
+['servo','moteurs','servomoteur %1 : aller à %2 degrés',[lst('N',SERVOS),nbr('V')],'i','Servomoteur 180° : position de 0 à 180. Servomoteur à rotation continue : 90 = arrêt, 0 et 180 = vitesse maximale dans un sens ou dans l’autre.',{V:90}],
+['servooff','moteurs','servomoteur %1 : relâcher',[lst('N',SERVOS)],'i','Le servomoteur ne force plus : on peut le tourner à la main.',null,'mbreka'],
+['adv','sumo','adversaire détecté %1',[lst('P',[['à gauche','16'],['devant à gauche','15'],['devant','14'],['devant à droite','13'],['à droite','12'],['nulle part','0']])],'b','Vrai quand ce capteur voit l’adversaire. « nulle part » : vrai quand aucun des 5 capteurs ne voit rien.'],
+['regler','sumo','régler les capteurs de bord sur le noir',[],'i','À placer au démarrage, robot posé sur la partie noire du dohyo : la carte retient cette valeur pour reconnaître le blanc.'],
+['blanc','sumo','bord blanc vu à %1',[lst('C',[['gauche','0'],['droite','1'],['gauche ou à droite','x']])],'b','Vrai quand le capteur de bord est au-dessus du blanc. Place d’abord « régler les capteurs de bord sur le noir » au démarrage.'],
+['bord','sumo','valeur du capteur de bord %1',[lst('C',[['gauche','1'],['droit','0']])],'n','Valeur de 0 à 1023 : plus petite sur le blanc que sur le noir.'],
+['mode','sumo','numéro du mode (interrupteurs MODE)',[],'n','Nombre de 0 à 15 réglé avec les 4 petits interrupteurs MODE : pratique pour choisir une tactique sans ordinateur.'],
+['courant','sumo','courant du moteur %1 (ampères)',[lst('M',[['gauche','g'],['droit','d']])],'n','Il augmente quand le moteur force, par exemple quand le robot pousse.'],
+['rvb2','del','DEL de couleur %1 en %2',[lst('N',[['0 et 1','x'],['0','0'],['1','1']]),lst('C',TEINTES)],'i','Les 2 DEL de couleur de la carte, notées 0 et 1.'],
+['tension','del','tension de la batterie (volts)',[],'n','Tension reçue par la carte. Elle baisse quand les piles ou la batterie se vident.']];
+// rubriques propres à une carte ; un 8e élément dans BLOCS réserve un bloc à une seule carte
+const FAM_CARTES={bitmaker:['microbit'],moteurs:['mbreka','mbsumo'],sumo:['mbsumo'],del:['mbreka','mbsumo']},NOM_CARTE={microbit:'BitMaker V2',mbreka:'REKA:BIT',mbsumo:'SUMO:BIT'};
+const cartesDe=b=>b[7]?[b[7]]:FAM_CARTES[b[1]],surCarte=(b,c)=>!cartesDe(b)||cartesDe(b).includes(c);
+const FAMILLES=[['base','Base'],['entree','Entrée'],['musique','Musique'],['led','LED'],['radio','Radio'],['bitmaker','BitMaker'],['moteurs','Moteurs'],['sumo','Capteurs sumo'],['del','DEL et batterie']];
 const BOOLEENS=BLOCS.filter(b=>b[4]==='b').map(b=>'vb_mb_'+b[0]);
 // champ « grille » : 25 carrés à cliquer (ou à peindre en gardant le bouton appuyé)
 function definirBlocs(Blockly){if(!Blockly.Field||!Blockly.fieldRegistry||!Blockly.utils||!Blockly.utils.Size)return;
@@ -86,11 +111,25 @@ function definirBlocs(Blockly){if(!Blockly.Field||!Blockly.fieldRegistry||!Block
   getText_(){return 'dessin';}}
  Blockly.fieldRegistry.register('field_grille',Grille);
  Blockly.defineBlocksWithJsonArray(BLOCS.map(([t,fam,message0,args0,genre,tooltip])=>Object.assign({type:'vb_mb_'+t,message0,args0,colour:COUL[fam],tooltip,inputsInline:true},genre==='e'?{message1:'faire %1',args1:[{type:'input_statement',name:'DO'}],hat:'cap'}:genre==='i'?{previousStatement:null,nextStatement:null}:{output:genre==='b'?'Boolean':'Number'})));}
-// rubriques de la bibliothèque ; « avec » : false pour la carte seule (pas de BitMaker)
-function rubriques(avec){return FAMILLES.filter(([f])=>avec||f!=='bitmaker').map(([f,name])=>({kind:'category',name,colour:COUL[f],contents:BLOCS.filter(b=>b[1]===f).map(b=>({kind:'block',type:'vb_mb_'+b[0],inputs:Object.fromEntries(Object.entries(b[6]||{}).map(([k,v])=>[k,{shadow:{type:'math_number',fields:{NUM:v}}}]))})).concat(f==='base'?[{kind:'block',type:'vb_delay'}]:[])}));}
+// rubriques de la bibliothèque pour la carte choisie
+function rubriques(carte){return FAMILLES.filter(([f])=>!FAM_CARTES[f]||FAM_CARTES[f].includes(carte)).map(([f,name])=>({kind:'category',name,colour:COUL[f],contents:BLOCS.filter(b=>b[1]===f&&surCarte(b,carte)).map(b=>({kind:'block',type:'vb_mb_'+b[0],inputs:Object.fromEntries(Object.entries(b[6]||{}).map(([k,v])=>[k,{shadow:{type:'math_number',fields:{NUM:v}}}]))})).concat(f==='base'?[{kind:'block',type:'vb_delay'}]:[])}));}
 
 // ---- blocs → Python
-const AIDES={ // fonctions ajoutées au programme seulement quand un bloc s'en sert
+const AIDES={ // fonctions ajoutées au programme seulement quand un bloc s'en sert (« reka: » et « sumo: » : version propre à la carte)
+'reka:carte':'# envoie un ordre à la REKA:BIT (bus I2C, adresse 8)\ndef carte(registre, valeur):\n    try:\n        i2c.write(8, bytes([registre, valeur]))\n    except OSError:  # carte éteinte\n        pass\n',
+'sumo:carte':'# envoie un ordre à la SUMO:BIT (bus I2C, adresse 9)\ndef carte(registre, valeur):\n    try:\n        i2c.write(9, bytes([registre, valeur]))\n    except OSError:  # carte éteinte\n        pass\n',
+'reka:lire_carte':'# lit une valeur dans la REKA:BIT\ndef lire_carte(registre):\n    try:\n        i2c.write(8, bytes([registre]), repeat=True)\n        return i2c.read(8, 1)[0]\n    except OSError:  # carte éteinte\n        return 0\n',
+'sumo:lire_carte':'# lit une valeur dans la SUMO:BIT\ndef lire_carte(registre):\n    try:\n        i2c.write(9, bytes([registre]), repeat=True)\n        return i2c.read(9, 1)[0]\n    except OSError:  # carte éteinte\n        return 0\n',
+'reka:moteur':'# moteur 0 : gauche (MOTOR 1), moteur 1 : droit (MOTOR 2) ; vitesse de -100 à 100 %\ndef moteur(n, vitesse):\n    v = int(max(-100, min(100, vitesse)) * 255 / 100)\n    carte(5 + 2 * n, max(0, v))\n    carte(6 + 2 * n, max(0, -v))\n',
+'sumo:moteur':'# moteur 0 : gauche, moteur 1 : droit ; vitesse de -100 à 100 %\ndef moteur(n, vitesse):\n    r = 9 if n else 12\n    carte(r, int(min(100, abs(vitesse)) * 255 / 100))  # vitesse\n    carte(r + 1, 1 if vitesse < 0 else 0)  # sens\n    carte(r + 2, 9)  # accélération maximale\n',
+rouler:'# les deux roues du robot\ndef rouler(gauche, droite):\n    moteur(0, gauche)\n    moteur(1, droite)\n',
+'reka:servo':'# servomoteur n (1 à 4) : angle de 0 à 180 degrés\ndef servo(n, angle):\n    carte(n, int(max(0, min(180, angle)) * 10 / 9 + 50))\n',
+'sumo:servo':'# servomoteur n (1 ou 2) : angle de 0 à 180 degrés\ndef servo(n, angle):\n    carte(2 * n, 5)  # vitesse du mouvement\n    carte(2 * n - 1, int(max(0, min(180, angle))))\n',
+adversaire:'# un capteur d\'adversaire donne 0 quand il voit quelque chose\ndef adversaire(broche):\n    broche.set_pull(broche.PULL_UP)\n    return broche.read_digital() == 0\n',
+aucun_adversaire:'def aucun_adversaire():\n    return not any([adversaire(b) for b in (pin16, pin15, pin14, pin13, pin12)])\n',
+bords:'# capteurs de bord : gauche sur P1, droit sur P0 ; en dessous du seuil, c\'est blanc\nseuils = [400, 400]\ndef regler_bords():\n    seuils[0] = pin1.read_analog() // 2\n    seuils[1] = pin0.read_analog() // 2\ndef bord_blanc(n):\n    return (pin0 if n else pin1).read_analog() < seuils[n]\n',
+'reka:couleur':'# les 2 DEL de couleur de la REKA:BIT (broche P8) : rouge, vert, bleu\npixels = neopixel.NeoPixel(pin8, 2)\ndef colorer(numeros, couleur):\n    for n in numeros:\n        pixels[n] = couleur\n    pixels.show()\n',
+'sumo:couleur':'# les 2 DEL de couleur de la SUMO:BIT : rouge, vert, bleu\ndef colorer(numeros, couleur):\n    for n in numeros:\n        for k in range(3):\n            carte(19 + 3 * n + k, couleur[k])\n',
 montrer:'# affiche un nombre ou un texte : fixe s\'il n\'a qu\'un caractère, sinon il défile\ndef montrer(v):\n    if isinstance(v, float):\n        v = int(v) if v == int(v) else round(v, 2)\n    t = str(v)\n    if len(t) == 1:\n        display.show(t)\n    else:\n        display.scroll(t)\n',
 led:'# allume (9) ou éteint (0) une DEL de l\'écran ; en dehors de l\'écran, rien ne se passe\ndef led(x, y, v):\n    x, y = int(x), int(y)\n    if 0 <= x <= 4 and 0 <= y <= 4:\n        display.set_pixel(x, y, v)\n',
 led_allumee:'# vrai si cette DEL de l\'écran est allumée\ndef led_allumee(x, y):\n    x, y = int(x), int(y)\n    return 0 <= x <= 4 and 0 <= y <= 4 and display.get_pixel(x, y) > 0\n',
@@ -102,11 +141,19 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
  // blocs propres à la carte
  const F=(b,n)=>b.getFieldValue(n),E=(b,n)=>nu(num(stmt(b,n))),ent=x=>isNum(x)?String(Math.round(+x)):'int('+x+')';
  const sansAccent=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[«»“”]/g,'"').replace(/œ/g,'oe').replace(/[^\x20-\x7e]/g,''),chaine=t=>'"'+t.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
- const radio=()=>{besoin.radio=true;},A=n=>{aide.add(n);return n;};
+ const radio=()=>{besoin.radio=true;},A=n=>{aide.add(n);return n;},CT=C.carte==='mbreka'?'reka:':C.carte==='mbsumo'?'sumo:':'',K=(...l)=>l.forEach(n=>aide.add(AIDES[CT+n]?CT+n:n));
+ // bloc réservé à une autre carte : signalé une seule fois, puis ignoré
+ const ailleurs=new Set(),pasIci=t=>{const b=BLOCS.find(x=>x[0]===t);if(!b||surCarte(b,C.carte))return false;if(!ailleurs.has(t)){ailleurs.add(t);warn('Le bloc « '+b[2].replace(/%\d/g,'…')+' » a besoin de la carte '+cartesDe(b).map(c=>NOM_CARTE[c]).join(' ou ')+' : choisis-la en haut de la page. Il est ignoré.');}return true;};
+ const roues=(b,g,d)=>{K('carte','moteur','rouler');besoin.moteurs=true;const v=E(b,'V'),f=k=>k===0?'0':isNum(v)?String(k*Math.min(100,Math.max(0,+v))||0):k<0?'-('+v+')':v;return 'rouler('+f(g)+', '+f(d)+')';},
+  rang={g:['0'],d:['1'],x:['0','1']},numServo=b=>{const n=+F(b,'N');if(CT==='sumo:'&&n>2){warn('La SUMO:BIT n’a que 2 prises pour servomoteurs : le servomoteur '+n+' est ignoré.');return 0;}K('carte','servo');besoin.moteurs=true;return n;};
  const MBV={bouton:b=>F(b,'B')==='ab'?'(button_a.is_pressed() and button_b.is_pressed())':'button_'+F(b,'B')+'.is_pressed()',appui:b=>{if(evts.some(e=>e.type==='vb_mb_ev_bouton'&&(F(e,'B')===F(b,'B')||F(e,'B')==='ab')))warn('Le bouton '+F(b,'B').toUpperCase()+' a déjà un bloc « lorsque le bouton est pressé » : c’est lui qui reçoit les appuis. N’utilise pas « a été pressé » en plus.');return 'button_'+F(b,'B')+'.was_pressed()';},logo:()=>'pin_logo.is_touched()',
   touche:b=>{const p='P'+F(b,'P'),i=C.INSTS.find(o=>o.port&&C.pinsOf(o).includes(p));if(i)warn('La broche '+p+' est déjà utilisée par « '+i.label+' » : elle ne peut pas servir de touche.');return 'pin'+F(b,'P')+'.is_touched()';},
   geste:b=>'accelerometer.'+(/shake|freefall/.test(F(b,'G'))?'was':'is')+'_gesture("'+F(b,'G')+'")',temp:()=>'temperature()',lum:()=>'display.read_light_level()',bruit:()=>'microphone.sound_level()',acc:b=>F(b,'AXE')==='force'?'accelerometer.get_strength()':'accelerometer.get_'+F(b,'AXE')+'()',bouss:()=>'compass.heading()',
-  point:b=>A('led_allumee')+'('+E(b,'X')+', '+E(b,'Y')+')',recu:()=>{if(evts.some(e=>e.type==='vb_mb_ev_radio'))warn('« lorsqu’un message est reçu par radio » reçoit déjà les messages : n’utilise pas « un message est arrivé » en plus.');radio();A('radio');return 'radio_recu()';},recunb:()=>{radio();A('radio');return A('nombre_recu')+'()';},recutxt:b=>{radio();A('radio');return '(radio_message == '+chaine(String(F(b,'TXT')||''))+')';}};
+  point:b=>A('led_allumee')+'('+E(b,'X')+', '+E(b,'Y')+')',recu:()=>{if(evts.some(e=>e.type==='vb_mb_ev_radio'))warn('« lorsqu’un message est reçu par radio » reçoit déjà les messages : n’utilise pas « un message est arrivé » en plus.');radio();A('radio');return 'radio_recu()';},recunb:()=>{radio();A('radio');return A('nombre_recu')+'()';},recutxt:b=>{radio();A('radio');return '(radio_message == '+chaine(String(F(b,'TXT')||''))+')';},
+  adv:b=>{const p=F(b,'P');K('adversaire');if(p==='0'){K('aucun_adversaire');return 'aucun_adversaire()';}return 'adversaire(pin'+p+')';},
+  blanc:b=>{K('bords');if(!ws.getAllBlocks(false).some(o=>o.type==='vb_mb_regler'))warn('Capteurs de bord : place « régler les capteurs de bord sur le noir » au démarrage, sinon le blanc risque d’être mal reconnu.');const c=F(b,'C');return c==='x'?'(bord_blanc(0) or bord_blanc(1))':'bord_blanc('+c+')';},
+  bord:b=>'pin'+F(b,'C')+'.read_analog()',mode:()=>{K('lire_carte');return 'lire_carte(35)';},courant:b=>{K('lire_carte');const r=F(b,'M')==='g'?27:25;return '((lire_carte('+r+') * 256 + lire_carte('+(r+1)+')) / 100)';},
+  tension:()=>{K('lire_carte');return CT==='reka:'?'(lire_carte(12) / 10)':'((lire_carte(31) * 256 + lire_carte(32)) / 100)';}};
  const MBI={nombre:b=>A('montrer')+'('+E(b,'V')+')',leds:b=>'display.show(Image("'+(F(b,'GRILLE')||'0'.repeat(25)).replace(/1/g,'9').match(/.{5}/g).join(':')+'"))',icone:b=>'display.show(Image.'+F(b,'ICONE')+')',fleche:b=>'display.show(Image.'+F(b,'FLECHE')+')',
   texte:b=>'display.scroll('+chaine(sansAccent(F(b,'TXT')))+')',efface:()=>'display.clear()',
   // pin=None : haut-parleur de la carte seulement, la prise P0 reste libre pour un module
@@ -114,7 +161,14 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
   melodie:b=>'music.play(music.'+F(b,'M')+', pin=None'+(F(b,'W')==='0'?', wait=False':'')+')',son:b=>'audio.play(Sound.'+F(b,'M')+', pin=None)',volume:b=>{const v=E(b,'V');return 'set_volume('+(isNum(v)?Math.round(Math.min(100,Math.max(0,+v))*2.55):'int(max(0, min(100, '+v+')) * 2.55)')+')';},silence:()=>'music.stop(None)\naudio.stop()',
   allume:b=>A('led')+'('+E(b,'X')+', '+E(b,'Y')+', 9)',eteint:b=>A('led')+'('+E(b,'X')+', '+E(b,'Y')+', 0)',inverse:b=>{A('led_allumee');const x=E(b,'X'),y=E(b,'Y');return A('led')+'('+x+', '+y+', 0 if led_allumee('+x+', '+y+') else 9)';},graphe:b=>A('graphe')+'('+E(b,'V')+', '+E(b,'MAX')+')',
   groupe:b=>{radio();return 'radio.config(group='+F(b,'N')+')';},envnb:b=>{radio();return 'radio.send(str('+E(b,'V')+'))';},envtxt:b=>{radio();const t=String(F(b,'TXT')||'');if(new TextEncoder().encode(t).length>28)warn('Texte trop long pour la radio (28 caractères environ) : raccourcis-le.');return 'radio.send('+chaine(t)+')';},recumtr:()=>{radio();A('radio');return A('montrer')+'(radio_message)';},
-  rvb:b=>{if(!C.bitmaker)warn('Les DEL de couleur sont sur le BitMaker : choisis « Avec le BitMaker V2 » en haut de la page.');A('rvb');const n=F(b,'N');return 'colorer('+(n==='x'?'range(4)':'['+n+']')+', ('+F(b,'C')+'))  # '+TEINTES.find(t=>t[1]===F(b,'C'))[0];}};
+  rvb:b=>{A('rvb');const n=F(b,'N');return 'colorer('+(n==='x'?'range(4)':'['+n+']')+', ('+F(b,'C')+'))  # '+TEINTES.find(t=>t[1]===F(b,'C'))[0];},
+  av:b=>roues(b,1,1)+'  # avancer',ar:b=>roues(b,-1,-1)+'  # reculer',tg:b=>roues(b,F(b,'MODE')==='A'?0:-1,1)+'  # tourner à gauche',td:b=>roues(b,1,F(b,'MODE')==='A'?0:-1)+'  # tourner à droite',
+  stop:()=>{K('carte','moteur','rouler');return 'rouler(0, 0)  # arrêter';},
+  mot:b=>{K('carte','moteur');besoin.moteurs=true;const v=E(b,'V'),ar=F(b,'S')==='-1',x=isNum(v)?String((ar?-1:1)*Math.min(100,Math.max(0,+v))||0):ar?'-('+v+')':v;return rang[F(b,'M')].map(n=>'moteur('+n+', '+x+')').join('\n');},
+  motstop:b=>{K('carte','moteur');return rang[F(b,'M')].map(n=>'moteur('+n+', 0)').join('\n');},
+  servo:b=>{const n=numServo(b);return n?'servo('+n+', '+E(b,'V')+')':'# servomoteur ignoré';},servooff:b=>{K('carte');return 'carte('+F(b,'N')+', 0)  # relâcher le servomoteur S'+F(b,'N');},
+  regler:()=>{K('bords');return 'regler_bords()';},
+  rvb2:b=>{K('carte','couleur');const n=F(b,'N');return 'colorer('+(n==='x'?'range(2)':'['+n+']')+', ('+F(b,'C')+'))  # '+TEINTES.find(t=>t[1]===F(b,'C'))[0];}};
  const nomV=b=>{const v=C.varOf(b);return RESERVES.has(v.c)||/^pin\d/.test(v.c)?v.c+'_var':v.c;};
  const broche=p=>'pin'+p.slice(1);
  function mod(b){const i=instOf(b.getFieldValue('INST'));
@@ -141,6 +195,7 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
   if(t==='vb_timer'){besoin.chrono=true;return '((running_time() - chrono_debut) / 1000)';}
   if(t==='vb_between')return '('+val(stmt(b,'A'))+' '+(CMP[b.getFieldValue('OP1')]||'<')+' '+val(stmt(b,'B'))+' '+(CMP[b.getFieldValue('OP2')]||'<')+' '+val(stmt(b,'C'))+')';
   if(t==='logic_compare')return '('+val(stmt(b,'A'))+' '+CMP[b.getFieldValue('OP')]+' '+val(stmt(b,'B'))+')';
+  if(/^vb_mb_/.test(t)&&MBV[t.slice(6)]&&pasIci(t.slice(6)))return C.kindOf(b)==='bool'?'False':'0';
   if(/^vb_mb_/.test(t)&&MBV[t.slice(6)])return MBV[t.slice(6)](b);
   if(LIRE[t]){const p=mod(b);return p?LIRE[t](p,b):'0';}
   if(TEST[t]){const p=mod(b);return p?TEST[t](p,b):'False';}
@@ -151,6 +206,7 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
  const corps=(b,ind)=>{const s=suite(b,ind);return /^\s*[^\s#]/m.test(s)?s:s+ind+'pass\n';};
  const ECRIRE={vb_led_on:1,vb_led_off:0,vb_buzzer_on:1,vb_buzzer_off:0};
  function bloc(b,ind){const t=b.type,I=ind+'    ';
+  if(/^vb_mb_/.test(t)&&MBI[t.slice(6)]&&pasIci(t.slice(6)))return ind+'# bloc ignoré : il a besoin d\'une autre carte\n';
   if(/^vb_mb_/.test(t)&&MBI[t.slice(6)])return MBI[t.slice(6)](b).split('\n').map(l=>ind+l+'\n').join('');
   if(t==='vb_led'||t==='vb_buzzer'){const p=mod(b);return p?ind+p+'.write_digital('+(b.getFieldValue('ETAT')==='0'?0:1)+')\n':ind+'# module non branché\n';}
   if(t in ECRIRE){const p=mod(b);return p?ind+p+'.write_digital('+ECRIRE[t]+')\n':ind+'# module non branché\n';}
@@ -170,7 +226,7 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
  const fonctions=evts.map((e,k)=>{const q=e.type.slice(9),x=q==='bouton'?'bouton_'+F(e,'B'):q==='geste'?'geste_'+F(e,'G').replace(' ','_'):q;let n='quand_'+x;if(evts.slice(0,k).some(o=>o.nom===n))n+='_'+(k+1);return {q,nom:n,b:q==='bouton'?F(e,'B'):'',g:q==='geste'?F(e,'G'):'',corps:suite(stmt(e,'DO'),'    ')};});
  if(evts.some(e=>e.type==='vb_mb_ev_radio')){besoin.radio=true;aide.add('radio');}
  let tete='from microbit import *\n',g='';
- if(/^\s*music\./m.test([deb,bcl,...fonctions.map(o=>o.corps)].join('\n')))tete+='import music\n';if(besoin.radio)tete+='import radio\n';if(aide.has('rvb'))tete+='import neopixel\n';
+ if(/^\s*music\./m.test([deb,bcl,...fonctions.map(o=>o.corps)].join('\n')))tete+='import music\n';if(besoin.radio)tete+='import radio\n';if(CT)K('carte');if(aide.has('rvb')||aide.has('reka:couleur'))tete+='import neopixel\n';
  if(besoin.radio)g+='\nradio.on()\n';Object.keys(AIDES).forEach(k=>{if(aide.has(k))g+='\n'+AIDES[k];});
  if(besoin.temp){tete+='import math\n';g+='\n# température en °C à partir de la thermistance (formule du fabricant, Grove Temperature Sensor V1.2)\ndef lire_temperature(broche):\n    a = min(max(broche.read_analog(), 1), 1022)\n    r = 1023 / a - 1\n    return 1 / (math.log(r) / 4275 + 1 / 298.15) - 273.15\n';}
  const vars=Object.values(C.varInfo()).filter(v=>v.used);
@@ -185,6 +241,8 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
   [...new Set(de('geste').map(o=>o.g))].forEach(x=>{v+='    if accelerometer.was_gesture("'+x+'"):\n'+app(de('geste').filter(o=>o.g===x),'        ');});
   if(de('radio').length)v+='    while radio_recu():\n'+app(de('radio'),'        ');
   g+='\n# regarde si un événement est arrivé et lance ses instructions\noccupe = False\ndef evenements():\n    global occupe\n    if occupe:  # une réponse est déjà en cours\n        return\n    occupe = True\n'+v+'    occupe = False\n\n# attend sans rater les événements\ndef attendre(ms):\n    fin = running_time() + ms\n    evenements()\n    while running_time() < fin:\n        sleep(min(10, max(1, fin - running_time())))\n        evenements()\n';}
+ // moteurs arrêtés d'abord : après un nouvel envoi, la carte garderait la vitesse du programme d'avant
+ if(CT){const [ad,r0]=CT==='reka:'?[8,5]:[9,9];g+=(besoin.moteurs?'\n# attend que la carte soit allumée (croix sur l\'écran)\nwhile '+ad+' not in i2c.scan():\n    display.show(Image.NO)\n    sleep(200)\ndisplay.clear()\n':'')+'\n# moteurs'+(CT==='reka:'?' et servomoteurs':'')+' arrêtés au départ\n'+ARRET[CT];}
  return tete+g+(deb?'\n# au démarrage\n'+deb:'')+'\n# en boucle\nwhile True:\n'+bcl;}
 
 // coloration simple du Python
@@ -213,7 +271,12 @@ async function televerser(code,etape){etape('Recherche de la micro:bit…',0.05)
 let flux=null;
 const port={async open(){await connecter();const enc=new TextEncoder();let suivi=null;flux=new ReadableStream({start(c){suivi=d=>{try{c.enqueue(enc.encode(d.data));}catch(e){}};usb.addEventListener('serialdata',suivi);},cancel(){usb.removeEventListener('serialdata',suivi);flux=null;}});},
  async close(){flux=null;},get readable(){return flux;},async setSignals(){}};
+const ARRET={'reka:':'for r in range(1, 9):\n    carte(r, 0)\n','sumo:':'carte(9, 0)\ncarte(12, 0)\n'};
+// programme « carte vide » : écran, DEL de couleur et moteurs éteints
+const vide=c=>c==='mbreka'||c==='mbsumo'?'# Programme « carte vide » envoyé par VAUBLOCKS\nfrom microbit import *\n'+(c==='mbreka'?'import neopixel\n':'')+'display.clear()\n'+(c==='mbreka'?AIDES['reka:carte']+ARRET['reka:']+'pixels = neopixel.NeoPixel(pin8, 2)\npixels.clear()\n':AIDES['sumo:carte']+ARRET['sumo:']+'for r in range(19, 25):  # DEL de couleur\n    carte(r, 0)\n'):VIDE;
 const VIDE='# Programme « carte vide » envoyé par VAUBLOCKS\nfrom microbit import *\nimport neopixel\ndisplay.clear()\n# les DEL de couleur du BitMaker gardent leur couleur : on les éteint\npixels = neopixel.NeoPixel(pin13, 4)\npixels.clear()\n';
-const api={VIDE,BOOLEENS,definirBlocs,rubriques,BLOCS,generer,colorer,televerser,fichierHex,expliquer,port,MODULES,VOISINE,precharger:()=>charger().catch(()=>{})};
+// carte choisie : les menus « moteur » et « servomoteur » des blocs déjà posés suivent
+function choisirCarte(c,ws){carteActive=c;if(ws)ws.getAllBlocks(false).filter(b=>/^vb_mb_(mot|motstop|servo|servooff)$/.test(b.type)).forEach(b=>['M','N'].forEach(n=>{const f=b.getField(n);if(f&&f.getOptions){const o=f.getOptions(false).find(x=>x[1]===f.getValue());if(o){f.doValueUpdate_(o[1]);if(f.forceRerender&&b.rendered)f.forceRerender();}}}));}
+const api={VIDE,vide,choisirCarte,VOISINE_REKA,BOOLEENS,definirBlocs,rubriques,BLOCS,generer,colorer,televerser,fichierHex,expliquer,port,MODULES,VOISINE,precharger:()=>charger().catch(()=>{})};
 if(typeof window!=='undefined')window.VBMicrobit=api;if(typeof module!=='undefined')module.exports=api;
 })();
