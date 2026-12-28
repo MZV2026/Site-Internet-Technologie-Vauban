@@ -10,17 +10,17 @@
   "theme_color": "#4a3633",
   "icons": [
     {
-      "src": "icone-192.png",
+      "src": "icone-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icone-512.png",
+      "src": "icone-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "icone-512-pleine.png",
+      "src": "icone-512-pleine.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
