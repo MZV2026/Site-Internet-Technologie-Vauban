@@ -1,0 +1,162 @@
+{
+ "app": "VAUBLOCKS",
+ "format": 1,
+ "date": "2026-12-28T10:55:45.142Z",
+ "carte": "mbseule",
+ "mode": "libre",
+ "maquette": "",
+ "modules": [],
+ "blocs": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "vb_setup",
+     "id": "Et2PDA2HZ]ea|R(`18GJ",
+     "x": 0,
+     "y": 0,
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "vb_mb_groupe",
+        "id": "Wp17s2[!j[HS*2Lt`Hd?",
+        "fields": {
+         "N": 7
+        },
+        "next": {
+         "block": {
+          "type": "vb_mb_icone",
+          "id": "RcTzK]lIBlILu/cKyYc7",
+          "fields": {
+           "ICONE": "HAPPY"
+          },
+          "next": {
+           "block": {
+            "type": "vb_delay",
+            "id": "j9-1~Wu=!LQq,!byH$j{",
+            "fields": {
+             "MS": 1,
+             "UNIT": "s"
+            },
+            "next": {
+             "block": {
+              "type": "vb_mb_efface",
+              "id": "o,Ckr^x!x;@kj0A[LkX~"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "vb_mb_ev_bouton",
+     "id": "g1z#.|oJqjsE8`1A]G3Y",
+     "x": 0,
+     "y": 320,
+     "fields": {
+      "B": "a"
+     },
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "vb_mb_envnb",
+        "id": "RSgQCU%Gc=cFEtglv`;6",
+        "inputs": {
+         "V": {
+          "shadow": {
+           "type": "math_number",
+           "id": "-6a[@j2eYdpK==~Sk%9A",
+           "fields": {
+            "NUM": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "vb_mb_ev_bouton",
+     "id": "0z*Mn[=tW%,TbVAq_T8t",
+     "x": 0,
+     "y": 480,
+     "fields": {
+      "B": "b"
+     },
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "vb_mb_envnb",
+        "id": "Czx(!av^%e2y?AL~6C3^",
+        "inputs": {
+         "V": {
+          "shadow": {
+           "type": "math_number",
+           "id": "(GbssAo0O|!c6O;lQ8e)",
+           "fields": {
+            "NUM": 2
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "vb_mb_ev_radio",
+     "id": "JC)E{GV;K?9@v]Qj8+3a",
+     "x": 380,
+     "y": 0,
+     "inputs": {
+      "DO": {
+       "block": {
+        "type": "vb_mb_nombre",
+        "id": "7GJl^w#U9?m.eW$X)J?!",
+        "inputs": {
+         "V": {
+          "block": {
+           "type": "vb_mb_recunb",
+           "id": "9/vT/HfU=qVOk-t+W{X?"
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "vb_mb_note",
+          "id": "Fy*:c`k]ENlJ)KWUInV.",
+          "fields": {
+           "NOTE": "440",
+           "S": 0.2
+          },
+          "next": {
+           "block": {
+            "type": "vb_delay",
+            "id": "[YiDY)WQsL7x8mVG@5?6",
+            "fields": {
+             "MS": 1,
+             "UNIT": "s"
+            },
+            "next": {
+             "block": {
+              "type": "vb_mb_efface",
+              "id": "46:#jj[`~rs3e%4I$5Pz"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}
