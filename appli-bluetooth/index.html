@@ -14,7 +14,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--papier);color:var(--ink);font:16px/1.45 "Fira Sans",system-ui,Arial,sans-serif}
 header{background:var(--brun);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
-header picture{flex:none;display:flex}header img{height:42px;width:auto}
+header picture{flex:none;display:flex}header img{height:50px;width:auto}@media(min-width:1000px){header img{height:42px}}
 /* l'état de la connexion est dans l'en-tête ; le cadre blanc n'apparaît que s'il a quelque chose à expliquer */
 #etatHaut{display:flex;align-items:center;gap:6px}#etatHaut::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#a89a90}#etatHaut.ok::before{background:#4cd08a}#etatHaut.att::before{background:var(--or)}#etatHaut.err::before{background:#ff8a7d}
 .etat.ok{display:none}
@@ -268,8 +268,8 @@ body.edition .poignee{display:grid;place-items:center;position:absolute;top:0;ri
 <dialog id="dConfirme" aria-labelledby="hConf"><h2 id="hConf">Remplacer le projet actuel ?</h2><p>L'écran et la table actuels seront effacés. Pensez à les enregistrer avant.</p><div class="rang"><button class="b" id="ouiNouveau">Remplacer</button><button class="b clair" data-ferme>Annuler</button></div></dialog>
 
 <script src="../vaublocks/vaublocks-televerser.js"></script>
-<script src="programme-compile.js?v=14"></script>
-<script src="icones.js?v=14"></script>
-<script src="appli.js?v=14"></script>
+<script src="programme-compile.js?v=15"></script>
+<script src="icones.js?v=15"></script>
+<script src="appli.js?v=15"></script>
 </body>
 </html>
