@@ -8,7 +8,7 @@ const VOISINE={P0:'P1',P1:'P2',P2:'P12',P8:'P14',P15:'P16'},VOISINE_REKA={P0:'P1
 const MODULES=['led','button','light','pot','temp','switch','microsw','touch','buzzer'];
 // la SUMO:BIT n'a pas de prise Grove : capteurs à 3 fils ; P0, P1 et P2 sont analogiques, P12 à P16 ne lisent que 0 ou 1
 const MODULES_SUMO=['reflect','sharp','line'],analogique=p=>/^pin[012]$/.test(p),modules=c=>c==='mbsumo'?MODULES_SUMO:MODULES;
-const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels evenements attendre occupe i2c carte lire_carte moteur rouler servo adversaire aucun_adversaire seuils regler_bords bord_blanc tension etats_sharp distance_sharp ecran Ecran retourner'.split(' '));
+const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels evenements attendre occupe i2c carte lire_carte moteur rouler servo adversaire aucun_adversaire seuils regler_bords bord_blanc tension etats_sharp distance_sharp'.split(' '));
 
 // ---- blocs propres à la micro:bit : mêmes familles, noms et couleurs que MakeCode
 const COUL={base:'#1e88e5',entree:'#c400c4',musique:'#d9381e',led:'#5c2d91',radio:'#d6007f',bitmaker:'#3d4452',moteurs:'#b35900',sumo:'#00695c',del:'#3d4452'};
@@ -246,8 +246,6 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
   g+='\n# regarde si un événement est arrivé et lance ses instructions\noccupe = False\ndef evenements():\n    global occupe\n    if occupe:  # une réponse est déjà en cours\n        return\n    occupe = True\n'+v+'    occupe = False\n\n# attend sans rater les événements\ndef attendre(ms):\n    fin = running_time() + ms\n    evenements()\n    while running_time() < fin:\n        sleep(min(10, max(1, fin - running_time())))\n        evenements()\n';}
  // moteurs arrêtés d'abord : après un nouvel envoi, la carte garderait la vitesse du programme d'avant
  if(CT){const [ad,r0]=CT==='reka:'?[8,5]:[9,9];g+=(besoin.moteurs?'\n# attend que la carte soit allumée (croix sur l\'écran)\nwhile '+ad+' not in i2c.scan():\n    display.show(Image.NO)\n    sleep(200)\ndisplay.clear()\n':'')+'\n# moteurs'+(CT==='reka:'?' et servomoteurs':'')+' arrêtés au départ\n'+ARRET[CT];}
- // SUMO:BIT : micro:bit tête en bas, MicroPython 2.1.2 ne sait pas tourner l'écran : le programme retourne lui-même les images
- if(CT==='sumo:'&&/display\.(show|scroll|set_pixel|get_pixel)/.test([g,deb,bcl].join('\n')))tete+=RETOURNE;
  return tete+g+(deb?'\n# au démarrage\n'+deb:'')+'\n# en boucle\nwhile True:\n'+bcl;}
 
 // coloration simple du Python
@@ -276,39 +274,6 @@ async function televerser(code,etape){etape('Recherche de la micro:bit…',0.05)
 let flux=null;
 const port={async open(){await connecter();const enc=new TextEncoder();let suivi=null;flux=new ReadableStream({start(c){suivi=d=>{try{c.enqueue(enc.encode(d.data));}catch(e){}};usb.addEventListener('serialdata',suivi);},cancel(){usb.removeEventListener('serialdata',suivi);flux=null;}});},
  async close(){flux=null;},get readable(){return flux;},async setSignals(){}};
-const RETOURNE=`
-# la micro:bit est tête en bas sur la SUMO:BIT : tout ce qui s'affiche est retourné
-ecran = display
-class Ecran:
-    def set_pixel(self, x, y, v):
-        ecran.set_pixel(4 - x, 4 - y, v)
-    def get_pixel(self, x, y):
-        return ecran.get_pixel(4 - x, 4 - y)
-    def clear(self):
-        ecran.clear()
-    def read_light_level(self):
-        return ecran.read_light_level()
-    def show(self, image):
-        if isinstance(image, str):
-            image = Image(image)
-        for x in range(5):
-            for y in range(5):
-                self.set_pixel(x, y, image.get_pixel(x, y))
-    def scroll(self, texte):
-        colonnes = [[0] * 5] * 5
-        for lettre in texte:
-            dessin = Image(lettre)
-            c = [[dessin.get_pixel(x, y) for y in range(5)] for x in range(5)]
-            c = [k for k in c if any(k)] or [[0] * 5] * 2
-            colonnes = colonnes + c + [[0] * 5]
-        colonnes = colonnes + [[0] * 5] * 5
-        for d in range(len(colonnes) - 4):
-            for x in range(5):
-                for y in range(5):
-                    self.set_pixel(x, y, colonnes[d + x][y])
-            sleep(120)
-display = Ecran()
-`;
 const ARRET={'reka:':'for r in range(1, 9):\n    carte(r, 0)\n','sumo:':'carte(9, 0)\ncarte(12, 0)\n'};
 // programme « carte vide » : écran, DEL de couleur et moteurs éteints
 const vide=c=>c==='mbreka'||c==='mbsumo'?'# Programme « carte vide » envoyé par VAUBLOCKS\nfrom microbit import *\n'+(c==='mbreka'?'import neopixel\n':'')+'display.clear()\n'+(c==='mbreka'?AIDES['reka:carte']+ARRET['reka:']+'pixels = neopixel.NeoPixel(pin8, 2)\npixels.clear()\n':AIDES['sumo:carte']+ARRET['sumo:']+'for r in range(19, 25):  # DEL de couleur\n    carte(r, 0)\n'):VIDE;
