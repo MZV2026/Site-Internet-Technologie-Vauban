@@ -177,14 +177,14 @@ const EXTRA = {
     slots: [[32.45, 18.4, 12.5, 5.4]], src: 'axe double, plan coté ; posé sur le châssis, tenu par une patte en T imprimée : fente de 12,5 × 5,4 mm, 2 vis M3 × 25 à travers le moteur', draw: mir => ttSVG(mir) },
   supwt: { name: 'Support imprimé + WT751 (Ø 25 mm)', cat: 'Motorisation', w: 47.5, h: 61, face: 'dessus', arbre: 4, axe: 16, dessus: 28.5, saillie: [10, 0], bouts: [[23.75, -5]], stl: 'stl/support-wt751.stl',
     holes: [[4.75, 6, 3.2], [42.75, 6, 3.2], [4.75, 22, 3.2], [42.75, 22, 3.2]], src: 'Gotronic 25891, 133 tr/min, axe 4 mm ; support 47,5 × 28 × 20,5 mm, 4 vis M3 ; plan du constructeur ; support imprimé et validé', draw: () => wtSVG() },
-  supwtar: { name: 'Support arrière imprimé + WT751 (roue autour du moteur)', cat: 'Motorisation', w: 46, h: 36, face: 'dessous', arbre: 'wt', axe: 15, dessus: 30.8, saillie: [32, 0], bouts: [[23, -17]], stl: 'stl/support-wt751-arriere.stl', stlNom: 'les deux moitiés du collier',
+  supwtar: { name: 'Support arrière imprimé + WT751 (roue autour du moteur)', cat: 'Motorisation', w: 46, h: 36, face: 'dessous', nu: { arbre: 4, y: -21.7 }, arbre: 'wt', axe: 15, dessus: 30.8, saillie: [32, 0], bouts: [[23, -17]], stl: 'stl/support-wt751-arriere.stl', stlNom: 'les deux moitiés du collier',
     holes: [[4, 5, 3.2], [42, 5, 3.2], [4, 15, 3.2], [42, 15, 3.2]], src: 'collier de 46 × 20 mm serré sur l\'arrière du moteur, 4 vis M3 × 25 à travers le châssis de 3 mm ; pour la roue Cytron G25T1, qui entoure le réducteur ; à essayer', draw: () => collierSVG(false) },
-  supgmar: { name: 'Support arrière imprimé + Cytron GM25 580 tr/min (roue autour du moteur)', cat: 'Motorisation', w: 46, h: 38.3, face: 'dessous', arbre: 'wt', axe: 15, dessus: 30.8, saillie: [32, 0], bouts: [[23, -17]], stl: 'stl/support-wt751-arriere.stl', stlNom: 'les deux moitiés du collier',
+  supgmar: { name: 'Support arrière imprimé + Cytron GM25 580 tr/min (roue autour du moteur)', cat: 'Motorisation', w: 46, h: 38.3, face: 'dessous', nu: { arbre: 4, y: -20 }, arbre: 'wt', axe: 15, dessus: 30.8, saillie: [32, 0], bouts: [[23, -17]], stl: 'stl/support-wt751-arriere.stl', stlNom: 'les deux moitiés du collier',
     holes: [[4, 5, 3.2], [42, 5, 3.2], [4, 15, 3.2], [42, 15, 3.2]], src: 'moteur 12 V, 580 tr/min, 3,5 kg.cm, axe 4 mm (plan du fabricant) ; même collier que le WT751 : collier de 46 × 20 mm serré sur l\'arrière du moteur, 4 vis M3 × 25 à travers le châssis de 3 mm ; pour la roue Cytron G25T1, qui entoure le réducteur ; à essayer', draw: () => collierSVG(true) },
   gm25: { name: 'Cytron GM25 580 tr/min + équerre métal fournie', cat: 'Motorisation', w: 26.5, h: 60, face: 'dessus', arbre: 4, axe: 20, dessus: 33, saillie: [11, 0], bouts: [[13.25, -5]], src: 'moteur 12 V, 580 tr/min, axe 4 mm (plan du fabricant) ; équerre d\'environ 26,5 × 33 × 33 mm, axe à environ 20 mm : à mesurer. Trous de l\'équerre non percés automatiquement : ajoute-les avec « + Perçage »', draw: gm25SVG },
-  supfitar: { name: 'Support arrière imprimé + FIT0564 ou 570 tr/min (roue à creux)', cat: 'Motorisation', w: 36.8, h: 26.1, face: 'dessous', arbre: 'creux18', axe: 6, dessus: 14.5, saillie: [24, 0], bouts: [[18.4, -12.5]], stl: 'stl/support-arriere-fit0564-g16.stl', holes: [[3.9, 4, 3.2], [32.9, 4, 3.2], [3.9, 11, 3.2], [32.9, 11, 3.2]],
+  supfitar: { name: 'Support arrière imprimé + FIT0564 ou 570 tr/min (roue à creux)', cat: 'Motorisation', w: 36.8, h: 26.1, face: 'dessous', nu: { arbre: 3, y: -13.5 }, arbre: 'creux18', axe: 6, dessus: 14.5, saillie: [24, 0], bouts: [[18.4, -12.5]], stl: 'stl/support-arriere-fit0564-g16.stl', holes: [[3.9, 4, 3.2], [32.9, 4, 3.2], [3.9, 11, 3.2], [32.9, 11, 3.2]],
     src: 'bride de 36,8 × 15 × 14,5 mm serrée sur le corps du moteur, 4 vis M3 × 10 ; le réducteur entre de 11,5 mm dans la roue JSumo orange (creux de 18 mm) ; à essayer', draw: () => petitArSVG(true) },
-  supg16ar: { name: 'Support arrière imprimé + Cytron G16 (roue à creux)', cat: 'Motorisation', w: 36.8, h: 18, face: 'dessous', arbre: 'creux17', axe: 6, dessus: 14.5, saillie: [24, 0], bouts: [[18.4, -12.5]], stl: 'stl/support-arriere-fit0564-g16.stl', holes: [[3.9, 4, 3.2], [32.9, 4, 3.2], [3.9, 11, 3.2], [32.9, 11, 3.2]],
+  supg16ar: { name: 'Support arrière imprimé + Cytron G16 (roue à creux)', cat: 'Motorisation', w: 36.8, h: 18, face: 'dessous', nu: { arbre: 3, y: -13.5 }, arbre: 'creux17', axe: 6, dessus: 14.5, saillie: [24, 0], bouts: [[18.4, -12.5]], stl: 'stl/support-arriere-fit0564-g16.stl', holes: [[3.9, 4, 3.2], [32.9, 4, 3.2], [3.9, 11, 3.2], [32.9, 11, 3.2]],
     src: 'bride de 36,8 × 15 × 14,5 mm serrée sur le corps du moteur, 4 vis M3 × 10 ; le réducteur entre de 11,5 mm dans la roue JSumo orange ou Cytron 3222 bleue ; à essayer', draw: () => petitArSVG(false) },
   fit0564: { name: 'FIT0564 ou Cytron 570 tr/min (moteur seul)', cat: 'Motorisation', w: 15.5, h: 39.5, face: 'dessous', axe: 6, dessus: 12, arbre: 3, saillie: [10, 0], bouts: [[7.75, -5]], src: 'Gotronic 38116 : réducteur 13 × 11 mm, corps 15,5 × 26,7 mm, axe 3 mm (plan DFRobot)' + SANS_SUP, draw: () => moteurNuSVG(15.5, [13, 11], [15.5, 26.7], [8, 1.8], 'FIT0564') },
   g16: { name: 'Cytron G16 680 tr/min (moteur seul)', cat: 'Motorisation', w: 15.5, h: 31.4, face: 'dessous', axe: 7.75, dessus: 15.5, arbre: 3, saillie: [10, 0], bouts: [[7.75, -5]], src: 'réducteur Ø 15,5 × 11 mm, corps 12 × 18,6 mm, axe 3 mm (cotes d\'un modèle équivalent)' + SANS_SUP, draw: () => moteurNuSVG(15.5, [15.5, 11], [12, 18.6], [8, 1.8], 'G16') },
@@ -476,7 +476,11 @@ function fixSlots() { // fentes des pattes en T
 const plate = () => ({ chassis: S.chassis, holes: S.holes, slots: S.slots.concat(fixSlots()), fixHoles: fixHoles() });
 const chH = () => (S.chassis.shape === 'circle' ? S.chassis.L : S.chassis.W);
 
-const monte = (roue, moteur) => [].concat(roue.arbre).includes(moteur.arbre);
+// supports arrière : une roue creuse entoure le réducteur ; une roue ordinaire se monte plus loin, sur l'axe nu (nu : diamètre de l'axe, y : face du réducteur)
+const entoure = (roue, moteur) => [].concat(roue.arbre).includes(moteur.arbre);
+const monte = (roue, moteur) => entoure(roue, moteur) || !!(moteur.nu && [].concat(roue.arbre).includes(moteur.nu.arbre));
+const boutNu = M => [M.bouts[0][0], M.nu.y - 5], boutDe = (roue, M) => (M.nu && !entoure(roue, M) ? boutNu(M) : M.bouts[0]), boutsDe = M => (M.nu ? M.bouts.concat([boutNu(M)]) : M.bouts);
+const dansBoite = (p, x) => { const d = dims(x); return p[0] > x.x && p[0] < x.x + d.w && p[1] > x.y && p[1] < x.y + d.h; };
 const axeNom = a => (Array.isArray(a) ? 'de ' + a.filter(v => v > 0).join(' ou ') + ' mm' : /^creux/.test(a) ? 'de 3 mm, réducteur dans la roue (creux de ' + a.slice(5) + ' mm au moins)' : a === 'wt' ? 'de 4 mm, moteur Ø 25 tenu par l\'arrière (roue qui l\'entoure)' : a === 4.86 ? 'cannelé de petit servomoteur (9 g)' : a === 5.8 ? 'cannelé de servomoteur standard (25 dents)' : 'de ' + a + ' mm');
 // ---------- hauteur de la roue folle ----------
 // hauteur du dessous de la plaque au niveau des roues motrices (supports moteur dont la hauteur d'axe est connue)
@@ -484,8 +488,8 @@ const fmt2 = v => String(Math.round(v * 100) / 100).replace('.', ',');
 function rideHeight() {
   for (const m of S.comps) {
     const L = LIB[m.type]; if (!L.axe) continue;
-    const b = toWorld(m, L.bouts[0][0], L.bouts[0][1]), a = toWorld(m, L.bouts[0][0], L.h / 2);
-    const w = S.comps.find(x => { const d = dims(x); return LIB[x.type].wheel && monte(LIB[x.type], L) && b[0] > x.x && b[0] < x.x + d.w && b[1] > x.y && b[1] < x.y + d.h; });
+    const a = toWorld(m, L.bouts[0][0], L.h / 2); let b;
+    const w = S.comps.find(x => { return LIB[x.type].wheel && monte(LIB[x.type], L) && dansBoite(b = toWorld(m, ...boutDe(LIB[x.type], L)), x); });
     if (w) { const D = LIB[w.type].w; return { H: m.face === 'dessous' ? D / 2 + L.axe : D / 2 - L.axe - S.chassis.t, D, a, b }; }
   }
   return null;
@@ -675,7 +679,7 @@ function problems() {
     const L = LIB[r.c.type];
     if (L.wheel) {
       // roue placée au bout d'un moteur dont l'axe n'a pas le bon diamètre
-      const mot = S.comps.find(m => LIB[m.type].bouts && !monte(L, LIB[m.type]) && LIB[m.type].bouts.some(b => { const p = toWorld(m, b[0], b[1]); return p[0] > r.x && p[0] < r.x + r.w && p[1] > r.y && p[1] < r.y + r.h; }));
+      const mot = S.comps.find(m => LIB[m.type].bouts && !monte(L, LIB[m.type]) && boutsDe(LIB[m.type]).some(b => { const p = toWorld(m, b[0], b[1]); return p[0] > r.x && p[0] < r.x + r.w && p[1] > r.y && p[1] < r.y + r.h; }));
       if (mot) list.push({ id: r.c.id, msg: '« ' + L.name + ' » ne se monte pas sur « ' + LIB[mot.type].name + ' » : roue pour axe ' + axeNom(L.arbre) + ', moteur à axe ' + axeNom(LIB[mot.type].arbre) + '.' });
       const sien = motorOf(r.c), mt = sien && montage(r.c, sien);
       if (mt && (mt.rot !== r.c.rot % 180 || Math.abs(mt.g[0] === 'x' ? mt.x - r.x : mt.y - r.y) > 0.3)) list.push({ id: r.c.id, msg: '« ' + L.name + ' » n\'est pas centrée sur l\'axe de son moteur : fais-la glisser, elle s\'y aimante.' });
@@ -767,7 +771,7 @@ function coque() { // forme de la coque : hauteur, ouvertures, colonnes et remar
     ouv.push({ nom, x: b.x - v[3], y: b.y - v[0], w: b.w + v[1] + v[3], h: b.h + v[0] + v[2], z0: b.z0 < 4 ? 0 : b.z0 - 1, z1: b.z1 + 1 });
   };
   boites.filter(b => b.paroi).forEach(b => percer(b, LIB[b.c.type].name));
-  S.comps.filter(c => LIB[c.type].wheel).forEach(c => { const m = motorOf(c); if (!m || m.face === 'dessous') return; const p = toWorld(m, ...LIB[m.type].bouts[0]), d = dims(c), q = [c.x + d.w / 2, c.y + d.h / 2], z = LIB[m.type].axe, b = { x: Math.min(p[0], q[0]) - 4, y: Math.min(p[1], q[1]) - 4, w: Math.abs(p[0] - q[0]) + 8, h: Math.abs(p[1] - q[1]) + 8, z0: z - 4, z1: z + 4 }; if (pts(b).some(a => dans(a, O) && !dans(a, J))) percer(b, 'axe de la roue'); });
+  S.comps.filter(c => LIB[c.type].wheel).forEach(c => { const m = motorOf(c); if (!m || m.face === 'dessous') return; const p = toWorld(m, ...boutDe(LIB[c.type], LIB[m.type])), d = dims(c), q = [c.x + d.w / 2, c.y + d.h / 2], z = LIB[m.type].axe, b = { x: Math.min(p[0], q[0]) - 4, y: Math.min(p[1], q[1]) - 4, w: Math.abs(p[0] - q[0]) + 8, h: Math.abs(p[1] - q[1]) + 8, z0: z - 4, z1: z + 4 }; if (pts(b).some(a => dans(a, O) && !dans(a, J))) percer(b, 'axe de la roue'); });
   S.comps.filter(c => c.face !== 'dessous' && (c.type === 'uno' || LIB[c.type].pile)).forEach(c => { // câble USB : jusqu'à la paroi en face de la prise
     const o = optUno(c.type), y = o.oy + 15.5, dz = LIB[c.type].pile ? o.dz : 0.5; let d = 0; while (d < 250 && dans(toWorld(c, o.ox - 6.2 - d, y), O)) d++;
     if (d) { const k = zone(c, o.ox - 6.2 - d - 5, y - 8, 11, 16); ouv.push({ nom: 'prise USB', x: k.x, y: k.y, w: k.w, h: k.h, z0: 0, z1: dz + 19 }); }
@@ -903,8 +907,7 @@ function supportInfo(e) {
 const HAUT = { uno: 30, /* mesuré par l'enseignant : 30 à 45 mm avec le shield, selon les câbles ; compter 45 pour une coque */ aa22: 30, aa4: 16, lipo45: 13, lipo25: 12.7, ligne5: 7.8 }, TEINTE = { uno: '#00878f', aa22: '#3a3f44', aa4: '#3a3f44', lipo45: '#a6dd4d', lipo25: '#2a93d8', tt: '#f5c400', gm25: '#26282c', gm25nu: '#26282c', fit0564: '#c3c8cc', g16: '#c3c8cc', wt751: '#c3c8cc', g_servo: '#1e88e5', g_cservo: '#2440d0', servostd: '#26292d', cservostd: '#26292d' };
 let vueSens = 'cote';
 function motorOf(w) { // moteur dont l'axe entre dans la roue w
-  const d = dims(w);
-  return S.comps.find(m => LIB[m.type].axe && monte(LIB[w.type], LIB[m.type]) && LIB[m.type].bouts.some(b => { const p = toWorld(m, b[0], b[1]); return p[0] > w.x && p[0] < w.x + d.w && p[1] > w.y && p[1] < w.y + d.h; }));
+  return S.comps.find(m => LIB[m.type].axe && monte(LIB[w.type], LIB[m.type]) && dansBoite(toWorld(m, ...boutDe(LIB[w.type], LIB[m.type])), w));
 }
 // points d'appui : u, h = distance entre le dessous de la plaque et le sol sous ce point
 function appuis(ax) {
@@ -1359,7 +1362,7 @@ function panel(pbs) {
   else if (!e) p.innerHTML = '<span class="sel-empty">Clique sur un élément du plan pour le modifier.</span>';
   else if (e.type) { const L = LIB[e.type], d = dims(e);
     p.innerHTML = (imageDe(e.type) ? '<img class="imgsel" src="' + imageDe(e.type).u + '" alt="' + imageDe(e.type).t + '">' : '') + '<div class="info"><strong>' + L.name + '</strong><br><small>' + L.src + '</small>' + (lienDe(e.type) ? '<br>' + boutonLien(e.type) : '') + '<br>Encombrement : ' + fmt(d.w) + ' × ' + fmt(d.h) + ' mm · ' + (e.face === 'dessous' ? 'sous le châssis' : 'sur le châssis') + (LIB[e.type].bord ? ligneInfo(e) : supportInfo(e)) + entretoiseInfo(e) + colonneInfo(e) + lameInfo(e) + casterInfo(e) + '</div>' +
-      '<div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="1" data-edit="x" value="' + fmt(e.x).replace(',', '.') + '"></label><label class="f">Y (mm)<input type="number" step="1" data-edit="y" value="' + fmt(e.y).replace(',', '.') + '"></label></div>' + casterTools(e) + entretoiseTools(e) + colonneTools(e) + pieceTools(e) + (AVEC_SUPPORT[e.type] ? '<div class="btns" style="margin-bottom:6px"><button type="button" data-support="1">Ajouter le support imprimé</button></div>' : SANS_SUPPORT[e.type] ? '<div class="btns" style="margin-bottom:6px"><button type="button" data-support="' + SANS_SUPPORT[e.type] + '">Retirer le support imprimé</button></div>' : '') + panneauSym(e) + unoTools(e) + (L.flanc ? '<div class="btns"><button type="button" data-flanc="y">⇋ Retourner gauche-droite (axe Y)</button><button type="button" data-flanc="x">⇅ Retourner haut-bas (axe X)</button></div><p class="hint">' + (e.type === 'tt' ? 'La patte reste du côté opposé à la roue, vers l\'intérieur du châssis. ' : '') + 'La roue montée sur le moteur le suit.</p>' : ''); }
+      '<div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="1" data-edit="x" value="' + fmt(e.x).replace(',', '.') + '"></label><label class="f">Y (mm)<input type="number" step="1" data-edit="y" value="' + fmt(e.y).replace(',', '.') + '"></label></div>' + casterTools(e) + entretoiseTools(e) + colonneTools(e) + pieceTools(e) + (AVEC_SUPPORT[e.type] ? '<div class="btns" style="margin-bottom:6px"><button type="button" data-support="1">Ajouter le support imprimé</button></div>' : SANS_SUPPORT[e.type] ? '<div class="btns" style="margin-bottom:6px"><button type="button" data-support="' + SANS_SUPPORT[e.type] + '">Retirer le support imprimé</button></div>' : '') + roueInfo(e) + (LIB[e.type].wheel && motorOf(e) ? '' : panneauSym(e)) + unoTools(e) + (L.flanc ? '<div class="btns"><button type="button" data-flanc="y">⇋ Retourner gauche-droite (axe Y)</button><button type="button" data-flanc="x">⇅ Retourner haut-bas (axe X)</button></div><p class="hint">' + (e.type === 'tt' ? 'La patte reste du côté opposé à la roue, vers l\'intérieur du châssis. ' : '') + 'La roue montée sur le moteur le suit.</p>' : ''); }
   else if (e.d !== undefined) p.innerHTML = '<div class="info"><strong>Perçage</strong></div><div class="row" style="margin-top:8px"><label class="f">Centre X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Centre Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row one"><label class="f">Diamètre (mm)<input type="number" min="1" max="60" step="0.1" data-edit="d" value="' + e.d + '"></label></div>' + panneauSym(e);
   else p.innerHTML = '<div class="info"><strong>Découpe</strong></div><div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row"><label class="f">Longueur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="w" value="' + e.w + '"></label><label class="f">Largeur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="h" value="' + e.h + '"></label></div>' + panneauSym(e);
   // vérifications et informations
@@ -1469,6 +1472,10 @@ function rapportSym(a) {
     o.paires.map(k => li(k.ok ? 'ok' : '', k.ok ? '✓ 2 × ' + nomDe(k.p.e) + ' : à ' + fmt2(Math.abs(k.p.m[a.k] - a.v)) + ' mm de l\'axe' : '⚠ 2 × ' + nomDe(k.p.e) + ' : ' + ecartMot(k, a))).join('') + o.centres.map(k => li('ok', '✓ ' + nomDe(k.e) + ' : centré sur l\'axe')).join('') +
     o.seuls.map(k => li('nu', '· ' + nomDe(k.e) + ' : centre à ' + fmt2(Math.abs(k.d)) + ' mm de l\'axe')).join('') + '</ul>' + (n ? '<div class="btns"><button type="button" data-symfix="1">Corriger ' + (n > 1 ? 'les ' + n + ' paires' : 'la paire') + '</button></div>' : '') + '<p class="hint">Les distances sont mesurées au centre de chaque élément.</p>';
 }
+function roueInfo(e) { // roue choisie : est-elle montée, et sur quoi ?
+  if (!LIB[e.type].wheel) return ''; const m = motorOf(e), x = m || S.comps.find(k => LIB[k.type].axe && boutsDe(LIB[k.type]).some(b => dansBoite(toWorld(k, ...b), e)));
+  return m ? '<div class="symel ok">✓ Montée sur « ' + LIB[m.type].name + ' »</div>' : x ? '<div class="symel ko">⚠ Cette roue ne va pas sur ce moteur : roue pour axe ' + axeNom(LIB[e.type].arbre) + ', moteur à axe ' + axeNom(LIB[x.type].arbre) + '.</div>' : '<div class="symel">Pas encore montée : fais-la glisser vers le bout d\'un moteur à axe ' + axeNom(LIB[e.type].arbre) + '.</div>';
+}
 function panneauSym(e) { // pour un élément choisi : son symétrique est-il bien placé ?
   return axes().slice(0, 2).map((a, i) => { const o = symetrie(a), k = o.paires.find(x => x.p.e === e || x.q.e === e), c = o.centres.find(x => x.e === e);
     return '<div class="symel ' + (k ? (k.ok ? 'ok' : 'ko') : c ? 'ok' : '') + '">' + (k ? (k.ok ? '✓ Symétrique de l\'autre, axe ' + nomAxe(a) : '⚠ Paire non symétrique (axe ' + nomAxe(a) + ') : ' + ecartMot(k, a)) : c ? '✓ Centré sur l\'axe ' + nomAxe(a) : 'Axe ' + nomAxe(a) + ' : centre à ' + fmt2(Math.abs(milieuDe(e)[a.k] - a.v)) + ' mm') +
@@ -1559,8 +1566,8 @@ try { const v = localStorage.getItem('vauban-maquette-aimant'); if (['0', '2', '
 const cent = v => Math.round(v * 100) / 100;
 // place exacte d'une roue sur un moteur : centrée sur l'axe, dans le bon sens, avec le jeu prévu
 function montage(w, m) {
-  const W = LIB[w.type], M = LIB[m.type], b = M.bouts[0], p = toWorld(m, b[0], b[1]), q = toWorld(m, b[0], 0), vert = Math.abs(p[0] - q[0]) < 0.01;
-  const jeu = M.arbre === 5 ? 3 : -b[1] < 3 ? 1 : 2, l = jeu + W.h / 2;
+  const W = LIB[w.type], M = LIB[m.type], nu = w.type && M.nu && !entoure(W, M), b = nu ? boutNu(M) : M.bouts[0], p = toWorld(m, b[0], b[1]), q = toWorld(m, b[0], nu ? M.nu.y : 0), vert = Math.abs(p[0] - q[0]) < 0.01;
+  const jeu = M.arbre === 5 ? 3 : nu ? 1 : -b[1] < 3 ? 1 : 2, l = jeu + W.h / 2;
   const cx = vert ? p[0] : q[0] + Math.sign(p[0] - q[0]) * l, cy = vert ? q[1] + Math.sign(p[1] - q[1]) * l : p[1], dw = vert ? W.w : W.h, dh = vert ? W.h : W.w;
   return { x: cent(cx - dw / 2), y: cent(cy - dh / 2), rot: vert ? 0 : 90, cx, cy, dw, dh, p, g: vert ? ['x', cent(p[0])] : ['y', cent(p[1])] };
 }
