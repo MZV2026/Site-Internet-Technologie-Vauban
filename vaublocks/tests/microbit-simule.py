@@ -1,12 +1,12 @@
 # faux module microbit, exécuté dans MicroPython (WebAssembly) par test-microbit-blocs.py : note tout ce que la carte ferait
 import sys
 class M: pass
-J = []; T = [0, 0]; ECRAN = [[0] * 5 for _ in range(5)]; RADIO = ["12", "3.5", "salut", None]
+J = []; T = [0, 0]; ECRAN = [[0] * 5 for _ in range(5)]; APPUIS = None; RADIO = ["12", "3.5", "salut", None]
 class Fin(Exception): pass
 def tic(n=1):
     T[1] += n
     if T[1] > 400: raise Fin
-def note(*a): J.append(a); tic()
+def note(*a): J.append((T[0],) + a if APPUIS is not None else a); tic(0 if APPUIS is not None else 1)
 class Image:
     def __init__(s, d='', nom=None): s.d = nom or d
 class IM(type): pass
@@ -23,10 +23,19 @@ class D:
 class B:
     def __init__(s, n): s.n = n
     def is_pressed(s): tic(); return True
-    def was_pressed(s): tic(); return s.n == 'a'
+    def was_pressed(s):
+        tic(0 if APPUIS is not None else 1)
+        if APPUIS is None: return s.n == 'a'
+        for e in APPUIS:
+            if e[1] == s.n and e[0] <= T[0]: APPUIS.remove(e); return True
+        return False
 class P:
     def __init__(s, n): s.n = n
     def is_touched(s): return True
+    def was_touched(s):
+        for e in APPUIS or []:
+            if e[1] == s.n and e[0] <= T[0]: APPUIS.remove(e); return True
+        return False
     def read_digital(s): return 1
     def read_analog(s): return 500
     def write_digital(s, v): note('pin', s.n, v)
@@ -36,7 +45,12 @@ class Acc:
     def get_z(s): return -1000
     def get_strength(s): return 1024
     def is_gesture(s, g): assert g in ('up', 'down', 'left', 'right', 'face up', 'face down'); return g == 'face up'
-    def was_gesture(s, g): assert g in ('shake', 'freefall'); return g == 'shake'
+    def was_gesture(s, g):
+        assert g in ('shake', 'freefall', 'up', 'down', 'left', 'right', 'face up', 'face down')
+        if APPUIS is None: return g == 'shake'
+        for e in APPUIS:
+            if e[1] == g and e[0] <= T[0]: APPUIS.remove(e); return True
+        return False
 class Mic:
     def sound_level(s): return 42
 class Bou:
@@ -46,7 +60,11 @@ class Au:
     def stop(s): note('audio.stop')
 class So: pass
 for n in "GIGGLE HAPPY HELLO MYSTERIOUS SAD SLIDE SOARING SPRING TWINKLE YAWN".split(): setattr(So, n, n)
-def sleep(ms): T[0] += ms; tic(20)
+def sleep(ms):
+    assert type(ms) is int and ms >= 0
+    T[0] += ms
+    if APPUIS is None: tic(20)
+    elif T[0] > 6000: raise Fin
 m = M(); d = dict(Image=Image, display=D(), button_a=B('a'), button_b=B('b'), pin_logo=P('logo'), accelerometer=Acc(), microphone=Mic(), compass=Bou(), audio=Au(), Sound=So, sleep=sleep, running_time=lambda: T[0], temperature=lambda: 21)
 for k in (0, 1, 2, 8, 12, 13, 14, 15, 16): d['pin%d' % k] = P(k)
 def set_volume(v): assert type(v) is int and 0 <= v <= 255; note('volume', v)
@@ -60,7 +78,12 @@ mu.pitch, mu.play, mu.stop = pitch, play, stop
 for n in "DADADADUM ODE BIRTHDAY PRELUDE ENTERTAINER WEDDING FUNERAL BLUES FUNK NYAN RINGTONE CHASE BADDY POWER_UP POWER_DOWN JUMP_UP JUMP_DOWN BA_DING WAWAWAWAA PUNCHLINE".split(): setattr(mu, n, n)
 ra = M()
 def send(x): assert isinstance(x, str); note('radio', x)
-def receive(): tic(); return RADIO.pop(0) if RADIO else None
+def receive():
+    if APPUIS is not None:
+        for e in APPUIS:
+            if e[1] == 'radio' and e[0] <= T[0]: APPUIS.remove(e); return e[2]
+        return None
+    tic(); return RADIO.pop(0) if RADIO else None
 ra.on = lambda: note('radio.on'); ra.config = lambda group: note('groupe', group); ra.send = send; ra.receive = receive
 ne = M()
 class NP:

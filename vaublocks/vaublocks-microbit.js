@@ -6,7 +6,7 @@ const BASE=(typeof document!=='undefined'&&document.currentScript)?document.curr
 const VOISINE={P0:'P1',P1:'P2',P2:'P12',P8:'P14',P15:'P16'};
 // modules traduits en Python ; en ajouter un ici quand ses blocs sont écrits plus bas
 const MODULES=['led','button','light','pot','temp','switch','microsw','touch','buzzer'];
-const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels'.split(' '));
+const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels evenements attendre occupe'.split(' '));
 
 // ---- blocs propres à la micro:bit : mêmes familles, noms et couleurs que MakeCode
 const COUL={base:'#1e88e5',entree:'#c400c4',musique:'#d9381e',led:'#5c2d91',radio:'#d6007f',bitmaker:'#3d4452'};
@@ -29,6 +29,10 @@ const BLOCS=[
 ['texte','base','montrer texte %1',[txt('TXT','Bonjour !')],'i','Fait défiler un texte sur l’écran. Les accents sont retirés : la carte ne les connaît pas.'],
 ['fleche','base','montrer flèche %1',[lst('FLECHE',choixImage(FLECHES))],'i','Affiche une flèche sur l’écran.'],
 ['efface','base','effacer l’écran',[],'i','Éteint les 25 DEL.'],
+// 'e' : événement (bloc de tête, comme dans MakeCode)
+['ev_bouton','entree','lorsque le bouton %1 est pressé',[lst('B',[['A','a'],['B','b'],['A+B','ab']])],'e','Les blocs placés à l’intérieur s’exécutent à chaque appui sur ce bouton, quoi que fasse le reste du programme. Si un texte défile ou si un son se joue « jusqu’à la fin », la réponse arrive juste après.'],
+['ev_logo','entree','lorsque le logo est touché',[],'e','Les blocs placés à l’intérieur s’exécutent à chaque fois qu’un doigt touche le logo doré.'],
+['ev_geste','entree','lorsque la carte est %1',[lst('G',GESTES)],'e','Les blocs placés à l’intérieur s’exécutent quand la carte est secouée ou mise dans cette position.'],
 ['bouton','entree','bouton %1 est pressé',[lst('B',[['A','a'],['B','b'],['A+B','ab']])],'b','Vrai tant que le bouton de la micro:bit est appuyé.'],
 ['appui','entree','bouton %1 a été pressé',[lst('B',[['A','a'],['B','b']])],'b','Vrai une seule fois après chaque appui, même si le programme était occupé. Pratique pour compter des appuis.'],
 ['logo','entree','logo est touché',[],'b','Vrai quand un doigt touche le logo doré.'],
@@ -51,6 +55,7 @@ const BLOCS=[
 ['point','led','LED x %1 y %2 est allumée',[nbr('X'),nbr('Y')],'b','Vrai si cette DEL de l’écran est allumée.',{X:0,Y:0}],
 ['graphe','led','tracer le graphe de %1 jusqu’à %2',[nbr('V'),nbr('MAX')],'i','Remplit l’écran de bas en haut : plus la valeur est grande, plus il y a de DEL allumées.',{V:0,MAX:1023}],
 ['groupe','radio','radio : définir le groupe %1',[cst('N',1,255,1)],'i','Seules les cartes du même groupe se parlent. À placer dans « Au démarrage ».'],
+['ev_radio','radio','lorsqu’un message est reçu par radio',[],'e','Les blocs placés à l’intérieur s’exécutent à chaque message reçu. Utilise dedans « radio : nombre reçu » ou « radio : montrer le message reçu ».'],
 ['envnb','radio','radio : envoyer nombre %1',[nbr('V')],'i','Envoie un nombre à toutes les cartes du groupe.',{V:0}],
 ['envtxt','radio','radio : envoyer texte %1',[txt('TXT','salut')],'i','Envoie un texte à toutes les cartes du groupe.'],
 ['recu','radio','radio : un message est arrivé',[],'b','Vrai quand un nouveau message vient d’arriver. À placer dans un bloc « si », avec les blocs ci-dessous à l’intérieur.'],
@@ -80,7 +85,7 @@ function definirBlocs(Blockly){if(!Blockly.Field||!Blockly.fieldRegistry||!Block
   showEditor_(){}
   getText_(){return 'dessin';}}
  Blockly.fieldRegistry.register('field_grille',Grille);
- Blockly.defineBlocksWithJsonArray(BLOCS.map(([t,fam,message0,args0,genre,tooltip])=>Object.assign({type:'vb_mb_'+t,message0,args0,colour:COUL[fam],tooltip,inputsInline:true},genre==='i'?{previousStatement:null,nextStatement:null}:{output:genre==='b'?'Boolean':'Number'})));}
+ Blockly.defineBlocksWithJsonArray(BLOCS.map(([t,fam,message0,args0,genre,tooltip])=>Object.assign({type:'vb_mb_'+t,message0,args0,colour:COUL[fam],tooltip,inputsInline:true},genre==='e'?{message1:'faire %1',args1:[{type:'input_statement',name:'DO'}],hat:'cap'}:genre==='i'?{previousStatement:null,nextStatement:null}:{output:genre==='b'?'Boolean':'Number'})));}
 // rubriques de la bibliothèque ; « avec » : false pour la carte seule (pas de BitMaker)
 function rubriques(avec){return FAMILLES.filter(([f])=>avec||f!=='bitmaker').map(([f,name])=>({kind:'category',name,colour:COUL[f],contents:BLOCS.filter(b=>b[1]===f).map(b=>({kind:'block',type:'vb_mb_'+b[0],inputs:Object.fromEntries(Object.entries(b[6]||{}).map(([k,v])=>[k,{shadow:{type:'math_number',fields:{NUM:v}}}]))})).concat(f==='base'?[{kind:'block',type:'vb_delay'}]:[])}));}
 
@@ -93,15 +98,15 @@ graphe:'# graphe en barres : remplit l\'écran de bas en haut\ndef graphe(v, max
 radio:'# radio : garde le dernier message reçu\nradio_message = ""\ndef radio_recu():\n    global radio_message\n    try:\n        m = radio.receive()\n    except ValueError:  # message d\'une autre origine (MakeCode)\n        m = None\n    if m is None:\n        return False\n    radio_message = m\n    return True\n',
 nombre_recu:'def nombre_recu():\n    try:\n        v = float(radio_message)\n        return int(v) if v == int(v) else v\n    except ValueError:\n        return 0\n',
 rvb:'# les 4 DEL de couleur du BitMaker (broche P13) : rouge, vert, bleu\npixels = neopixel.NeoPixel(pin13, 4)\ndef colorer(numeros, couleur):\n    for n in numeros:\n        pixels[n] = couleur\n    pixels.show()\n'};
-function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new Set();let niv=0;
+function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new Set(),evts=ws.getTopBlocks(true).filter(b=>/^vb_mb_ev_/.test(b.type)&&stmt(b,'DO')),dormir=evts.length?'attendre':'sleep';let niv=0;
  // blocs propres à la carte
  const F=(b,n)=>b.getFieldValue(n),E=(b,n)=>nu(num(stmt(b,n))),ent=x=>isNum(x)?String(Math.round(+x)):'int('+x+')';
  const sansAccent=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[«»“”]/g,'"').replace(/œ/g,'oe').replace(/[^\x20-\x7e]/g,''),chaine=t=>'"'+t.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
  const radio=()=>{besoin.radio=true;},A=n=>{aide.add(n);return n;};
- const MBV={bouton:b=>F(b,'B')==='ab'?'(button_a.is_pressed() and button_b.is_pressed())':'button_'+F(b,'B')+'.is_pressed()',appui:b=>'button_'+F(b,'B')+'.was_pressed()',logo:()=>'pin_logo.is_touched()',
+ const MBV={bouton:b=>F(b,'B')==='ab'?'(button_a.is_pressed() and button_b.is_pressed())':'button_'+F(b,'B')+'.is_pressed()',appui:b=>{if(evts.some(e=>e.type==='vb_mb_ev_bouton'&&(F(e,'B')===F(b,'B')||F(e,'B')==='ab')))warn('Le bouton '+F(b,'B').toUpperCase()+' a déjà un bloc « lorsque le bouton est pressé » : c’est lui qui reçoit les appuis. N’utilise pas « a été pressé » en plus.');return 'button_'+F(b,'B')+'.was_pressed()';},logo:()=>'pin_logo.is_touched()',
   touche:b=>{const p='P'+F(b,'P'),i=C.INSTS.find(o=>o.port&&C.pinsOf(o).includes(p));if(i)warn('La broche '+p+' est déjà utilisée par « '+i.label+' » : elle ne peut pas servir de touche.');return 'pin'+F(b,'P')+'.is_touched()';},
   geste:b=>'accelerometer.'+(/shake|freefall/.test(F(b,'G'))?'was':'is')+'_gesture("'+F(b,'G')+'")',temp:()=>'temperature()',lum:()=>'display.read_light_level()',bruit:()=>'microphone.sound_level()',acc:b=>F(b,'AXE')==='force'?'accelerometer.get_strength()':'accelerometer.get_'+F(b,'AXE')+'()',bouss:()=>'compass.heading()',
-  point:b=>A('led_allumee')+'('+E(b,'X')+', '+E(b,'Y')+')',recu:()=>{radio();A('radio');return 'radio_recu()';},recunb:()=>{radio();A('radio');return A('nombre_recu')+'()';},recutxt:b=>{radio();A('radio');return '(radio_message == '+chaine(String(F(b,'TXT')||''))+')';}};
+  point:b=>A('led_allumee')+'('+E(b,'X')+', '+E(b,'Y')+')',recu:()=>{if(evts.some(e=>e.type==='vb_mb_ev_radio'))warn('« lorsqu’un message est reçu par radio » reçoit déjà les messages : n’utilise pas « un message est arrivé » en plus.');radio();A('radio');return 'radio_recu()';},recunb:()=>{radio();A('radio');return A('nombre_recu')+'()';},recutxt:b=>{radio();A('radio');return '(radio_message == '+chaine(String(F(b,'TXT')||''))+')';}};
  const MBI={nombre:b=>A('montrer')+'('+E(b,'V')+')',leds:b=>'display.show(Image("'+(F(b,'GRILLE')||'0'.repeat(25)).replace(/1/g,'9').match(/.{5}/g).join(':')+'"))',icone:b=>'display.show(Image.'+F(b,'ICONE')+')',fleche:b=>'display.show(Image.'+F(b,'FLECHE')+')',
   texte:b=>'display.scroll('+chaine(sansAccent(F(b,'TXT')))+')',efface:()=>'display.clear()',
   // pin=None : haut-parleur de la carte seulement, la prise P0 reste libre pour un module
@@ -150,17 +155,19 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
   if(t in ECRIRE){const p=mod(b);return p?ind+p+'.write_digital('+ECRIRE[t]+')\n':ind+'# module non branché\n';}
   if(t==='variables_set'){const v=C.varOf(b),e=stmt(b,'VALUE');if(!e)warn('Le bloc « mettre "'+v.name+'" à » n\'a pas de valeur : 0 est utilisé.');v.set=true;v.kinds.add(C.kindOf(e));return ind+nomV(b)+' = '+(e?nu(val(e)):'0')+'\n';}
   if(t==='math_change'){const v=C.varOf(b),d=stmt(b,'DELTA');v.set=true;v.kinds.add('int');return ind+nomV(b)+' += '+(d?nu(val(d)):'1')+'\n';}
-  if(t==='vb_wait_until'){const c=stmt(b,'COND');if(!c){warn('Un bloc « attendre jusqu’à ce que » n\'a pas de condition : il est ignoré.');return ind+'# attente sans condition : ignorée\n';}return ind+'while not '+(/^\(.*\)$/.test(val(c))?val(c):'('+val(c)+')')+':\n'+I+'sleep(5)\n';}
+  if(t==='vb_wait_until'){const c=stmt(b,'COND');if(!c){warn('Un bloc « attendre jusqu’à ce que » n\'a pas de condition : il est ignoré.');return ind+'# attente sans condition : ignorée\n';}return ind+'while not '+(/^\(.*\)$/.test(val(c))?val(c):'('+val(c)+')')+':\n'+I+dormir+'(5)\n';}
   if(t==='vb_timer_reset'){besoin.chrono=true;return ind+'chrono_debut = running_time()  # chronomètre à zéro\n';}
   if(t==='vb_stop')return ind+'while True:  # fin du programme\n'+I+'sleep(1000)\n';
   if(t==='vb_serial'){const x=String(b.getFieldValue('TXT')||'').replace(/\\/g,'\\\\').replace(/"/g,'\\"'),v=C.valeurMon(b);return ind+'print('+(v?(x?'"'+x+'", ':'')+nu(val(v)):'"'+x+'"')+')\n';}
-  if(t==='vb_delay'){const v=Math.max(0,Number(b.getFieldValue('MS'))||0),s=(b.getFieldValue('UNIT')||'ms')==='s';return ind+'sleep('+Math.round(s?v*1000:v)+')'+(s?'  # '+String(v).replace('.',',')+' s':'')+'\n';}
+  if(t==='vb_delay'){const v=Math.max(0,Number(b.getFieldValue('MS'))||0),s=(b.getFieldValue('UNIT')||'ms')==='s';return ind+dormir+'('+Math.round(s?v*1000:v)+')'+(s?'  # '+String(v).replace('.',',')+' s':'')+'\n';}
   if(t==='vb_repeat'){const c=stmt(b,'TIMES');let n='0';if(c)n=nu(val(c));else warn('Un bloc « répéter … fois » n\'a pas de nombre : il est ignoré.');const x='tour'+(++niv>1?niv:''),d=corps(stmt(b,'DO'),I);niv--;return ind+'for '+x+' in range('+(isNum(n)?Math.max(0,Math.round(+n)):'round('+n+')')+'):\n'+d;}
   if(t==='controls_if'){let s='',n=0;while(b.getInput('IF'+n)){s+=ind+(n?'elif ':'if ')+cond(stmt(b,'IF'+n))+':\n'+corps(stmt(b,'DO'+n),I);n++;}if(b.getInput('ELSE'))s+=ind+'else:\n'+corps(stmt(b,'ELSE'),I);return s;}
   if(b.getFieldValue('INST')){mod(b);return ind+'# bloc ignoré : module pas encore disponible avec la micro:bit\n';}
   warn('Le bloc « '+t+' » n\'est pas encore traduit pour la micro:bit.');return ind+'# bloc non traduit : '+t+'\n';}
  const tops=ws.getTopBlocks(true),d=tops.find(b=>b.type==='vb_setup'),l=tops.find(b=>b.type==='vb_loop');
- const deb=d?suite(stmt(d,'DO'),''):'',bcl=corps(l?stmt(l,'DO'):null,'    ');
+ const deb=d?suite(stmt(d,'DO'),''):'',lb=l&&stmt(l,'DO'),bcl=evts.length?(lb?'    evenements()\n'+suite(lb,'    '):'    attendre(10)\n'):corps(lb,'    ');
+ const fonctions=evts.map((e,k)=>{const q=e.type.slice(9),x=q==='bouton'?'bouton_'+F(e,'B'):q==='geste'?'geste_'+F(e,'G').replace(' ','_'):q;let n='quand_'+x;if(evts.slice(0,k).some(o=>o.nom===n))n+='_'+(k+1);return {q,nom:n,b:q==='bouton'?F(e,'B'):'',g:q==='geste'?F(e,'G'):'',corps:suite(stmt(e,'DO'),'    ')};});
+ if(evts.some(e=>e.type==='vb_mb_ev_radio')){besoin.radio=true;aide.add('radio');}
  let tete='from microbit import *\n',g='';
  if([...bcl.matchAll(/music\./g)].length||/music\./.test(deb))tete+='import music\n';if(besoin.radio)tete+='import radio\n';if(aide.has('rvb'))tete+='import neopixel\n';
  if(besoin.radio)g+='\nradio.on()\n';Object.keys(AIDES).forEach(k=>{if(aide.has(k))g+='\n'+AIDES[k];});
@@ -168,6 +175,15 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
  const vars=Object.values(C.varInfo()).filter(v=>v.used);
  if(vars.length){g+='\n# variables\n';vars.forEach(v=>{const c=RESERVES.has(v.c)||/^pin\d/.test(v.c)?v.c+'_var':v.c;g+=c+' = '+(v.kinds.size===1&&v.kinds.has('bool')?'False':'0')+(c!==v.name?'  # « '+v.name+' »':'')+'\n';if(!v.set)warn('La variable « '+v.name+' » est utilisée mais ne reçoit jamais de valeur : elle vaut 0.');});}
  if(besoin.chrono)g+=(vars.length?'':'\n')+'chrono_debut = running_time()  # départ du chronomètre\n';
+ if(evts.length){const noms=vars.map(v=>RESERVES.has(v.c)||/^pin\d/.test(v.c)?v.c+'_var':v.c).concat(besoin.chrono?['chrono_debut']:[]),de=(q,x)=>fonctions.filter(o=>o.q===q&&(x===undefined||o.b===x)),app=(l,i)=>l.map(o=>i+o.nom+'()\n').join('');
+  g+=fonctions.map(o=>'\ndef '+o.nom+'():\n'+(noms.length?'    global '+noms.join(', ')+'\n':'')+(/^\s*[^\s#]/m.test(o.corps)?o.corps:o.corps+'    pass\n')).join('');
+  let v='';const A1=de('bouton','a'),B1=de('bouton','b'),AB=de('bouton','ab');
+  if(AB.length)v+='    a, b = button_a.was_pressed(), button_b.was_pressed()\n    if a or b:\n        sleep(80)  # le temps d\'appuyer sur l\'autre bouton\n        a, b = a or button_a.was_pressed(), b or button_b.was_pressed()\n    if a and b:\n'+app(AB,'        ')+(A1.length?'    elif a:\n'+app(A1,'        '):'')+(B1.length?'    elif b:\n'+app(B1,'        '):'');
+  else [['a',A1],['b',B1]].forEach(([n,l])=>{if(l.length)v+='    if button_'+n+'.was_pressed():\n'+app(l,'        ');});
+  if(de('logo').length)v+='    if pin_logo.was_touched():\n'+app(de('logo'),'        ');
+  [...new Set(de('geste').map(o=>o.g))].forEach(x=>{v+='    if accelerometer.was_gesture("'+x+'"):\n'+app(de('geste').filter(o=>o.g===x),'        ');});
+  if(de('radio').length)v+='    while radio_recu():\n'+app(de('radio'),'        ');
+  g+='\n# regarde si un événement est arrivé et lance ses instructions\noccupe = False\ndef evenements():\n    global occupe\n    if occupe:  # une réponse est déjà en cours\n        return\n    occupe = True\n'+v+'    occupe = False\n\n# attend sans rater les événements\ndef attendre(ms):\n    fin = running_time() + ms\n    evenements()\n    while running_time() < fin:\n        sleep(min(10, max(1, fin - running_time())))\n        evenements()\n';}
  return tete+g+(deb?'\n# au démarrage\n'+deb:'')+'\n# en boucle\nwhile True:\n'+bcl;}
 
 // coloration simple du Python

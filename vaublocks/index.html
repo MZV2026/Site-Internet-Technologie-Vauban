@@ -15,7 +15,7 @@
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
 <script src="vaublocks-televerser.js?v=20261227a"></script>
 <script src="vaublocks-moniteur.js?v=20261228a"></script>
-<script src="vaublocks-microbit.js?v=20261228b"></script>
+<script src="vaublocks-microbit.js?v=20261228c"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
 /* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
@@ -875,10 +875,10 @@ function afficherCode(show){{const cb=$('codeBox');if(warnings.length&&cb&&!cb.o
 else if(show)$('status').textContent='Code généré · '+ws.getAllBlocks(false).length+' blocs';
 }
 // micro:bit : le programme est écrit en Python par vaublocks-microbit.js
-function genererPython(show){const tops=ws.getTopBlocks(true),nb=t=>tops.filter(b=>b.type===t).length,perdus=tops.length-nb('vb_setup')-nb('vb_loop');
+function genererPython(show){const tops=ws.getTopBlocks(true),nb=t=>tops.filter(b=>b.type===t).length,ev=tops.filter(b=>/^vb_mb_ev_/.test(b.type)).length,perdus=tops.length-nb('vb_setup')-nb('vb_loop')-ev;
 if(nb('vb_setup')>1)warn('Il y a plusieurs blocs « Au démarrage de la carte » : seul le premier est utilisé.');
 if(nb('vb_loop')>1)warn('Il y a plusieurs blocs « Répéter indéfiniment » : seul le premier est utilisé.');
-if(tops.length&&!nb('vb_loop'))warn('Il manque le bloc « Répéter indéfiniment » : la boucle principale est vide.');
+if(tops.length&&!nb('vb_loop')&&!ev)warn('Il manque le bloc « Répéter indéfiniment » : la boucle principale est vide.');
 if(perdus)warn(perdus>1?perdus+' groupes de blocs sont posés en dehors du programme : ils sont ignorés.':'Un bloc est posé en dehors du programme : il est ignoré.');
 const corps=VBMicrobit.generer({ws,stmt,valeurMon,instOf,TYPES,warn,isNum,varOf,kindOf,varInfo:()=>varInfo,INSTS,pinsOf,bitmaker:board==='microbit'}),br=INSTS.filter(i=>i.port);
 const code=warnings.map(w=>'# ATTENTION : '+w+'\n').join('')+(warnings.length?'\n':'')+'# Programme généré par VAUBLOCKS\n# '+BOARDS[board].name+(BOARDS[board].seule?', carte seule':' + '+BOARDS[board].shield)+'\n'+(br.length?'# Câblage : '+br.map(i=>i.label+' sur '+i.port).join(', ')+'\n':'')+'\n'+corps;

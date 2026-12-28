@@ -7,8 +7,8 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(site))); threading.Thread(target=srv.serve_forever, daemon=True).start()
 sim = (pathlib.Path(__file__).with_name('microbit-simule.py')).read_text()
-def executer(code):
-    src = sim + "\ng = {}\ntry:\n    exec(%s, g)\nexcept Fin: pass\nprint(repr(J)); print(repr([''.join('1' if v else '0' for v in l) for l in ECRAN]))\n" % json.dumps(code)
+def executer(code, appuis=None):
+    src = sim + '\nAPPUIS = %r' % (appuis,) + "\ng = {}\ntry:\n    exec(%s, g)\nexcept Fin: pass\nprint(repr(J)); print(repr([''.join('1' if v else '0' for v in l) for l in ECRAN]))\n" % json.dumps(code)
     js = "import('%s/micropython.mjs').then(async m=>{const p=await m.loadMicroPython({stdout:x=>console.log(x),heapsize:4000000});p.runPython(require('fs').readFileSync(0,'utf8'));}).catch(e=>{console.log('ERREUR',e.message);process.exit(1)})" % mp
     r = subprocess.run(['node', '-e', js], input=src, capture_output=True, text=True, timeout=60); return (r.stdout + r.stderr).strip()
 N = lambda n: {"shadow": {"type": "math_number", "fields": {"NUM": n}}}
@@ -50,6 +50,15 @@ with sync_playwright() as p:
     choisir('microbit'); essai('BitMaker', prog(S(MB('rvb', {"N": "x", "C": "0, 60, 0"}), MB('rvb', {"N": "2", "C": "60, 0, 0"}), stop)), True); essai('carte vide', pg.evaluate("VBMicrobit.VIDE"))
     choisir('mbseule'); c = prog(S(MB('rvb', {"N": "x", "C": "0, 60, 0"}))); print('carte seule, DEL de couleur :', [l for l in c.split('\n') if 'ATTENTION' in l])
     pg.evaluate("VB_TEST.choisirCarte('uno')"); c = pg.evaluate("document.querySelector('#code').textContent"); print('même programme sur Uno :', [l for l in c.split('\n') if 'ATTENTION' in l or 'ignoré' in l]); choisir('mbseule')
+    # événements
+    def prog_ev(tetes, loop=None, setup=None):
+        bl_ = [dict(b, x=400 * k, y=0) for k, b in enumerate(tetes)] + ([dict(B("vb_setup", None, {"DO": setup}), x=0, y=300)] if setup else []) + ([dict(B("vb_loop", None, {"DO": loop}), x=0, y=500)] if loop else [])
+        pg.evaluate("s=>VB_TEST.loadWs(s)", {"blocks": {"languageVersion": 0, "blocks": bl_}, "variables": [{"name": "score", "id": "s"}]}); pg.wait_for_timeout(150); return pg.evaluate("document.querySelector('#code').textContent")
+    EV = lambda t, *l, **f: B('vb_mb_ev_' + t, f, {"DO": S(*l)}); T = lambda x: MB('texte', {"TXT": x}); plus = lambda: B("math_change", {"VAR": {"id": "s"}}, {"DELTA": N(1)}); score = lambda: V(B("variables_get", {"VAR": {"id": "s"}}))
+    c = prog_ev([EV('bouton', plus(), MB('nombre', None, {"V": score()}), B="a"), EV('bouton', T('B'), B="b"), EV('bouton', T('AB'), B="ab"), EV('logo', T('logo')), EV('geste', T('hop'), G="shake"), EV('radio', MB('recumtr'))], S(MB('icone', {"ICONE": "HEART"}), B("vb_delay", {"MS": 2, "UNIT": "s"})), S(B("variables_set", {"VAR": {"id": "s"}}, {"VALUE": N(10)})))
+    print(c); print('événements (A à 0,5 s, B à 1 s, A+B à 1,5 s, logo 2,5 s, secousse 3 s, radio 3,5 et 3,6 s, A à 5 s) :', executer(c, [(500, 'a'), (1000, 'b'), (1500, 'a'), (1530, 'b'), (2500, 'logo'), (3000, 'shake'), (3500, 'radio', 'un'), (3600, 'radio', 'deux'), (5000, 'a')]), [l for l in c.split('\n') if 'ATTENTION' in l])
+    c = prog_ev([EV('bouton', MB('envnb', None, {"V": N(1)}), B="a"), EV('radio', MB('nombre', None, {"V": V(MB('recunb'))}), B("vb_delay", {"MS": 1, "UNIT": "s"}), MB('efface'))]); print(c); print('radio, deux cartes (sans boucle) :', executer(c, [(500, 'a'), (1000, 'radio', '7')]), [l for l in c.split('\n') if 'ATTENTION' in l])
+    pg.locator('#wsPanel').screenshot(path='mb-evenements.png')
     # grille : dessiner à la souris, puis enregistrer et relire
     prog(S(MB('leds'), MB('icone', {"ICONE": "HAPPY"}), MB('texte'))); g = pg.locator('#blocklyDiv g.blocklyBlockCanvas rect[style*="cursor"]'); print('grille : cases', g.count())
     for k in (0, 6, 12, 18, 24): g.nth(k).click()
