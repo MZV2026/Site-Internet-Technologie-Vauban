@@ -1,0 +1,72 @@
+# faux module microbit, exécuté dans MicroPython (WebAssembly) par test-microbit-blocs.py : note tout ce que la carte ferait
+import sys
+class M: pass
+J = []; T = [0, 0]; ECRAN = [[0] * 5 for _ in range(5)]; RADIO = ["12", "3.5", "salut", None]
+class Fin(Exception): pass
+def tic(n=1):
+    T[1] += n
+    if T[1] > 400: raise Fin
+def note(*a): J.append(a); tic()
+class Image:
+    def __init__(s, d='', nom=None): s.d = nom or d
+class IM(type): pass
+for n in "HEART HEART_SMALL HAPPY SMILE SAD CONFUSED ANGRY ASLEEP SURPRISED SILLY FABULOUS MEH YES NO TRIANGLE DIAMOND DIAMOND_SMALL SQUARE SQUARE_SMALL TARGET CHESSBOARD HOUSE STICKFIGURE GHOST SKULL DUCK RABBIT COW GIRAFFE TORTOISE SNAKE BUTTERFLY UMBRELLA SCISSORS TSHIRT SWORD MUSIC_CROTCHET MUSIC_QUAVERS ARROW_N ARROW_NE ARROW_E ARROW_SE ARROW_S ARROW_SW ARROW_W ARROW_NW".split(): setattr(Image, n, Image(nom=n))
+class D:
+    def show(s, v): note('show', v.d if isinstance(v, Image) else v)
+    def scroll(s, v): assert isinstance(v, str); note('scroll', v)
+    def clear(s): note('clear')
+    def set_pixel(s, x, y, v):
+        if not (type(x) is int and 0 <= x <= 4 and type(y) is int and 0 <= y <= 4 and 0 <= v <= 9): raise ValueError('set_pixel')
+        ECRAN[y][x] = v; tic(0)
+    def get_pixel(s, x, y): return ECRAN[y][x]
+    def read_light_level(s): return 200
+class B:
+    def __init__(s, n): s.n = n
+    def is_pressed(s): tic(); return True
+    def was_pressed(s): tic(); return s.n == 'a'
+class P:
+    def __init__(s, n): s.n = n
+    def is_touched(s): return True
+    def read_digital(s): return 1
+    def read_analog(s): return 500
+    def write_digital(s, v): note('pin', s.n, v)
+class Acc:
+    def get_x(s): return 100
+    def get_y(s): return -200
+    def get_z(s): return -1000
+    def get_strength(s): return 1024
+    def is_gesture(s, g): assert g in ('up', 'down', 'left', 'right', 'face up', 'face down'); return g == 'face up'
+    def was_gesture(s, g): assert g in ('shake', 'freefall'); return g == 'shake'
+class Mic:
+    def sound_level(s): return 42
+class Bou:
+    def heading(s): return 270
+class Au:
+    def play(s, x, wait=True, pin=0): assert pin is None; note('son', x)
+    def stop(s): note('audio.stop')
+class So: pass
+for n in "GIGGLE HAPPY HELLO MYSTERIOUS SAD SLIDE SOARING SPRING TWINKLE YAWN".split(): setattr(So, n, n)
+def sleep(ms): T[0] += ms; tic(20)
+m = M(); d = dict(Image=Image, display=D(), button_a=B('a'), button_b=B('b'), pin_logo=P('logo'), accelerometer=Acc(), microphone=Mic(), compass=Bou(), audio=Au(), Sound=So, sleep=sleep, running_time=lambda: T[0], temperature=lambda: 21)
+for k in (0, 1, 2, 8, 12, 13, 14, 15, 16): d['pin%d' % k] = P(k)
+def set_volume(v): assert type(v) is int and 0 <= v <= 255; note('volume', v)
+d['set_volume'] = set_volume
+for k in d: setattr(m, k, d[k])
+mu = M()
+def pitch(f, ms=-1, pin=0, wait=True): assert type(f) is int and type(ms) is int and pin is None; note('note', f, ms)
+def play(x, pin=0, wait=True, loop=False): assert pin is None; note('melodie', x, wait)
+def stop(pin=0): assert pin is None; note('music.stop')
+mu.pitch, mu.play, mu.stop = pitch, play, stop
+for n in "DADADADUM ODE BIRTHDAY PRELUDE ENTERTAINER WEDDING FUNERAL BLUES FUNK NYAN RINGTONE CHASE BADDY POWER_UP POWER_DOWN JUMP_UP JUMP_DOWN BA_DING WAWAWAWAA PUNCHLINE".split(): setattr(mu, n, n)
+ra = M()
+def send(x): assert isinstance(x, str); note('radio', x)
+def receive(): tic(); return RADIO.pop(0) if RADIO else None
+ra.on = lambda: note('radio.on'); ra.config = lambda group: note('groupe', group); ra.send = send; ra.receive = receive
+ne = M()
+class NP:
+    def __init__(s, p, n): assert p.n == 13 and n == 4; s.l = [(0, 0, 0)] * 4
+    def __setitem__(s, k, v): assert len(v) == 3; s.l[k] = v
+    def show(s): note('pixels', tuple(s.l))
+    def clear(s): s.l = [(0, 0, 0)] * 4; s.show()
+ne.NeoPixel = NP
+sys.modules['microbit'] = m; sys.modules['music'] = mu; sys.modules['radio'] = ra; sys.modules['neopixel'] = ne

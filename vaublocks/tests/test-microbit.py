@@ -50,7 +50,7 @@ with sync_playwright() as p:
     fond = lambda: pg.evaluate("[document.body.dataset.carte,getComputedStyle(document.querySelector('#codePanel')).backgroundColor,getComputedStyle(document.querySelector('.blocklySvg')).backgroundColor,document.querySelector('#wsPanel .carte-nom').textContent]")
     print('fenêtres Uno :', fond())
     pg.click('.board-card[data-board="seeed"]'); print('fenêtres Seeeduino :', fond())
-    pg.click('.board-card[data-board="microbit"]'); print('fenêtres micro:bit :', fond())
+    pg.click('#mbCarte'); pg.click('.uno-choix[data-board="microbit"]'); print('fenêtres micro:bit :', fond())
     print('connecteurs :', pg.evaluate("Object.keys(VB_TEST.conn()).join(' ')"))
     pg.evaluate("()=>{const A=VB_TEST.addInst;A('led','P8');A('button','P15');A('light','P0');A('temp','P1');VB_TEST.refreshAll();}")
     L, BT, LU, TE = pg.evaluate("VB_TEST.insts().map(i=>i.uid)")

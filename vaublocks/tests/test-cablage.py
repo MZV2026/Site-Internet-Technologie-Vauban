@@ -260,7 +260,7 @@ with sync_playwright() as p:
     pg.locator('#wiring').screenshot(path='seeeduino.png')
     res["ancien fichier « nano » : carte / ports"] = pg.evaluate("()=>{const d=VB_TEST.projData();d.carte='nano';VB_TEST.projLoad&&VB_TEST.projLoad(d,'');return [!!VB_TEST.projLoad,VB_TEST.board(),VB_TEST.insts().map(i=>i.type+'@'+i.port).join(' ')]}")
     res["vider : écran éteint"] = 'ecran.noDisplay();' in pg.evaluate("VB_TEST.codeVide()")
-    pg.click('.board-card[data-board="microbit"]')
+    pg.click('#mbCarte'); pg.click('.uno-choix[data-board="microbit"]')
     res["micro:bit : en préparation (carte inchangée)"] = pg.evaluate("VB_TEST.board()") + " / " + pg.locator("#wiringMsg").inner_text()[:40]
     pg.click('#unoCarte'); pg.click('.uno-choix[data-board="uno"]')
     res["retour Uno : ports conservés"] = pg.evaluate("VB_TEST.insts().map(i=>i.port).join(' ')")

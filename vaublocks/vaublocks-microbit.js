@@ -6,10 +6,110 @@ const BASE=(typeof document!=='undefined'&&document.currentScript)?document.curr
 const VOISINE={P0:'P1',P1:'P2',P2:'P12',P8:'P14',P15:'P16'};
 // modules traduits en Python ; en ajouter un ici quand ses blocs sont écrits plus bas
 const MODULES=['led','button','light','pot','temp','switch','microsw','touch','buzzer'];
-const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut'.split(' '));
+const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels'.split(' '));
+
+// ---- blocs propres à la micro:bit : mêmes familles, noms et couleurs que MakeCode
+const COUL={base:'#1e88e5',entree:'#c400c4',musique:'#d9381e',led:'#5c2d91',radio:'#d6007f',bitmaker:'#3d4452'};
+// [nom français, nom dans MicroPython, dessin 5 × 5 ligne par ligne] (dessins repris de MicroPython)
+const ICONES=[["cœur","HEART","0101011111111110111000100"],["petit cœur","HEART_SMALL","0000001010011100010000000"],["content","HAPPY","0000001010000001000101110"],["sourire","SMILE","0000000000000001000101110"],["triste","SAD","0000001010000000111010001"],["perplexe","CONFUSED","0000001010000000101010101"],["en colère","ANGRY","1000101010000001111110101"],["endormi","ASLEEP","0000011011000000111000000"],["surpris","SURPRISED","0101000000001000101000100"],["idiot","SILLY","1000100000111110010100111"],["fabuleux","FABULOUS","1111111011000000101001110"],["bof","MEH","0101000000000100010001000"],["oui","YES","0000000001000101010001000"],["non","NO","1000101010001000101010001"],["triangle","TRIANGLE","0000000100010101111100000"],["losange","DIAMOND","0010001010100010101000100"],["petit losange","DIAMOND_SMALL","0000000100010100010000000"],["carré","SQUARE","1111110001100011000111111"],["petit carré","SQUARE_SMALL","0000001110010100111000000"],["cible","TARGET","0010001110110110111000100"],["damier","CHESSBOARD","0101010101010101010101010"],["maison","HOUSE","0010001110111110111001010"],["personnage","STICKFIGURE","0010011111001000101010001"],["fantôme","GHOST","1111110101111111111110101"],["crâne","SKULL","0111010101111110111001110"],["canard","DUCK","0110011100011110111000000"],["lapin","RABBIT","1010010100111101101011110"],["vache","COW","1000110001111110111000100"],["girafe","GIRAFFE","1100001000010000111001010"],["tortue","TORTOISE","0000001110111110101000000"],["serpent","SNAKE","1100011011010100111000000"],["papillon","BUTTERFLY","1101111111001001111111011"],["parapluie","UMBRELLA","0111011111001001010001100"],["ciseaux","SCISSORS","1100111010001001101011001"],["t-shirt","TSHIRT","1101111111011100111001110"],["épée","SWORD","0010000100001000111000100"],["noire","MUSIC_CROTCHET","0010000100001001110011100"],["croches","MUSIC_QUAVERS","0111101001010011101111011"]],
+FLECHES=[["haut","ARROW_N","0010001110101010010000100"],["haut droite","ARROW_NE","0011100011001010100010000"],["droite","ARROW_E","0010000010111110001000100"],["bas droite","ARROW_SE","1000001000001010001100111"],["bas","ARROW_S","0010000100101010111000100"],["bas gauche","ARROW_SW","0000100010101001100011100"],["gauche","ARROW_W","0010001000111110100000100"],["haut gauche","ARROW_NW","1110011000101000001000001"]];
+const vignette=p=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><rect width="30" height="30" rx="3" fill="#1b1d21"/>'+[...p].map((v,k)=>'<rect x="'+(2.5+k%5*5.3)+'" y="'+(2.5+Math.floor(k/5)*5.3)+'" width="3.8" height="3.8" rx=".8" fill="'+(v==='1'?'#ff5a45':'#3a3e45')+'"/>').join('')+'</svg>');
+const choixImage=l=>l.map(([alt,nom,p])=>[{src:vignette(p),width:30,height:30,alt},nom]);
+const NOTES=[['Do','262'],['Do#','277'],['Ré','294'],['Ré#','311'],['Mi','330'],['Fa','349'],['Fa#','370'],['Sol','392'],['Sol#','415'],['La','440'],['La#','466'],['Si','494'],['Do aigu','523'],['Ré aigu','587'],['Mi aigu','659'],['Fa aigu','698'],['Sol aigu','784'],['La aigu','880']];
+const MELODIES=[['5e symphonie (Beethoven)','DADADADUM'],['Ode à la joie','ODE'],['Joyeux anniversaire','BIRTHDAY'],['Prélude (Bach)','PRELUDE'],['The Entertainer','ENTERTAINER'],['Mariage','WEDDING'],['Marche funèbre','FUNERAL'],['Blues','BLUES'],['Funk','FUNK'],['Nyan','NYAN'],['Sonnerie','RINGTONE'],['Poursuite','CHASE'],['Méchant','BADDY'],['Gagné','POWER_UP'],['Perdu','POWER_DOWN'],['Saut','JUMP_UP'],['Chute','JUMP_DOWN'],['Ba ding','BA_DING'],['Oh non','WAWAWAWAA'],['Chute de blague','PUNCHLINE']];
+const SONS=[['rire','GIGGLE'],['content','HAPPY'],['bonjour','HELLO'],['mystérieux','MYSTERIOUS'],['triste','SAD'],['glissade','SLIDE'],['envol','SOARING'],['ressort','SPRING'],['scintillement','TWINKLE'],['bâillement','YAWN']];
+const GESTES=[['secouée','shake'],['logo vers le haut','up'],['logo vers le bas','down'],['écran vers le haut','face up'],['écran vers le bas','face down'],['penchée à gauche','left'],['penchée à droite','right'],['en chute libre','freefall']];
+const TEINTES=[['rouge','60, 0, 0'],['orange','60, 20, 0'],['jaune','50, 40, 0'],['vert','0, 60, 0'],['turquoise','0, 40, 40'],['bleu','0, 0, 60'],['violet','35, 0, 50'],['rose','60, 5, 25'],['blanc','35, 35, 35'],['éteint','0, 0, 0']];
+const lst=(name,options)=>({type:'field_dropdown',name,options}),nbr=name=>({type:'input_value',name,check:'Number'}),txt=(name,text)=>({type:'field_input',name,text}),cst=(name,value,max,precision)=>({type:'field_number',name,value,min:0,max,precision});
+// [type, famille, texte, champs, 'i' instruction · 'n' nombre · 'b' vrai ou faux, bulle d'aide, valeurs de départ]
+const BLOCS=[
+['nombre','base','montrer nombre %1',[nbr('V')],'i','Affiche un nombre sur l’écran de 25 DEL. Un nombre à plusieurs chiffres défile.',{V:0}],
+['leds','base','montrer LEDs %1 %2',[{type:'input_dummy'},{type:'field_grille',name:'GRILLE'}],'i','Clique sur les carrés pour allumer ou éteindre les DEL de ton dessin.'],
+['icone','base','montrer l’icône %1',[lst('ICONE',choixImage(ICONES))],'i','Affiche un dessin tout prêt sur l’écran.'],
+['texte','base','montrer texte %1',[txt('TXT','Bonjour !')],'i','Fait défiler un texte sur l’écran. Les accents sont retirés : la carte ne les connaît pas.'],
+['fleche','base','montrer flèche %1',[lst('FLECHE',choixImage(FLECHES))],'i','Affiche une flèche sur l’écran.'],
+['efface','base','effacer l’écran',[],'i','Éteint les 25 DEL.'],
+['bouton','entree','bouton %1 est pressé',[lst('B',[['A','a'],['B','b'],['A+B','ab']])],'b','Vrai tant que le bouton de la micro:bit est appuyé.'],
+['appui','entree','bouton %1 a été pressé',[lst('B',[['A','a'],['B','b']])],'b','Vrai une seule fois après chaque appui, même si le programme était occupé. Pratique pour compter des appuis.'],
+['logo','entree','logo est touché',[],'b','Vrai quand un doigt touche le logo doré.'],
+['touche','entree','broche %1 est touchée',[lst('P',[['P0','0'],['P1','1'],['P2','2']])],'b','Vrai quand on touche la broche avec un doigt en tenant GND de l’autre main. Ne rien brancher sur cette broche.'],
+['geste','entree','la carte est %1',[lst('G',GESTES)],'b','Vrai quand la carte a été secouée, ou quand elle est dans la position choisie.'],
+['temp','entree','température (°C)',[],'n','Température du processeur : souvent un peu plus que celle de la pièce.'],
+['lum','entree','niveau d’intensité lumineuse',[],'n','Lumière reçue par l’écran de DEL : de 0 (noir) à 255 (très clair).'],
+['bruit','entree','niveau sonore',[],'n','Bruit entendu par le micro : de 0 (silence) à 255 (très fort).'],
+['acc','entree','accélération (mg) %1',[lst('AXE',[['x','x'],['y','y'],['z','z'],['force','force']])],'n','x : gauche / droite, y : avant / arrière, z : haut / bas. Une carte posée à plat donne environ -1000 sur z.'],
+['bouss','entree','direction de la boussole (°)',[],'n','Angle par rapport au nord, de 0 à 359. La première fois, la carte demande un réglage : penche-la dans tous les sens pour allumer toutes les DEL.'],
+['note','musique','jouer %1 pendant %2 secondes',[lst('NOTE',NOTES),cst('S',0.5,60,0.05)],'i','Joue une note sur le haut-parleur de la micro:bit.'],
+['freq','musique','jouer la fréquence %1 Hz pendant %2 secondes',[nbr('F'),cst('S',0.5,60,0.05)],'i','Joue un son de la fréquence choisie (440 Hz = La).',{F:440}],
+['melodie','musique','jouer la mélodie %1 %2',[lst('M',MELODIES),lst('W',[['jusqu’à la fin','1'],['en arrière-plan','0']])],'i','« En arrière-plan » : le programme continue pendant que la musique joue.'],
+['son','musique','jouer le son %1',[lst('M',SONS)],'i','Sons expressifs de la micro:bit V2.'],
+['volume','musique','régler le volume à %1 %%',[nbr('V')],'i','De 0 (muet) à 100 (le plus fort).',{V:50}],
+['silence','musique','arrêter tous les sons',[],'i','Coupe la musique et les sons en cours.'],
+['allume','led','allumer x %1 y %2',[nbr('X'),nbr('Y')],'i','x : colonne de 0 (gauche) à 4 (droite) ; y : ligne de 0 (haut) à 4 (bas).',{X:0,Y:0}],
+['eteint','led','éteindre x %1 y %2',[nbr('X'),nbr('Y')],'i','x : colonne de 0 (gauche) à 4 (droite) ; y : ligne de 0 (haut) à 4 (bas).',{X:0,Y:0}],
+['inverse','led','inverser x %1 y %2',[nbr('X'),nbr('Y')],'i','Allume la DEL si elle est éteinte, l’éteint si elle est allumée.',{X:0,Y:0}],
+['point','led','LED x %1 y %2 est allumée',[nbr('X'),nbr('Y')],'b','Vrai si cette DEL de l’écran est allumée.',{X:0,Y:0}],
+['graphe','led','tracer le graphe de %1 jusqu’à %2',[nbr('V'),nbr('MAX')],'i','Remplit l’écran de bas en haut : plus la valeur est grande, plus il y a de DEL allumées.',{V:0,MAX:1023}],
+['groupe','radio','radio : définir le groupe %1',[cst('N',1,255,1)],'i','Seules les cartes du même groupe se parlent. À placer dans « Au démarrage ».'],
+['envnb','radio','radio : envoyer nombre %1',[nbr('V')],'i','Envoie un nombre à toutes les cartes du groupe.',{V:0}],
+['envtxt','radio','radio : envoyer texte %1',[txt('TXT','salut')],'i','Envoie un texte à toutes les cartes du groupe.'],
+['recu','radio','radio : un message est arrivé',[],'b','Vrai quand un nouveau message vient d’arriver. À placer dans un bloc « si », avec les blocs ci-dessous à l’intérieur.'],
+['recunb','radio','radio : nombre reçu',[],'n','Nombre contenu dans le dernier message (0 si c’était un texte).'],
+['recutxt','radio','radio : le message est « %1 »',[txt('TXT','salut')],'b','Vrai si le dernier message reçu est exactement ce texte.'],
+['recumtr','radio','radio : montrer le message reçu',[],'i','Affiche le dernier message sur l’écran.'],
+['rvb','bitmaker','DEL de couleur %1 en %2',[lst('N',[['toutes','x'],['Pixel0 (haut)','0'],['Pixel1 (droite)','1'],['Pixel2 (bas)','2'],['Pixel3 (gauche)','3']]),lst('C',TEINTES)],'i','Les 4 DEL de couleur du BitMaker (broche P13).']];
+const FAMILLES=[['base','Base'],['entree','Entrée'],['musique','Musique'],['led','LED'],['radio','Radio'],['bitmaker','BitMaker']];
+const BOOLEENS=BLOCS.filter(b=>b[4]==='b').map(b=>'vb_mb_'+b[0]);
+// champ « grille » : 25 carrés à cliquer (ou à peindre en gardant le bouton appuyé)
+function definirBlocs(Blockly){if(!Blockly.Field||!Blockly.fieldRegistry||!Blockly.utils||!Blockly.utils.Size)return;
+ class Grille extends Blockly.Field{constructor(v){super(/^[01]{25}$/.test(v)?v:'0'.repeat(25));this.SERIALIZABLE=true;this.CURSOR='pointer';}
+  static fromJson(o){return new this(o.value);}
+  doClassValidation_(v){return /^[01]{25}$/.test(v)?v:null;}
+  initView(){const NS='http://www.w3.org/2000/svg',mk=a=>{const e=document.createElementNS(NS,'rect');for(const k in a)e.setAttribute(k,a[k]);if(a.fill)e.style.setProperty('fill',a.fill,'important');e.style.setProperty('stroke','none','important');this.fieldGroup_.appendChild(e);return e;};
+   mk({width:122,height:122,rx:8,fill:'#1b1d21'});this.cases=[];let peint=null;
+   for(let k=0;k<25;k++){const c=mk({x:6+k%5*22.5,y:6+Math.floor(k/5)*22.5,width:20,height:20,rx:4,style:'cursor:pointer'});this.cases.push(c);
+    const met=v=>{const a=[...this.getValue()];a[k]=v;this.setValue(a.join(''));};
+    c.addEventListener('pointerdown',e=>{const b=this.getSourceBlock();if(!b||b.isInFlyout||e.button)return;e.stopPropagation();e.preventDefault();if(c.hasPointerCapture&&c.hasPointerCapture(e.pointerId))c.releasePointerCapture(e.pointerId);if(Blockly.common&&Blockly.common.setSelected)Blockly.common.setSelected(b);Grille.peint=this.getValue()[k]==='1'?'0':'1';met(Grille.peint);});
+    c.addEventListener('pointerenter',e=>{if(e.buttons&1&&Grille.peint)met(Grille.peint);});}
+   if(!Grille.pret){Grille.pret=true;document.addEventListener('pointerup',()=>{Grille.peint=null;},true);}
+   this.size_=new Blockly.utils.Size(122,122);this.colorie();}
+  colorie(){const v=this.getValue()||'';(this.cases||[]).forEach((c,k)=>c.style.setProperty('fill',v[k]==='1'?'#ff5a45':'#3a3e45','important'));}
+  doValueUpdate_(v){super.doValueUpdate_(v);this.colorie();}
+  render_(){this.colorie();}
+  updateSize_(){}
+  showEditor_(){}
+  getText_(){return 'dessin';}}
+ Blockly.fieldRegistry.register('field_grille',Grille);
+ Blockly.defineBlocksWithJsonArray(BLOCS.map(([t,fam,message0,args0,genre,tooltip])=>Object.assign({type:'vb_mb_'+t,message0,args0,colour:COUL[fam],tooltip,inputsInline:true},genre==='i'?{previousStatement:null,nextStatement:null}:{output:genre==='b'?'Boolean':'Number'})));}
+// rubriques de la bibliothèque ; « avec » : false pour la carte seule (pas de BitMaker)
+function rubriques(avec){return FAMILLES.filter(([f])=>avec||f!=='bitmaker').map(([f,name])=>({kind:'category',name,colour:COUL[f],contents:BLOCS.filter(b=>b[1]===f).map(b=>({kind:'block',type:'vb_mb_'+b[0],inputs:Object.fromEntries(Object.entries(b[6]||{}).map(([k,v])=>[k,{shadow:{type:'math_number',fields:{NUM:v}}}]))})).concat(f==='base'?[{kind:'block',type:'vb_delay'}]:[])}));}
 
 // ---- blocs → Python
-function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={};let niv=0;
+const AIDES={ // fonctions ajoutées au programme seulement quand un bloc s'en sert
+montrer:'# affiche un nombre ou un texte : fixe s\'il n\'a qu\'un caractère, sinon il défile\ndef montrer(v):\n    if isinstance(v, float):\n        v = int(v) if v == int(v) else round(v, 2)\n    t = str(v)\n    if len(t) == 1:\n        display.show(t)\n    else:\n        display.scroll(t)\n',
+led:'# allume (9) ou éteint (0) une DEL de l\'écran ; en dehors de l\'écran, rien ne se passe\ndef led(x, y, v):\n    x, y = int(x), int(y)\n    if 0 <= x <= 4 and 0 <= y <= 4:\n        display.set_pixel(x, y, v)\n',
+led_allumee:'# vrai si cette DEL de l\'écran est allumée\ndef led_allumee(x, y):\n    x, y = int(x), int(y)\n    return 0 <= x <= 4 and 0 <= y <= 4 and display.get_pixel(x, y) > 0\n',
+graphe:'# graphe en barres : remplit l\'écran de bas en haut\ndef graphe(v, maxi):\n    n = round(25 * v / maxi) if maxi else 0\n    for i in range(25):\n        display.set_pixel(i % 5, 4 - i // 5, 9 if i < n else 0)\n',
+radio:'# radio : garde le dernier message reçu\nradio_message = ""\ndef radio_recu():\n    global radio_message\n    try:\n        m = radio.receive()\n    except ValueError:  # message d\'une autre origine (MakeCode)\n        m = None\n    if m is None:\n        return False\n    radio_message = m\n    return True\n',
+nombre_recu:'def nombre_recu():\n    try:\n        v = float(radio_message)\n        return int(v) if v == int(v) else v\n    except ValueError:\n        return 0\n',
+rvb:'# les 4 DEL de couleur du BitMaker (broche P13) : rouge, vert, bleu\npixels = neopixel.NeoPixel(pin13, 4)\ndef colorer(numeros, couleur):\n    for n in numeros:\n        pixels[n] = couleur\n    pixels.show()\n'};
+function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new Set();let niv=0;
+ // blocs propres à la carte
+ const F=(b,n)=>b.getFieldValue(n),E=(b,n)=>nu(num(stmt(b,n))),ent=x=>isNum(x)?String(Math.round(+x)):'int('+x+')';
+ const sansAccent=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[«»“”]/g,'"').replace(/œ/g,'oe').replace(/[^\x20-\x7e]/g,''),chaine=t=>'"'+t.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
+ const radio=()=>{besoin.radio=true;},A=n=>{aide.add(n);return n;};
+ const MBV={bouton:b=>F(b,'B')==='ab'?'(button_a.is_pressed() and button_b.is_pressed())':'button_'+F(b,'B')+'.is_pressed()',appui:b=>'button_'+F(b,'B')+'.was_pressed()',logo:()=>'pin_logo.is_touched()',
+  touche:b=>{const p='P'+F(b,'P'),i=C.INSTS.find(o=>o.port&&C.pinsOf(o).includes(p));if(i)warn('La broche '+p+' est déjà utilisée par « '+i.label+' » : elle ne peut pas servir de touche.');return 'pin'+F(b,'P')+'.is_touched()';},
+  geste:b=>'accelerometer.'+(/shake|freefall/.test(F(b,'G'))?'was':'is')+'_gesture("'+F(b,'G')+'")',temp:()=>'temperature()',lum:()=>'display.read_light_level()',bruit:()=>'microphone.sound_level()',acc:b=>F(b,'AXE')==='force'?'accelerometer.get_strength()':'accelerometer.get_'+F(b,'AXE')+'()',bouss:()=>'compass.heading()',
+  point:b=>A('led_allumee')+'('+E(b,'X')+', '+E(b,'Y')+')',recu:()=>{radio();A('radio');return 'radio_recu()';},recunb:()=>{radio();A('radio');return A('nombre_recu')+'()';},recutxt:b=>{radio();A('radio');return '(radio_message == '+chaine(String(F(b,'TXT')||''))+')';}};
+ const MBI={nombre:b=>A('montrer')+'('+E(b,'V')+')',leds:b=>'display.show(Image("'+(F(b,'GRILLE')||'0'.repeat(25)).replace(/1/g,'9').match(/.{5}/g).join(':')+'"))',icone:b=>'display.show(Image.'+F(b,'ICONE')+')',fleche:b=>'display.show(Image.'+F(b,'FLECHE')+')',
+  texte:b=>'display.scroll('+chaine(sansAccent(F(b,'TXT')))+')',efface:()=>'display.clear()',
+  // pin=None : haut-parleur de la carte seulement, la prise P0 reste libre pour un module
+  note:b=>'music.pitch('+F(b,'NOTE')+', '+Math.round(F(b,'S')*1000)+', pin=None)  # '+NOTES.find(n=>n[1]===F(b,'NOTE'))[0],freq:b=>'music.pitch('+ent(E(b,'F'))+', '+Math.round(F(b,'S')*1000)+', pin=None)',
+  melodie:b=>'music.play(music.'+F(b,'M')+', pin=None'+(F(b,'W')==='0'?', wait=False':'')+')',son:b=>'audio.play(Sound.'+F(b,'M')+', pin=None)',volume:b=>{const v=E(b,'V');return 'set_volume('+(isNum(v)?Math.round(Math.min(100,Math.max(0,+v))*2.55):'int(max(0, min(100, '+v+')) * 2.55)')+')';},silence:()=>'music.stop(None)\naudio.stop()',
+  allume:b=>A('led')+'('+E(b,'X')+', '+E(b,'Y')+', 9)',eteint:b=>A('led')+'('+E(b,'X')+', '+E(b,'Y')+', 0)',inverse:b=>{A('led_allumee');const x=E(b,'X'),y=E(b,'Y');return A('led')+'('+x+', '+y+', 0 if led_allumee('+x+', '+y+') else 9)';},graphe:b=>A('graphe')+'('+E(b,'V')+', '+E(b,'MAX')+')',
+  groupe:b=>{radio();return 'radio.config(group='+F(b,'N')+')';},envnb:b=>{radio();return 'radio.send(str('+E(b,'V')+'))';},envtxt:b=>{radio();const t=String(F(b,'TXT')||'');if(new TextEncoder().encode(t).length>28)warn('Texte trop long pour la radio (28 caractères environ) : raccourcis-le.');return 'radio.send('+chaine(t)+')';},recumtr:()=>{radio();A('radio');return A('montrer')+'(radio_message)';},
+  rvb:b=>{if(!C.bitmaker)warn('Les DEL de couleur sont sur le BitMaker : choisis « Avec le BitMaker V2 » en haut de la page.');A('rvb');const n=F(b,'N');return 'colorer('+(n==='x'?'range(4)':'['+n+']')+', ('+F(b,'C')+'))  # '+TEINTES.find(t=>t[1]===F(b,'C'))[0];}};
  const nomV=b=>{const v=C.varOf(b);return RESERVES.has(v.c)||/^pin\d/.test(v.c)?v.c+'_var':v.c;};
  const broche=p=>'pin'+p.slice(1);
  function mod(b){const i=instOf(b.getFieldValue('INST'));
@@ -36,6 +136,7 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={};let niv=
   if(t==='vb_timer'){besoin.chrono=true;return '((running_time() - chrono_debut) / 1000)';}
   if(t==='vb_between')return '('+val(stmt(b,'A'))+' '+(CMP[b.getFieldValue('OP1')]||'<')+' '+val(stmt(b,'B'))+' '+(CMP[b.getFieldValue('OP2')]||'<')+' '+val(stmt(b,'C'))+')';
   if(t==='logic_compare')return '('+val(stmt(b,'A'))+' '+CMP[b.getFieldValue('OP')]+' '+val(stmt(b,'B'))+')';
+  if(/^vb_mb_/.test(t)&&MBV[t.slice(6)])return MBV[t.slice(6)](b);
   if(LIRE[t]){const p=mod(b);return p?LIRE[t](p,b):'0';}
   if(TEST[t]){const p=mod(b);return p?TEST[t](p,b):'False';}
   if(b.getFieldValue('INST')){mod(b);return C.kindOf(b)==='bool'?'False':'0';}
@@ -45,6 +146,7 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={};let niv=
  const corps=(b,ind)=>{const s=suite(b,ind);return /^\s*[^\s#]/m.test(s)?s:s+ind+'pass\n';};
  const ECRIRE={vb_led_on:1,vb_led_off:0,vb_buzzer_on:1,vb_buzzer_off:0};
  function bloc(b,ind){const t=b.type,I=ind+'    ';
+  if(/^vb_mb_/.test(t)&&MBI[t.slice(6)])return MBI[t.slice(6)](b).split('\n').map(l=>ind+l+'\n').join('');
   if(t in ECRIRE){const p=mod(b);return p?ind+p+'.write_digital('+ECRIRE[t]+')\n':ind+'# module non branché\n';}
   if(t==='variables_set'){const v=C.varOf(b),e=stmt(b,'VALUE');if(!e)warn('Le bloc « mettre "'+v.name+'" à » n\'a pas de valeur : 0 est utilisé.');v.set=true;v.kinds.add(C.kindOf(e));return ind+nomV(b)+' = '+(e?nu(val(e)):'0')+'\n';}
   if(t==='math_change'){const v=C.varOf(b),d=stmt(b,'DELTA');v.set=true;v.kinds.add('int');return ind+nomV(b)+' += '+(d?nu(val(d)):'1')+'\n';}
@@ -60,6 +162,8 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={};let niv=
  const tops=ws.getTopBlocks(true),d=tops.find(b=>b.type==='vb_setup'),l=tops.find(b=>b.type==='vb_loop');
  const deb=d?suite(stmt(d,'DO'),''):'',bcl=corps(l?stmt(l,'DO'):null,'    ');
  let tete='from microbit import *\n',g='';
+ if([...bcl.matchAll(/music\./g)].length||/music\./.test(deb))tete+='import music\n';if(besoin.radio)tete+='import radio\n';if(aide.has('rvb'))tete+='import neopixel\n';
+ if(besoin.radio)g+='\nradio.on()\n';Object.keys(AIDES).forEach(k=>{if(aide.has(k))g+='\n'+AIDES[k];});
  if(besoin.temp){tete+='import math\n';g+='\n# température en °C à partir de la thermistance (formule du fabricant, Grove Temperature Sensor V1.2)\ndef lire_temperature(broche):\n    a = min(max(broche.read_analog(), 1), 1022)\n    r = 1023 / a - 1\n    return 1 / (math.log(r) / 4275 + 1 / 298.15) - 273.15\n';}
  const vars=Object.values(C.varInfo()).filter(v=>v.used);
  if(vars.length){g+='\n# variables\n';vars.forEach(v=>{const c=RESERVES.has(v.c)||/^pin\d/.test(v.c)?v.c+'_var':v.c;g+=c+' = '+(v.kinds.size===1&&v.kinds.has('bool')?'False':'0')+(c!==v.name?'  # « '+v.name+' »':'')+'\n';if(!v.set)warn('La variable « '+v.name+' » est utilisée mais ne reçoit jamais de valeur : elle vaut 0.');});}
@@ -70,7 +174,7 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={};let niv=
 function colorer(t){const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  return t.split('\n').map(l=>{let q=false,i=-1;for(let k=0;k<l.length;k++){if(l[k]==='"'&&l[k-1]!=='\\')q=!q;else if(l[k]==='#'&&!q){i=k;break;}}
   const code=i>=0?l.slice(0,i):l,com=i>=0?l.slice(i):'';
-  return code.split(/("(?:[^"\\]|\\.)*")/).map((m,k)=>k%2?esc(m):esc(m).replace(/\b(from|import|def|return|while|for|in|if|elif|else|not|and|or|pass|True|False)\b|\b(\d+(?:\.\d+)?)\b/g,(x,a)=>'<span class="'+(a?'k':'n')+'">'+x+'</span>')).join('')+(com?'<span class="'+(/ATTENTION/.test(com)?'w':'c')+'">'+esc(com)+'</span>':'');}).join('\n');}
+  return code.split(/("(?:[^"\\]|\\.)*")/).map((m,k)=>k%2?esc(m):esc(m).replace(/\b(from|import|def|return|global|try|except|None|while|for|in|if|elif|else|not|and|or|pass|True|False)\b|\b(\d+(?:\.\d+)?)\b/g,(x,a)=>'<span class="'+(a?'k':'n')+'">'+x+'</span>')).join('')+(com?'<span class="'+(/ATTENTION/.test(com)?'w':'c')+'">'+esc(com)+'</span>':'');}).join('\n');}
 
 // ---- envoi à la carte
 let lib=null,base=null,usb=null;
@@ -92,6 +196,7 @@ async function televerser(code,etape){etape('Recherche de la micro:bit…',0.05)
 let flux=null;
 const port={async open(){await connecter();const enc=new TextEncoder();let suivi=null;flux=new ReadableStream({start(c){suivi=d=>{try{c.enqueue(enc.encode(d.data));}catch(e){}};usb.addEventListener('serialdata',suivi);},cancel(){usb.removeEventListener('serialdata',suivi);flux=null;}});},
  async close(){flux=null;},get readable(){return flux;},async setSignals(){}};
-const api={generer,colorer,televerser,fichierHex,expliquer,port,MODULES,VOISINE,precharger:()=>charger().catch(()=>{})};
+const VIDE='# Programme « carte vide » envoyé par VAUBLOCKS\nfrom microbit import *\nimport neopixel\ndisplay.clear()\n# les DEL de couleur du BitMaker gardent leur couleur : on les éteint\npixels = neopixel.NeoPixel(pin13, 4)\npixels.clear()\n';
+const api={VIDE,BOOLEENS,definirBlocs,rubriques,BLOCS,generer,colorer,televerser,fichierHex,expliquer,port,MODULES,VOISINE,precharger:()=>charger().catch(()=>{})};
 if(typeof window!=='undefined')window.VBMicrobit=api;if(typeof module!=='undefined')module.exports=api;
 })();
