@@ -3,7 +3,7 @@
 window.VM_FICHES = {
   photos: {},
   // rendus 3D de nos pièces imprimées (galerie des modèles)
-  rendus: { supfit: 'support-fit0564', supg16: 'support-g16', supwt: 'support-wt751', supwtar: 'support-wt751-arriere', supgmar: 'support-wt751-arriere', supfitar: 'support-arriere-petits', supg16ar: 'support-arriere-petits', tt: 'patte-tt', supservo: 'support-servo', supcservo: 'support-servo', supcservostd: 'support-servo-standard', ligne3: 'support-ligne-3', supmline: 'support-maker-line', supmkdrive: 'support-maker-drive', train9: 'train-avant-df9gms', trainmg: 'train-avant-mg946r', unosup: 'support-arduino-uno', unomdrvsup: 'support-arduino-uno', unomdrv: 'entretoise-driver', lame100: 'lame-100', lame150: 'lame-150' },
+  rendus: { supfit: 'support-fit0564', supg16: 'support-g16', supwt: 'support-wt751', supwtar: 'support-wt751-arriere', supgmar: 'support-wt751-arriere', supfitar: 'support-arriere-petits', supg16ar: 'support-arriere-petits', tt: 'patte-tt', supservo: 'support-servo', supcservo: 'support-servo', supcservostd: 'support-servo-standard', ligne3: 'support-ligne-3', supmline: 'support-maker-line', supmkdrive: 'support-maker-drive', train9: 'train-avant-df9gms', trainmg: 'train-avant-mg946r', unosup: 'support-arduino-uno', unomdrvsup: 'support-arduino-uno', unomdrv: 'entretoise-driver', unomddg: 'plaque-isolante', unomddsup: 'support-arduino-uno', unomddgsup: 'plaque-isolante', lame100: 'lame-100', lame150: 'lame-150' },
   // pages vérifiées ; les modules Grove prennent leur lien dans vaublocks/grove-modules.js
   liens: {
     uno: 'https://www.gotronic.fr/art-module-grove-base-shield-sld12148p-19068.htm', unomdrv: 'https://www.gotronic.fr/art-commande-i2c-de-2-moteurs-cc-grove-108020103-29016.htm',
@@ -36,6 +36,7 @@ window.VM_FICHES = {
     supmline: 'https://www.cytron.io/p-maker-line-simplifying-line-sensor-for-beginner',
     supligne5: 'https://fr.aliexpress.com/item/1005006579229157.html',
     ligne3: 'https://forum.fritzing.org/t/need-tcrt5000-3-channel-tracking-module/33427',
+    unomdd: 'https://www.cytron.io/p-10amp-7v-30v-dc-motor-driver-shield-for-arduino-2-channels', unomddg: 'https://www.cytron.io/p-10amp-7v-30v-dc-motor-driver-shield-for-arduino-2-channels', unomddsup: 'https://www.cytron.io/p-10amp-7v-30v-dc-motor-driver-shield-for-arduino-2-channels', unomddgsup: 'https://www.cytron.io/p-10amp-7v-30v-dc-motor-driver-shield-for-arduino-2-channels',
     unosup: 'https://technologieservices.fr/ts_fr/275979.html',
     unomdrvsup: 'https://technologieservices.fr/ts_fr/275979.html'
   }
