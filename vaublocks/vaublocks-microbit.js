@@ -6,7 +6,9 @@ const BASE=(typeof document!=='undefined'&&document.currentScript)?document.curr
 const VOISINE={P0:'P1',P1:'P2',P2:'P12',P8:'P14',P15:'P16'},VOISINE_REKA={P0:'P1',P1:'P9',P2:'P12',P13:'P14',P15:'P16'};
 // modules traduits en Python ; en ajouter un ici quand ses blocs sont écrits plus bas
 const MODULES=['led','button','light','pot','temp','switch','microsw','touch','buzzer'];
-const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels evenements attendre occupe i2c carte lire_carte moteur rouler servo adversaire aucun_adversaire seuils regler_bords bord_blanc tension'.split(' '));
+// la SUMO:BIT n'a pas de prise Grove : capteurs à 3 fils, sur ses broches analogiques P0, P1 et P2
+const MODULES_SUMO=['reflect','sharp'],modules=c=>c==='mbsumo'?MODULES_SUMO:MODULES;
+const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels evenements attendre occupe i2c carte lire_carte moteur rouler servo adversaire aucun_adversaire seuils regler_bords bord_blanc tension etats_sharp distance_sharp ecran Ecran retourner'.split(' '));
 
 // ---- blocs propres à la micro:bit : mêmes familles, noms et couleurs que MakeCode
 const COUL={base:'#1e88e5',entree:'#c400c4',musique:'#d9381e',led:'#5c2d91',radio:'#d6007f',bitmaker:'#3d4452',moteurs:'#b35900',sumo:'#00695c',del:'#3d4452'};
@@ -128,6 +130,7 @@ rouler:'# les deux roues du robot\ndef rouler(gauche, droite):\n    moteur(0, ga
 adversaire:'# un capteur d\'adversaire donne 0 quand il voit quelque chose\ndef adversaire(broche):\n    broche.set_pull(broche.PULL_UP)\n    return broche.read_digital() == 0\n',
 aucun_adversaire:'def aucun_adversaire():\n    return not any([adversaire(b) for b in (pin16, pin15, pin14, pin13, pin12)])\n',
 bords:'# capteurs de bord : gauche sur P1, droit sur P0 ; en dessous du seuil, c\'est blanc\nseuils = [400, 400]\ndef regler_bords():\n    seuils[0] = pin1.read_analog() // 2\n    seuils[1] = pin0.read_analog() // 2\ndef bord_blanc(n):\n    return (pin0 if n else pin1).read_analog() < seuils[n]\n',
+distance_sharp:'# distance du capteur Sharp GP2Y0A41SK0F en cm, de 4 à 30 (courbe de la fiche Sharp, moyenne de 10 mesures)\n# la SUMO:BIT réduit la tension du capteur : 5 V deviennent 3 V environ\n# plus près que 4 cm le capteur se trompe : on garde 4 jusqu\'à ce que l\'objet recule\netats_sharp = [0, 0, 0]\ndef distance_sharp(n):\n    broche = (pin0, pin1, pin2)[n]\n    total = 0\n    for i in range(10):\n        total += broche.read_analog()\n    volts = total / 10 * 3.3 / 1023 / 0.6\n    cm = 30  # rien de plus près que 30 cm\n    if volts >= 0.35:\n        cm = max(4, min(30, int(12.08 * volts ** -1.058)))\n    e = etats_sharp[n]\n    if cm > 10:\n        e = 0\n    elif cm <= 4:\n        e = 1 if e == 0 else 3 if e == 2 else e\n    elif cm >= 6:\n        e = 2 if e == 1 else 0 if e == 3 else e\n    etats_sharp[n] = e\n    return 4 if e in (1, 2) else cm\n',
 'reka:couleur':'# les 2 DEL de couleur de la REKA:BIT (broche P8) : rouge, vert, bleu\npixels = neopixel.NeoPixel(pin8, 2)\ndef colorer(numeros, couleur):\n    for n in numeros:\n        pixels[n] = couleur\n    pixels.show()\n',
 'sumo:couleur':'# les 2 DEL de couleur de la SUMO:BIT : rouge, vert, bleu\ndef colorer(numeros, couleur):\n    for n in numeros:\n        for k in range(3):\n            carte(19 + 3 * n + k, couleur[k])\n',
 montrer:'# affiche un nombre ou un texte : fixe s\'il n\'a qu\'un caractère, sinon il défile\ndef montrer(v):\n    if isinstance(v, float):\n        v = int(v) if v == int(v) else round(v, 2)\n    t = str(v)\n    if len(t) == 1:\n        display.show(t)\n    else:\n        display.scroll(t)\n',
@@ -173,15 +176,15 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
  const broche=p=>'pin'+p.slice(1);
  function mod(b){const i=instOf(b.getFieldValue('INST'));
   if(!i){warn('Un bloc utilise un module qui n\'est pas (ou plus) dans le montage.');return null;}
-  if(!MODULES.includes(i.type)){warn('« '+i.label+' » n\'est pas encore disponible avec la micro:bit : son bloc est ignoré.');return null;}
+  if(!modules(C.carte).includes(i.type)){warn('« '+i.label+' » n\'est pas encore disponible avec cette carte : son bloc est ignoré.');return null;}
   if(!i.port){warn('Le module « '+i.label+' » est utilisé dans le programme mais n\'est branché sur aucun connecteur.');return null;}
   return broche(i.port);}
  const num=b=>{if(!b){warn('Un calcul est incomplet : une case vide a été remplacée par 0.');return '0';}return val(b);};
  const OP={ADD:'+',MINUS:'-',MULTIPLY:'*',DIVIDE:'/',POWER:'**'},CMP={EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>='};
  const nu=c=>{if(c[0]!=='('||c[c.length-1]!==')')return c;let n=0;for(let k=0;k<c.length;k++){if(c[k]==='(')n++;else if(c[k]===')'&&!--n&&k<c.length-1)return c;}return c.slice(1,-1);};
- const LIRE={vb_light_read:p=>p+'.read_analog()',vb_pot_read:p=>p+'.read_analog()',vb_temp_read:p=>{besoin.temp=true;return 'lire_temperature('+p+')';}};
+ const LIRE={vb_reflect_read:p=>p+'.read_analog()',vb_sharp_raw:p=>p+'.read_analog()',vb_sharp_cm:p=>{K('distance_sharp');return 'distance_sharp('+p.slice(3)+')';},vb_light_read:p=>p+'.read_analog()',vb_pot_read:p=>p+'.read_analog()',vb_temp_read:p=>{besoin.temp=true;return 'lire_temperature('+p+')';}};
  const VRAI=p=>'('+p+'.read_digital() == 1)';
- const TEST={vb_button_pressed:VRAI,vb_micro_pressed:VRAI,vb_touch:VRAI,vb_switch_on:(p,b)=>'('+p+'.read_digital() == '+(b.getFieldValue('LEVEL')==='LOW'?0:1)+')'};
+ const TEST={vb_reflect_black:p=>'('+p+'.read_analog() > 465)',vb_button_pressed:VRAI,vb_micro_pressed:VRAI,vb_touch:VRAI,vb_switch_on:(p,b)=>'('+p+'.read_digital() == '+(b.getFieldValue('LEVEL')==='LOW'?0:1)+')'};
  function val(b){const t=b&&b.type;
   if(!b){warn('Une comparaison est incomplète : une case vide a été remplacée par 0.');return '0';}
   if(t==='math_number')return String(Number(b.getFieldValue('NUM'))||0);
@@ -243,6 +246,8 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
   g+='\n# regarde si un événement est arrivé et lance ses instructions\noccupe = False\ndef evenements():\n    global occupe\n    if occupe:  # une réponse est déjà en cours\n        return\n    occupe = True\n'+v+'    occupe = False\n\n# attend sans rater les événements\ndef attendre(ms):\n    fin = running_time() + ms\n    evenements()\n    while running_time() < fin:\n        sleep(min(10, max(1, fin - running_time())))\n        evenements()\n';}
  // moteurs arrêtés d'abord : après un nouvel envoi, la carte garderait la vitesse du programme d'avant
  if(CT){const [ad,r0]=CT==='reka:'?[8,5]:[9,9];g+=(besoin.moteurs?'\n# attend que la carte soit allumée (croix sur l\'écran)\nwhile '+ad+' not in i2c.scan():\n    display.show(Image.NO)\n    sleep(200)\ndisplay.clear()\n':'')+'\n# moteurs'+(CT==='reka:'?' et servomoteurs':'')+' arrêtés au départ\n'+ARRET[CT];}
+ // SUMO:BIT : micro:bit tête en bas, MicroPython 2.1.2 ne sait pas tourner l'écran : le programme retourne lui-même les images
+ if(CT==='sumo:'&&/display\.(show|scroll|set_pixel|get_pixel)/.test([g,deb,bcl].join('\n')))tete+=RETOURNE;
  return tete+g+(deb?'\n# au démarrage\n'+deb:'')+'\n# en boucle\nwhile True:\n'+bcl;}
 
 // coloration simple du Python
@@ -271,12 +276,45 @@ async function televerser(code,etape){etape('Recherche de la micro:bit…',0.05)
 let flux=null;
 const port={async open(){await connecter();const enc=new TextEncoder();let suivi=null;flux=new ReadableStream({start(c){suivi=d=>{try{c.enqueue(enc.encode(d.data));}catch(e){}};usb.addEventListener('serialdata',suivi);},cancel(){usb.removeEventListener('serialdata',suivi);flux=null;}});},
  async close(){flux=null;},get readable(){return flux;},async setSignals(){}};
+const RETOURNE=`
+# la micro:bit est tête en bas sur la SUMO:BIT : tout ce qui s'affiche est retourné
+ecran = display
+class Ecran:
+    def set_pixel(self, x, y, v):
+        ecran.set_pixel(4 - x, 4 - y, v)
+    def get_pixel(self, x, y):
+        return ecran.get_pixel(4 - x, 4 - y)
+    def clear(self):
+        ecran.clear()
+    def read_light_level(self):
+        return ecran.read_light_level()
+    def show(self, image):
+        if isinstance(image, str):
+            image = Image(image)
+        for x in range(5):
+            for y in range(5):
+                self.set_pixel(x, y, image.get_pixel(x, y))
+    def scroll(self, texte):
+        colonnes = [[0] * 5] * 5
+        for lettre in texte:
+            dessin = Image(lettre)
+            c = [[dessin.get_pixel(x, y) for y in range(5)] for x in range(5)]
+            c = [k for k in c if any(k)] or [[0] * 5] * 2
+            colonnes = colonnes + c + [[0] * 5]
+        colonnes = colonnes + [[0] * 5] * 5
+        for d in range(len(colonnes) - 4):
+            for x in range(5):
+                for y in range(5):
+                    self.set_pixel(x, y, colonnes[d + x][y])
+            sleep(120)
+display = Ecran()
+`;
 const ARRET={'reka:':'for r in range(1, 9):\n    carte(r, 0)\n','sumo:':'carte(9, 0)\ncarte(12, 0)\n'};
 // programme « carte vide » : écran, DEL de couleur et moteurs éteints
 const vide=c=>c==='mbreka'||c==='mbsumo'?'# Programme « carte vide » envoyé par VAUBLOCKS\nfrom microbit import *\n'+(c==='mbreka'?'import neopixel\n':'')+'display.clear()\n'+(c==='mbreka'?AIDES['reka:carte']+ARRET['reka:']+'pixels = neopixel.NeoPixel(pin8, 2)\npixels.clear()\n':AIDES['sumo:carte']+ARRET['sumo:']+'for r in range(19, 25):  # DEL de couleur\n    carte(r, 0)\n'):VIDE;
 const VIDE='# Programme « carte vide » envoyé par VAUBLOCKS\nfrom microbit import *\nimport neopixel\ndisplay.clear()\n# les DEL de couleur du BitMaker gardent leur couleur : on les éteint\npixels = neopixel.NeoPixel(pin13, 4)\npixels.clear()\n';
 // carte choisie : les menus « moteur » et « servomoteur » des blocs déjà posés suivent
 function choisirCarte(c,ws){carteActive=c;if(ws)ws.getAllBlocks(false).filter(b=>/^vb_mb_(mot|motstop|servo|servooff)$/.test(b.type)).forEach(b=>['M','N'].forEach(n=>{const f=b.getField(n);if(f&&f.getOptions){const o=f.getOptions(false).find(x=>x[1]===f.getValue());if(o){f.doValueUpdate_(o[1]);if(f.forceRerender&&b.rendered)f.forceRerender();}}}));}
-const api={VIDE,vide,choisirCarte,VOISINE_REKA,BOOLEENS,definirBlocs,rubriques,BLOCS,generer,colorer,televerser,fichierHex,expliquer,port,MODULES,VOISINE,precharger:()=>charger().catch(()=>{})};
+const api={VIDE,vide,modules,choisirCarte,VOISINE_REKA,BOOLEENS,definirBlocs,rubriques,BLOCS,generer,colorer,televerser,fichierHex,expliquer,port,MODULES,VOISINE,precharger:()=>charger().catch(()=>{})};
 if(typeof window!=='undefined')window.VBMicrobit=api;if(typeof module!=='undefined')module.exports=api;
 })();

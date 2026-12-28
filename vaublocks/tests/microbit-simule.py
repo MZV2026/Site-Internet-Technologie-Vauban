@@ -7,8 +7,13 @@ def tic(n=1):
     T[1] += n
     if T[1] > 400: raise Fin
 def note(*a): J.append((T[0],) + a if APPUIS is not None else a); tic(0 if APPUIS is not None else 1)
+LUS = []
 class Image:
-    def __init__(s, d='', nom=None): s.d = nom or d
+    def __init__(s, d='', nom=None): s.d = nom or d; LUS.append(s.d)
+    def get_pixel(s, x, y):
+        if len(s.d) == 1: return 9 if y == 0 and s.d != ' ' and x < 3 else 0  # fausse lettre : trait en haut
+        d = s.d if ':' in s.d else '09000:00000:00000:00000:00009'
+        return int(d.split(':')[y][x])
 class IM(type): pass
 for n in "HEART HEART_SMALL HAPPY SMILE SAD CONFUSED ANGRY ASLEEP SURPRISED SILLY FABULOUS MEH YES NO TRIANGLE DIAMOND DIAMOND_SMALL SQUARE SQUARE_SMALL TARGET CHESSBOARD HOUSE STICKFIGURE GHOST SKULL DUCK RABBIT COW GIRAFFE TORTOISE SNAKE BUTTERFLY UMBRELLA SCISSORS TSHIRT SWORD MUSIC_CROTCHET MUSIC_QUAVERS ARROW_N ARROW_NE ARROW_E ARROW_SE ARROW_S ARROW_SW ARROW_W ARROW_NW".split(): setattr(Image, n, Image(nom=n))
 class D:
@@ -37,11 +42,11 @@ class P:
             if e[1] == s.n and e[0] <= T[0]: APPUIS.remove(e); return True
         return False
     def read_digital(s): return 1
-    def read_analog(s): return 500
+    def read_analog(s): return ANALOG.get(s.n, 500)
     PULL_UP = 1
     def set_pull(s, v): s.pull = v
     def write_digital(s, v): note('pin', s.n, v)
-REG = {12: 48, 25: 1, 26: 44, 27: 0, 28: 90, 31: 2, 32: 228, 35: 5}; CARTE = [8, 9]; ETEINTE = [0]  # REKA:BIT (8) et SUMO:BIT (9)
+ANALOG = {}; REG = {12: 48, 25: 1, 26: 44, 27: 0, 28: 90, 31: 2, 32: 228, 35: 5}; CARTE = [8, 9]; ETEINTE = [0]  # REKA:BIT (8) et SUMO:BIT (9)
 class I2C:
     def scan(s): return CARTE if T[0] >= ETEINTE[0] else []
     def write(s, a, b, repeat=False):
