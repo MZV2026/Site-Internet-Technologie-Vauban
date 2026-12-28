@@ -398,7 +398,7 @@ const FN = [['Pour le sumo', ['lame100', 'lame150']], ['Lumière', ['g_light']],
 const fnOf = k => FN.findIndex(([, l]) => l.includes(k));
 
 // ---------- état ----------
-let S, uid = 0, sel = null, undo = [], vb = null, drag = null;
+let S, uid = 0, sel = null, undo = [], redo = [], redoDe = '', vb = null, drag = null;
 const nid = p => p + (++uid);
 function blank() { return { name: 'mon-robot', chassis: { shape: 'rect', L: 150, W: 100, r: 10, t: 3 }, holes: [], slots: [], comps: [], fix: true }; }
 function comp(type, x, y, rot, face) { return { id: nid('c'), type, x, y, rot: rot || 0, face: face || LIB[type].face }; }
@@ -912,7 +912,7 @@ function enveloppe(l) { // contour convexe de quelques points [x, y]
   return f(l).concat(f(l.slice().reverse()));
 }
 function elevation() {
-  const svg = $('vue'), box = svg.clientWidth; if (!box) return;
+  const svg = $('vue'), box = svg.clientWidth; if (!box) return; if (sansPlaque()) { svg.innerHTML = ''; return; }
   const roul = roulage(), ax = vueSens === 'cote' ? roul : roul === 'x' ? 'y' : 'x';
   const W = ax === 'x' ? S.chassis.L : chH(), t = S.chassis.t, cote_ = ax === roul, rp = $('plan').getBoundingClientRect(), a0 = Math.min(rp.width / (vb.x1 - vb.x0), rp.height / (vb.y1 - vb.y0));
   // repère du plan sans zoom : la vue garde toujours le robot entier
@@ -1123,10 +1123,14 @@ function poignees() {
 }
 // tracé point par point
 let trace = null;
-function tracer(o, part) {
-  if (o && part) { trace = { pts: [], cur: null, appui: false, part }; sel = null; if (!zo) vb = { x0: Math.min(vb.x0, -50), y0: Math.min(vb.y0, -50), x1: Math.max(vb.x1, S.chassis.L + 50), y1: Math.max(vb.y1, chH() + 50) }; }
-  else if (o) { if (zo) zo = null; trace = { pts: [], cur: null, appui: false }; sel = null; vb = { x0: Math.min(vb.x0, -25), y0: Math.min(vb.y0, -20), x1: Math.max(vb.x1, 225), y1: Math.max(vb.y1, 170) }; } else trace = null;
-  $('trBar').hidden = !trace; $('alBar').hidden = true; multi = false; $('al').setAttribute('aria-pressed', 'false'); $('tracer').setAttribute('aria-pressed', String(!!trace && !part)); $('retracer').setAttribute('aria-pressed', String(!!trace && !!part)); render(true);
+// neuf : nouveau projet, on ne voit que la feuille ; efface : la plaque est enlevée, les composants restent. Rien n'est perdu tant que le tracé n'est pas terminé.
+const sansPlaque = () => !!trace && !!(trace.neuf || trace.efface);
+function effacerPlaque() { if (trace) return; if (masque) masquer(false); tracer(true, null, 'efface'); }
+function tracer(o, part, mode) {
+  const nu = sansPlaque(), neuf = nu && trace.neuf; if (o && trait) modeTrait(false);
+  if (o && part) { trace = { pts: [], refaits: [], cur: null, appui: false, part }; sel = null; if (!zo) vb = { x0: Math.min(vb.x0, -50), y0: Math.min(vb.y0, -50), x1: Math.max(vb.x1, S.chassis.L + 50), y1: Math.max(vb.y1, chH() + 50) }; }
+  else if (o) { if (zo) zo = null; trace = { pts: [], refaits: [], cur: null, appui: false }; if (mode) trace[mode] = true; sel = null; vb = mode === 'neuf' ? { x0: -25, y0: -20, x1: 225, y1: 170 } : { x0: Math.min(vb.x0, -25), y0: Math.min(vb.y0, -20), x1: Math.max(vb.x1, 225), y1: Math.max(vb.y1, 170) }; if (mode) $('shape').selectedIndex = -1; } else trace = null;
+  $('trBar').hidden = !trace; $('alBar').hidden = true; multi = false; $('al').setAttribute('aria-pressed', 'false'); $('tracer').setAttribute('aria-pressed', String(!!trace && !part)); $('retracer').setAttribute('aria-pressed', String(!!trace && !!part)); $('trNon').textContent = sansPlaque() ? (trace.neuf ? 'Revenir à mon projet' : 'Remettre la plaque') : 'Annuler le tracé'; if (nu && !trace) syncForm(); render(!(neuf && !trace));
   if (trace) $('plan').scrollIntoView({ block: 'nearest' });
 }
 // reprise d'une partie du contour : du point de départ au point d'arrivée, tous deux accrochés au contour existant
@@ -1155,8 +1159,10 @@ function finirPartie(fin) {
 }
 function finirTrace() {
   if (trace && trace.part) { finirPartie(trace.part.but); return; }
-  if (!trace || trace.pts.length < 3) return; const l = trace.pts; trace = null;
-  modifierContour(() => { S.chassis = { shape: 'libre', L: S.chassis.L, W: S.chassis.W, r: S.chassis.r, t: S.chassis.t, pts: l.map(p => pt(p.x, p.y)) }; sel = 'chassis'; }); tracer(false);
+  if (!trace || trace.pts.length < 3) return; const l = trace.pts, { neuf, efface } = trace;
+  if (neuf) { snapshot(); const n = blank(); n.chassis = { shape: 'libre', L: 0, W: 0, r: 0, t: S.chassis.t, pts: l.map(p => pt(p.x, p.y)) }; S = n; sel = 'chassis'; recaler(); tracer(false); changed(true); return; }
+  trace = null;
+  modifierContour(() => { S.chassis = { shape: 'libre', L: S.chassis.L, W: S.chassis.W, r: S.chassis.r, t: S.chassis.t, pts: l.map(p => pt(p.x, p.y)) }; if (efface) { S.holes = []; S.slots = []; } sel = 'chassis'; }); tracer(false);
 }
 function traceSVG() {
   if (!trace) return ''; const m = $('plan').getScreenCTM(), u = 1 / (m && m.a || 4), l = trace.pts, c = trace.cur, n = l.length; let s = '<rect x="' + vb.x0 + '" y="' + vb.y0 + '" width="' + (vb.x1 - vb.x0) + '" height="' + (vb.y1 - vb.y0) + '" fill="url(#pts)" pointer-events="none"/>';
@@ -1168,7 +1174,7 @@ function traceSVG() {
   for (let i = 1; i < n; i++) s += lg(l[i - 1], l[i]); if (n && c) s += lg(l[n - 1], c);
   l.forEach((p, i) => { s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (i ? 5 : 8) * u + '" fill="' + (i ? '#008e96' : '#fff') + '" stroke="#008e96" stroke-width="' + 2.5 * u + '"/>'; });
   if (c) s += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + 5 * u + '" fill="#f57c00"/><text x="' + c.x + '" y="' + (c.y + 20 * u) + '" font-size="' + 12 * u + '" text-anchor="middle" fill="#8a4400" stroke="#fbf9f6" stroke-width="' + 3 * u + '" paint-order="stroke">' + fmt(c.x) + ' ; ' + fmt(c.y) + '</text>';
-  $('trNb').textContent = !n ? 'Touche le plan pour poser le premier point du contour.' : n < 3 ? n + ' point' + (n > 1 ? 's' : '') + ' : continue, il en faut au moins 3.' : n + ' points : touche le premier (rond blanc) ou « Terminer » pour fermer le contour.';
+  $('trNb').textContent = !n ? (trace.neuf ? 'Nouvelle plaque : touche le plan pour poser le premier point.' : trace.efface ? 'Plaque effacée. Dessine la nouvelle : touche le plan pour poser le premier point, ou choisis une forme dans l\'onglet Châssis.' : 'Touche le plan pour poser le premier point du contour.') : n < 3 ? n + ' point' + (n > 1 ? 's' : '') + ' : continue, il en faut au moins 3.' : n + ' points : touche le premier (rond blanc) ou « Terminer » pour fermer le contour.';
   if (T) $('trNb').textContent = !n ? 'Touche le contour à l\'endroit où commence la partie à redessiner (rond blanc = extrémité d\'un trait).' : T.but ? 'Pose les nouveaux points, puis touche le rond orange. « Terminer » relie tout droit.' : 'Pose les nouveaux points, puis touche le contour à l\'endroit où tu veux le rejoindre.';
   $('trFin').disabled = T ? !T.but : n < 3; $('trMoins').disabled = T && T.but ? n < 2 : !n;
   return '<g class="trace" pointer-events="none">' + s + '</g>';
@@ -1182,16 +1188,28 @@ function reperesSVG(ch) {
     s += '<g data-kind="repere" data-id="' + e.id + '" style="cursor:grab"><path d="' + d + '" fill="none" stroke="transparent" stroke-width="' + 12 * u + '" pointer-events="stroke"/><path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (on ? 2.4 : 1.6) * u + '" stroke-dasharray="' + dash + '" pointer-events="none"/></g>';
     if (maxi || on) s += '<text x="' + (maxi ? b.x + 4 * u : e.x + e.w / 2) + '" y="' + (maxi ? b.y - 5 * u : e.y + e.h / 2 - 6 * u) + '" font-size="' + 12 * u + '" fill="' + col + '" stroke="#fbf9f6" stroke-width="' + 3 * u + '" paint-order="stroke" pointer-events="none">' + (maxi ? 'maxi ' + fmt(R2(b.w)) + ' × ' + fmt(R2(b.h)) : fmt(R2(Math.hypot(e.w, e.h)))) + ' mm</text>';
     if (on && ch.length === 1) s += [[e.x, e.y], [e.x + e.w, e.y + e.h]].map((q, i) => '<g data-bout="' + i + '" style="cursor:move"><circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + 15 * u + '" fill="transparent"/><circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + 6 * u + '" fill="#fff" stroke="#008e96" stroke-width="' + 2.5 * u + '"/></g>').join(''); });
+  const seul = !trait && !bout && ch.length === 1 && reperes().find(e => e.id === ch[0]); // milieux et centres : tous pendant un tracé, sinon ceux du repère choisi
+  s += (trait ? cles() : bout ? cles(bout.e) : trace ? (trace.part ? [] : reperes().flatMap(clesRepere)) : seul ? clesRepere(seul) : []).filter(q => q.k === 'milieu' || q.k === 'centre').map(marqueCle).join('') + (trait ? viseCle(trait.b || trait.vise) : bout ? viseCle(bout.vise) : '');
   if (trait && trait.b) { if (trait.a) s += '<path d="M' + trait.a.x + ' ' + trait.a.y + 'L' + trait.b.x + ' ' + trait.b.y + '" stroke="#5e35b1" stroke-width="' + 2 * u + '" stroke-dasharray="' + dash + '" pointer-events="none"/><text x="' + trait.b.x + '" y="' + (trait.b.y - 12 * u) + '" font-size="' + 12 * u + '" fill="#5e35b1" text-anchor="middle" pointer-events="none">' + fmt(R2(Math.hypot(trait.b.x - trait.a.x, trait.b.y - trait.a.y))) + ' mm</text>'; s += [trait.a, trait.b].filter(Boolean).map(q => '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + 4 * u + '" fill="#5e35b1" pointer-events="none"/>').join(''); }
   return s;
 }
-const accrocheRepere = (p, sauf) => { // coins du châssis et bouts des autres repères, sinon la grille
-  const l = ptsContour().map(q => [q.x, q.y]).concat(reperes().filter(e => e !== sauf).flatMap(e => [[e.x, e.y], [e.x + e.w, e.y + e.h]])).map(q => ({ x: q[0], y: q[1], e: Math.hypot(q[0] - p.x, q[1] - p.y) })).sort((a, b) => a.e - b.e)[0]; return l && l.e < 10 * px() ? { x: l.x, y: l.y } : surGrille(p); };
+// points remarquables : bouts, milieux et centres du châssis et des repères
+const clesRepere = e => { const k = (x, y, n) => ({ x: R2(x), y: R2(y), k: n }), { x, y, w, h } = e; if (e.g !== 'maxi') return [k(x, y, 'bout'), k(x + w, y + h, 'bout'), k(x + w / 2, y + h / 2, 'milieu')];
+  return [[0, 0], [1, 0], [1, 1], [0, 1]].map(q => k(x + w * q[0], y + h * q[1], 'coin')).concat([[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]].map(q => k(x + w * q[0], y + h * q[1], 'milieu')), k(x + w / 2, y + h / 2, 'centre')); };
+const clesPlaque = () => { const P = ptsContour(); return P.map(q => ({ x: q.x, y: q.y, k: 'coin' })).concat(P.map((q, i) => { const g = G.cote(P, i); return { x: R2(g.m[0] + g.n[0] * g.f), y: R2(g.m[1] + g.n[1] * g.f), k: 'milieu' }; }), { x: R2(S.chassis.L / 2), y: R2(chH() / 2), k: 'centre' }); };
+const cles = sauf => (sansPlaque() ? [] : clesPlaque()).concat(reperes().filter(e => e !== sauf).flatMap(clesRepere));
+const clePres = (p, l) => { const u = 10 * px(); let b = null, m = u; l.forEach(q => { const e = Math.hypot(q.x - p.x, q.y - p.y); if (e < m - 1e-6) { m = e; b = q; } }); return b; };
+const accrocheRepere = (p, sauf, org) => { // un point remarquable d'abord, sinon la grille ; org : autre bout du trait, pour rester bien horizontal ou vertical
+  const c = clePres(p, cles(sauf)); if (c) return { ...c }; const g = surGrille(p); if (!org) return g;
+  const dx = Math.abs(p.x - org.x), dy = Math.abs(p.y - org.y), u = 9 * px(); if (Math.max(dx, dy) > u) { if (dx < u) g.x = org.x; else if (dy < u) g.y = org.y; } return g; };
+const accrocheTrace = p => { const c = trace.neuf ? null : clePres(p, reperes().flatMap(clesRepere)); return c ? { x: c.x, y: c.y } : surGrille(p); };
+const marqueCle = q => { const u = px(), a = 4.5 * u; return q.k === 'milieu' ? '<path d="M' + q.x + ' ' + (q.y - a) + 'l' + a + ' ' + a + 'l' + -a + ' ' + a + 'l' + -a + ' ' + -a + 'z" fill="#fff" stroke="#5e35b1" stroke-width="' + 1.6 * u + '" pointer-events="none"/>' : '<path d="M' + (q.x - 7 * u) + ' ' + q.y + 'h' + 14 * u + 'M' + q.x + ' ' + (q.y - 7 * u) + 'v' + 14 * u + '" stroke="#5e35b1" stroke-width="' + 1.8 * u + '" pointer-events="none"/>'; };
+const viseCle = q => { const u = px(); return q && q.k ? '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + 9 * u + '" fill="none" stroke="#f57c00" stroke-width="' + 2.2 * u + '" pointer-events="none"/><text x="' + q.x + '" y="' + (q.y + 23 * u) + '" font-size="' + 12 * u + '" font-weight="600" text-anchor="middle" fill="#8a4400" stroke="#fbf9f6" stroke-width="' + 3 * u + '" paint-order="stroke" pointer-events="none">' + q.k + '</text>' : ''; };
 function modeTrait(o) { trait = o ? { a: null, b: null, appui: false } : null; if (o && trace) tracer(false); if (o) sel = null; $('addTrait').setAttribute('aria-pressed', String(!!o)); $('addTrait').textContent = o ? 'Touche le départ, puis l\'arrivée' : '┄ Trait pointillé'; $('plan').style.cursor = o ? 'crosshair' : ''; render(true); }
 function finTrait() { const { a, b } = trait; if (!a || !b || Math.hypot(a.x - b.x, a.y - b.y) < 1) return; snapshot(); const e = { id: nid('g'), g: 'trait', x: a.x, y: a.y, w: R2(b.x - a.x), h: R2(b.y - a.y) }; (S.reperes = reperes()).push(e); modeTrait(false); sel = e.id; changed(); }
 const surGrille = p => { const st = pas || 1; return { x: Math.round(p.x / st) * st, y: Math.round(p.y / st) * st }; };
 function tracePose() {
-  const t = trace, c = t.cur; if (!c) return; const a = t.pts[0], n = t.pts.length, d = $('plan').getScreenCTM().a;
+  const t = trace, c = t.cur; if (!c) return; t.refaits = []; const a = t.pts[0], n = t.pts.length, d = $('plan').getScreenCTM().a;
   if (t.part) { if (!n) { if (c.anc) t.pts.push({ x: c.x, y: c.y }); } else if (c.anc && Math.hypot(a.x - c.x, a.y - c.y) > 0.05) { finirPartie(c); return; } else if (!c.anc && !t.pts.some(p => p.x === c.x && p.y === c.y)) t.pts.push({ x: c.x, y: c.y }); render(true); return; }
   if (n > 2 && Math.hypot(a.x - c.x, a.y - c.y) * d < 14) { finirTrace(); return; }
   if (!t.pts.some(p => p.x === c.x && p.y === c.y)) t.pts.push({ x: c.x, y: c.y }); render(true);
@@ -1205,7 +1223,7 @@ function panneauContour(q) {
 function render(keepView) {
   contour = null;
   { const l = choix(), k = id => { const e = trouver(id); return e && e.type && (masque || e.cache); }; if (l.some(k)) choisir(l.filter(id => !k(id))); } // un composant caché ne reste pas sélectionné
-  const svg = $('plan'), b = bbox(), vus = masque ? [] : S.comps.filter(k => !k.cache), voirTrou = k => masque || (trouver(k.comp) || {}).cache;
+  const nu = sansPlaque(), svg = $('plan'), b = nu && trace.neuf ? vb : bbox(), vus = masque || (nu && trace.neuf) ? [] : S.comps.filter(k => !k.cache), voirTrou = k => masque || (trouver(k.comp) || {}).cache;
   if (!keepView || !vb) { vb = b; zo = null; }
   else if (!drag && !bout && !trait && !(tire && tire.parti)) vb = { x0: Math.min(vb.x0, b.x0), y0: Math.min(vb.y0, b.y0), x1: Math.max(vb.x1, b.x1), y1: Math.max(vb.y1, b.y1) };
   poserCadre();
@@ -1214,6 +1232,7 @@ function render(keepView) {
     '<pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V3" stroke="#ffffff" stroke-width="0.8" opacity="0.4"/></pattern>' +
     '<pattern id="pts" x="' + -(pas || 10) / 2 + '" y="' + -(pas || 10) / 2 + '" width="' + (pas || 10) + '" height="' + (pas || 10) + '" patternUnits="userSpaceOnUse"><circle cx="' + (pas || 10) / 2 + '" cy="' + (pas || 10) / 2 + '" r="' + (pas === 2 ? 0.2 : 0.38) + '" fill="#8d6e57" fill-opacity="0.6"/></pattern></defs>';
   s += '<rect x="' + (Math.floor(vb.x0 / 10) * 10) + '" y="' + (Math.floor(vb.y0 / 10) * 10) + '" width="' + (vb.x1 - vb.x0 + 20) + '" height="' + (vb.y1 - vb.y0 + 20) + '" fill="url(#g10)"/>';
+  const fond = s;
   // composants dessous (sous la plaque, en transparence)
   const drawComp = cc => { const L = LIB[cc.type], d = dims(cc), dn = cc.face === 'dessous';
     return '<g class="comp" data-kind="comp" data-id="' + cc.id + '"' + (dn ? ' opacity="0.95"' : '') + '><g transform="' + compTransform(cc) + '">' + L.draw(cc.mir) + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#hatch)"/>' : '') + '</g>' +
@@ -1234,7 +1253,8 @@ function render(keepView) {
   fixSlots().forEach(f => { s += '<rect x="' + f.x + '" y="' + f.y + '" width="' + f.w + '" height="' + f.h + '" rx="0.3" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   fixHoles().forEach(f => { s += '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   if (ch.length === 1 && (trouver(ch[0]) || {}).d) trousLibres().forEach(q => { haut = '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + (q.d / 2 + 0.9) + '" fill="none" stroke="#f57c00" stroke-width="0.6" pointer-events="none"/>' + haut; });
-  s += haut + coteChoisi() + poignees() + traceSVG() + reperesSVG(ch);
+  if (nu) { s = fond; haut = ''; vus.filter(cc => cc.face === 'dessous').concat(vus.filter(cc => cc.face !== 'dessous')).forEach(cc => { s += drawComp(cc); }); }
+  s += haut + coteChoisi() + poignees() + traceSVG() + (nu && trace.neuf ? '' : reperesSVG(ch));
   // contour de l'élément sélectionné sous la plaque, dessiné par-dessus tout
   ch.map(trouver).filter(se => se.face === 'dessous').forEach(se => { const d = dims(se); s += '<rect x="' + se.x + '" y="' + se.y + '" width="' + d.w + '" height="' + d.h + '" fill="#008e96" fill-opacity="0.12" stroke="#008e96" stroke-width="1" stroke-dasharray="3 1.5" pointer-events="none"/>'; });
   if (lasso) s += '<rect class="lasso" x="' + Math.min(lasso.x, lasso.x2) + '" y="' + Math.min(lasso.y, lasso.y2) + '" width="' + Math.abs(lasso.x2 - lasso.x) + '" height="' + Math.abs(lasso.y2 - lasso.y) + '" fill="#008e96" fill-opacity="0.1" stroke="#008e96" stroke-width="0.5" stroke-dasharray="2 1" pointer-events="none"/>';
@@ -1242,13 +1262,13 @@ function render(keepView) {
   guides.forEach(([ax, v]) => { s += '<path class="guide" d="' + (ax === 'x' ? 'M' + v + ' ' + vb.y0 + 'V' + vb.y1 : 'M' + vb.x0 + ' ' + v + 'H' + vb.x1) + '" stroke="#008e96" stroke-width="0.5" stroke-dasharray="2.5 1.5" pointer-events="none"/>'; });
   // cotes placées sous et à gauche de tout ce qui est dessiné (roues comprises)
   const yb = Math.max(H, ...S.comps.map(cc => cc.y + dims(cc).h)) + 9, xl = Math.min(0, ...S.comps.map(cc => cc.x)) - 9;
-  if (c.shape === 'circle') s += cote(0, yb, c.L, yb, 'Ø ' + fmt(c.L) + ' mm');
+  if (nu) { /* pas de plaque : pas de cotes */ } else if (c.shape === 'circle') s += cote(0, yb, c.L, yb, 'Ø ' + fmt(c.L) + ' mm');
   else { s += cote(0, yb, c.L, yb, fmt(c.L) + ' mm'); s += cote(xl, 0, xl, H, fmt(c.W) + ' mm', true); }
   // problèmes signalés sur le plan
   const pbs = problems(), bad = new Set(pbs.map(p => p.id));
-  S.comps.concat(S.holes, S.slots).forEach(e => { if (!bad.has(e.id)) return; const d = e.type ? dims(e) : e.d ? { w: e.d, h: e.d } : { w: e.w, h: e.h }, x = e.d ? e.x - e.d / 2 : e.x, y = e.d ? e.y - e.d / 2 : e.y;
+  S.comps.concat(S.holes, S.slots).forEach(e => { if (nu || !bad.has(e.id)) return; const d = e.type ? dims(e) : e.d ? { w: e.d, h: e.d } : { w: e.w, h: e.h }, x = e.d ? e.x - e.d / 2 : e.x, y = e.d ? e.y - e.d / 2 : e.y;
     s += '<rect x="' + (x - 1.2) + '" y="' + (y - 1.2) + '" width="' + (d.w + 2.4) + '" height="' + (d.h + 2.4) + '" rx="1.5" fill="none" stroke="#e53935" stroke-width="0.5" stroke-dasharray="1.6 1" pointer-events="none"/>'; });
-  svg.innerHTML = s;
+  svg.innerHTML = s; majHisto(); $('persp').style.visibility = nu ? 'hidden' : '';
   panel(pbs); majPastille(pbs);
   elevation(); majConseils(); if (!drag && !tire) majCoque(); demander3D();
 }
@@ -1294,10 +1314,11 @@ function ouvrirMenu(ev) {
   else if (presse) it.push(['Coller ici', () => coller(p)]);
   const cn = l.length ? -1 : coinSous(p); if (cn >= 0) { [10, 20, 40].forEach(d => it.push(['Congé de Ø ' + d + ' mm dans ce coin', () => conge(cn, d)])); it.push(['Congé : autre diamètre…', () => { sel = selCoin(cn); render(true); const i = $('selPanel').querySelector('[data-conge]'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); i.select(); } }]); if (rayonCoin(cn) > 0) it.push(['Remettre ce coin à angle vif', () => conge(cn, 0)]); }
   if (a >= 0) it.push(['Supprimer ce côté et le redessiner', () => redessiner(a)]);
+  const plaque = !l.length && cn < 0 && a < 0 && ev.target.closest('[data-kind="chassis"]'); if (plaque) it.push(['Effacer la plaque et la redessiner', effacerPlaque]);
   if (!masque && S.comps.some(c => !c.cache)) it.push(['Masquer tous les composants', () => masquer(true)]);
   if (masque || S.comps.some(c => c.cache)) it.push(['Tout réafficher', toutMontrer]);
   if (!it.length) return;
-  if (cn >= 0) sel = selCoin(cn); else if (a >= 0) sel = selCote(a); else if (l.length && !choix().includes(l[0])) sel = l[0]; render(true);
+  if (cn >= 0) sel = selCoin(cn); else if (a >= 0) sel = selCote(a); else if (l.length && !choix().includes(l[0])) sel = l[0]; else if (plaque) sel = 'chassis'; render(true);
   m.innerHTML = ''; it.forEach(([t, f]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = t; b.addEventListener('click', () => { fermerMenu(); f(); }); m.appendChild(b); });
   m.hidden = false; m.style.left = Math.max(4, Math.min(ev.clientX, innerWidth - m.offsetWidth - 6)) + 'px'; m.style.top = Math.max(4, Math.min(ev.clientY, innerHeight - m.offsetHeight - 6)) + 'px';
 }
@@ -1312,14 +1333,16 @@ const porteur = e => (e.type && LIB[e.type].wheel && motorOf(e)) || e;
 const porteurs = l => [...new Set(l.map(porteur))];
 function decaler(e, dx, dy) { avecRoues(e, () => { e.x = cent(e.x + dx); e.y = cent(e.y + dy); }); }
 function findSel() { return reperes().find(x => x.id === sel) || S.comps.find(x => x.id === sel) || S.holes.find(x => x.id === sel) || S.slots.find(x => x.id === sel) || null; }
+const boutonEffacer = '<div class="btns" style="margin-top:8px"><button type="button" class="danger" data-eff="1">Effacer la plaque et la redessiner</button></div><p class="hint">Ses perçages et ses découpes partent avec elle ; les composants restent en place.</p>';
 function panel(pbs) {
   const e = findSel(), p = $('selPanel');
-  ['rot', 'flip', 'del'].forEach(k => { $(k).disabled = !e; });
+  ['rot', 'flip', 'del'].forEach(k => { $(k).disabled = !e; }); { const q = ptSel(); $('del').disabled = !!trace || !(e || sel === 'chassis' || arSel() >= 0 || (q && (q.k === 'co' || S.chassis.pts.length > 3))); $('del').title = sel === 'chassis' ? 'Effacer la plaque pour en dessiner une autre (Suppr)' : 'Supprimer (Suppr)'; }
   $('rot').disabled = !e || !e.type && !e.w || !!e.g; $('flip').disabled = !e || !e.type; $('ret').disabled = !e || !e.type || !LIB[e.type].flanc;
   const nb = choix().length; if (nb > 1) ['rot', 'flip', 'ret'].forEach(k => { $(k).disabled = true; });
   majAligner(nb); majMasque();
   if (nb > 1) p.innerHTML = '<div class="info"><strong>' + nb + ' éléments sélectionnés</strong><br>' + choix().map(id => { const x = trouver(id); return nomDe(x); }).join('<br>') + '</div><p class="hint">Fais-les glisser ensemble, ou utilise « Aligner » au-dessus du plan.</p>';
-  else if (estLibre() && (sel === 'chassis' || ptSel())) p.innerHTML = panneauContour(ptSel());
+  else if (estLibre() && (sel === 'chassis' || ptSel())) p.innerHTML = panneauContour(ptSel()) + (ptSel() ? '' : boutonEffacer);
+  else if (sel === 'chassis') p.innerHTML = '<div class="info"><strong>Plaque du châssis</strong><br>' + (S.chassis.shape === 'circle' ? 'Disque Ø ' + fmt(S.chassis.L) : fmt(S.chassis.L) + ' × ' + fmt(S.chassis.W)) + ' mm, épaisseur ' + fmt(S.chassis.t) + ' mm</div>' + boutonEffacer;
   else if (cnSel() >= 0) p.innerHTML = '<div class="info"><strong>Un coin du châssis</strong></div><div style="margin-top:8px">' + champConge(cnSel()) + '</div>';
   else if (e && e.g) { const b = boite(e), x = depasse(e); p.innerHTML = '<div class="info"><strong>' + nomDe(e) + '</strong><br>Aide au dessin : il n\'est ni découpé, ni exporté, ni imprimé.' + (e.g === 'maxi' ? '<br>' + (x.length ? '⚠ Le robot dépasse ' + x.join(', ') + '.' : '✓ Le robot (' + fmt(x.w) + ' × ' + fmt(x.h) + ' mm, vu de dessus) tient dans le cadre.') : '<br>Longueur : ' + fmt(R2(Math.hypot(e.w, e.h))) + ' mm') + '</div>' +
       (e.g === 'maxi' ? '<div class="row" style="margin-top:8px"><label class="f">Longueur maxi (mm)<input type="number" min="5" max="600" step="1" data-rep="w" value="' + R2(b.w) + '"></label><label class="f">Largeur maxi (mm)<input type="number" min="5" max="600" step="1" data-rep="h" value="' + R2(b.h) + '"></label></div><div class="btns"><button type="button" data-repc="1">Centrer sur le robot</button></div>' : '<div class="row" style="margin-top:8px"><label class="f">Longueur (mm)<input type="number" min="1" max="800" step="1" data-rep="l" value="' + R2(Math.hypot(e.w, e.h)) + '"></label></div><p class="hint">Fais glisser un bout pour le déplacer.</p>'); }
@@ -1333,7 +1356,7 @@ function panel(pbs) {
   // vérifications et informations
   const blockers = pbs.filter(x => x.block);
   $('checks').innerHTML = pbs.length ? pbs.filter((x, i) => pbs.findIndex(y => y.msg === x.msg) === i).map(x => { const n = pbs.filter(y => y.msg === x.msg).length; return '<li class="' + (x.block ? 'block' : '') + '" data-goto="' + x.id + '">' + (x.block ? '⛔ ' : '⚠ ') + x.msg + (n > 1 ? ' <strong>(' + n + ' fois)</strong>' : '') + (x.doublons ? '<br><button type="button" data-doublons="1">Retirer les éléments en trop</button>' : '') + '</li>'; }).join('') : '<li class="ok">✓ Tout est en place : aucun chevauchement, aucune ouverture trop près d\'un bord.</li>';
-  $('expSTL').disabled = $('expSVG').disabled = $('expPrint').disabled = blockers.length > 0;
+  $('expSTL').disabled = $('expSVG').disabled = $('expPrint').disabled = blockers.length > 0 || sansPlaque();
   $('expSTL').title = blockers.length ? 'Corrige d\'abord les points marqués ⛔' : 'Télécharger la plaque en STL';
   const A = G.plateArea(plate()), c = S.chassis;
   $('info').innerHTML = '<strong>Plaque</strong> : ' + (c.shape === 'circle' ? 'Ø ' + fmt(c.L) : fmt(c.L) + ' × ' + fmt(c.W)) + ' mm, épaisseur ' + fmt(c.t) + ' mm<br>Surface : ' + fmt(A / 100) + ' cm² · masse ≈ ' + fmt(A * c.t / 1000 * 1.24) + ' g en PLA plein (≈ ' + fmt(A * c.t / 1000 * 0.68) + ' g en contreplaqué)<br>' +
@@ -1409,6 +1432,9 @@ function addComp(k) {
 function removeSel() {
   const l = choix(); if (!l.length) return; snapshot();
   ['comps', 'holes', 'slots', 'reperes'].forEach(k => { if (S[k]) S[k] = S[k].filter(x => !l.includes(x.id)); }); sel = null; changed();
+}
+function supprimer() { // la plaque, un point ou un côté du contour, sinon les éléments choisis
+  const q = ptSel(), a = arSel(); if (sel === 'chassis') effacerPlaque(); else if (a >= 0 || (q && q.k === 'co')) redessiner(a >= 0 ? a : q.i); else if (q) retirerPoint(q.i); else removeSel();
 }
 function rotateSel() {
   const e = findSel(); if (!e) return; snapshot();
@@ -1542,8 +1568,8 @@ $('plan').addEventListener('pointerdown', ev => {
     pan = lasso = null; pince = milieu(); ev.preventDefault(); return;
   }
   if (doigts.size > 2) return;
-  if (trace) { trace.cur = trace.part ? accrocheContour(svgPoint(ev)) : surGrille(svgPoint(ev)); trace.appui = true; render(true); ev.preventDefault(); return; }
-  if (trait) { const q = accrocheRepere(svgPoint(ev)); if (!trait.a) trait.a = q; else trait.deux = true; trait.b = q; trait.appui = true; render(true); ev.preventDefault(); return; }
+  if (trace) { trace.cur = trace.part ? accrocheContour(svgPoint(ev)) : accrocheTrace(svgPoint(ev)); trace.appui = true; render(true); ev.preventDefault(); return; }
+  if (trait) { const q = accrocheRepere(svgPoint(ev), null, trait.a); if (!trait.a) trait.a = q; else trait.deux = true; trait.b = q; trait.appui = true; render(true); ev.preventDefault(); return; }
   const bo = ev.target.closest('[data-bout]'); if (bo && findSel() && findSel().g) { snapshot(); bout = { e: findSel(), i: +bo.dataset.bout, bouge: false }; ev.preventDefault(); return; }
   const po = ev.target.closest('[data-pt],[data-co]');
   if (po) { sel = po.dataset.pt ? 'pt:' + po.dataset.pt : 'co:' + po.dataset.co; tire = { cx: ev.clientX, cy: ev.clientY, parti: false }; render(true); ev.preventDefault(); return; }
@@ -1570,9 +1596,9 @@ $('plan').addEventListener('pointermove', ev => {
   if (doigts.has(ev.pointerId)) doigts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
   const glisser = (dx, dy) => { if (!zo) return; const a = $('plan').getScreenCTM().a; zo.x -= dx / a; zo.y -= dy / a; borner(); poserCadre(); };
   if (pince) { if (doigts.size !== 2) return; const m = milieu(); glisser(m.x - pince.x, m.y - pince.y); zoomer(m.d / pince.d, svgPoint({ clientX: m.x, clientY: m.y })); pince = m; return; }
-  if (trace) { if (trace.appui || ev.pointerType === 'mouse') { const c = trace.part ? accrocheContour(svgPoint(ev)) : surGrille(svgPoint(ev)); if (!trace.cur || c.x !== trace.cur.x || c.y !== trace.cur.y) { trace.cur = c; render(true); } } return; }
-  if (trait) { if (trait.a && (trait.appui || ev.pointerType === 'mouse')) { const q = accrocheRepere(svgPoint(ev)); if (!trait.b || q.x !== trait.b.x || q.y !== trait.b.y) { trait.b = q; render(true); } } return; }
-  if (bout) { const q = accrocheRepere(svgPoint(ev), bout.e), e = bout.e; if (bout.i) { e.w = R2(q.x - e.x); e.h = R2(q.y - e.y); } else { e.w = R2(e.x + e.w - q.x); e.h = R2(e.y + e.h - q.y); e.x = q.x; e.y = q.y; } bout.bouge = true; render(true); return; }
+  if (trace) { if (trace.appui || ev.pointerType === 'mouse') { const c = trace.part ? accrocheContour(svgPoint(ev)) : accrocheTrace(svgPoint(ev)); if (!trace.cur || c.x !== trace.cur.x || c.y !== trace.cur.y) { trace.cur = c; render(true); } } return; }
+  if (trait) { if (trait.a && (trait.appui || ev.pointerType === 'mouse')) { const q = accrocheRepere(svgPoint(ev), null, trait.a); if (!trait.b || q.x !== trait.b.x || q.y !== trait.b.y) { trait.b = q; render(true); } } else if (!trait.a && ev.pointerType === 'mouse') { const q = accrocheRepere(svgPoint(ev)), v = trait.vise; if (!v || q.x !== v.x || q.y !== v.y) { trait.vise = q; render(true); } } return; }
+  if (bout) { const e = bout.e, q = accrocheRepere(svgPoint(ev), e, e.g === 'maxi' ? null : bout.i ? { x: e.x, y: e.y } : { x: e.x + e.w, y: e.y + e.h }); bout.vise = q; if (bout.i) { e.w = R2(q.x - e.x); e.h = R2(q.y - e.y); } else { e.w = R2(e.x + e.w - q.x); e.h = R2(e.y + e.h - q.y); e.x = q.x; e.y = q.y; } bout.bouge = true; render(true); return; }
   if (tire) {
     if (!tire.parti) { if (Math.hypot(ev.clientX - tire.cx, ev.clientY - tire.cy) < 4) return; tire.parti = true; snapshot(); tire.vb = vb; }
     const q = ptSel(), p = svgPoint(ev); if (!q) return;
@@ -1605,13 +1631,14 @@ $('zNiv').addEventListener('click', () => { zo = null; poserCadre(); });
 document.addEventListener('keydown', ev => {
   if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (trait && ev.key === 'Escape') { modeTrait(false); return; }
-  if (trace) { const k = ev.key; if (k === 'Escape') tracer(false); else if (k === 'Enter') finirTrace(); else if (k === 'Backspace') { if (!(trace.part && trace.part.but && trace.pts.length < 2)) trace.pts.pop(); render(true); } else return; ev.preventDefault(); return; }
+  if (trace) { const k = ev.key, c = ev.ctrlKey || ev.metaKey, z = k.toLowerCase(); if (k === 'Escape') tracer(false); else if (k === 'Enter') finirTrace(); else if (k === 'Backspace' || (c && z === 'z' && !ev.shiftKey)) dernierPoint(); else if (c && (z === 'y' || z === 'z')) doRedo(); else return; ev.preventDefault(); return; }
   const qp = ptSel(), ar = arSel();
   if ((ar >= 0 || (qp && qp.k === 'co')) && (ev.key === 'Delete' || ev.key === 'Backspace')) { ev.preventDefault(); redessiner(ar >= 0 ? ar : qp.i); return; }
   if (qp && (ev.key === 'Delete' || ev.key === 'Backspace') && qp.k === 'pt') { ev.preventDefault(); retirerPoint(qp.i); return; }
   if (qp && qp.k === 'pt' && /^Arrow/.test(ev.key)) { ev.preventDefault(); const d = ev.shiftKey ? 5 : 1, m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[ev.key]; modifierContour(() => { qp.p.x += m[0]; qp.p.y += m[1]; }); return; }
   if (ev.key === 'Escape' && (qp || ar >= 0 || cnSel() >= 0 || sel === 'chassis')) { sel = null; render(true); return; }
-  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); doUndo(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); if (ev.shiftKey) doRedo(); else doUndo(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') { ev.preventDefault(); doRedo(); return; }
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'c' && choix().length) { ev.preventDefault(); copier(choix()); return; }
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'v' && presse) { ev.preventDefault(); coller(); return; }
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a') { ev.preventDefault(); choisir((masque ? [] : S.comps.filter(c => !c.cache)).concat(S.holes, S.slots).map(e => e.id)); render(true); return; }
@@ -1621,6 +1648,7 @@ document.addEventListener('keydown', ev => {
     if (ev.key === '-') { ev.preventDefault(); zoomer(1 / 1.4); return; }
     if (ev.key === '0') { ev.preventDefault(); zo = null; poserCadre(); return; }
   }
+  if (sel === 'chassis' && (ev.key === 'Delete' || ev.key === 'Backspace')) { ev.preventDefault(); effacerPlaque(); return; }
   if (!sel || sel === 'chassis') return;
   const st = ev.shiftKey ? 5 : 1;
   const k = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[ev.key];
@@ -1629,28 +1657,40 @@ document.addEventListener('keydown', ev => {
   else if (ev.key === 'r' || ev.key === 'R') { ev.preventDefault(); rotateSel(); }
   else if ((ev.key === 'y' || ev.key === 'Y' || ev.key === 'x' || ev.key === 'X') && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); retourner(ev.key.toLowerCase()); }
 });
-function doUndo() { if (!undo.length) return; S = JSON.parse(undo.pop()); if (sel && !findSel() && sel !== 'chassis' && !ptSel()) sel = null; changed(); }
+function apresHisto() { if (sel && !findSel() && sel !== 'chassis' && !ptSel()) sel = null; changed(); redoDe = JSON.stringify(S); majHisto(); }
+const peutRefaire = () => redo.length > 0 && JSON.stringify(S) === redoDe; // « refaire » n'est plus possible dès que le projet a changé
+function dernierPoint() { if (trace.pts.length > (trace.part && trace.part.but ? 1 : 0)) { trace.refaits.push(trace.pts.pop()); render(true); } }
+function doUndo() { if (trace) { dernierPoint(); return; } if (trait) { modeTrait(false); return; } if (!undo.length) return; if (!peutRefaire()) redo = []; redo.push(JSON.stringify(S)); S = JSON.parse(undo.pop()); apresHisto(); }
+function doRedo() { if (trace) { if (trace.refaits.length) { trace.pts.push(trace.refaits.pop()); render(true); } return; } if (!peutRefaire()) return; undo.push(JSON.stringify(S)); S = JSON.parse(redo.pop()); apresHisto(); }
+function majHisto() { const t = trace; $('undo').disabled = t ? t.pts.length <= (t.part && t.part.but ? 1 : 0) : !undo.length; $('refaire').disabled = t ? !t.refaits.length : !peutRefaire(); }
 
 // ---------- formulaires ----------
-$('tpl').addEventListener('change', e => { const v = e.target.value; if (!v) return; if (masque) masquer(false); snapshot(); setState(TEMPLATES[v](), true); e.target.value = ''; });
+$('tpl').addEventListener('change', e => { const v = e.target.value; if (!v) return; e.target.value = ''; if (masque) masquer(false); if (trace) tracer(false); if (v === 'dessin') { tracer(true, null, 'neuf'); return; } snapshot(); setState(TEMPLATES[v](), true); });
 const num = (v, d) => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : d; };
 ['shape', 'cL', 'cW', 'cR', 'cT'].forEach(id => $(id).addEventListener('change', () => {
-  snapshot(); const c = S.chassis, v = $('shape').value;
+  const c = S.chassis, v = $('shape').value || c.shape, enleve = sansPlaque(); if (enleve && (id !== 'shape' || v === 'libre')) { if (id === 'shape') $('shape').selectedIndex = -1; return; } // pendant un tracé, seule une forme toute faite remplace la plaque
+  const vide = enleve && trace.neuf, dim = ['cL', 'cW', 'cR', 'cT'].map(k => $(k).value); if (trace) { tracer(false); ['cL', 'cW', 'cR', 'cT'].forEach((k, i) => { $(k).value = dim[i]; }); }
+  snapshot(); if (vide) { S = blank(); S.chassis.t = c.t; } else if (enleve) { S.holes = []; S.slots = []; }
+  if (vide) { formeSimple(S.chassis, v); return; }
   if (v === 'libre' && c.shape !== 'libre') { c.pts = enPoints(c); c.shape = 'libre'; sel = 'chassis'; recaler(); changed(); return; }
   if (v === 'libre') { c.t = Math.max(1, Math.min(20, num($('cT').value, c.t))); changed(); return; }
-  delete c.pts; if (ptSel()) sel = null; c.shape = v; c.L = Math.max(20, Math.min(400, num($('cL').value, c.L))); c.W = Math.max(20, Math.min(400, num($('cW').value, c.W)));
+  formeSimple(c, v);
+}));
+function formeSimple(c, v) {
+  if (ptSel()) sel = null; delete c.pts; c.shape = v; c.L = Math.max(20, Math.min(400, num($('cL').value, c.L))); c.W = Math.max(20, Math.min(400, num($('cW').value, c.W)));
   c.r = Math.max(0, Math.min(100, num($('cR').value, c.r))); c.t = Math.max(1, Math.min(20, num($('cT').value, c.t)));
   if (c.shape === 'rrect' && c.r === 0) c.r = 10;
   changed(true);
-}));
+}
 $('pname').addEventListener('change', e => { S.name = (e.target.value || 'mon-robot').trim(); save(); });
 $('fix').addEventListener('change', e => { snapshot(); S.fix = e.target.checked; changed(); });
 $('addHole').addEventListener('click', () => { snapshot(); const [cx, cy] = center(); const h = { id: nid('h'), x: Math.round(cx), y: Math.round(cy), d: num($('holeD').value, 3.2) }; S.holes.push(h); sel = h.id; changed(); });
 $('addSlot').addEventListener('click', () => { snapshot(); const [w, h] = $('slotD').value.split('x').map(Number), [cx, cy] = center(); const t = { id: nid('s'), x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w, h }; S.slots.push(t); sel = t.id; changed(); });
-$('tracer').addEventListener('click', () => tracer(!trace));
+$('tracer').addEventListener('click', () => tracer(!trace)); $('effPlaque').addEventListener('click', effacerPlaque);
 $('retracer').addEventListener('click', () => { if (trace && trace.part) tracer(false); else redessiner(); });
+$('selPanel').addEventListener('click', ev => { if (ev.target.closest('[data-eff]')) effacerPlaque(); });
 $('selPanel').addEventListener('click', ev => { const b = ev.target.closest('[data-ar]'), i = arSel(); if (!b || i < 0) return; if (b.dataset.ar === 'refaire') redessiner(i); else { snapshot(); versLibre(); sel = 'co:' + S.chassis.pts[i].id; changed(); } });
-$('trFin').addEventListener('click', finirTrace); $('trNon').addEventListener('click', () => tracer(false)); $('trMoins').addEventListener('click', () => { trace.pts.pop(); render(true); });
+$('trFin').addEventListener('click', finirTrace); $('trNon').addEventListener('click', () => tracer(false)); $('trMoins').addEventListener('click', dernierPoint);
 $('selPanel').addEventListener('change', ev => { const k = ev.target.dataset.ct; if (!k) return; const v = num(ev.target.value, 0), q = ptSel();
   if (q) modifierContour(() => { const c = G.cote(S.chassis.pts, q.i).c / 2; q.p[k] = k === 'r' ? Math.max(0, Math.min(200, v)) : k === 'f' ? Math.max(-R2(c), Math.min(R2(c), v)) : Math.max(-400, Math.min(800, v)); }); });
 $('selPanel').addEventListener('click', ev => { const b = ev.target.closest('[data-cb]'), q = ptSel(); if (!b || !q) return; const k = b.dataset.cb;
@@ -1702,7 +1742,7 @@ $('mission').addEventListener('change', ev => { snapshot(); if (ev.target.value)
 }
 $('aimant').value = String(pas);
 $('aimant').addEventListener('change', e => { pas = +e.target.value; try { localStorage.setItem('vauban-maquette-aimant', String(pas)); } catch (err) { /* stockage indisponible */ } render(true); });
-$('undo').addEventListener('click', doUndo);
+$('undo').addEventListener('click', doUndo); $('refaire').addEventListener('click', doRedo);
 $('rot').addEventListener('click', rotateSel);
 $('flip').addEventListener('click', flipSel);
 $('al').addEventListener('click', () => ouvrirAligner(!multi));
@@ -1726,7 +1766,7 @@ $('plein').addEventListener('click', () => {
 });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && enPlein()) mettrePlein(false); });
 $('ret').addEventListener('click', () => retourner('y'));
-$('del').addEventListener('click', removeSel);
+$('del').addEventListener('click', supprimer);
 
 // ---------- exports ----------
 function fileName(ext) { return (S.name || 'mon-robot').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') + ext; }
@@ -1819,7 +1859,7 @@ $('conger').addEventListener('click', () => { const q = ptSel(), i = cnSel() >= 
 $('selPanel').addEventListener('change', ev => { const d = ev.target.dataset, e = findSel(); if ('conge' in d) { conge(d.conge === 'tous' ? 'tous' : +d.conge, Math.max(0, num(ev.target.value, 0))); return; }
   if (!d.rep || !e || !e.g) return; snapshot(); const v = Math.max(1, Math.min(800, num(ev.target.value, 100))); if (d.rep === 'l') { const l = Math.hypot(e.w, e.h) || 1; e.w = R2(e.w * v / l); e.h = R2(e.h * v / l); } else { const k = d.rep === 'w' ? 'x' : 'y'; e[k] = R2(e[k] + (e[d.rep] - v) / 2); e[d.rep] = v; } changed(); });
 $('selPanel').addEventListener('click', ev => { const b = ev.target.closest('[data-cg],[data-cgt],[data-repc]'), e = findSel(); if (!b) return; if (b.dataset.cg) conge(+b.dataset.cg, +b.dataset.d); else if (b.dataset.cgt) conge('tous', rayonCoin(+b.dataset.cgt) * 2); else if (e && e.g) { snapshot(); const r = empriseRobot(); e.x = R2(r.x + (r.w - e.w) / 2); e.y = R2(r.y + (r.h - e.h) / 2); changed(); } });
-$('modForme').addEventListener('click', () => { const c = S.chassis; snapshot(); if (c.shape !== 'libre') { c.pts = enPoints(c); c.shape = 'libre'; } sel = 'chassis'; recaler(); changed(); });
+$('modForme').addEventListener('click', () => { if (trace) tracer(false); const c = S.chassis; snapshot(); if (c.shape !== 'libre') { c.pts = enPoints(c); c.shape = 'libre'; } sel = 'chassis'; recaler(); changed(); });
 $('openBtn').addEventListener('click', () => $('openFile').click());
 $('openFile').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; f.text().then(t => { try { load(JSON.parse(t)); annonce('Projet ouvert : ' + f.name); } catch (e) { $('checks').innerHTML = '<li class="block">⛔ Fichier illisible : ce n\'est pas un projet VauMaker.</li>'; } }); ev.target.value = ''; });
 function forme(c) { // contour lu dans un fichier
@@ -1828,7 +1868,7 @@ function forme(c) { // contour lu dans un fichier
 }
 function load(o) {
   if (!o || !o.chassis || !Array.isArray(o.comps)) throw new Error('format');
-  snapshot();
+  if (trace) tracer(false); snapshot();
   const st = { name: o.name || 'mon-robot', chassis: { ...forme(o.chassis), L: +o.chassis.L || 150, W: +o.chassis.W || 100, r: +o.chassis.r || 0, t: +o.chassis.t || 3 },
     holes: (o.holes || []).map(h => ({ id: nid('h'), x: +h.x, y: +h.y, d: +h.d || 3.2 })), slots: (o.slots || []).map(t => ({ id: nid('s'), x: +t.x, y: +t.y, w: +t.w, h: +t.h })),
     comps: o.comps.filter(c => LIB[c.type]).map(c => ({ id: nid('c'), type: c.type, x: +c.x, y: +c.y, rot: [0, 90, 180, 270].includes(c.rot) ? c.rot : 0, face: c.face === 'dessous' ? 'dessous' : 'dessus', ...(c.mir && LIB[c.type].flanc ? { mir: true } : {}), ...(+c.cale > 0 ? { cale: Math.min(40, +c.cale) } : {}) })), fix: o.fix !== false, ...(Array.isArray(o.reperes) && o.reperes.length ? { reperes: o.reperes.slice(0, 100).map(e => ({ id: nid('g'), g: e.g === 'maxi' ? 'maxi' : 'trait', x: +e.x || 0, y: +e.y || 0, w: +e.w || 0, h: +e.h || 0 })).filter(e => Math.hypot(e.w, e.h) >= 1) } : {}), ...(MISSIONS[o.mission] ? { mission: o.mission } : {}), ...(COQUE_ACTIVE && o.coque ? { coque: { h: Math.max(0, Math.min(200, +o.coque.h || 0)), vue: ['voile', 'pleine', 'non'].includes(o.coque.vue) ? o.coque.vue : 'voile' } } : {}) };
@@ -1844,5 +1884,5 @@ try { const raw = localStorage.getItem('vauban-maquette-designer'); if (raw) sta
 S = TEMPLATES.deuxroues();
 if (start) { try { load(start); undo = []; } catch (e) { setState(TEMPLATES.deuxroues(), true); } } else setState(S, true);
 
-window.MD_TEST = { lienDe, imageDe, COQUE, depasse, conge, congeMax, boitesCoque, zone, coque, coqueSTL, coqueTriangles, toWorld, colonne, equerreMicroswSTL: k => G.stlBinary(equerreMicrosw(k), 'equerre'), equerreSharpSTL: () => G.stlBinary(equerreSharp(), 'equerre'), conseils, lameSTL, lameH, equerreSTL: () => G.stlBinary(equerreTriangles(), 'equerre'), solides, cam, vue3, montage, casterState, redessiner, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
+window.MD_TEST = { lienDe, imageDe, COQUE, depasse, conge, congeMax, boitesCoque, zone, coque, coqueSTL, coqueTriangles, toWorld, colonne, equerreMicroswSTL: k => G.stlBinary(equerreMicrosw(k), 'equerre'), equerreSharpSTL: () => G.stlBinary(equerreSharp(), 'equerre'), conseils, lameSTL, lameH, equerreSTL: () => G.stlBinary(equerreTriangles(), 'equerre'), solides, cam, vue3, montage, casterState, redessiner, effacerPlaque, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
 })();
