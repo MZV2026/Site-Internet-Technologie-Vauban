@@ -253,6 +253,7 @@ const mdrvSVG = () => '<path fill-rule="evenodd" d="M3.4 -0.5H70V49.3H3.4ZM10.2 
 // hauteurs : connecteurs 8,5 mm, borniers et condensateurs environ 11 mm, shield Grove 12,5 mm au-dessus (relevé du 24 décembre 2026) ; à vérifier au premier montage
 const MDD = { x: 5, y: -2.8, w: 82.8, h: 59.2 }, etageMdd = z => [[0, 0, 82.8, 59.2, z + 15.1, 1.6, '#1f2a86', '#0f1650'], [12.8, 4.1, 47.4, 2.4, z + 16.7, 8.5, '#17181b', '#000'], [22, 52.8, 38.1, 2.4, z + 16.7, 8.5, '#17181b', '#000'], [1.5, 3, 9.6, 9.6, z + 16.7, 10, '#c9ced3', '#6f767d'], [1.5, 46.6, 9.6, 9.6, z + 16.7, 10, '#c9ced3', '#6f767d'], [3.4, 14.4, 8.4, 10, z + 16.7, 11, '#2b2d31', '#111'], [3.4, 24.6, 8.4, 10, z + 16.7, 11, '#2e9e5b', '#111'], [3.4, 34.8, 8.4, 10, z + 16.7, 11, '#2b2d31', '#111'], [54, 35, 8, 8, z + 16.7, 7, '#8f969c', '#5f666c']].map(q => [q[0] + MDD.x, q[1] + MDD.y, ...q.slice(2)]);
 const MDD_ECART = 14.1, mddSVG = () => '<g transform="translate(' + MDD.x + ' ' + MDD.y + ')">' + DRAW.mdd10() + '</g>'; // écart entre les plaques du shield de puissance et du shield Grove
+EXTRA.unoimg = { name: 'Uno et shield Grove (image)', cat: 'Cartes', cache: true, w: 68.6, h: 53.3, face: 'dessus', dessus: 30, src: '', holes: [], pile: { sup: false, mdrv: false, ox: 0, oy: 0, dz: 0.5 }, pieces: z => cartesUno(z + 0.5), draw: () => unoSVG() };
 EXTRA.mddimg = { name: 'SHIELD-MDD10 (image)', cat: 'Cartes', cache: true, w: MDD.w, h: MDD.h, face: 'dessus', src: '', holes: [], draw: () => DRAW.mdd10() };
 [['unomdd', false, false, 'Arduino Uno + shield de puissance MDD10'], ['unomddg', false, true, 'Arduino Uno + shield de puissance MDD10 + shield Grove'], ['unomddsup', true, false, 'Arduino Uno + shield de puissance MDD10, sur son support'], ['unomddgsup', true, true, 'Arduino Uno + shield de puissance MDD10 + shield Grove, sur son support']].forEach(([k, sup, grove, name]) => {
   const dy = sup ? 0.9 : 0, ox = sup ? PCB[0] : 0, oy = 2.8, dz = sup ? 2 : 0.5;
@@ -867,19 +868,20 @@ function texture(c) { // dessin du composant, préparé une fois puis collé sur
   im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.drawImage(im, 0, 0, w, h); TEX[k] = { d: x.getImageData(0, 0, w, h).data, w, h }; demander3D(); } catch (err) { /* dessin illisible : couleur unie */ } };
   im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="' + NS + '" width="' + w + '" height="' + h + '" viewBox="0 0 ' + L.w + ' ' + L.h + '" font-family="Arial">' + L.draw(c.mir) + '</svg>'); return null;
 }
+const MOYEU = { wheel: '#e9c43a', wheel64: '#2f6fd0', wheel69: '#5a6067', wheel70: '#5a6067' }; // couleur du moyeu en 3D, comme sur le plan
 const MOT3D = { fit0564: { b: [[1.25, 0, 13, 11, 0, 12, '#d9b45a'], [0, 11, 15.5, 26.7, 0, 12, '#c3c8cc'], [3.75, 37.7, 8, 1.8, 2, 8, '#3a3f44']] }, g16: { b: [], c: [7.75, 0, 11, '#d9b45a'], c2: [6, 11, 29.6, '#c3c8cc'] }, wt751: { b: [], c: [12.5, 0, 23.2, '#a9b0b6'], c2: [12.2, 23.2, 54, '#c3c8cc'] }, gm25nu: { b: [], c: [12.5, 0, 21.5, '#c3c8cc'], c2: [12.2, 21.5, 50.8, '#26282c'] }, supwt: { b: [[0, 0, 47.5, 28, 0, 20.5]], c: [12.2, 0, 61, '#c3c8cc'] }, supwtar: { b: [[0, 0, 46, 20, 0, 30.8]], c: [12.2, -30, 36, '#c3c8cc'] }, supgmar: { b: [[0, 0, 46, 20, 0, 30.8]], c: [12.2, -30, 38.3, '#26282c'] }, gm25: { b: [[0, 0, 26.5, 33, 0, 2.5], [0, 0, 26.5, 2.5, 0, 33]], c: [12.2, 2.5, 60, '#26282c'] },
   supfit: { b: [[0, 0, 36.5, 42.2, 0, 14]] }, supg16: { b: [[0, 0, 36.5, 26, 0, 17.5]], c: [8, 0, 35, '#c3c8cc'] }, supfitar: { b: [[0, 0, 36.8, 15, 0, 14.5]], c: [6, -12, 26, '#c3c8cc'] }, supg16ar: { b: [[0, 0, 36.8, 15, 0, 14.5]], c: [6, -12, 18, '#c3c8cc'] } };
-function solides() {
-  const t = S.chassis.t, H = chH(), out = [{ t: G.plateTriangles(plate()).map(f => f.map(p => [p[0], H - p[1], p[2]])), c: rvb('#e6cfa6') }];
+function solides(seul) { // seul : un composant à montrer sans le châssis
+  const t = seul ? 0 : S.chassis.t, H = chH(), out = seul ? [] : [{ t: G.plateTriangles(plate()).map(f => f.map(p => [p[0], H - p[1], p[2]])), c: rvb('#e6cfa6') }];
   const quad = (a, b, c, d) => [[a, b, c], [a, c, d]];
   const cyl = (a, b, r, col, n = 28) => { const d = [0, 1, 2].map(k => b[k] - a[k]), l = Math.hypot(...d) || 1, u = d.map(v => v / l), p = Math.abs(u[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1], cr = (m, q) => [m[1] * q[2] - m[2] * q[1], m[2] * q[0] - m[0] * q[2], m[0] * q[1] - m[1] * q[0]], v0 = cr(u, p), lv = Math.hypot(...v0), v = v0.map(x => x / lv), w = cr(u, v), P = (o, i) => [0, 1, 2].map(k => o[k] + r * (Math.cos(i * 2 * Math.PI / n) * v[k] + Math.sin(i * 2 * Math.PI / n) * w[k])), T = [];
     for (let i = 0; i < n; i++) T.push(...quad(P(a, i), P(a, i + 1), P(b, i + 1), P(b, i)), [a, P(a, i), P(a, i + 1)], [b, P(b, i), P(b, i + 1)]); out.push({ t: T, c: rvb(col) }); };
   const boule = (o, r, col) => { const T = [], P = (i, j) => [o[0] + r * Math.sin(j * Math.PI / 10) * Math.cos(i * Math.PI / 10), o[1] + r * Math.sin(j * Math.PI / 10) * Math.sin(i * Math.PI / 10), o[2] + r * Math.cos(j * Math.PI / 10)]; for (let i = 0; i < 20; i++) for (let j = 0; j < 10; j++) T.push(...quad(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1))); out.push({ t: T, c: rvb(col) }); };
-  S.comps.filter(c => !masque && !c.cache).forEach(c => {
+  (seul ? [seul] : S.comps.filter(c => !masque && !c.cache)).forEach(c => {
     const L = LIB[c.type], dn = c.face === 'dessous', P = (x, y, z) => [...toWorld(c, x, y), z];
     const b = (x, y, w, h, z0, h3, col, tex, tour) => { const A = [P(x, y, z0), P(x + w, y, z0), P(x + w, y + h, z0), P(x, y + h, z0)], B = A.map(p => [p[0], p[1], z0 + h3]), T = []; for (let i = 0; i < 4; i++) T.push(...quad(A[i], A[(i + 1) % 4], B[(i + 1) % 4], B[i])); if (!tex) T.push(...quad(...B)); T.push(...quad(...A)); out.push({ t: T, c: rvb(col) }); if (tex) { out.push({ t: quad(...B), c: rvb(col), tex, uv: tour ? quad([1, 1], [0, 1], [0, 0], [1, 0]) : quad([0, 0], [1, 0], [1, 1], [0, 1]) }); } };
     const pose = (z, h) => (dn ? -z - h : t + z); // z compté depuis la face d'appui
-    if (L.wheel) { const m = motorOf(c), za = m ? (m.face === 'dessous' ? -LIB[m.type].axe : t + LIB[m.type].axe) : 0; cyl(P(L.w / 2, 0, za), P(L.w / 2, L.h, za), L.w / 2, L.col || '#2f3236', 40); cyl(P(L.w / 2, -0.4, za), P(L.w / 2, L.h + 0.4, za), L.w * 0.32, L.col ? '#3a3d42' : '#e9c43a'); return; }
+    if (L.wheel) { const m = seul ? null : motorOf(c), za = m ? (m.face === 'dessous' ? -LIB[m.type].axe : t + LIB[m.type].axe) : 0; cyl(P(L.w / 2, 0, za), P(L.w / 2, L.h, za), L.w / 2, L.col || '#2f3236', 40); cyl(P(L.w / 2, -0.4, za), P(L.w / 2, L.h + 0.4, za), L.w * 0.32, L.col ? '#3a3d42' : MOYEU[c.type] || '#e8eaec'); return; }
     if (L.lame) { const T = lameH(c); out.push({ t: lameTriangles(L.w, T).map(f => f.map(p => P(p[0], p[1], dn ? p[2] : t - p[2]))), c: rvb('#5a9fd6') }); return; }
     if (L.colonne && dn) { const h = colonne(c).h, [hx, hy] = L.holes[0]; if (h) cyl(P(hx, hy, 0), P(hx, hy, -h), ENTRE.d / 2, '#5a9fd6'); b(0, 0, L.w, L.h, -h - 1.6, 1.6, c.type === 'g_reflect' ? '#6a2c91' : '#2a2c30'); b(L.w - 5, L.h / 2 - 3, 4.6, 6, -h - L.colonne.sous, L.colonne.sous - 1.6, '#1f2226'); return; }
     if (L.pieces) { const z = dn ? -L.dessus : t; L.pieces(z).forEach((q, i) => { if (L.msw ? i > 1 && q[1] > 0 : i > 1 || c.type !== 'sharpimp') b(...q.slice(0, 7)); }); if (L.msw) { out.push({ t: equerreMicrosw(c.type).map(f => f.map(p => P(p[0], MSW.y + p[1], z + p[2]))), c: rvb('#5a9fd6') }); L.msw.cartes.forEach(k => { const x = mswX(k, 17.6), h = z + mswZ(k, 8.6); cyl(P(x, 2.3, h - 2.8), P(x, 2.3, h + 2.8), 2.3, '#aab1b7'); }); return; } if (L.pile) { const q = L.pile, x = texture({ type: q.mdrv ? 'g_mdrv' : q.mdd === 'seul' ? 'mddimg' : 'uno' }); if (x) { if (q.mdd === 'seul') b(q.ox + MDD.x, q.oy + MDD.y, MDD.w, MDD.h, z + 16.7 + q.dz, 0.1, '#1f2a86', x); else if (q.mdd) b(q.ox, q.oy, 68.6, 53.3, z + 16.7 + MDD_ECART + q.dz, 0.1, '#1c2a2e', x); else if (q.mdrv) b(q.ox + 6.8, q.oy + 5.5, 60, 40, z + 41.3 + q.dz, 0.1, '#1565c0', x, true); else b(q.ox, q.oy, 68.6, 53.3, z + 16.7 + q.dz, 0.1, '#1c2a2e', x); } return; } if (c.type === 'sharpimp') out.push({ t: equerreSharp().map(f => f.map(p => P(p[0], 13.5 + p[1], z + p[2]))), c: rvb('#5a9fd6') }); [[12.35, '#7a2a2a'], [32.2, '#2a4a8a']].forEach(([x, col]) => cyl(P(x, 0.1, z + (c.type === 'sharpmet' ? 9 : 11.5)), P(x, -0.2, z + (c.type === 'sharpmet' ? 9 : 11.5)), 3, col)); return; }
@@ -896,12 +898,16 @@ function solides() {
     if (c.type === 'g_ultra') [12.8, 37.2].forEach(x => cyl(P(x, 11, pose(3, 12)), P(x, 11, pose(3, 12) + 12), 7.8, '#c9ced2')); if (c.type === 'tt') { const z = dn ? -L.axe : t + L.axe; if (L.axe) cyl(P(L.bouts[0][0], -4, z), P(L.bouts[0][0], L.h, z), 2.6, '#f4f0dc'); }
   });
   // robot posé au sol, puis repère direct (y du plan vers le bas)
-  if (S.coque && S.coque.vue !== 'non') out.push({ t: coqueTriangles().map(f => f.map(p => [p[0], p[1], p[2] + t])), c: rvb('#35a7b5'), trame: S.coque.vue !== 'pleine' });
-  const po = posture(), n = po ? po.n : [0, 0, 1], l = Math.hypot(n[0], n[2]), e = [n[2] / l, 0, -n[0] / l], f = [n[1] * e[2] - n[2] * e[1], n[2] * e[0] - n[0] * e[2], n[0] * e[1] - n[1] * e[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  if (!seul && S.coque && S.coque.vue !== 'non') out.push({ t: coqueTriangles().map(f => f.map(p => [p[0], p[1], p[2] + t])), c: rvb('#35a7b5'), trame: S.coque.vue !== 'pleine' });
+  const po = seul ? null : posture(), n = po ? po.n : [0, 0, 1], l = Math.hypot(n[0], n[2]), e = [n[2] / l, 0, -n[0] / l], f = [n[1] * e[2] - n[2] * e[1], n[2] * e[0] - n[0] * e[2], n[0] * e[1] - n[1] * e[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   out.forEach(s => { s.t = s.t.map(q => q.map(p => [dot(p, e), -dot(p, f), dot(p, n)])); }); let bas = Infinity; out.forEach(s => s.t.forEach(q => q.forEach(p => { bas = Math.min(bas, p[2]); }))); out.forEach(s => s.t.forEach(q => q.forEach(p => { p[2] -= bas; })));
   return out;
 }
 function vue3() { vue3att = 0; const cv = $('vue3'); if (!window.VM3D || !cv.clientWidth || trace) return; try { window.VM3D.rendre(cv, solides(), cam); } catch (err) { console.error('vue 3D', err); } }
+const seulDe = k => ({ id: 'image', type: k === 'uno' ? 'unoimg' : k, x: 0, y: 0, rot: 0, face: LIB[k].haut ? 'dessous' : 'dessus' });
+function image3D(cv, k, n = 0) { // la texture du dessus arrive un peu après : on redessine
+  if (!window.VM3D || !cv.isConnected) return; try { window.VM3D.rendre(cv, solides(seulDe(k)), { lacet: LIB[k].debout || LIB[k].msw || /^sharp(imp|met)$/.test(k) ? 3.7 : 0.55, site: 0.55 }) /* équerres : vues de l'avant */; } catch (err) { cv.closest('figure').hidden = true; return; } if (n < 3) setTimeout(() => image3D(cv, k, n + 1), 120 * (n + 1));
+}
 let vue3pause = 0;
 function demander3D() { if (drag || tire) { clearTimeout(vue3pause); vue3pause = setTimeout(demander3D, 180); return; } if (!vue3att) vue3att = requestAnimationFrame(vue3); }
 
@@ -1138,6 +1144,15 @@ function conge(i, d) { // i : un coin, ou 'tous'
 }
 const champConge = i => '<div class="row one"><label class="f">Congé de ce coin : diamètre (mm), ' + congeMax(i) + ' au plus<input type="number" min="0" max="' + congeMax(i) + '" step="1" data-conge="' + i + '" value="' + R2(rayonCoin(i) * 2) + '"></label></div><div class="btns">' + [0, 10, 20, 40].filter(d => d <= congeMax(i)).map(d => '<button type="button" data-cg="' + i + '" data-d="' + d + '">' + (d ? 'Ø ' + d : 'Angle vif') + '</button>').join('') + '</div><div class="btns"><button type="button" data-cgt="' + i + '">Même congé à tous les coins</button></div>';
 function versLibre() { if (!estLibre()) { S.chassis.pts = ptsContour().map(p => ({ ...p })); S.chassis.shape = 'libre'; } }
+// plusieurs points choisis (Ctrl + clic, ou Ctrl + glisser autour) : le dernier choisi sert de référence
+let ptsPlus = [], ptsDe = null;
+const ptsChoisis = () => { const q = ptSel(); if (!q || q.k !== 'pt') return []; return [q.p].concat(ptsDe === sel ? S.chassis.pts.filter(p => p !== q.p && ptsPlus.includes(p.id)) : []); };
+function choisirPts(ids) { ids = [...new Set(ids)]; sel = ids.length ? 'pt:' + ids[ids.length - 1] : 'chassis'; ptsPlus = ids.slice(0, -1); ptsDe = sel; }
+function basculerPt(id) { const l = ptsChoisis().map(p => p.id).reverse(); choisirPts(l.includes(id) ? l.filter(i => i !== id) : l.concat(id)); render(true); }
+function retirerPts() { const l = ptsChoisis(); if (S.chassis.pts.length - l.length < 3) return; modifierContour(() => { S.chassis.pts = S.chassis.pts.filter(p => !l.includes(p)); sel = 'chassis'; }); }
+function panneauPts(l) {
+  return '<div class="info"><strong>' + l.length + ' points sélectionnés</strong><br>Fais-en glisser un : ils se déplacent ensemble. Flèches du clavier : 1 mm.</div><div class="btns" style="margin-top:8px"><button type="button" data-pts="y">Aligner sur la même horizontale</button><button type="button" data-pts="x">Aligner sur la même verticale</button></div><div class="row one"><label class="f">Congé de ces coins : diamètre (mm)<input type="number" min="0" max="400" step="1" data-ptsr="1" value="' + R2((l[0].r || 0) * 2) + '"></label></div><div class="btns"><button type="button" class="danger" data-pts="moins"' + (S.chassis.pts.length - l.length < 3 ? ' disabled' : '') + '>Retirer ces points</button></div><p class="hint">L\'alignement se fait sur le dernier point choisi (le plus gros).</p>';
+}
 // poignées : ronds = points, losanges = milieu des côtés
 function poignees() {
   if (!estLibre() || trace || !(sel === 'chassis' || ptSel())) return '';
@@ -1145,7 +1160,7 @@ function poignees() {
   S.chassis.pts.forEach((p, i) => { const g = G.cote(S.chassis.pts, i), x = g.m[0] + g.n[0] * g.f, y = g.m[1] + g.n[1] * g.f, on = q && q.k === 'co' && q.i === i, d = (on ? 8 : 6) * u;
     if (on) s += '<path d="M' + g.a.x + ' ' + g.a.y + 'L' + g.b.x + ' ' + g.b.y + '" stroke="#f57c00" stroke-width="' + 2 * u + '" stroke-dasharray="' + 5 * u + '" pointer-events="none"/>';
     s += '<g class="poignee" data-co="' + p.id + '"><circle cx="' + x + '" cy="' + y + '" r="' + 15 * u + '" fill="transparent"/><path d="M' + x + ' ' + (y - d) + 'l' + d + ' ' + d + 'l' + -d + ' ' + d + 'l' + -d + ' ' + -d + 'z" fill="' + (on ? '#f57c00' : '#fff') + '" stroke="#f57c00" stroke-width="' + 2 * u + '"/></g>'; });
-  S.chassis.pts.forEach((p, i) => { const on = q && q.k === 'pt' && q.i === i; s += '<g class="poignee" data-pt="' + p.id + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="' + 17 * u + '" fill="transparent"/><circle cx="' + p.x + '" cy="' + p.y + '" r="' + (on ? 9 : 7) * u + '" fill="' + (on ? '#008e96' : '#fff') + '" stroke="#008e96" stroke-width="' + 2.5 * u + '"/></g>'; });
+  const multi_ = ptsChoisis(); S.chassis.pts.forEach((p, i) => { const on = q && q.k === 'pt' && q.i === i, aussi = !on && multi_.includes(p); s += '<g class="poignee" data-pt="' + p.id + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="' + 17 * u + '" fill="transparent"/><circle cx="' + p.x + '" cy="' + p.y + '" r="' + (on ? 9 : 7) * u + '" fill="' + (on ? '#008e96' : aussi ? '#4db6bc' : '#fff') + '" stroke="#008e96" stroke-width="' + 2.5 * u + '"/></g>'; });
   return s;
 }
 // tracé point par point
@@ -1154,7 +1169,7 @@ let trace = null;
 const sansPlaque = () => !!trace && !!(trace.neuf || trace.efface);
 function effacerPlaque() { if (trace) return; if (masque) masquer(false); tracer(true, null, 'efface'); }
 function tracer(o, part, mode) {
-  const nu = sansPlaque(), neuf = nu && trace.neuf; if (o && trait) modeTrait(false);
+  const nu = sansPlaque(), neuf = nu && trace.neuf; if (o && trait) modeTrait(false); if (o && metre) modeMetre(false);
   if (o && part) { trace = { pts: [], refaits: [], cur: null, appui: false, part }; sel = null; if (!zo) vb = { x0: Math.min(vb.x0, -50), y0: Math.min(vb.y0, -50), x1: Math.max(vb.x1, S.chassis.L + 50), y1: Math.max(vb.y1, chH() + 50) }; }
   else if (o) { if (zo) zo = null; trace = { pts: [], refaits: [], cur: null, appui: false }; if (mode) trace[mode] = true; sel = null; vb = mode === 'neuf' ? { x0: -25, y0: -20, x1: 225, y1: 170 } : { x0: Math.min(vb.x0, -25), y0: Math.min(vb.y0, -20), x1: Math.max(vb.x1, 225), y1: Math.max(vb.y1, 170) }; if (mode) $('shape').selectedIndex = -1; } else trace = null;
   $('trBar').hidden = !trace; $('alBar').hidden = true; multi = false; $('al').setAttribute('aria-pressed', 'false'); $('tracer').setAttribute('aria-pressed', String(!!trace && !part)); $('retracer').setAttribute('aria-pressed', String(!!trace && !!part)); $('trNon').textContent = sansPlaque() ? (trace.neuf ? 'Revenir à mon projet' : 'Remettre la plaque') : 'Annuler le tracé'; if (nu && !trace) syncForm(); render(!(neuf && !trace));
@@ -1232,7 +1247,7 @@ const accrocheRepere = (p, sauf, org) => { // un point remarquable d'abord, sino
 const accrocheTrace = p => { const c = trace.neuf ? null : clePres(p, reperes().flatMap(clesRepere)); if (c) return { x: c.x, y: c.y }; const m = clePres(p, refsMir(trace.pts)); return m ? { x: m.x, y: m.y } : alignerSur(p, refsTrace()); };
 const marqueCle = q => { const u = px(), a = 4.5 * u; return q.k === 'milieu' ? '<path d="M' + q.x + ' ' + (q.y - a) + 'l' + a + ' ' + a + 'l' + -a + ' ' + a + 'l' + -a + ' ' + -a + 'z" fill="#fff" stroke="#5e35b1" stroke-width="' + 1.6 * u + '" pointer-events="none"/>' : '<path d="M' + (q.x - 7 * u) + ' ' + q.y + 'h' + 14 * u + 'M' + q.x + ' ' + (q.y - 7 * u) + 'v' + 14 * u + '" stroke="#5e35b1" stroke-width="' + 1.8 * u + '" pointer-events="none"/>'; };
 const viseCle = q => { const u = px(); return q && q.k ? '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + 9 * u + '" fill="none" stroke="#f57c00" stroke-width="' + 2.2 * u + '" pointer-events="none"/><text x="' + q.x + '" y="' + (q.y + 23 * u) + '" font-size="' + 12 * u + '" font-weight="600" text-anchor="middle" fill="#8a4400" stroke="#fbf9f6" stroke-width="' + 3 * u + '" paint-order="stroke" pointer-events="none">' + q.k + '</text>' : ''; };
-function modeTrait(o) { trait = o ? { a: null, b: null, appui: false } : null; if (o && trace) tracer(false); if (o) sel = null; $('addTrait').setAttribute('aria-pressed', String(!!o)); $('addTrait').textContent = o ? 'Touche le départ, puis l\'arrivée' : '┄ Trait pointillé'; $('plan').style.cursor = o ? 'crosshair' : ''; render(true); }
+function modeTrait(o) { trait = o ? { a: null, b: null, appui: false } : null; if (o && trace) tracer(false); if (o && metre) modeMetre(false); if (o) sel = null; $('addTrait').setAttribute('aria-pressed', String(!!o)); $('addTrait').textContent = o ? 'Touche le départ, puis l\'arrivée' : '┄ Trait pointillé'; $('plan').style.cursor = o ? 'crosshair' : ''; render(true); }
 function finTrait() { const { a, b } = trait; if (!a || !b || Math.hypot(a.x - b.x, a.y - b.y) < 1) return; snapshot(); const e = { id: nid('g'), g: 'trait', x: a.x, y: a.y, w: R2(b.x - a.x), h: R2(b.y - a.y) }; (S.reperes = reperes()).push(e); modeTrait(false); sel = e.id; changed(); }
 const surGrille = p => { const st = pas || 1; return { x: Math.round(p.x / st) * st, y: Math.round(p.y / st) * st }; };
 function tracePose() {
@@ -1281,7 +1296,7 @@ function render(keepView) {
   fixHoles().forEach(f => { s += '<circle cx="' + f.x + '" cy="' + f.y + '" r="' + f.d / 2 + '" fill="none" stroke="#e53935" stroke-width="0.45" pointer-events="none"/>'; });
   if (ch.length === 1 && (trouver(ch[0]) || {}).d) trousLibres().forEach(q => { haut = '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + (q.d / 2 + 0.9) + '" fill="none" stroke="#f57c00" stroke-width="0.6" pointer-events="none"/>' + haut; });
   if (nu) { s = fond; haut = ''; vus.filter(cc => cc.face === 'dessous').concat(vus.filter(cc => cc.face !== 'dessous')).forEach(cc => { s += drawComp(cc); }); }
-  s += haut + coteChoisi() + poignees() + traceSVG() + (nu && trace.neuf ? '' : reperesSVG(ch)) + cotesCotes() + guidesSVG() + (trace || trait ? '' : symSVG());
+  s += haut + coteChoisi() + poignees() + traceSVG() + (nu && trace.neuf ? '' : reperesSVG(ch)) + cotesCotes() + guidesSVG() + (trace || trait || metre ? '' : symSVG()) + metreSVG();
   // contour de l'élément sélectionné sous la plaque, dessiné par-dessus tout
   ch.map(trouver).filter(se => se.face === 'dessous').forEach(se => { const d = dims(se); s += '<rect x="' + se.x + '" y="' + se.y + '" width="' + d.w + '" height="' + d.h + '" fill="#008e96" fill-opacity="0.12" stroke="#008e96" stroke-width="1" stroke-dasharray="3 1.5" pointer-events="none"/>'; });
   if (lasso) s += '<rect class="lasso" x="' + Math.min(lasso.x, lasso.x2) + '" y="' + Math.min(lasso.y, lasso.y2) + '" width="' + Math.abs(lasso.x2 - lasso.x) + '" height="' + Math.abs(lasso.y2 - lasso.y) + '" fill="#008e96" fill-opacity="0.1" stroke="#008e96" stroke-width="0.5" stroke-dasharray="2 1" pointer-events="none"/>';
@@ -1333,7 +1348,7 @@ function coller(p) {
 // menu du clic droit (appui long sur une tablette)
 function fermerMenu() { $('menuPlan').hidden = true; }
 function ouvrirMenu(ev) {
-  ev.preventDefault(); if (trace || (drag && drag.moved)) return;
+  ev.preventDefault(); if (trace || metre || (drag && drag.moved)) return;
   if (drag) { undo.pop(); drag = null; guides = []; $('plan').classList.remove('dragging'); } doigts.clear(); pan = lasso = tire = null;
   const p = svgPoint(ev), l = under(ev.target.closest('[data-kind]'), p).slice(0, 4), a = l.length || coinSous(p) >= 0 ? -1 : coteSous(p), m = $('menuPlan'), it = [];
   l.forEach(id => { const e = trouver(id); if (e && e.type) it.push(['Masquer «\u00a0' + LIB[e.type].name + '\u00a0»', () => cacher([e])]); });
@@ -1367,7 +1382,9 @@ function panel(pbs) {
   $('rot').disabled = !e || !e.type && !e.w || !!e.g; $('flip').disabled = !e || !e.type; $('ret').disabled = !e || !e.type || !LIB[e.type].flanc;
   const nb = choix().length; if (nb > 1) ['rot', 'flip', 'ret'].forEach(k => { $(k).disabled = true; });
   majAligner(nb); majMasque();
-  if (nb > 1) p.innerHTML = '<div class="info"><strong>' + nb + ' éléments sélectionnés</strong><br>' + choix().map(id => { const x = trouver(id); return nomDe(x); }).join('<br>') + '</div><p class="hint">Fais-les glisser ensemble, ou utilise « Aligner » au-dessus du plan.</p>';
+  if (metre) p.innerHTML = panneauMetre();
+  else if (nb > 1) p.innerHTML = '<div class="info"><strong>' + nb + ' éléments sélectionnés</strong><br>' + choix().map(id => { const x = trouver(id); return nomDe(x); }).join('<br>') + '</div><p class="hint">Fais-les glisser ensemble, ou utilise « Aligner » au-dessus du plan.</p>';
+  else if (ptsChoisis().length > 1) p.innerHTML = panneauPts(ptsChoisis());
   else if (estLibre() && (sel === 'chassis' || ptSel())) p.innerHTML = panneauContour(ptSel()) + (ptSel() ? '' : boutonEffacer);
   else if (sel === 'chassis') p.innerHTML = '<div class="info"><strong>Plaque du châssis</strong><br>' + (S.chassis.shape === 'circle' ? 'Disque Ø ' + fmt(S.chassis.L) : fmt(S.chassis.L) + ' × ' + fmt(S.chassis.W)) + ' mm, épaisseur ' + fmt(S.chassis.t) + ' mm</div>' + boutonEffacer;
   else if (cnSel() >= 0) p.innerHTML = '<div class="info"><strong>Un coin du châssis</strong></div><div style="margin-top:8px">' + champConge(cnSel()) + '</div>';
@@ -1416,12 +1433,22 @@ const imageDe = k => (FICHES.photos[k] ? { u: 'photos/' + FICHES.photos[k], t: '
 function boutonLien(k) { const u = lienDe(k); if (!u) return ''; let h = ''; try { h = new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } return '<a class="lienfiche" href="' + u.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer">Voir les photos sur ' + h + ' ↗</a>'; }
 function ficheHTML(k) {
   const L = LIB[k], im = imageDe(k), d = '<figure><svg viewBox="-1 -1 ' + (L.w + 2) + ' ' + (L.h + 2) + '" role="img" aria-label="Dessin agrandi">' + L.draw() + '</svg><figcaption>Vu de dessus, comme sur le plan</figcaption></figure>';
-  return '<strong>' + L.name + '</strong><div class="fimg' + (im ? ' deux' : '') + '">' + (im ? '<figure><img src="' + im.u + '" alt="' + im.t + '"><figcaption>' + im.t + '</figcaption></figure>' : '') + d + '</div><p>' + fmt(L.w) + ' × ' + fmt(L.h) + ' mm · ' + (L.src || '') + '</p>' + boutonLien(k);
+  return '<strong>' + L.name + '</strong><div class="fimg deux">' + (im ? '<figure><img src="' + im.u + '" alt="' + im.t + '"><figcaption>' + im.t + '</figcaption></figure>' : '<figure><canvas width="340" height="280" data-img3d="' + k + '" role="img" aria-label="Vue 3D"></canvas><figcaption>Vue 3D simplifiée</figcaption></figure>') + d + '</div><p>' + fmt(L.w) + ' × ' + fmt(L.h) + ' mm · ' + (L.src || '') + '</p>' + boutonLien(k);
 }
+function fichePlan(k) { const im = imageDe(k); return '<strong>' + LIB[k].name + '</strong><div class="fimg"><figure>' + (im ? '<img src="' + im.u + '" alt="' + im.t + '">' : '<canvas width="340" height="280" data-img3d="' + k + '" role="img" aria-label="Vue 3D"></canvas>') + '</figure></div>' + boutonLien(k); }
 function installerFiches() { // au survol (souris) ou au clavier ; sur un écran tactile, la fiche est dans « Élément sélectionné »
   const f = $('fiche'); let att = 0, fin = 0, sur = null; const fermer = () => { clearTimeout(att); f.hidden = true; sur = null; };
-  const ouvrir = b => { clearTimeout(fin); clearTimeout(att); if (sur === b) return; att = setTimeout(() => { sur = b; f.innerHTML = ficheHTML(b.dataset.lib); f.hidden = false; const r = b.getBoundingClientRect(), p = $('panneaux').getBoundingClientRect(), w = f.offsetWidth, h = f.offsetHeight; f.style.left = Math.max(6, p.right + 8 + w < innerWidth ? p.right + 8 : innerWidth - w - 6) + 'px'; f.style.top = Math.max(6, Math.min(r.top - 20, innerHeight - h - 6)) + 'px'; }, sur ? 60 : 280); };
-  const quitter = () => { clearTimeout(att); clearTimeout(fin); fin = setTimeout(fermer, 260); };
+  const ouvrir = b => { clearTimeout(fin); clearTimeout(att); if (sur === b) return; att = setTimeout(() => { sur = b; remplir(b.dataset.lib); const r = b.getBoundingClientRect(), p = $('panneaux').getBoundingClientRect(), w = f.offsetWidth, h = f.offsetHeight; f.style.left = Math.max(6, p.right + 8 + w < innerWidth ? p.right + 8 : innerWidth - w - 6) + 'px'; f.style.top = Math.max(6, Math.min(r.top - 20, innerHeight - h - 6)) + 'px'; }, sur ? 60 : 280); };
+  const quitter = () => { clearTimeout(att); clearTimeout(fin); fin = setTimeout(fermer, 260); }, remplir = (k, petit) => { f.innerHTML = petit ? fichePlan(k) : ficheHTML(k); f.hidden = false; f.querySelectorAll('[data-img3d]').forEach(cv => image3D(cv, cv.dataset.img3d)); };
+  // sur le plan : la souris posée sur un composant montre son image, à côté de lui
+  let imgOn = true, vise = null; try { imgOn = localStorage.getItem('vm-image') !== '0'; } catch (e) { /* stockage indisponible */ }
+  $('imgOn').checked = imgOn; $('imgOn').addEventListener('change', ev => { imgOn = ev.target.checked; try { localStorage.setItem('vm-image', imgOn ? '1' : '0'); } catch (e) { /* stockage indisponible */ } fermer(); });
+  $('plan').addEventListener('pointermove', ev => {
+    if (ev.pointerType !== 'mouse') return; const ok = imgOn && !ev.buttons && !trace && !trait && !metre && !drag && $('menuPlan').hidden, id = ok ? under(ev.target.closest('[data-kind]'), svgPoint(ev))[0] : null, e = id && trouver(id), k = e && e.type ? e.id : null;
+    if (k === vise) return; vise = k; if (sur && sur !== k) quitter(); clearTimeout(att); if (!k) return;
+    att = setTimeout(() => { const c = trouver(k); if (!c || drag || trace) return; clearTimeout(fin); sur = k; remplir(c.type, true); const m = $('plan').getScreenCTM(), b = boite(c), g = m.e + b.x * m.a, d = m.e + (b.x + b.w) * m.a, h = m.f + b.y * m.d, w = f.offsetWidth; f.style.left = Math.max(6, d + 12 + w < innerWidth ? d + 12 : g - w - 12) + 'px'; f.style.top = Math.max(6, Math.min(h, innerHeight - f.offsetHeight - 6)) + 'px'; }, 550);
+  });
+  $('plan').addEventListener('pointerleave', () => { vise = null; if (sur) quitter(); else clearTimeout(att); }); $('plan').addEventListener('pointerdown', fermer, true); $('plan').addEventListener('wheel', fermer, { passive: true });
   ['libG', 'libD'].forEach(id => { const l = $(id);
     l.addEventListener('pointerover', ev => { const b = ev.target.closest('[data-lib]'); if (ev.pointerType === 'mouse') { if (b) ouvrir(b); else quitter(); } });
     l.addEventListener('pointerleave', quitter); l.addEventListener('focusin', ev => { const b = ev.target.closest('[data-lib]'); if (b && b.matches(':focus-visible')) ouvrir(b); }); l.addEventListener('focusout', quitter); l.addEventListener('click', fermer); });
@@ -1463,6 +1490,34 @@ function removeSel() {
 const SANS_SUPPORT = { supfit: 'fit0564', supg16: 'g16', supwt: 'wt751' };
 function changerMoteur(e, type) { const f = LIB[e.type].bouts[0], a = toWorld(e, f[0], f[1]); e.type = type; const n = LIB[type].bouts[0], z = toWorld(e, n[0], n[1]); e.x = cent(e.x + a[0] - z[0]); e.y = cent(e.y + a[1] - z[1]); }
 // ---------- symétrie par rapport à un trait pointillé horizontal ou vertical ----------
+// ---------- mètre : distance entre deux points du plan ----------
+let metre = null;
+function clesMetre() { // bords, coins et centres des composants, bouts d'axe des moteurs, perçages, puis points de la plaque et des repères
+  const l = []; const boiteCles = (e, nom) => { const b = boite(e); [[0.5, 0.5, 'centre'], [0, 0.5, 'bord'], [1, 0.5, 'bord'], [0.5, 0, 'bord'], [0.5, 1, 'bord'], [0, 0, 'coin'], [1, 0, 'coin'], [0, 1, 'coin'], [1, 1, 'coin']].forEach(([a, c, k]) => l.push({ x: R2(b.x + b.w * a), y: R2(b.y + b.h * c), k: k + nom, e })); };
+  if (!masque) S.comps.filter(c => !c.cache).forEach(c => { const L = LIB[c.type]; boiteCles(c, L.wheel ? ' de la roue' : ''); if (L.axe) { const p = toWorld(c, ...L.bouts[0]); l.push({ x: R2(p[0]), y: R2(p[1]), k: 'axe du moteur', e: c }); } });
+  S.holes.forEach(h => l.push({ x: h.x, y: h.y, k: 'perçage' })); S.slots.forEach(t => boiteCles(t, ' de la découpe')); return l.concat(cles());
+}
+function accrocheMetre(p, org) {
+  const l = clesMetre(), c = clePres(p, l); if (c) return { ...c }; const w = l.filter(q => q.e && q.e.type && LIB[q.e.type].wheel && /^centre/.test(q.k) && dansBoite([p.x, p.y], q.e))[0]; if (w) return { ...w }; // dans une roue : son centre
+  const g = { x: Math.round(p.x), y: Math.round(p.y) }; if (org) { const dx = Math.abs(p.x - org.x), dy = Math.abs(p.y - org.y), u = 9 * px(); if (Math.max(dx, dy) > u) { if (dx < u) g.x = org.x; else if (dy < u) g.y = org.y; } } return g;
+}
+function modeMetre(o) { if (o && trace) tracer(false); if (o && trait) modeTrait(false); metre = o ? { a: null, b: null, vise: null, fini: false, appui: false } : null; if (o) sel = null; $('metre').setAttribute('aria-pressed', String(!!o)); $('plan').style.cursor = o ? 'crosshair' : ''; render(true); }
+const longMetre = () => (metre && metre.a && metre.b ? Math.hypot(metre.b.x - metre.a.x, metre.b.y - metre.a.y) : 0);
+function panneauMetre() {
+  const { a, b, fini } = metre, d = longMetre(); if (!a || !b || d < 0.05) return '<div class="info"><strong>Mètre</strong><br>' + (a ? 'Touche le deuxième point.' : 'Touche le premier point : bord, coin ou centre d\'un composant, roue, perçage, coin de la plaque…') + '</div><p class="hint">Échap, ou le bouton « Mètre », pour arrêter.</p>';
+  const dx = Math.abs(b.x - a.x), dy = Math.abs(b.y - a.y); let s = '<div class="info"><strong>Distance : ' + fmt2(d) + ' mm</strong>' + (dx > 0.05 && dy > 0.05 ? '<br>Horizontale : ' + fmt2(dx) + ' mm · verticale : ' + fmt2(dy) + ' mm' : '') + '<br>' + [a, b].map(q => q.k || 'point libre').join(' → ') + '</div>';
+  if (a.e && b.e && a.e !== b.e) { const A = boite(a.e), B = boite(b.e), ma = milieuDe(a.e), mb = milieuDe(b.e), k = Math.abs(ma.x - mb.x) > Math.abs(ma.y - mb.y) ? ['x', 'w'] : ['y', 'h'], roues = [a.e, b.e].every(e => e.type && LIB[e.type].wheel), jeu = Math.max(A[k[0]], B[k[0]]) - Math.min(A[k[0]] + A[k[1]], B[k[0]] + B[k[1]]), hors = Math.max(A[k[0]] + A[k[1]], B[k[0]] + B[k[1]]) - Math.min(A[k[0]], B[k[0]]);
+    s += '<div class="info" style="margin-top:8px"><strong>' + (roues ? 'De roue à roue' : 'Entre ces deux éléments') + '</strong> (' + (k[0] === 'x' ? 'en longueur' : 'en largeur') + ')<br>De centre à centre : ' + fmt2(Math.abs(ma[k[0]] - mb[k[0]])) + ' mm<br>' + (jeu >= 0 ? 'Espace libre entre les deux : ' + fmt2(jeu) + ' mm' : 'Ils se recouvrent de ' + fmt2(-jeu) + ' mm') + '<br>Hors tout : ' + fmt2(hors) + ' mm</div>'; }
+  return s + '<p class="hint">' + (fini ? 'Touche un nouveau point pour une autre mesure. ' : '') + 'Échap pour arrêter.</p>';
+}
+function metreSVG() {
+  if (!metre) return ''; const u = px(), { a, b, vise, fini } = metre, col = '#c2410c'; let s = '';
+  const texte = (x, y, t, g) => '<text x="' + x + '" y="' + y + '" font-size="' + (g ? 15 : 11.5) * u + '" font-weight="700" text-anchor="middle" fill="' + col + '" stroke="#fff" stroke-width="' + 4 * u + '" paint-order="stroke" pointer-events="none">' + t + '</text>', c = q => '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + 4.5 * u + '" fill="#fff" stroke="' + col + '" stroke-width="' + 2.2 * u + '" pointer-events="none"/>';
+  if (a && b && longMetre() > 0.05) { const d = longMetre(), nx = -(b.y - a.y) / d, ny = (b.x - a.x) / d, t = 7 * u, bi = Math.abs(b.x - a.x) > 0.05 && Math.abs(b.y - a.y) > 0.05;
+    if (bi) s += '<path d="M' + a.x + ' ' + a.y + 'H' + b.x + 'V' + b.y + '" fill="none" stroke="' + col + '" stroke-width="' + u + '" stroke-dasharray="' + 4 * u + ' ' + 3 * u + '" pointer-events="none"/>' + texte((a.x + b.x) / 2, a.y + (b.y > a.y ? -5 : 13) * u, fmt2(Math.abs(b.x - a.x))) + texte(b.x + (b.x > a.x ? 16 : -16) * u, (a.y + b.y) / 2, fmt2(Math.abs(b.y - a.y)));
+    s += '<path class="metre" d="M' + a.x + ' ' + a.y + 'L' + b.x + ' ' + b.y + [a, b].map(q => 'M' + (q.x - nx * t) + ' ' + (q.y - ny * t) + 'L' + (q.x + nx * t) + ' ' + (q.y + ny * t)).join('') + '" stroke="' + col + '" stroke-width="' + 2.2 * u + '" fill="none" pointer-events="none"/>' + texte((a.x + b.x) / 2 + (Math.abs(ny) < 0.3 ? 30 * u : 0), (a.y + b.y) / 2 - (Math.abs(ny) < 0.3 ? -5 : 8) * u, fmt2(d) + ' mm', true); }
+  s += [a, b].filter(Boolean).map(c).join(''); const v = fini ? vise : a ? b : vise; return s + (v && v.k ? viseCle(v) : '');
+}
 const axeDe = t => (!t || t.g !== 'trait' ? null : Math.abs(t.h) < 0.05 && Math.abs(t.w) > 1 ? { k: 'y', v: t.y } : Math.abs(t.w) < 0.05 && Math.abs(t.h) > 1 ? { k: 'x', v: t.x } : null);
 const axes = () => { const l = []; reperes().forEach(t => { const a = axeDe(t); if (a && !l.some(b => b.k === a.k && Math.abs(b.v - a.v) < 0.01)) l.push(a); }); return l; };
 const milieuDe = e => { const b = boite(e); return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; };
@@ -1517,7 +1572,7 @@ function cotesCotes() {
 }
 // ---------- guides d'alignement ----------
 const alignerSur = (p, refs) => { const g = surGrille(p), u = 6 * px(); ['x', 'y'].forEach(k => { let m = u; refs.forEach(q => { const e = Math.abs(q[k] - p[k]); if (e < m) { m = e; g[k] = q[k]; } }); }); return g; };
-const refsPoint = i => S.chassis.pts.filter((_, k) => k !== i).map(q => ({ x: q.x, y: q.y })).concat(reperes().flatMap(clesRepere));
+const refsPoint = i => S.chassis.pts.filter((q, k) => k !== i && !ptsChoisis().includes(q)).map(q => ({ x: q.x, y: q.y })).concat(reperes().flatMap(clesRepere));
 const refsMir = l => axes().flatMap(a => l.map(q => { const m = mirPt({ x: q.x, y: q.y }, a); return { x: R2(m.x), y: R2(m.y), k: 'symétrique' }; }));
 const refsTrace = () => trace.pts.concat(trace.part ? trace.part.P : sansPlaque() ? [] : clesPlaque().filter(q => q.k === 'coin'), trace.neuf ? [] : reperes().flatMap(clesRepere)).map(q => ({ x: q.x, y: q.y }));
 function guidesSVG() { // lignes qui montrent avec quoi le point en cours est aligné
@@ -1529,7 +1584,7 @@ function guidesSVG() { // lignes qui montrent avec quoi le point en cours est al
   const m = mir.find(r => Math.hypot(r.x - p.x, r.y - p.y) < 0.02); return s + (m ? viseCle(m) : '');
 }
 function supprimer() { // la plaque, un point ou un côté du contour, sinon les éléments choisis
-  const q = ptSel(), a = arSel(); if (sel === 'chassis') effacerPlaque(); else if (a >= 0 || (q && q.k === 'co')) redessiner(a >= 0 ? a : q.i); else if (q) retirerPoint(q.i); else removeSel();
+  const q = ptSel(), a = arSel(); if (sel === 'chassis') effacerPlaque(); else if (a >= 0 || (q && q.k === 'co')) redessiner(a >= 0 ? a : q.i); else if (q && ptsChoisis().length > 1) retirerPts(); else if (q) retirerPoint(q.i); else removeSel();
 }
 function rotateSel() {
   const e = findSel(); if (!e) return; snapshot();
@@ -1668,13 +1723,16 @@ $('plan').addEventListener('pointerdown', ev => {
   }
   if (doigts.size > 2) return;
   if (trace) { trace.cur = trace.part ? accrocheContour(svgPoint(ev)) : accrocheTrace(svgPoint(ev)); trace.appui = true; render(true); ev.preventDefault(); return; }
+  if (metre) { if (metre.fini) metre.a = metre.b = null; metre.fini = false; const q = accrocheMetre(svgPoint(ev), metre.a); if (!metre.a) metre.a = q; metre.b = q; metre.appui = true; render(true); ev.preventDefault(); return; }
   if (trait) { const q = accrocheRepere(svgPoint(ev), null, trait.a); if (!trait.a) trait.a = q; else trait.deux = true; trait.b = q; trait.appui = true; render(true); ev.preventDefault(); return; }
   const bo = ev.target.closest('[data-bout]'); if (bo && findSel() && findSel().g) { snapshot(); bout = { e: findSel(), i: +bo.dataset.bout, bouge: false }; ev.preventDefault(); return; }
-  const po = ev.target.closest('[data-pt],[data-co]');
+  const po = ev.target.closest('[data-pt],[data-co]'), ctrl = multi || ev.shiftKey || ev.ctrlKey || ev.metaKey;
+  if (po && po.dataset.pt && ctrl) { basculerPt(po.dataset.pt); ev.preventDefault(); return; }
+  if (po && po.dataset.pt && ptsChoisis().length > 1 && ptsChoisis().some(p => p.id === po.dataset.pt)) { const l = ptsChoisis().map(p => p.id).filter(i => i !== po.dataset.pt); choisirPts(l.concat(po.dataset.pt)); tire = { cx: ev.clientX, cy: ev.clientY, parti: false, seul: po.dataset.pt }; render(true); ev.preventDefault(); return; }
   if (po) { sel = po.dataset.pt ? 'pt:' + po.dataset.pt : 'co:' + po.dataset.co; tire = { cx: ev.clientX, cy: ev.clientY, parti: false }; render(true); ev.preventDefault(); return; }
   const t = ev.target.closest('[data-kind]'), p = svgPoint(ev), l = under(t, p);
   const plusieurs = multi || ev.shiftKey || ev.ctrlKey || ev.metaKey;
-  if (!l.length && plusieurs) { lasso = { x: p.x, y: p.y, x2: p.x, y2: p.y, cx: ev.clientX, cy: ev.clientY, avant: choix() }; ev.preventDefault(); return; }
+  if (!l.length && plusieurs) { lasso = { coin: choix().length ? -1 : coinSous(p), pts: estLibre() && (sel === 'chassis' || !!ptSel()), avantPts: ptsChoisis().map(q => q.id), x: p.x, y: p.y, x2: p.x, y2: p.y, cx: ev.clientX, cy: ev.clientY, avant: choix() }; ev.preventDefault(); return; }
   const cn = l.length ? -1 : coinSous(p); if (cn >= 0) { sel = selCoin(cn); render(true); return; }
   const ar = l.length ? -1 : coteSous(p); if (ar >= 0) { sel = selCote(ar); render(true); return; }
   if (!l.length) { sel = t ? 'chassis' : null; render(true); if (zo) { pan = { x: ev.clientX, y: ev.clientY }; $('plan').style.cursor = 'grabbing'; } return; }
@@ -1696,18 +1754,20 @@ $('plan').addEventListener('pointermove', ev => {
   const glisser = (dx, dy) => { if (!zo) return; const a = $('plan').getScreenCTM().a; zo.x -= dx / a; zo.y -= dy / a; borner(); poserCadre(); };
   if (pince) { if (doigts.size !== 2) return; const m = milieu(); glisser(m.x - pince.x, m.y - pince.y); zoomer(m.d / pince.d, svgPoint({ clientX: m.x, clientY: m.y })); pince = m; return; }
   if (trace) { if (trace.appui || ev.pointerType === 'mouse') { const c = trace.part ? accrocheContour(svgPoint(ev)) : accrocheTrace(svgPoint(ev)); if (!trace.cur || c.x !== trace.cur.x || c.y !== trace.cur.y) { trace.cur = c; render(true); } } return; }
+  if (metre) { if (!(metre.appui || ev.pointerType === 'mouse')) return; const q = accrocheMetre(svgPoint(ev), metre.fini ? null : metre.a), k = metre.a && !metre.fini ? 'b' : 'vise', o = metre[k]; if (!o || o.x !== q.x || o.y !== q.y) { metre[k] = q; render(true); } return; }
   if (trait) { if (trait.a && (trait.appui || ev.pointerType === 'mouse')) { const q = accrocheRepere(svgPoint(ev), null, trait.a); if (!trait.b || q.x !== trait.b.x || q.y !== trait.b.y) { trait.b = q; render(true); } } else if (!trait.a && ev.pointerType === 'mouse') { const q = accrocheRepere(svgPoint(ev)), v = trait.vise; if (!v || q.x !== v.x || q.y !== v.y) { trait.vise = q; render(true); } } return; }
   if (bout) { const e = bout.e, q = accrocheRepere(svgPoint(ev), e, e.g === 'maxi' ? null : bout.i ? { x: e.x, y: e.y } : { x: e.x + e.w, y: e.y + e.h }); bout.vise = q; if (bout.i) { e.w = R2(q.x - e.x); e.h = R2(q.y - e.y); } else { e.w = R2(e.x + e.w - q.x); e.h = R2(e.y + e.h - q.y); e.x = q.x; e.y = q.y; } bout.bouge = true; render(true); return; }
   if (tire) {
     if (!tire.parti) { if (Math.hypot(ev.clientX - tire.cx, ev.clientY - tire.cy) < 4) return; tire.parti = true; snapshot(); tire.vb = vb; }
     const q = ptSel(), p = svgPoint(ev); if (!q) return;
-    if (q.k === 'pt') { const g = clePres(p, refsMir(S.chassis.pts.filter((_, k) => k !== q.i))) || alignerSur(p, refsPoint(q.i)); q.p.x = g.x; q.p.y = g.y; }
+    if (q.k === 'pt') { const g = clePres(p, refsMir(S.chassis.pts.filter(k => !ptsChoisis().includes(k)))) || alignerSur(p, refsPoint(q.i)), l = ptsChoisis(), dx = g.x - q.p.x, dy = g.y - q.p.y; l.forEach(k => { k.x = R2(k.x + dx); k.y = R2(k.y + dy); }); }
     else { const g = G.cote(S.chassis.pts, q.i), f = (p.x - g.m[0]) * g.n[0] + (p.y - g.m[1]) * g.n[1], a = 6 / $('plan').getScreenCTM().a; q.p.f = Math.abs(f) < a ? 0 : Math.max(-R2(g.c / 2), Math.min(R2(g.c / 2), Math.round(f))); }
     render(true); return;
   }
   if (lasso) {
     const q = svgPoint(ev); lasso.x2 = q.x; lasso.y2 = q.y; if (Math.hypot(ev.clientX - lasso.cx, ev.clientY - lasso.cy) < 4) return; lasso.trace = true;
     const x0 = Math.min(lasso.x, q.x), x1 = Math.max(lasso.x, q.x), y0 = Math.min(lasso.y, q.y), y1 = Math.max(lasso.y, q.y);
+    if (lasso.pts) { choisirPts(lasso.avantPts.concat(S.chassis.pts.filter(q => q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1).map(q => q.id))); render(true); return; }
     choisir(lasso.avant.concat(S.comps.filter(c => !c.cache).concat(S.holes, S.slots, reperes()).filter(e => { const b = boite(e), mx = b.x + b.w / 2, my = b.y + b.h / 2; return mx > x0 && mx < x1 && my > y0 && my < y1; }).map(e => e.id))); render(true); return;
   }
   if (pan) { glisser(ev.clientX - pan.x, ev.clientY - pan.y); pan = { x: ev.clientX, y: ev.clientY }; return; }
@@ -1718,10 +1778,12 @@ $('plan').addEventListener('pointermove', ev => {
 });
 function endDrag() { if (!drag) return; if (!drag.moved) { undo.pop(); if (drag.apres) choisir(drag.apres); else if (drag.next) sel = drag.next; } drag = null; guides = []; $('plan').classList.remove('dragging'); render(true); }
 function lever(ev) { doigts.delete(ev.pointerId); pan = null;
+  if (metre && !pince) { metre.appui = false; if (ev.type === 'pointerup' && longMetre() > 0.5) { metre.fini = true; metre.vise = null; render(true); } return; }
   if (trait && !pince) { trait.appui = false; if (ev.type === 'pointerup' && trait.a && trait.b) finTrait(); return; } // deux clics, ou un seul glissé
   if (bout) { const { e, bouge } = bout; bout = null; if (!bouge) undo.pop(); else if (e.g === 'maxi') Object.assign(e, boite(e)); if (Math.hypot(e.w, e.h) < 1) S = JSON.parse(undo.pop()); changed(); return; }
   if (trace && !pince) { const a = trace.appui; trace.appui = false; if (a && ev.type === 'pointerup') tracePose(); if (trace && ev.pointerType !== 'mouse') { trace.cur = null; render(true); } return; }
-  if (tire && !pince) { const b = tire.parti; tire = null; if (b) { recaler(); changed(); } return; } if (lasso) { if (!lasso.trace) sel = null; lasso = null; render(true); return; } if (pince) { if (!doigts.size) pince = null; return; } if (ev.type === 'pointercancel' && drag) drag.next = drag.apres = null; endDrag(); }
+  if (tire && !pince) { const b = tire.parti, un = tire.seul; tire = null; if (b) { recaler(); changed(); } else if (un) { choisirPts([un]); render(true); } return; } if (lasso) { const k = lasso.coin; if (!lasso.trace && k >= 0) { lasso = null; if (!estLibre()) { snapshot(); versLibre(); changed(); } basculerPt(S.chassis.pts[k].id); return; } if (!lasso.trace && !lasso.pts) sel = null; // Ctrl + clic sur un coin : ce point ; Ctrl + glisser : cadre
+    lasso = null; render(true); return; } if (pince) { if (!doigts.size) pince = null; return; } if (ev.type === 'pointercancel' && drag) drag.next = drag.apres = null; endDrag(); }
 ['pointerup', 'pointercancel'].forEach(t => $('plan').addEventListener(t, lever));
 $('plan').addEventListener('wheel', ev => { if (!ev.ctrlKey && !ev.metaKey) return; ev.preventDefault(); zoomer(Math.exp(-Math.max(-60, Math.min(60, ev.deltaY)) * 0.005), svgPoint(ev)); }, { passive: false });
 $('zPlus').addEventListener('click', () => zoomer(1.4));
@@ -1729,12 +1791,14 @@ $('zMoins').addEventListener('click', () => zoomer(1 / 1.4));
 $('zNiv').addEventListener('click', () => { zo = null; poserCadre(); });
 document.addEventListener('keydown', ev => {
   if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (metre && ev.key === 'Escape') { modeMetre(false); return; }
   if (trait && ev.key === 'Escape') { modeTrait(false); return; }
+  if ((ev.key === 'm' || ev.key === 'M') && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !trace) { ev.preventDefault(); modeMetre(!metre); return; }
   if (trace) { const k = ev.key, c = ev.ctrlKey || ev.metaKey, z = k.toLowerCase(); if (k === 'Escape') tracer(false); else if (k === 'Enter') finirTrace(); else if (k === 'Backspace' || (c && z === 'z' && !ev.shiftKey)) dernierPoint(); else if (c && (z === 'y' || z === 'z')) doRedo(); else return; ev.preventDefault(); return; }
   const qp = ptSel(), ar = arSel();
   if ((ar >= 0 || (qp && qp.k === 'co')) && (ev.key === 'Delete' || ev.key === 'Backspace')) { ev.preventDefault(); redessiner(ar >= 0 ? ar : qp.i); return; }
-  if (qp && (ev.key === 'Delete' || ev.key === 'Backspace') && qp.k === 'pt') { ev.preventDefault(); retirerPoint(qp.i); return; }
-  if (qp && qp.k === 'pt' && /^Arrow/.test(ev.key)) { ev.preventDefault(); const d = ev.shiftKey ? 5 : 1, m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[ev.key]; modifierContour(() => { qp.p.x += m[0]; qp.p.y += m[1]; }); return; }
+  if (qp && (ev.key === 'Delete' || ev.key === 'Backspace') && qp.k === 'pt') { ev.preventDefault(); if (ptsChoisis().length > 1) retirerPts(); else retirerPoint(qp.i); return; }
+  if (qp && qp.k === 'pt' && /^Arrow/.test(ev.key)) { ev.preventDefault(); const d = ev.shiftKey ? 5 : 1, m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[ev.key]; modifierContour(() => { ptsChoisis().forEach(q => { q.x = R2(q.x + m[0]); q.y = R2(q.y + m[1]); }); }); return; }
   if (ev.key === 'Escape' && (qp || ar >= 0 || cnSel() >= 0 || sel === 'chassis')) { sel = null; render(true); return; }
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); if (ev.shiftKey) doRedo(); else doUndo(); return; }
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') { ev.preventDefault(); doRedo(); return; }
@@ -1788,6 +1852,8 @@ $('addSlot').addEventListener('click', () => { snapshot(); const [w, h] = $('slo
 $('tracer').addEventListener('click', () => tracer(!trace)); $('effPlaque').addEventListener('click', effacerPlaque);
 $('retracer').addEventListener('click', () => { if (trace && trace.part) tracer(false); else redessiner(); });
 $('selPanel').addEventListener('click', ev => { if (ev.target.closest('[data-eff]')) effacerPlaque(); });
+$('selPanel').addEventListener('click', ev => { const b = ev.target.closest('[data-pts]'), l = ptsChoisis(); if (!b || l.length < 2) return; const k = b.dataset.pts; if (k === 'moins') { retirerPts(); return; } const v = l[0][k]; modifierContour(() => l.forEach(p => { p[k] = v; })); });
+$('selPanel').addEventListener('change', ev => { if (!ev.target.dataset.ptsr) return; const l = ptsChoisis(), d = Math.max(0, num(ev.target.value, 0)), R = l.map(p => Math.min(d, congeMax(S.chassis.pts.indexOf(p))) / 2); modifierContour(() => l.forEach((p, i) => { p.r = R2(R[i]); })); });
 $('selPanel').addEventListener('click', ev => { const b = ev.target.closest('[data-ar]'), i = arSel(); if (!b || i < 0) return; if (b.dataset.ar === 'refaire') redessiner(i); else { snapshot(); versLibre(); sel = 'co:' + S.chassis.pts[i].id; changed(); } });
 $('trFin').addEventListener('click', finirTrace); $('trNon').addEventListener('click', () => tracer(false)); $('trMoins').addEventListener('click', dernierPoint);
 $('selPanel').addEventListener('change', ev => { const k = ev.target.dataset.ct; if (!k) return; const v = num(ev.target.value, 0), q = ptSel();
@@ -1842,7 +1908,7 @@ $('mission').addEventListener('change', ev => { snapshot(); if (ev.target.value)
 }
 $('aimant').value = String(pas);
 $('aimant').addEventListener('change', e => { pas = +e.target.value; try { localStorage.setItem('vauban-maquette-aimant', String(pas)); } catch (err) { /* stockage indisponible */ } render(true); });
-$('undo').addEventListener('click', doUndo); $('refaire').addEventListener('click', doRedo);
+$('undo').addEventListener('click', doUndo); $('refaire').addEventListener('click', doRedo); $('metre').addEventListener('click', () => modeMetre(!metre));
 $('rot').addEventListener('click', rotateSel);
 $('flip').addEventListener('click', flipSel);
 $('al').addEventListener('click', () => ouvrirAligner(!multi));
@@ -1990,5 +2056,5 @@ try { const raw = localStorage.getItem('vauban-maquette-designer'); if (raw) sta
 S = TEMPLATES.deuxroues();
 if (start) { try { load(start); undo = []; } catch (e) { setState(TEMPLATES.deuxroues(), true); } } else setState(S, true);
 
-window.MD_TEST = { lienDe, imageDe, COQUE, depasse, conge, congeMax, boitesCoque, zone, coque, coqueSTL, coqueTriangles, toWorld, colonne, equerreMicroswSTL: k => G.stlBinary(equerreMicrosw(k), 'equerre'), equerreSharpSTL: () => G.stlBinary(equerreSharp(), 'equerre'), conseils, lameSTL, lameH, equerreSTL: () => G.stlBinary(equerreTriangles(), 'equerre'), solides, cam, vue3, montage, casterState, redessiner, effacerPlaque, axes, symetrie, plaqueSym, creerMiroir, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
+window.MD_TEST = { lienDe, imageDe, COQUE, depasse, conge, congeMax, boitesCoque, zone, coque, coqueSTL, coqueTriangles, toWorld, colonne, equerreMicroswSTL: k => G.stlBinary(equerreMicrosw(k), 'equerre'), equerreSharpSTL: () => G.stlBinary(equerreSharp(), 'equerre'), conseils, lameSTL, lameH, equerreSTL: () => G.stlBinary(equerreTriangles(), 'equerre'), solides, cam, vue3, montage, casterState, redessiner, effacerPlaque, axes, symetrie, plaqueSym, creerMiroir, ptsChoisis: () => ptsChoisis().map(p => p.id), metre: () => metre, longMetre, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
 })();
