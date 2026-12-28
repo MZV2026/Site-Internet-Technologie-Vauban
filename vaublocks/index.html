@@ -896,9 +896,9 @@ const accepte=(c,k)=>c.kind===k||(c.alt||'')===k;
 const mbOk=t=>!estMicrobit()||VBMicrobit.MODULES.includes(t);
 function buildConn(){Object.keys(CONN).forEach(k=>delete CONN[k]);Object.assign(SH,{w:BOARDS[board].size.w,h:BOARDS[board].size.h});
 if(estMicrobit()){
-// BitMaker V2, d'après la photo du fabricant : A à gauche (P8, I2C, P15), B à droite (P0, P1, P2), ouvertures vers l'extérieur ; GND en haut à gauche, en bas à droite
-[['P8','P14',24],['I2C','',35.6],['P15','P16',47.2]].forEach(([id,p2,y])=>{const i2c=id==='I2C';CONN[id]={x:SH.x+0.4,y:SH.y+y,w:8.5,h:10.2,kind:i2c?'I':'D',cote:'L',dir:[-1,0],ax:SH.x+0.4,ay:SH.y+y+5.1,pins:['GND','VCC',i2c?'SDA':p2,i2c?'SCL':id]};});
-[['P0','P1',24],['P1','P2',35.6],['P2','P12',47.2]].forEach(([id,p2,y])=>{CONN[id]={x:SH.x+48.1,y:SH.y+y,w:8.5,h:10.2,kind:'A',alt:'D',cote:'R',inv:true,dir:[1,0],ax:SH.x+56.6,ay:SH.y+y+5.1,pins:[id,p2,'VCC','GND']};});
+// BitMaker V2, positions mesurées sur la vue de dessus transmise par l'enseignant : A à gauche (P8, I2C, P15), B à droite (P0, P1, P2), ouvertures vers l'extérieur ; GND en haut à gauche, en bas à droite
+[['P8','P14',23.2],['I2C','',36.2],['P15','P16',49.2]].forEach(([id,p2,y])=>{const i2c=id==='I2C';CONN[id]={x:SH.x-1.1,y:SH.y+y,w:7.9,h:10.2,kind:i2c?'I':'D',cote:'L',dir:[-1,0],ax:SH.x-1.1,ay:SH.y+y+5.1,pins:['GND','VCC',i2c?'SDA':p2,i2c?'SCL':id]};});
+[['P0','P1',23.2],['P1','P2',36.2],['P2','P12',49.2]].forEach(([id,p2,y])=>{CONN[id]={x:SH.x+50.2,y:SH.y+y,w:7.9,h:10.2,kind:'A',alt:'D',cote:'R',inv:true,dir:[1,0],ax:SH.x+58.1,ay:SH.y+y+5.1,pins:[id,p2,'VCC','GND']};});
 return;}
 if(estNano()){
 // Grove Shield pour Arduino Nano (Seeed 103100124, Gotronic : 45 × 41 × 11 mm) : 8 connecteurs couchés,
@@ -957,15 +957,18 @@ const connPris=id=>puissance==='grove'&&INSTS.some(i=>TYPES[i.type].kind==='S'&&
 // BitMaker V2 vu de dessus, d'après la photo du fabricant ; la micro:bit est debout dans la fente, écran de DEL tourné vers les connecteurs Grove
 function bitmakerSVG(){const X=SH.x,Y=SH.y,R=(x,y,w,h,c,rx,x2)=>'<rect x="'+(X+x)+'" y="'+(Y+y)+'" width="'+w+'" height="'+h+'" rx="'+(rx||0.3)+'" fill="'+c+'"'+(x2||'')+'/>',T=(x,y,s,c,x2)=>'<text x="'+(X+x)+'" y="'+(Y+y)+'" font-size="'+s+'" fill="'+(c||'#fff')+'" text-anchor="middle"'+(x2||'')+'>';let t='';
 t+=R(0,0,57,70,'#17191c',2,' stroke="#0a0b0d" stroke-width="0.7"');
-t+=R(6,0.6,8.5,6.4,'#f0ebe0',0.6,' stroke="#a9a193" stroke-width="0.3"')+T(10.2,9.2,1.4)+'batterie</text>'+R(23.5,-0.8,8,5.6,'#c9ced3',0.7,' stroke="#7d848b" stroke-width="0.35"')+T(27.5,7.2,1.4)+'alimentation</text>'+R(41,2.2,8,3.6,'#3a3f46',0.5)+R(41.6,2.6,3.2,2.8,'#d6d6d6',0.4)+T(45,8.2,1.4)+'3,3 V · 5 V</text>';
-t+=R(0.8,11.4,55.4,9.4,'#2c2f35',1,' stroke="#0a0b0d" stroke-width="0.4"')+R(2.5,14.7,52,2.6,'#0b0c0e',0.4)+R(2.9,15.1,51.2,1.6,'#1f6f5c',0.3);
-for(let k=0;k<5;k++)t+=R(22.6+k*2.6,16.7,1.4,0.7,'#ff5a45',0.2);
-t+=T(28.5,13.8,1.7,'#e8e8e8')+'micro:bit debout, écran vers le bas du dessin</text>';
-t+=R(20.5,24,16,5.4,'#f6f3ec',2.6)+T(28.5,27.6,2.5,'#17191c',' font-weight="700"')+'BitMaker V2</text>'+T(14.5,23.4,2,'#fff',' font-weight="700"')+'A</text>'+T(42.5,23.4,2,'#fff',' font-weight="700"')+'B</text>';
-[[23.5,36],[33.5,36]].forEach(([x,y])=>{t+='<circle cx="'+(X+x)+'" cy="'+(Y+y)+'" r="1.7" fill="#fff" stroke="#8a6a3a" stroke-width="0.5"/>';});
-[[25,44.5],[30,44.5],[25,49.5],[30,49.5]].forEach(([x,y])=>{t+=R(x-0.2,y,3.2,3.2,'#f2f2f2',0.4,' stroke="#9aa0a6" stroke-width="0.25"')+'<circle cx="'+(X+x+1.4)+'" cy="'+(Y+y+1.6)+'" r="1" fill="#dfe7ee"/>';});t+=T(29,55.4,1.6)+'4 DEL de couleur · P13</text>';
-['0','1','2','VCC','GND'].forEach((n,k)=>{t+=R(1.2+k*11,60.6,10.6,8.8,'#c08a4a',1)+'<rect x="'+(X+3.7+k*11)+'" y="'+(Y+64.4)+'" width="5.6" height="3.2" rx="1.6" fill="#fff"/>'+T(6.5+k*11,63.3,1.9,'#3b2410',' font-weight="700"')+n+'</text>';});
-return t+'<g class="legende">'+'<text x="'+(X+28.5)+'" y="'+(Y+75)+'" font-size="2.6" fill="#77716c" text-anchor="middle">BitMaker V2 · 57 × 70 mm</text><text x="'+(X+28.5)+'" y="'+(Y+78.2)+'" font-size="2.3" fill="#77716c" text-anchor="middle">d\'après la photo du fabricant</text></g>';}
+// bord du haut : batterie, alimentation micro-USB, interrupteur 5 V / 3,3 V (dessiné sur 3,3 V)
+t+=R(4.6,0,8.4,7.6,'#f0ebe0',0.5,' stroke="#a9a193" stroke-width="0.3"')+T(8.8,9.6,1.4)+'batterie</text>'+T(8.8,11.6,1.4)+'3 à 4,5 V</text>'+R(24.6,-1.2,7.7,6.1,'#c9ced3',0.7,' stroke="#7d848b" stroke-width="0.35"')+T(28.5,7.4,1.4)+'alimentation</text>'+R(43,2.9,8.9,3.1,'#3a3f46',0.4)+R(47.7,3.3,3.6,2.3,'#e8e8e8',0.3)+T(41.2,5.1,1.5)+'5V</text>'+T(54.2,5.1,1.5,'#fff',' font-weight="700"')+'3,3V</text>'+T(47.4,8.3,1.4)+'mettre sur 3,3 V</text>';
+// fente, puis micro:bit debout vue par la tranche : prise USB derrière, boutons A et B et écran côté connecteurs Grove
+t+=R(-1.3,13.7,59.6,6.1,'#43465e',1.2,' stroke="#23253a" stroke-width="0.4"')+R(1.2,15.2,54.6,1.9,'#0b0c0e',0.3)+R(24.9,12.4,7.2,3.1,'#c9ced3',0.4,' stroke="#7d848b" stroke-width="0.25"')+R(2.6,15.3,51.8,1.6,'#22252b',0.4,' stroke="#e6005c" stroke-width="0.3"');
+[6.6,45.4].forEach(x=>{t+=R(x,16.9,5,1.7,'#d6d6d6',0.3)+R(x+1.5,18.5,2,1.2,'#111',0.3);});for(let k=0;k<5;k++)t+=R(23.4+k*2.4,16.9,0.9,0.5,'#ff5a45',0.1);
+t+=T(28.5,22.6,1.5,'#fff')+'micro:bit : écran de ce côté</text>'+R(15.1,22.2,3.7,3,'#f6f3ec',0.3)+T(16.9,24.6,2.4,'#17191c',' font-weight="700"')+'A</text>'+R(38,22.2,3.7,3,'#f6f3ec',0.3)+T(39.8,24.6,2.4,'#17191c',' font-weight="700"')+'B</text>';
+t+=R(19.9,26.8,17,3.4,'#f6f3ec',1.7)+T(28.4,29.3,2.5,'#17191c',' font-weight="700"')+'BitMaker</text>'+T(28.4,32.6,1.9,'#fff',' font-weight="700"')+'V2</text>';
+[[20.3,37.6],[36.3,37.6]].forEach(([x,y])=>{t+='<circle cx="'+(X+x)+'" cy="'+(Y+y)+'" r="2.1" fill="#fff"/>';});
+// 4 DEL de couleur (broche P13) en losange
+[[28.4,51.4,0],[33,54.4,1],[28.4,57.4,2],[23.4,54.4,3]].forEach(([x,y,n])=>{t+=R(x-1.35,y-1.3,2.7,2.6,'#f2f2f2',0.3,' stroke="#9aa0a6" stroke-width="0.25"')+'<circle cx="'+(X+x)+'" cy="'+(Y+y)+'" r="0.85" fill="#cfd9e2"/>'+T(x,n===0?y-1.8:y+2.8,1.1)+'Pixel'+n+'</text>';});t+=T(28.4,55.1,1.8,'#fff',' font-weight="700"')+'P13</text>';
+[['0',2.7,10.1],['1',13.4,10.3],['2',24.5,7.6],['3V',32.9,10.4],['GND',43.9,10.2]].forEach(([n,x,l])=>{t+=R(x,62,l,7.7,'#b08a5a',0.6)+R(x+0.5,62.5,l-1,4,'#fff',2)+T(x+l/2,68.9,1.9,'#3b2410',' font-weight="700"')+n+'</text>';});
+return t+'<g class="legende">'+'<text x="'+(X+28.5)+'" y="'+(Y+75)+'" font-size="2.6" fill="#77716c" text-anchor="middle">BitMaker V2 · 57 × 70 mm</text><text x="'+(X+28.5)+'" y="'+(Y+78.2)+'" font-size="2.3" fill="#77716c" text-anchor="middle">micro:bit V2 debout dans la fente</text></g>';}
 // Seeeduino Nano (43 × 18 mm, prise USB-C) montée sur le Grove Shield pour Nano (45 × 41 mm)
 function nanoSVG(){const X=SH.x,Y=SH.y;let t='';
 t+='<rect x="'+X+'" y="'+Y+'" width="45" height="41" rx="1" fill="#1d1f23" stroke="#0e1013" stroke-width="0.9"/>';
@@ -1009,9 +1012,9 @@ let t='<g data-conn="'+id+'" tabindex="0" role="button" aria-label="Connecteur '
 t+='<rect x="'+(c.x-0.9)+'" y="'+(c.y-0.9)+'" width="'+(c.w+1.8)+'" height="'+(c.h+1.8)+'" rx="1" fill="'+(ok?'#008e96':'transparent')+'" opacity="0.6"/>';
 t+='<rect x="'+(c.x+0.3)+'" y="'+(c.y+0.4)+'" width="'+c.w+'" height="'+c.h+'" rx="0.9" fill="#0b0d10" opacity="0.5"/><rect x="'+c.x+'" y="'+c.y+'" width="'+c.w+'" height="'+c.h+'" rx="0.9" fill="#f6f3ec" stroke="'+(used?'#008e96':'#a9a193')+'" stroke-width="'+(used?0.8:0.35)+'"/>';
 if(c.horiz){t+='<rect x="'+(c.x+1)+'" y="'+(c.y+0.8)+'" width="'+(c.w-2)+'" height="'+(c.h-1.6)+'" rx="0.5" fill="#e4ddd0"/>';[0,1,2,3].forEach(k=>{t+='<circle cx="'+(c.x+2.1+k*2.13)+'" cy="'+(c.y+c.h/2)+'" r="0.45" fill="#d9a520"/>';});const up=c.dir[1]<0;t+='<text x="'+(c.x+c.w/2)+'" y="'+(up?c.y+c.h+2.7:c.y-1)+'" font-size="2.4" font-weight="bold" fill="#fff" text-anchor="middle">'+id+'</text>';return t+'</g>';}
-if(c.cote){const g=c.cote==='L',nx=g?c.x+c.w+4.6:c.x-4.6;t+='<rect x="'+(g?c.x+0.7:c.x+c.w-5.3)+'" y="'+(c.y+1)+'" width="4.6" height="'+(c.h-2)+'" rx="0.5" fill="#e4ddd0"/>';
-[0,1,2,3].forEach(k=>{t+='<circle cx="'+(g?c.x+3:c.x+c.w-3)+'" cy="'+(c.y+2.1+k*2)+'" r="0.45" fill="#d9a520"/><text x="'+(g?c.x+c.w+0.5:c.x-0.5)+'" y="'+(c.y+2.5+k*2)+'" font-size="1.15" fill="#e8e8e8" text-anchor="'+(g?'start':'end')+'">'+c.pins[k]+'</text>';});
-return t+'<rect x="'+(nx+(g?0:-5.6))+'" y="'+(c.y+3.3)+'" width="5.6" height="3.6" rx="0.8" fill="#f6f3ec"/><text x="'+(nx+(g?2.8:-2.8))+'" y="'+(c.y+6)+'" font-size="2.4" font-weight="bold" fill="#1d1f23" text-anchor="middle">'+id+'</text></g>';}
+if(c.cote){const g=c.cote==='L',nx=g?c.x+14.7:c.x-11.6,a=!!c.alt;t+=[c.y-0.9,c.y+c.h-1.6].map(y=>'<rect x="'+c.x+'" y="'+y+'" width="'+c.w+'" height="2.5" rx="0.5" fill="#f6f3ec" stroke="#a9a193" stroke-width="0.25"/>').join('')+'<rect x="'+(g?c.x+0.9:c.x+c.w-5.1)+'" y="'+(c.y+1.8)+'" width="4.2" height="'+(c.h-3.6)+'" rx="0.4" fill="#d9d2c4"/>';
+[0,1,2,3].forEach(k=>{const y=c.y+2.1+k*2;t+='<rect x="'+(g?c.x+c.w+1:c.x-3.6)+'" y="'+(y-0.45)+'" width="2.6" height="0.9" rx="0.2" fill="#9aa0a6"/><text x="'+(g?c.x+c.w+4:c.x-4)+'" y="'+(y+0.5)+'" font-size="1.35" fill="#f2f2f2" text-anchor="'+(g?'start':'end')+'">'+c.pins[k]+'</text>';});
+return t+'<rect x="'+nx+'" y="'+(c.y+3.6)+'" width="4.4" height="2.9" rx="0.4" fill="#f6f3ec"/><text x="'+(nx+2.2)+'" y="'+(c.y+5.9)+'" font-size="2.2" font-weight="bold" fill="#1d1f23" text-anchor="middle">'+id+'</text>'+(a?'<text x="'+(nx+2.2)+'" y="'+(c.y+8.1)+'" font-size="1.4" fill="#fff" text-anchor="middle">Analog</text>':'')+'</g>';}
 const sx=c.side?c.x+0.7:c.x+1,sw=c.side?4.6:c.w-2;t+='<rect x="'+sx+'" y="'+(c.y+1)+'" width="'+sw+'" height="'+(c.h-2)+'" rx="0.5" fill="#e4ddd0"/>';
 const px=c.side?c.x+3:c.x+c.w/2;[0,1,2,3].forEach(k=>{t+='<circle cx="'+px+'" cy="'+(c.y+2.1+k*2)+'" r="0.45" fill="#d9a520"/>';});
 if(c.carte){c.pins.forEach((p,k)=>{t+='<text x="'+(c.x-0.5)+'" y="'+(c.y+2.5+k*2)+'" font-size="1.15" fill="#fff" text-anchor="end">'+p+'</text>';});return t+'<text x="'+(c.x+c.w/2)+'" y="'+(c.y-0.35)+'" font-size="1.5" font-weight="bold" fill="#fff" text-anchor="middle">I2C</text></g>';}
@@ -1080,8 +1083,10 @@ let split=0;const sideOf={};['L','R','T','B'].forEach(sd=>cfg[sd].forEach(i=>{si
 const actOff=[].concat(cfg.L,cfg.R,cfg.B).filter(i=>TYPES[i.type].dir==='out'&&!groupePca(i)).length+2*[].concat(cfg.T,cfg.B).filter(groupePca).length;
 const sensOff=[].concat(cfg.T,cfg.B).filter(i=>TYPES[i.type].dir!=='out'&&i.type!=='ultra').length;
 // Maker Drive à gauche : elle serait dessinée en miroir (M1 et M2 inversés)
+// BitMaker : prises sur les deux côtés, chaque module se range en face de la sienne (sinon son câble passe sur la carte)
+const mauvaisCote=estMicrobit()?['L','R','T','B'].reduce((n,sd)=>n+cfg[sd].filter(i=>CONN[i.port]&&CONN[i.port].cote&&CONN[i.port].cote!==sd).length,0):0;
 const miroir=cfg.L.filter(i=>i.type==='mkdrive'||i.type==='pca').length;
-return {geo,cross,cost:miroir*2e5+cross*1e5+len+15*(cfg.T.length+cfg.B.length)+400*ultraOff+300*actOff+150*sensOff+120*split};
+return {geo,cross,cost:mauvaisCote*2000+miroir*2e5+cross*1e5+len+15*(cfg.T.length+cfg.B.length)+400*ultraOff+300*actOff+150*sensOff+120*split};
 }
 function maquetteCourante(){return montageKind()==='maquette'?MAQUETTES.find(m=>m.id===maquetteId&&m.places):null;}
 // maquette avec support : chaque module est fixé à sa place sur le support, branché ou non ; seuls les câbles changent
@@ -1104,7 +1109,7 @@ function layout(){
 const mq=maquetteCourante();if(mq)return layoutSupport(mq);
 const placed=INSTS.filter(i=>i.port&&!canalDe(i)&&TYPES[i.type].kind!=='S');  // le shield de puissance fait partie de la carte
 let cfg={L:[],R:[],T:[],B:[]};
-placed.forEach(i=>{(groupePca(i)?cfg.R:i.type==='ultra'||TYPES[i.type].dir==='out'?cfg.T:(CONN[i.port].cote?CONN[i.port].cote==='L':CONN[i.port].kind==='A')?cfg.L:cfg.R).push(i);});
+placed.forEach(i=>{(groupePca(i)?cfg.R:!CONN[i.port].cote&&(i.type==='ultra'||TYPES[i.type].dir==='out')?cfg.T:(CONN[i.port].cote?CONN[i.port].cote==='L':CONN[i.port].kind==='A')?cfg.L:cfg.R).push(i);});
 cfg.T.sort((a,b)=>CONN[a.port].ax-CONN[b.port].ax);
 cfg.L.sort((a,b)=>CONN[a.port].ay-CONN[b.port].ay);cfg.R.sort((a,b)=>CONN[a.port].ay-CONN[b.port].ay||CONN[b.port].ax-CONN[a.port].ax);
 let best=evalCfg(cfg);
