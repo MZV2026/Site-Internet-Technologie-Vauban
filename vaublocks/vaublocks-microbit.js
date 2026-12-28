@@ -152,6 +152,7 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
  const ECRIRE={vb_led_on:1,vb_led_off:0,vb_buzzer_on:1,vb_buzzer_off:0};
  function bloc(b,ind){const t=b.type,I=ind+'    ';
   if(/^vb_mb_/.test(t)&&MBI[t.slice(6)])return MBI[t.slice(6)](b).split('\n').map(l=>ind+l+'\n').join('');
+  if(t==='vb_led'||t==='vb_buzzer'){const p=mod(b);return p?ind+p+'.write_digital('+(b.getFieldValue('ETAT')==='0'?0:1)+')\n':ind+'# module non branché\n';}
   if(t in ECRIRE){const p=mod(b);return p?ind+p+'.write_digital('+ECRIRE[t]+')\n':ind+'# module non branché\n';}
   if(t==='variables_set'){const v=C.varOf(b),e=stmt(b,'VALUE');if(!e)warn('Le bloc « mettre "'+v.name+'" à » n\'a pas de valeur : 0 est utilisé.');v.set=true;v.kinds.add(C.kindOf(e));return ind+nomV(b)+' = '+(e?nu(val(e)):'0')+'\n';}
   if(t==='math_change'){const v=C.varOf(b),d=stmt(b,'DELTA');v.set=true;v.kinds.add('int');return ind+nomV(b)+' += '+(d?nu(val(d)):'1')+'\n';}

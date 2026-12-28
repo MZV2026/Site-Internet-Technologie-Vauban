@@ -15,7 +15,7 @@
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
 <script src="vaublocks-televerser.js?v=20261227a"></script>
 <script src="vaublocks-moniteur.js?v=20261228a"></script>
-<script src="vaublocks-microbit.js?v=20261228d"></script>
+<script src="vaublocks-microbit.js?v=20261228e"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
 /* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
@@ -39,7 +39,7 @@ button{border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:poin
 .status{color:var(--muted);font-size:13px;margin-left:auto}
 .layout{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(260px,.75fr);gap:12px}.panel{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;box-shadow:0 6px 16px rgba(70,48,39,.06)}
 .panel h2{font-size:15px;font-weight:600;margin:0;padding:12px 14px;background:#fffdfa;border-bottom:1px solid var(--line);color:var(--ink)}
-#blocklyDiv{height:680px;width:100%}@media(min-width:901px){.layout>.side{contain:size;min-height:0;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#blocklyDiv{height:680px;width:100%}@media(min-width:901px){.layout>.side{contain:size;min-height:0;overflow-y:auto;scrollbar-width:thin}
 /* les panneaux de la colonne ne rétrécissent pas (sinon le bas du moniteur est coupé) : c'est la colonne qui défile */
 .layout>.side>.panel{flex-shrink:0}.layout>.side>#aide{flex:1 0 auto}
 /* le menu « + ajouter… » déborde du cadre Montage sans être coupé, au-dessus du cadre Programmation */
@@ -213,7 +213,7 @@ body:not(.mode-scene) #blocklyDiv .blocklySvg{background-color:var(--cf)!importa
 <button type="button" data-ws="tidy" title="Ranger et aligner les blocs" aria-label="Ranger les blocs"><svg viewBox="0 0 24 24"><path d="M4 5h9M4 10h13M4 15h9M4 20h13"/></svg></button>
 <button type="button" data-ws="img" title="Enregistrer le programme en image (clic droit sur le fond : copier comme image)" aria-label="Enregistrer le programme en image"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.6"/><path d="M8.5 6l1.6-2.4h3.8L15.5 6"/></svg></button>
 <button type="button" data-ws="center" title="Ramener le programme en haut à gauche" aria-label="Ramener le programme en vue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
-</div></div><p class="ws-hint">Pour supprimer un bloc : glisse-le sur la liste des catégories, ou sélectionne-le et appuie sur Suppr. Clic droit sur un bloc : aide, copier, image.</p>
+</div></div><p class="ws-hint">Pour supprimer un bloc : glisse-le sur la liste des catégories, ou sélectionne-le et appuie sur Suppr. Clic droit sur un bloc : aide, copier, dupliquer, image.</p>
 <dialog id="aideBloc" class="aidebloc" aria-labelledby="abTitre"><h3 id="abTitre"></h3><div id="abImg"></div><div id="abTexte"></div><form method="dialog"><button class="primary">Compris</button></form></dialog></section>
 <div class="side">
 <section class="panel only-scene" id="scenePanel"><h2><b class="num" aria-hidden="true">3</b>Scène<span class="sc-xy" id="scXY">480 × 360</span><button type="button" id="scFull" class="sc-fullbtn" title="Scène en grand écran" aria-label="Scène en grand écran" aria-pressed="false">⛶</button></h2><div class="stage-bar"><button class="primary" id="scFlag" disabled title="Démarrer les scripts « quand 🚩 est cliqué »">🚩 Drapeau vert</button><button id="scStop" disabled title="Tout arrêter">⏹ Stop</button><span class="sc-io"><button id="scOpen" title="Ouvrir un projet de scène (.vaub) ou un projet Scratch (.sb3)">📂 Ouvrir</button><button id="scSave" title="Enregistrer le projet de scène (.vaub)">💾 Enregistrer</button></span></div><div class="stage" id="stage"><p class="stage-empty">Chargement de la scène…</p></div><div id="scPupitre" class="pupitre"></div></section>
@@ -242,7 +242,7 @@ body:not(.mode-scene) #blocklyDiv .blocklySvg{background-color:var(--cf)!importa
 <xml id="toolbox" style="display:none">
 <category name="Démarrage" categorystyle="start_category"><block type="vb_setup"></block><block type="vb_loop"></block></category>
 <category name="Capteurs Grove" categorystyle="capteur_category"><block type="vb_light_read"></block></category>
-<category name="Actionneurs Grove" categorystyle="actionneur_category"><block type="vb_led_on"></block><block type="vb_led_off"></block></category>
+<category name="Actionneurs Grove" categorystyle="actionneur_category"><block type="vb_led"></block></category>
 <category name="Logique" categorystyle="logic_category"><block type="controls_if"></block><block type="logic_compare"></block><block type="logic_boolean"></block><block type="math_number"></block></category>
 <category name="Contrôle" categorystyle="loop_category"><block type="vb_delay"></block></category>
 <category name="Variables" categorystyle="variable_category" custom="VARIABLE"></category>
@@ -363,9 +363,10 @@ ultra:[['vb_ultra_cm','distance en cm mesurée par','Number','Distance de l’ob
 irem:[['vb_irem_flash','envoyer un éclair infrarouge avec','stmt','Envoie un éclair invisible très court (0,6 ms) à 38 kHz, la seule lumière que le récepteur infrarouge sait voir. Pour une barrière infrarouge, ce bloc est inutile : « faisceau coupé » envoie déjà ses éclairs.']],
 irrec:[['vb_irrec_cut','faisceau coupé :','Boolean','Vrai quand un objet passe entre l’émetteur et le récepteur infrarouges. Le bloc envoie 3 éclairs avec l’émetteur et regarde si le récepteur les voit (6 ms). Place les deux modules face à face, chacun dans un tube noir pour éviter les reflets. Avec deux barrières, le 1er récepteur va avec le 1er émetteur, le 2e avec le 2e.'],
 ['vb_irrec_signal','reçoit un signal infrarouge :','Boolean','Vrai quand le récepteur voit une télécommande ou un autre émetteur à 38 kHz. Le bloc écoute pendant 0,12 seconde au plus.']],
-led:[['vb_led_on','allumer','stmt','Allume la DEL.'],['vb_led_off','éteindre','stmt','Éteint la DEL.']],
-buzzer:[['vb_buzzer_on','faire sonner','stmt','Fait sonner le buzzer (buzzer actif : un son fixe).'],['vb_buzzer_off','arrêter le son de','stmt','Arrête le buzzer.']],
-relay:[['vb_relay_on','activer','stmt','Ferme le contact du relais (le voyant s’allume).'],['vb_relay_off','désactiver','stmt','Ouvre le contact du relais.']],
+// un seul bloc avec un menu allumer / éteindre ; les anciens blocs séparés restent connus (cache) pour ouvrir les anciens programmes
+led:[['vb_led','','stmt','Allume ou éteint la DEL, selon le choix fait dans le menu.',{etat:[['allumer','1'],['éteindre','0']]}],['vb_led_on','allumer','stmt','Allume la DEL.',{cache:true}],['vb_led_off','éteindre','stmt','Éteint la DEL.',{cache:true}]],
+buzzer:[['vb_buzzer','','stmt','Fait sonner ou éteint le buzzer, selon le choix fait dans le menu (buzzer actif : un son fixe).',{etat:[['faire sonner','1'],['éteindre','0']]}],['vb_buzzer_on','faire sonner','stmt','Fait sonner le buzzer (buzzer actif : un son fixe).',{cache:true}],['vb_buzzer_off','arrêter le son de','stmt','Arrête le buzzer.',{cache:true}]],
+relay:[['vb_relay','','stmt','Activer ferme le contact du relais (le voyant s’allume), désactiver l’ouvre.',{etat:[['activer','1'],['désactiver','0']]}],['vb_relay_on','activer','stmt','Ferme le contact du relais (le voyant s’allume).',{cache:true}],['vb_relay_off','désactiver','stmt','Ouvre le contact du relais.',{cache:true}]],
 servo:[['vb_servo_angle','∠ orienter','stmt','Place le bras du servomoteur à un angle compris entre 0 et 180°, le plus vite possible.',{input:'ANGLE',label:'à',suffix:'°',shadow:90}],
 ['vb_servo_speed','∠ orienter','stmt','Amène le bras du servomoteur à l’angle choisi (0 à 180°) à la vitesse choisie : 100 % = le plus vite possible, 50 % ≈ 1 seconde pour 180°, 10 % ≈ 5 secondes pour 180°. Le programme attend que le mouvement soit fini.',{input:'ANGLE',label:'à',input2:'SPEED',label2:'° à la vitesse',suffix:'%',shadow:90,shadow2:50}]],
 train:[['vb_train_turn','↔ tourner les roues de','stmt','Braque les deux roues avant. L\'angle est celui du servomoteur, limité à 30° pour ne pas forcer : avec le DF9GMS les roues tournent d\'environ 20° au maximum, avec le MG946R de 30°. Un nombre négatif braque de l\'autre côté. Si les roues partent du mauvais côté, échange droite et gauche.',{dir:[['à droite','R'],['à gauche','L']],input:'ANGLE',label:'de',suffix:'°',shadow:20}],['vb_train_mid','↔ mettre tout droit','stmt','Remet les roues avant droites (servomoteur au milieu : 90°).']],
@@ -422,7 +423,7 @@ joy:[['vb_joy_axe','position','Number','Position du joystick sur l’axe choisi 
 Object.keys(GROVE_BLOCKS).forEach(type=>GROVE_BLOCKS[type].forEach(([bt,text,out,tip,x])=>{
 Blockly.Blocks[bt]={init(){
 const before=out==='Boolean';
-if(x&&out==='stmt'){const d=this.appendDummyInput().appendField(text).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT');
+if(x&&out==='stmt'){const d=(x.etat?this.appendDummyInput().appendField(new Blockly.FieldDropdown(x.etat),'ETAT'):this.appendDummyInput().appendField(text)).appendField(new Blockly.FieldDropdown(instOptions(type,PIN_OF_BLOCK[bt]||0)),'INST').appendField(new Blockly.FieldLabel(''),'PORT');
 (x.drops||[]).forEach(([n,o])=>d.appendField(new Blockly.FieldDropdown(o),n));if(x.txt!==undefined)d.appendField(new Blockly.FieldTextInput(x.txt),'TXT');
 // un seul contrôleur de moteurs par montage : les blocs « robot » ne montrent ni le module ni le port, pour rester courts
 if(x.robot||x.seul)['INST','PORT'].forEach(n=>{const f=this.getField&&this.getField(n);if(f&&f.setVisible)f.setVisible(false);});
@@ -454,6 +455,17 @@ if(window.VBMicrobit)VBMicrobit.definirBlocs(Blockly);
 const ws=Blockly.inject('blocklyDiv',{...(VbMetrics?{plugins:{metricsManager:VbMetrics}}:{}),toolbox:$('toolbox'),trashcan:false,renderer:'zelos',theme:vaublocksTheme,grid:{spacing:40,length:4,colour:'#e3d8cc',snap:true},zoom:{controls:false,wheel:true,startScale:ZOOM0,maxScale:1.8,minScale:.5,scaleSpeed:1.1},move:{scrollbars:true,drag:true,wheel:true}});
 // rubrique Variables : « mettre … à » arrive avec une case blanche contenant 0
 ws.registerToolboxCategoryCallback('VARIABLE',w=>Blockly.Variables.flyoutCategory(w,false).map(b=>b.type==='variables_set'?{...b,inputs:{VALUE:{shadow:{type:'math_number',fields:{NUM:0}}}}}:b));
+// molette quand les blocs (ou la bibliothèque) sont déjà tout en haut ou tout en bas : Blockly laisse la main au navigateur, qui fait défiler la page ;
+// petite pause exigée après l'arrivée au bout, pour ne pas faire partir la page dans le même élan.
+// Bas du programme = dernier bloc visible avec un quart de fenêtre vide dessous (Blockly, lui, irait jusqu'à faire disparaître les blocs)
+{let dernier=0;$('blocklyDiv').addEventListener('wheel',e=>{if(!e.deltaY||e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+ const fl=ws.getFlyout&&ws.getFlyout(),bib=!!(fl&&e.target.closest&&e.target.closest('.blocklyFlyout')),w=bib?fl.getWorkspace():ws;if(!w||!w.getMetricsManager)return;
+ const m=w.getMetricsManager(),v=m.getViewMetrics(),d=m.getScrollMetrics(),c=m.getContentMetrics(),bas=bib?d.top+d.height:Math.min(d.top+d.height,c.top+c.height+v.height/4);
+ const auBout=!(c.height>0)||(e.deltaY<0?v.top<=d.top+1:v.top+v.height>=bas-1);
+ if(!auBout)dernier=e.timeStamp;else if(e.timeStamp-dernier>250)e.stopPropagation();},{capture:true,passive:true});}
+// même règle pour la colonne de droite : la page ne prend le relais que si la colonne est arrêtée tout en haut ou tout en bas
+{const col=document.querySelector('.layout>.side');let t=0;if(col)col.addEventListener('scroll',()=>{col.style.overscrollBehaviorY='contain';clearTimeout(t);
+ t=setTimeout(()=>{if(col.scrollTop<=1||col.scrollTop+col.clientHeight>=col.scrollHeight-1)col.style.overscrollBehaviorY='';},250);},{passive:true});}
 // blocs de la bibliothèque plus petits que ceux du programme (taille fixe, comme dans Scratch) : ils cachent moins l'espace de travail
 const ECH_BIBLIO=.7;
 try{const fl=ws.getFlyout();if(fl&&fl.getFlyoutScale)fl.getFlyoutScale=()=>ECH_BIBLIO;}catch(e){}
@@ -468,6 +480,11 @@ const wsZoom=d=>{if(ws.zoomCenter)ws.zoomCenter(d);};
  const ok=id=>{try{return !reg.getItem(id);}catch(e){return true;}};
  if(ok('vbCopier'))reg.register({id:'vbCopier',scopeType:R.ScopeType.BLOCK,weight:0,displayText:'Copier',preconditionFn:s=>s.block&&s.block.isDeletable()&&!s.block.isInFlyout?'enabled':'hidden',
   callback:s=>{copier(s.block);$('status').textContent='Bloc copié : clic droit sur le fond puis « Coller » (ou Ctrl+V).';}});
+ // « Dupliquer » de Blockly ne prend que le bloc (et ce qu'il contient) ; celui-ci prend aussi tous les blocs accrochés dessous, comme dans Scratch
+ if(ok('vbDupliquerSuite'))reg.register({id:'vbDupliquerSuite',scopeType:R.ScopeType.BLOCK,weight:1.5,displayText:'Dupliquer avec les blocs du dessous',preconditionFn:s=>s.block&&!s.block.isInFlyout&&s.block.isDeletable()&&s.block.getNextBlock&&s.block.getNextBlock()?'enabled':'hidden',
+  callback:s=>{const w=s.block.workspace||ws,E=Blockly.Events,j=Blockly.serialization.blocks.save(s.block,{addCoordinates:true,addNextBlocks:true,saveIds:false});if(!j)return;j.x=(j.x||0)+40;j.y=(j.y||0)+40;
+   const g=E&&E.getGroup&&E.getGroup();if(E&&E.setGroup&&!g)E.setGroup(true);try{const nb=Blockly.serialization.blocks.append(j,w,{recordUndo:true});if(nb&&nb.bringToFront)nb.bringToFront();if(nb&&Blockly.common&&Blockly.common.setSelected)Blockly.common.setSelected(nb);}finally{if(E&&E.setGroup&&!g)E.setGroup(false);}
+   $('status').textContent='Blocs dupliqués : fais glisser le premier pour déplacer toute la suite.';}});
  if(ok('vbColler'))reg.register({id:'vbColler',scopeType:R.ScopeType.WORKSPACE,weight:0,displayText:'Coller',preconditionFn:()=>presse||(Blockly.clipboard&&Blockly.clipboard.getLastCopiedData&&Blockly.clipboard.getLastCopiedData())?'enabled':'disabled',
   callback:s=>{coller(s.workspace||ws);}});
 })();
@@ -586,7 +603,7 @@ const stmt=(b,n)=>b&&b.getInputTargetBlock(n);
 function portText(b,i){if(!i)return '';if(TYPES[i.type].kind==='S')return i.port?'(empilé)':'(cavaliers ?)';if(!i.port)return '(non branché)';if(canalDe(i))return '(canal '+canalDe(i)+')';if(TYPES[i.type].cables){const l=pinsOf(i);return '('+l[0]+' à '+l[l.length-1]+')';}return '('+(TYPES[i.type].kind==='I'?i.port:pinsOf(i)[b.type==='vb_joy_axe'?(b.getFieldValue('AXE')==='Y'?1:0):(PIN_OF_BLOCK[b.type]||0)])+')';}
 function syncLabels(){if(!ws)return;ws.getAllBlocks(false).forEach(b=>{const f=b.getField&&b.getField('INST');if(!f)return;let v=f.getValue();
 if(v&&!instOf(v)){const first=INSTS.find(i=>(GROVE_BLOCKS[blocksTypeOf(i.type)]||[]).some(x=>x[0]===b.type));if(first){f.setValue(first.uid);v=first.uid;}}
-const i=instOf(v),pf=b.getField('PORT'),t=portText(b,i);if(pf&&pf.getValue()!==t)pf.setValue(t);
+const i=instOf(v),pf=b.getField('PORT'),t=portText(b,i);if(pf&&pf.getValue()!==t){const E=Blockly.Events,u=E.getRecordUndo?E.getRecordUndo():null;if(u)E.setRecordUndo(false);try{pf.setValue(t);}finally{if(u)E.setRecordUndo(true);}}  // le port affiché n'est pas une action de l'élève : hors de Ctrl+Z
 // le texte du menu est mis en cache par Blockly : on le régénère si le nom du module a changé (DEL → DEL 1)
 try{if(i&&f.getText&&f.getText()!==i.label){const ev=Blockly.Events.isEnabled();if(ev)Blockly.Events.disable();f.getOptions(false);f.doValueUpdate_(v);f.forceRerender();if(ev)Blockly.Events.enable();}}catch(e){}});}
 // --- générateur VAUBLOCKS : blocs -> C++ Arduino ---
@@ -712,7 +729,7 @@ if(q==='roues')return ind+'roulerRobot('+v('G')+', '+v('D')+');\n';
 const m=b.getFieldValue('MODE')||'av',x=v('SPEED'),[g,d]={av:[1,1],ar:[-1,-1],g:[-1,1],d:[1,-1]}[m];
 return ind+'roulerRobot('+(g>0?x:neg(x))+', '+(d>0?x:neg(x))+');  // '+{av:'avancer',ar:'reculer',g:'pivoter à gauche',d:'pivoter à droite'}[m]+'\n';}
 if(b.type==='vb_irem_flash'){const i=pinOf(b);if(!i)return ind+'// émetteur infrarouge non branché\n';needs.irFlash=true;needs.irTone=true;return ind+'eclairInfrarouge('+digitalPin(i.port)+');\n';}
-if(['vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off'].includes(b.type)){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(/_on$/.test(b.type)?'HIGH':'LOW')+');\n':ind+'// module non branché\n';}
+if(['vb_buzzer','vb_buzzer_on','vb_buzzer_off','vb_relay','vb_relay_on','vb_relay_off'].includes(b.type)){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(/_on$/.test(b.type)||((b.type==='vb_buzzer'||b.type==='vb_relay')&&b.getFieldValue('ETAT')!=='0')?'HIGH':'LOW')+');\n':ind+'// module non branché\n';}
 if(['vb_lcd_text','vb_lcd_value','vb_lcd_color','vb_lcd_clear'].includes(b.type)){const i=pinOf(b);if(!i)return ind+'// écran non branché\n';
  if(b.type==='vb_lcd_clear')return ind+'ecran.clear();\n';
  if(b.type==='vb_lcd_color')return ind+'ecran.setRGB('+(b.getFieldValue('COLOR')||'255, 255, 255')+');\n';
@@ -762,7 +779,7 @@ if(b.type==='vb_cservo_run'){const i=pinOf(b);if(!i)return ind+'// servomoteur n
 const w=isNum(v)?String(cw?90-Math.round(Math.min(100,Math.max(0,+v))*0.9):90+Math.round(Math.min(100,Math.max(0,+v))*0.9)):'map(constrain('+v+', 0, 100), 0, 100, 90, '+(cw?'0':'180')+')';
 return ind+'rotation_'+digitalPin(i.port)+'.write('+w+');\n';}
 if(b.type==='vb_cservo_stop'){const i=pinOf(b);return i?ind+'rotation_'+digitalPin(i.port)+'.write(90);  // arrêt\n':ind+'// servomoteur non branché\n';}
-if(b.type==='vb_led_on'||b.type==='vb_led_off'){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(b.type==='vb_led_on'?'HIGH':'LOW')+');\n':ind+'// DEL non branchée\n';}
+if(b.type==='vb_led'||b.type==='vb_led_on'||b.type==='vb_led_off'){const i=pinOf(b);return i?ind+'digitalWrite('+digitalPin(i.port)+', '+(b.type==='vb_led_on'||(b.type==='vb_led'&&b.getFieldValue('ETAT')!=='0')?'HIGH':'LOW')+');\n':ind+'// DEL non branchée\n';}
 if(b.type==='variables_set'){const v=varOf(b),e=stmt(b,'VALUE');if(!e)warn('Le bloc « mettre "'+v.name+'" à » n\'a pas de valeur : 0 est utilisé.');v.set=true;v.kinds.add(kindOf(e));return ind+v.c+' = '+(e?sansPar(e):'0')+';\n';}
 if(b.type==='math_change'){const v=varOf(b),d=stmt(b,'DELTA');v.set=true;v.kinds.add(kindOf(d)==='float'?'float':'int');return ind+v.c+' += '+(d?sansPar(d):'1')+';\n';}
 if(b.type==='vb_wait_until'){const c=stmt(b,'COND');if(!c){warn('Un bloc « attendre jusqu’à ce que » n\'a pas de condition : il est ignoré.');return ind+'// attente sans condition : ignorée\n';}return ind+'while (!('+cond(c)+')) {\n'+ind+'}\n';}
@@ -1487,7 +1504,9 @@ function saveWs(){try{return Blockly.serialization?Blockly.serialization.workspa
 function migrerBlocs(o){if(!o||typeof o!=='object')return o;if(Array.isArray(o)){o.forEach(migrerBlocs);return o;}
  if(o.type==='vb_delay'){o.fields=o.fields||{};if(!o.fields.UNIT)o.fields.UNIT='ms';}
  if(o.type==='vb_between'&&o.inputs&&('V' in o.inputs||'MIN' in o.inputs||'MAX' in o.inputs)){const n={};if(o.inputs.MIN)n.A=o.inputs.MIN;if(o.inputs.V)n.B=o.inputs.V;if(o.inputs.MAX)n.C=o.inputs.MAX;o.inputs=n;o.fields=Object.assign({},o.fields||{},{OP1:'LTE',OP2:'LTE'});}
- if(o.type==='vb_joy_x'||o.type==='vb_joy_y'){o.fields=Object.assign({},o.fields||{},{AXE:o.type==='vb_joy_y'?'Y':'X'});o.type='vb_joy_axe';}for(const k in o)if(o[k]&&typeof o[k]==='object')migrerBlocs(o[k]);return o;}
+ if(o.type==='vb_joy_x'||o.type==='vb_joy_y'){o.fields=Object.assign({},o.fields||{},{AXE:o.type==='vb_joy_y'?'Y':'X'});o.type='vb_joy_axe';}
+ {const m=/^(vb_led|vb_buzzer|vb_relay)_(on|off)$/.exec(o.type||'');if(m){o.fields=Object.assign({},o.fields||{},{ETAT:m[2]==='on'?'1':'0'});o.type=m[1];}}
+ for(const k in o)if(o[k]&&typeof o[k]==='object')migrerBlocs(o[k]);return o;}
 function loadWs(st){ws.clear();try{if(st&&Blockly.serialization)Blockly.serialization.workspaces.load(migrerBlocs(st),ws);}catch(e){}}
 function setMode(m){const prev=montageMode,pf=famOfMode(prev),nf=famOfMode(m);if(m===prev)return;
 if(pf!==nf){if(pf==='scene'){if(window.VBScene)VBScene.leave();}else progs.carte=saveWs();}
@@ -1570,11 +1589,11 @@ ws.addChangeListener(e=>{if(montageMode==='scene'){if(window.VBScene)VBScene.onW
 try{if(window.VBScene)VBScene.init({ws,stage:$('stage'),flag:$('scFlag'),stop:$('scStop'),open:$('scOpen'),save:$('scSave'),full:$('scFull'),xy:$('scXY'),panel:$('spritesBody'),status:t=>{$('status').textContent=t;}});}catch(e){console.error(e);}
 // --- mode Scène « avec la carte » : montage (Maquettes ou Libre), blocs Grove dans la scène, pupitre virtuel, liaison USB ---
 // sceneBoard : '' (sans carte), 'maquette' ou 'libre'. Les blocs Grove sont exécutés par la scène (vaublocks-scene.js) grâce à SCENE_GROVE.
-const SCENE_GROVE_BLOCKS=new Set(['vb_joy_axe','vb_joy_pressed','vb_button_pressed','vb_pot_read','vb_light_read','vb_temp_read','vb_pir_detect','vb_pirmini_detect','vb_led_on','vb_led_off','vb_buzzer_on','vb_buzzer_off','vb_relay_on','vb_relay_off',
+const SCENE_GROVE_BLOCKS=new Set(['vb_joy_axe','vb_joy_pressed','vb_button_pressed','vb_pot_read','vb_light_read','vb_temp_read','vb_pir_detect','vb_pirmini_detect','vb_led','vb_led_on','vb_led_off','vb_buzzer','vb_buzzer_on','vb_buzzer_off','vb_relay','vb_relay_on','vb_relay_off',
  'vb_switch_on','vb_micro_pressed','vb_touch','vb_water_detect','vb_line_black','vb_sen17_black','vb_sound_level','vb_moist_read','vb_reflect_read','vb_reflect_black','vb_gris_read','vb_gris_c1','vb_sharp_cm','vb_sharp_raw','vb_ultra_cm','vb_dht_temp','vb_dht_hum','vb_mline_pos','vb_mline_cross','vb_mline_lost','vb_mline_raw',
  'vb_line3_pos','vb_line3_count','vb_line3_read','vb_line5_pos','vb_line5_count','vb_line5_read']);
 function sceneGroveCats(){const present=[...new Set(INSTS.map(i=>blocksTypeOf(i.type)))],cats=[],later=[];
-['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];present.filter(t=>TYPES[t]&&TYPES[t].cat===cat).forEach(t=>{const l=(GROVE_BLOCKS[t]||[]).filter(b=>SCENE_GROVE_BLOCKS.has(b[0]));if(!l.length&&GROVE_BLOCKS[t])later.push(TYPES[t].name);l.forEach(b=>bl.push({kind:'block',type:b[0]}));});
+['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];present.filter(t=>TYPES[t]&&TYPES[t].cat===cat).forEach(t=>{const l=(GROVE_BLOCKS[t]||[]).filter(b=>SCENE_GROVE_BLOCKS.has(b[0])&&!(b[4]&&b[4].cache));if(!l.length&&GROVE_BLOCKS[t])later.push(TYPES[t].name);l.forEach(b=>bl.push({kind:'block',type:b[0]}));});
 cats.push({kind:'category',name:cat,categorystyle:cat==='Capteurs Grove'?'capteur_category':'actionneur_category',contents:bl.length?bl:[{kind:'label',text:INSTS.length?'Pas encore de module de ce type utilisable dans la scène':'Ajoute d’abord un module au montage'}]});});
 if(later.length)cats[1].contents.push({kind:'label',text:'Pas encore dans la scène : '+[...new Set(later)].join(', ')});return cats;}
 // valeurs du pupitre virtuel (utilisées quand la carte n'est pas connectée) : mêmes nombres que la carte (0 à 1023, 0 ou 1)
@@ -1635,7 +1654,7 @@ read(b){const i=instOf(b.fields&&b.fields.INST);if(!i||!i.port)return b.type.end
  case 'vb_line3_pos':case 'vb_line5_pos':return posLigne(i,true);case 'vb_line3_count':case 'vb_line5_count':return noirs(i).reduce((a,x)=>a+x,0);
  case 'vb_line3_read':case 'vb_line5_read':return noirs(i)[+((b.fields&&b.fields.N)||1)-1]||0;
  case 'vb_pot_read':case 'vb_light_read':return aRead(i.port);case 'vb_temp_read':return tempFromRaw(aRead(i.port));}return 0;},
-exec(b){const i=instOf(b.fields&&b.fields.INST);if(!i||!i.port||!SCENE_GROVE_BLOCKS.has(b.type))return;groveWrite(i,/_on$/.test(b.type));},
+exec(b){const i=instOf(b.fields&&b.fields.INST);if(!i||!i.port||!SCENE_GROVE_BLOCKS.has(b.type))return;groveWrite(i,['vb_led','vb_buzzer','vb_relay'].includes(b.type)?(b.fields&&b.fields.ETAT)!=='0':/_on$/.test(b.type));},
 reset(){ligneMem={};Object.keys(VIRT.out).forEach(k=>{VIRT.out[k]=false;});virtBuzzer(false);if(useCard())VBPont.reset();drawPupitre(true);}};
 if(window.VBScene&&VBScene.setGrove)VBScene.setGrove(sceneGrove);
 function setSceneBoard(k){const prev=sceneBoard;sceneBoard=k;document.body.classList.toggle('scene-carte',!!k);
