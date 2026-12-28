@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche découverte SolidCraft – Technologie cycle 4</title>
+<style>
+:root{--paper:#fff;--ink:#1d2a44;--quiet:#55627a;--edge:#8793a8;--accent:#0b6e8a;--tint:#e6f2f6;--rule:#d5dce6;--ask:#fff6df;--ask-edge:#d9a520}
+@media (prefers-color-scheme:dark){:root{--paper:#141a26;--ink:#e8edf5;--quiet:#a3afc4;--edge:#7b879d;--accent:#5cc3de;--tint:#1b2c38;--rule:#2d3748;--ask:#2d2815;--ask-edge:#b88a1a}}
+@media print{:root{--paper:#fff;--ink:#1d2a44;--quiet:#55627a;--edge:#8793a8;--accent:#0b6e8a;--tint:#e6f2f6;--rule:#d5dce6;--ask:#fff6df;--ask-edge:#d9a520}}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0 auto;max-width:820px;padding:28px 22px 60px;font:16px/1.55 "Trebuchet MS","Segoe UI",Verdana,sans-serif;color:var(--ink);background:var(--paper)}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4rem}
+h2{font-size:1.25rem;margin:2rem 0 .6rem;padding:.35rem .7rem;background:var(--tint);border-left:6px solid var(--accent);border-radius:0 6px 6px 0}
+h3{font-size:1.05rem;margin:1.4rem 0 .4rem}
+p{margin:.5rem 0}
+.id{display:flex;flex-wrap:wrap;gap:.5rem 2rem;margin:.8rem 0;color:var(--quiet)}
+.id label{display:flex;align-items:baseline;gap:.4rem}.id input{width:10rem}
+.obj{border:2px solid var(--accent);border-radius:10px;padding:.6rem .9rem;margin:1rem 0}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.95rem}
+th,td{border:1px solid var(--rule);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--tint)}
+td.c{text-align:center}
+ol{padding-left:1.4rem}
+li{margin:.35rem 0}
+input[type=text],textarea{font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px dotted var(--edge);border-radius:0;padding:.1rem .3rem}
+input[type=text]:focus,textarea:focus{outline:2px solid var(--accent);background:var(--tint)}
+.ligne{min-width:12rem;max-width:100%}
+textarea.ligne{display:block;width:100%;min-height:3.2em;border:1px dotted var(--edge);border-radius:6px;margin-top:.4rem;resize:vertical}
+input[type=checkbox],input[type=radio]{width:1.15em;height:1.15em;accent-color:var(--accent);vertical-align:-.15em;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0;color:var(--quiet);font-size:.9rem}
+button{font:inherit;padding:.35rem .9rem;border:2px solid var(--accent);border-radius:8px;background:var(--tint);color:var(--ink);cursor:pointer}
+.bar a{color:var(--accent);font-weight:600}
+a.btn{padding:.35rem .9rem;border:2px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--paper);text-decoration:none}
+a.btn:hover{background:var(--tint);color:var(--ink)}
+.bar a.btn{color:var(--paper)}
+.bar a.btn:hover{color:var(--ink)}
+button:hover{background:var(--accent);color:var(--paper)}
+.ask{background:var(--ask);border-left:6px solid var(--ask-edge);border-radius:0 8px 8px 0;padding:.5rem .9rem;margin:1rem 0}
+.ok{border:2px dashed var(--accent);border-radius:8px;padding:.45rem .8rem;margin:1rem 0}
+.retenir{background:var(--tint);border-radius:8px;padding:.5rem .9rem;margin:1rem 0}
+figure{margin:1rem 0}
+figcaption{color:var(--quiet);font-size:.92rem}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--ink);font:13px "Trebuchet MS","Segoe UI",Verdana,sans-serif}
+svg .s{fill:var(--quiet);font-size:11.5px}
+svg .b{font-weight:600}
+svg .m{text-anchor:middle}
+svg .t{font-size:15px;font-weight:600}
+svg .e{stroke:var(--edge);stroke-width:1;fill:none}
+svg .o{stroke:var(--ink);stroke-width:1.5;fill:none}
+svg .c{stroke:var(--edge);stroke-width:1.25;fill:none}
+svg .a{stroke:var(--accent);stroke-width:1.5;fill:var(--accent);fill-opacity:.14}
+svg .d{stroke:var(--rule);stroke-dasharray:3 3;fill:none}
+@media print{.bar{display:none}body{max-width:none;padding:0;font-size:12pt}h2,h3,figure,.ask,.ok,.retenir{break-inside:avoid;break-after:avoid}table,figure{break-inside:avoid}}
+@media (max-width:560px){body{padding:18px 14px}.ligne{min-width:7rem}}
+</style>
+</head>
+<body>
+
+<h1>Découverte de SolidCraft : modéliser une pièce en 3D</h1>
+<p><strong>Technologie – Cycle 4</strong></p>
+<div class="id"><label>Nom <input type="text" name="nom"></label><label>Prénom <input type="text" name="prenom"></label><label>Classe <input type="text" name="classe"></label><label>Date <input type="text" name="date"></label></div>
+<div class="bar"><a href="../index.html">← Tous les tutoriels</a><a class="btn" href="https://app.solidcraft.io/" target="_blank" rel="noopener">Ouvrir SolidCraft</a><button type="button" onclick="window.print()">Imprimer la fiche</button><button type="button" id="raz">Effacer mes réponses</button><span>Tes réponses sont gardées dans ce navigateur, sur cet ordinateur.</span></div>
+
+<div class="obj"><strong>Objectif.</strong> À la fin de la séance, je sais créer une pièce simple en 3D à partir d’une esquisse cotée, la modifier en changeant une dimension, et l’enregistrer pour la fabriquer (impression 3D).</div>
+
+<h2>1. Je découvre le principe</h2>
+<p>SolidCraft est un logiciel de <strong>modélisation 3D paramétrique</strong> qui fonctionne dans le navigateur, sans compte à créer. On suit toujours la même démarche : <strong>esquisse 2D → cotes et contraintes → fonction 3D (extrusion…) → modifications</strong>.</p>
+
+<figure>
+<svg viewBox="0 0 760 250" role="img" aria-label="Une pièce 3D naît toujours d’une esquisse 2D : esquisse, cotes, extrusion, modification">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--edge)"/></marker></defs>
+<text class="t" x="24" y="30">Une pièce 3D naît toujours d’une esquisse 2D</text>
+<rect class="c" x="24" y="52" width="154" height="170" rx="8"/>
+<text class="b m" x="101" y="78">1. Esquisse</text>
+<rect class="o" x="71" y="108" width="60" height="40"/>
+<text class="s m" x="101" y="190">Je dessine la forme</text><text class="s m" x="101" y="206">en 2D sur un plan</text>
+<rect class="c" x="206" y="52" width="154" height="170" rx="8"/>
+<text class="b m" x="283" y="78">2. Cotes</text>
+<rect class="o" x="253" y="114" width="60" height="40"/>
+<path class="e" d="M253 106H313M253 102V110M313 102V110M325 114V154M321 114H329M321 154H329"/>
+<text class="s m" x="283" y="99">60</text><text class="s" x="333" y="138">40</text>
+<text class="s m" x="283" y="190">Je fixe les dimensions</text><text class="s m" x="283" y="206">(en millimètres)</text>
+<rect class="a" x="388" y="52" width="154" height="170" rx="8" style="stroke-width:2"/>
+<text class="b m" x="465" y="78">3. Extrusion</text>
+<g class="a"><rect x="433" y="142" width="48" height="10"/><polygon points="433,142 481,142 497,126 449,126"/><polygon points="481,142 497,126 497,136 481,152"/></g>
+<text class="s m" x="465" y="190" style="fill:var(--ink)">Je donne de</text><text class="s m" x="465" y="206" style="fill:var(--ink)">l’épaisseur (5 mm)</text>
+<rect class="c" x="570" y="52" width="154" height="170" rx="8"/>
+<text class="b m" x="647" y="78">4. Modification</text>
+<text class="s m" x="647" y="114" style="fill:var(--ink)">60 → 80</text>
+<g class="o"><rect x="611" y="142" width="72" height="10"/><polygon points="611,142 683,142 699,126 627,126"/><polygon points="683,142 699,126 699,136 683,152"/></g>
+<text class="s m" x="647" y="190">Je change une valeur,</text><text class="s m" x="647" y="206">tout se met à jour</text>
+<path class="c" d="M180 137H203M362 137H385M544 137H567" marker-end="url(#ar)"/>
+</svg>
+<figcaption>Les quatre étapes se suivent toujours dans cet ordre.</figcaption>
+</figure>
+
+<table>
+<tr><th>Mot-clé</th><th>Ce que ça veut dire</th></tr>
+<tr><td><strong>Esquisse</strong></td><td>Un dessin en 2D (lignes, cercles, rectangles) tracé sur un plan</td></tr>
+<tr><td><strong>Cote</strong></td><td>Une dimension imposée à l’esquisse (ex. 60 mm)</td></tr>
+<tr><td><strong>Contrainte</strong></td><td>Une règle géométrique (horizontal, vertical, parallèle, égal, centré…)</td></tr>
+<tr><td><strong>Extrusion</strong></td><td>Donner de l’épaisseur à une esquisse pour créer un solide</td></tr>
+<tr><td><strong>Congé</strong></td><td>Arrondir une arête</td></tr>
+<tr><td><strong>Historique / chronologie</strong></td><td>La liste des opérations réalisées, dans l’ordre. On peut revenir en arrière et la modifier</td></tr>
+<tr><td><strong>Paramètre</strong></td><td>Une valeur (longueur, épaisseur…) que l’on peut changer : le modèle se reconstruit tout seul</td></tr>
+</table>
+
+<h2>2. Je prends en main l’interface <small>(5 min)</small></h2>
+<ol>
+<li>Ouvre le logiciel : <a href="https://app.solidcraft.io/" target="_blank" rel="noopener"><strong>app.solidcraft.io</strong></a>.</li>
+<li>Repère sur ton écran : <input type="checkbox"> la <strong>zone 3D</strong> (là où apparaît la pièce) ; <input type="checkbox"> la <strong>barre d’outils</strong> ; <input type="checkbox"> la <strong>chronologie / historique</strong> ; <input type="checkbox"> la liste des <strong>paramètres</strong>.</li>
+<li>Dans la zone 3D, essaie de <strong>tourner</strong>, <strong>zoomer</strong> et <strong>déplacer</strong> la vue. Note comment tu fais avec la souris :
+<br>Tourner : <input type="text" class="ligne" aria-label="Ma réponse">
+<br>Zoomer : <input type="text" class="ligne" aria-label="Ma réponse">
+<br>Déplacer : <input type="text" class="ligne" aria-label="Ma réponse"></li>
+</ol>
+
+<h2>3. Activité 1 : ma première pièce, une plaque <small>(15 min)</small></h2>
+<p><strong>Cahier des charges :</strong> plaque rectangulaire de 60 mm × 40 mm, épaisseur 5 mm.</p>
+
+<figure>
+<svg viewBox="0 0 760 230" role="img" aria-label="Plaque de 60 par 40 mm, épaisseur 5 mm, en vue de dessus et en 3D">
+<text class="t" x="24" y="30">Une plaque de 60 × 40 mm, épaisseur 5 mm</text>
+<rect class="o" x="70" y="92" width="120" height="80"/>
+<path class="e" d="M70 80H190M70 76V84M190 76V84M204 92V172M200 92H208M200 172H208"/>
+<text class="s m" x="130" y="70" style="fill:var(--ink)">60 mm</text><text class="s" x="214" y="136" style="fill:var(--ink)">40 mm</text>
+<text class="s m" x="130" y="202">Vue de dessus</text>
+<g class="a"><rect x="420" y="150" width="120" height="10"/><polygon points="420,150 540,150 584,120 464,120"/><polygon points="540,150 584,120 584,130 540,160"/></g>
+<text class="s" x="594" y="134" style="fill:var(--ink)">5 mm</text>
+<text class="s m" x="500" y="202">Vue en 3D</text>
+</svg>
+<figcaption>La vue de dessus montre les cotes de l’esquisse, la vue 3D montre l’épaisseur donnée par l’extrusion.</figcaption>
+</figure>
+
+<ol>
+<li>Crée une <strong>nouvelle esquisse</strong> et choisis le plan de dessin (plan de dessus).</li>
+<li>Trace un <strong>rectangle</strong>.</li>
+<li>Ajoute les <strong>cotes</strong> : 60 mm (longueur) et 40 mm (largeur). Vérifie que l’esquisse est bien « complètement définie » (elle ne bouge plus quand on tire dessus).</li>
+<li>Termine l’esquisse.</li>
+<li>Utilise l’outil <strong>Extrusion</strong> et choisis une hauteur de <strong>5 mm</strong>.</li>
+<li>Observe la <strong>chronologie</strong> : quelles opérations y apparaissent ? <input type="text" class="ligne" aria-label="Ma réponse"></li>
+</ol>
+<div class="ok">✅ <strong>Validation :</strong> appelle le professeur, ta plaque mesure bien 60 × 40 × 5 mm.</div>
+
+<h2>4. Activité 2 : percer et arrondir <small>(15 min)</small></h2>
+<p><strong>Cahier des charges :</strong> ajouter un trou de passage de Ø 6 mm à 10 mm de deux bords, et arrondir les 4 angles de la plaque (rayon 5 mm).</p>
+
+<figure>
+<svg viewBox="0 0 760 250" role="img" aria-label="Plaque percée d’un trou de 6 mm avec des angles arrondis de rayon 5 mm">
+<text class="t" x="24" y="30">Un trou Ø 6 mm et des angles arrondis (R 5 mm)</text>
+<rect class="o" x="80" y="76" width="180" height="120" rx="15"/>
+<circle class="a" cx="110" cy="106" r="9" style="stroke-width:2"/>
+<path class="e" d="M80 66H110M80 62V70M110 62V70M64 76V106M60 76H68M60 106H68M80 212H260M80 208V216M260 208V216M284 76V196M280 76H288M280 196H288M255 80L272 64"/>
+<path class="d" d="M110 66V97M64 106H101"/>
+<text class="s m" x="95" y="58" style="fill:var(--ink)">10</text><text class="s" x="56" y="95" style="fill:var(--ink);text-anchor:end">10</text>
+<text class="s b" x="126" y="110" style="fill:var(--ink)">Ø 6</text><text class="s b" x="276" y="64" style="fill:var(--ink)">R 5</text>
+<text class="s m" x="170" y="232" style="fill:var(--ink)">60 mm</text><text class="s" x="294" y="140" style="fill:var(--ink)">40 mm</text>
+<rect class="c" x="400" y="76" width="320" height="120" rx="8" style="stroke:var(--rule)"/>
+<text class="b" x="416" y="104">Lire les symboles</text>
+<text x="416" y="132">Ø 6 : diamètre du trou, 6 mm</text>
+<text x="416" y="156">R 5 : rayon de l’arrondi, 5 mm</text>
+<text x="416" y="180">10, 40, 60 : cotes en millimètres</text>
+</svg>
+<figcaption>Ø indique un diamètre et R un rayon : ils te disent comment tracer le trou et les arrondis.</figcaption>
+</figure>
+
+<ol>
+<li>Crée une nouvelle esquisse <strong>sur la face du dessus</strong> de la plaque.</li>
+<li>Trace un <strong>cercle</strong>, donne-lui un diamètre de 6 mm et positionne son centre avec deux cotes (10 mm des bords).</li>
+<li>Fais une <strong>extrusion en coupe</strong> (ou utilise l’outil <strong>Trou</strong> s’il existe) qui traverse toute la plaque.</li>
+<li>Utilise l’outil <strong>Congé</strong> sur les 4 arêtes verticales, rayon 5 mm.</li>
+</ol>
+<div class="ask">❓ <strong>Question :</strong> pourquoi faut-il d’abord faire l’esquisse, puis l’extrusion, plutôt que de dessiner directement le trou en 3D ?
+<textarea class="ligne" rows="3" aria-label="Ma réponse"></textarea></div>
+
+<h2>5. Activité 3 : la magie du paramétrique <small>(10 min)</small></h2>
+<ol>
+<li>Dans la <strong>chronologie</strong> (ou la liste des <strong>paramètres</strong>), retrouve la cote <strong>60 mm</strong>.</li>
+<li>Change-la en <strong>80 mm</strong>. Que se passe-t-il pour le trou et les congés ? <textarea class="ligne" rows="2" aria-label="Ma réponse"></textarea></li>
+<li>Change l’épaisseur de <strong>5 mm</strong> en <strong>8 mm</strong>. Note ce que tu observes : <textarea class="ligne" rows="2" aria-label="Ma réponse"></textarea></li>
+<li>Remets les valeurs de départ.</li>
+</ol>
+<div class="retenir">💡 <strong>À retenir :</strong> en modélisation paramétrique, je modifie une valeur et toute la pièce se met à jour. C’est ce qui permet de faire évoluer rapidement un objet technique pour répondre à un nouveau besoin.</div>
+
+<h2>6. Enregistrer et préparer la fabrication <small>(5 min)</small></h2>
+<ol>
+<li><strong>Enregistre</strong> ton travail avec un nom clair : <code>NOM_Prenom_plaque</code> (le logiciel n’a pas de compte : le fichier se récupère sur l’ordinateur, demande au professeur où le trouver).</li>
+<li><strong>Exporte</strong> ta pièce au format <strong>STL</strong> (format utilisé par les imprimantes 3D).</li>
+<li>Place le fichier dans le dossier de la classe : <input type="text" class="ligne" aria-label="Ma réponse"></li>
+</ol>
+
+<h2>7. Défi pour aller plus loin</h2>
+<p>Choisis <strong>un</strong> objet à modéliser, en respectant un cahier des charges que tu rédiges (dimensions, fonction) :</p>
+<ul style="list-style:none;padding-left:.2rem">
+<li><input type="checkbox"> un porte-clés personnalisé avec un trou de suspension</li>
+<li><input type="checkbox"> un support de smartphone simple</li>
+<li><input type="checkbox"> une pièce de remplacement pour un objet cassé (lien avec la réparation)</li>
+</ul>
+<p><strong>Critères :</strong> esquisse entièrement cotée · au moins une extrusion · au moins un congé ou un trou · pièce imprimable (pas de partie en l’air).</p>
+
+<h2>8. Auto-évaluation</h2>
+<table>
+<tr><th>Je sais…</th><th>😟</th><th>😐</th><th>😀</th></tr>
+<tr><td>Naviguer dans la vue 3D</td><td class="c"><input type="radio" name="auto1" value="1" aria-label="pas encore"></td><td class="c"><input type="radio" name="auto1" value="2" aria-label="presque"></td><td class="c"><input type="radio" name="auto1" value="3" aria-label="oui"></td></tr>
+<tr><td>Tracer une esquisse et la coter</td><td class="c"><input type="radio" name="auto2" value="1" aria-label="pas encore"></td><td class="c"><input type="radio" name="auto2" value="2" aria-label="presque"></td><td class="c"><input type="radio" name="auto2" value="3" aria-label="oui"></td></tr>
+<tr><td>Créer un solide par extrusion</td><td class="c"><input type="radio" name="auto3" value="1" aria-label="pas encore"></td><td class="c"><input type="radio" name="auto3" value="2" aria-label="presque"></td><td class="c"><input type="radio" name="auto3" value="3" aria-label="oui"></td></tr>
+<tr><td>Percer et arrondir une pièce</td><td class="c"><input type="radio" name="auto4" value="1" aria-label="pas encore"></td><td class="c"><input type="radio" name="auto4" value="2" aria-label="presque"></td><td class="c"><input type="radio" name="auto4" value="3" aria-label="oui"></td></tr>
+<tr><td>Modifier un paramètre et observer la reconstruction</td><td class="c"><input type="radio" name="auto5" value="1" aria-label="pas encore"></td><td class="c"><input type="radio" name="auto5" value="2" aria-label="presque"></td><td class="c"><input type="radio" name="auto5" value="3" aria-label="oui"></td></tr>
+<tr><td>Exporter un fichier STL</td><td class="c"><input type="radio" name="auto6" value="1" aria-label="pas encore"></td><td class="c"><input type="radio" name="auto6" value="2" aria-label="presque"></td><td class="c"><input type="radio" name="auto6" value="3" aria-label="oui"></td></tr>
+</table>
+
+
+<script>
+(function(){
+var K='solidcraft-fiche',f=[].slice.call(document.querySelectorAll('input,textarea'));
+function save(){try{var d=f.map(function(e){return e.type==='checkbox'||e.type==='radio'?e.checked:e.value});localStorage.setItem(K,JSON.stringify(d))}catch(e){}}
+try{var d=JSON.parse(localStorage.getItem(K)||'null');if(d)f.forEach(function(e,i){if(e.type==='checkbox'||e.type==='radio')e.checked=!!d[i];else if(d[i]!=null)e.value=d[i]})}catch(e){}
+document.addEventListener('input',save);document.addEventListener('change',save);
+document.getElementById('raz').addEventListener('click',function(){if(confirm('Effacer toutes tes réponses ?')){f.forEach(function(e){if(e.type==='checkbox'||e.type==='radio')e.checked=false;else e.value=''});save()}});
+})();
+</script>
+</body>
+</html>
