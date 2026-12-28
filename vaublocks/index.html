@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261227a"></script>
+<script src="grove-modules.js?v=20261228i"></script>
 <script src="vaublocks-scene.js?v=20261223b"></script>
 <script src="vaublocks-pont.js?v=20261224b"></script>
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
@@ -1233,7 +1233,7 @@ function etiquette(x,y,dx,dy,q){const [c,n]=ETIQ[q],a=dx?0:-90,cx=x+dx*3.4,cy=y+
 // SUMO:BIT : 3 fils séparés, du connecteur à 3 broches (S, 5V, GND de gauche à droite) à la fiche du capteur
 function cable3(cb){const k=cb.k,N=48,P=[],T=[],L=[0];let wires='',tops='';const doux=f=>{f=Math.max(0,Math.min(1,f));return f*f*(3-2*f);};
 for(let n=0;n<=N;n++){const t=n/N,u=1-t;P.push([u*u*u*k[0]+3*u*u*t*k[2]+3*u*t*t*k[4]+t*t*t*k[6],u*u*u*k[1]+3*u*u*t*k[3]+3*u*t*t*k[5]+t*t*t*k[7]]);T.push([3*u*u*(k[2]-k[0])+6*u*t*(k[4]-k[2])+3*t*t*(k[6]-k[4]),3*u*u*(k[3]-k[1])+6*u*t*(k[5]-k[3])+3*t*t*(k[7]-k[5])]);if(n)L.push(L[n-1]+Math.hypot(P[n][0]-P[n-1][0],P[n][1]-P[n-1][1]));}
-[[0,2.54,'#1b1b1b'],[1,0,'#d32f2f'],[3,-2.54,'#f2c230']].forEach(([j,bx,coul])=>{const d=P.map((p,n)=>{const t=T[n],m=Math.hypot(t[0],t[1])||1,a=doux((11-L[n])/9),f=doux((7-(L[N]-L[n]))/5),o=a*bx+(1-a)*(j-1.5)*(0.7+1.3*f);return (n?'L':'M')+(p[0]-t[1]/m*o).toFixed(2)+' '+(p[1]+t[0]/m*o).toFixed(2);}).join('');
+[[0,2.54,'#1b1b1b'],[1,0,'#d32f2f'],[3,-2.54,'#f2c230']].forEach(([j,bx,coul])=>{const d=P.map((p,n)=>{const t=T[n],m=Math.hypot(t[0],t[1])||1,a=doux((11-L[n])/9),f=doux((7-(L[N]-L[n]))/5),o=a*bx+(1-a)*(1.5-j)*(0.7+1.3*f);return (n?'L':'M')+(p[0]-t[1]/m*o).toFixed(2)+' '+(p[1]+t[0]/m*o).toFixed(2);}).join('');
  wires+='<path d="'+d+'" stroke="#2a2a2a" stroke-width="0.95" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+coul+'" stroke-width="0.68" fill="none" stroke-linecap="round"/>';
  tops+='<rect x="'+(k[0]+bx-1.1)+'" y="'+(k[1]-0.6)+'" width="2.2" height="8" rx="0.3" fill="#1d1d1d" stroke="'+coul+'" stroke-width="0.35"/>';});
 return {wires,tops};}
@@ -1262,7 +1262,7 @@ plugEnds.forEach(q=>{plugs+=(q.a?'<g transform="rotate('+q.a+' '+q.cx+' '+q.cy+'
 return {wires:out,plugs};}
 function moduleSVG(i,geo){const t=TYPES[i.type],r=geo.rot||0;
 // zone cliquable sur toute l'emprise du module (les grands modules ont des vides entre leurs pièces)
-let g='<rect width="'+t.w+'" height="'+t.h+'" fill="transparent"/>'+(t.kind==='S'?DRAW[i.type](i.port):DRAW[i.type]());
+let g='<rect width="'+t.w+'" height="'+t.h+'" fill="transparent"/>'+(t.kind==='S'?DRAW[i.type](i.port):['sen17','sen147','reflect','sharp'].includes(i.type)?DRAW[i.type](!geo.flip&&!(CONN[i.port]||{}).trois):DRAW[i.type]());
 // servomoteur sur un canal : sa fiche est enfoncée sur la carte, l'adaptateur Grove ne sert pas
 if(geo.canal)g=g.replace(/<rect x="1\.6"[^>]*\/>(?:<circle[^>]*\/>){4}/,'');
 // module retourné (à gauche du shield) : les textes sont retournés une seconde fois pour rester lisibles

@@ -152,7 +152,8 @@ B[3].forEach(([,y,t])=>{d+='L0 '+(y+r)+A(t,0,y-r);});
 return '<path d="'+d+'Z" fill="'+(coul||'#1565c0')+'" stroke="#0d47a1" stroke-width="0.5" stroke-linejoin="round"/>'+trous.filter(t=>t[2]==='o').map(([x,y])=>trou(x,y)).join('');}
 function pcb(w,h){return bordGrove(w,h,trousGrove(w,h));}
 // câble Grove → fiche 3 broches (signal jaune, VCC rouge, GND noir), utilisé par les capteurs hors Grove
-function fils3(h,x1,ys){let g=plugV(h);const c=h/2,C=['#f2c230','#d32f2f','#1b1b1b'],dep=[c-3,c+1,c+3];ys.forEach((y,k)=>{const d='M5.6 '+dep[k]+'C'+(5.6+(x1-5.6)*0.55)+' '+dep[k]+' '+(5.6+(x1-5.6)*0.45)+' '+y+' '+x1+' '+y;g+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.95"/><path d="'+d+'" fill="none" stroke="'+C[k]+'" stroke-width="0.65"/>';});return g;}
+// r : vrai quand le module n'est pas dessiné en miroir ; le noir est alors en haut de la fiche, comme sur le câble qui y arrive
+function fils3(h,x1,ys,r){let g=plugV(h);const c=h/2,C=['#f2c230','#d32f2f','#1b1b1b'],dep=r?[c+3,c-1,c-3]:[c-3,c+1,c+3];ys.forEach((y,k)=>{const d='M5.6 '+dep[k]+'C'+(5.6+(x1-5.6)*0.55)+' '+dep[k]+' '+(5.6+(x1-5.6)*0.45)+' '+y+' '+x1+' '+y;g+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.95"/><path d="'+d+'" fill="none" stroke="'+C[k]+'" stroke-width="0.65"/>';});return g;}
 function plugV(h){return '<rect x="1.6" y="'+(h/2-4.5)+'" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(h/2+d)+'" r="0.45" fill="#e0a11b"/>').join('');}
 function plugH(w,h){return '<rect x="'+(w/2-4.5)+'" y="'+(h-5.6)+'" width="9" height="4" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="'+(w/2+d)+'" cy="'+(h-3.6)+'" r="0.45" fill="#e0a11b"/>').join('');}
 const DRAW={
@@ -187,32 +188,32 @@ g+='<path d="M'+(X+0.8)+' '+Y+'H'+(x2-0.8)+'Q'+x2+' '+Y+' '+x2+' '+(Y+0.8)+'V'+(
 g+='<text x="'+(X+3.6)+'" y="'+(Y+5)+'" font-size="1.4" fill="#fff" text-anchor="middle">ligne</text><text x="'+(X+3.6)+'" y="'+(Y+6.8)+'" font-size="1.4" fill="#fff" text-anchor="middle">claire /</text><text x="'+(X+3.6)+'" y="'+(Y+8.6)+'" font-size="1.4" fill="#fff" text-anchor="middle">foncée</text><text x="'+(X+60.2)+'" y="'+(Y+6)+'" font-size="1.4" fill="#fff" text-anchor="middle">étalon-</text><text x="'+(X+60.2)+'" y="'+(Y+7.8)+'" font-size="1.4" fill="#fff" text-anchor="middle">nage</text>';
 g+='<rect x="'+(X+7)+'" y="'+(Y+13.6)+'" width="50" height="4.6" rx="0.4" fill="#fff"/><text x="'+(X+32)+'" y="'+(Y+17)+'" font-size="2.8" font-weight="700" fill="#6a2c91" text-anchor="middle">Maker Line</text>';
 return g+['VCC','GND','AN','CAL','D1','D2','D3','D4','D5'].map((n,k)=>'<circle cx="'+px(k)+'" cy="'+(Y+27.2)+'" r="0.4" fill="#e8dca0"/><text transform="translate('+(px(k)+0.6)+' '+(Y+25.8)+') rotate(-90)" font-size="1.8" fill="#fff"'+(k<3?' font-weight="700"':' fill-opacity="0.6"')+'>'+n+'</text>').join('');},
-reflect:()=>{const X=25,Y=1.8,C={o:'#f2c230',v:'#d32f2f',g:'#1b1b1b'};let g=plugV(12);
+reflect:r=>{const X=25,Y=1.8,C={o:'#f2c230',v:'#d32f2f',g:'#1b1b1b'};let g=plugV(12);
 const fil=(y0,y1,c)=>{const d='M5.6 '+y0+'C11 '+y0+' 9 '+y1+' 14 '+y1;g+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.95"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="0.65"/>';};
-fil(3,3.46,C.o);fil(7,6,C.v);fil(9,8.54,C.g);
+fil(r?9:3,3.46,C.o);fil(r?5:7,6,C.v);fil(r?3:9,8.54,C.g);
 g+='<path d="M'+(X+1.2)+' '+Y+'H'+(X+18.1)+'V'+(Y+8.4)+'H'+X+'V'+(Y+1.2)+'Z" fill="#6a2c91" stroke="#3e1757" stroke-width="0.35" stroke-linejoin="round"/>';
 [3.46,6,8.54].forEach(y=>{g+='<rect x="14" y="'+(y-1.1)+'" width="5.4" height="2.2" fill="#1d1d1d"/><path d="M19.4 '+y+'H'+(X+7.6)+'" stroke="#e8dca0" stroke-width="0.6"/>';});
 g+='<rect x="'+(X+0.3)+'" y="'+(Y+0.3)+'" width="2.6" height="7.8" fill="#4a4a4a" stroke="#222" stroke-width="0.2"/><circle cx="'+(X+11.1)+'" cy="'+(Y+4.2)+'" r="1.6" fill="#fff" stroke="#c9a6e0" stroke-width="0.5"/>';
 g+='<rect x="'+(X+15)+'" y="'+(Y+2.2)+'" width="2.6" height="4" rx="0.3" fill="#141414"/><circle cx="'+(X+16.3)+'" cy="'+(Y+3.2)+'" r="0.55" fill="#3a6fd8"/><circle cx="'+(X+16.3)+'" cy="'+(Y+5.2)+'" r="0.55" fill="#2b2b2b" stroke="#777" stroke-width="0.15"/>';
 g+=['OUT','VCC','GND'].map((n,k)=>'<text transform="translate('+(X+8.2)+' '+(Y+0.9+k*2.54)+') rotate(90)" font-size="1.05" fill="#fff">'+n+'</text>').join('')+'<text transform="translate('+(X+14.4)+' '+(Y+7.6)+') rotate(-90)" font-size="1.1" font-weight="700" fill="#fff">cytron.io</text>';
 return g;},
-sen17:()=>{const X=16;let g='';
+sen17:r=>{const X=16;let g='';
 g+='<rect x="'+X+'" y="1" width="28" height="10" rx="0.8" fill="#16181b" stroke="#000" stroke-width="0.4"/><rect x="'+(X+0.6)+'" y="3.2" width="4" height="5.6" rx="0.3" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>'+[5,6,7].map(y=>'<circle cx="'+(X+2.6)+'" cy="'+y+'" r="0.3" fill="#e0a11b"/>').join('');
 g+='<circle cx="'+(X+13)+'" cy="6" r="1.6" fill="#fff" stroke="#d0d0d0" stroke-width="0.4"/><rect x="'+(X+22.5)+'" y="2.8" width="4.2" height="6.4" rx="0.4" fill="#141414"/><circle cx="'+(X+24.6)+'" cy="4.4" r="0.9" fill="#3a6fd8"/><circle cx="'+(X+24.6)+'" cy="7.6" r="0.9" fill="#2b2b2b" stroke="#777" stroke-width="0.15"/><circle cx="'+(X+19.5)+'" cy="3" r="0.5" fill="#ff5a4d"/>';
-g+=fils3(12,X+1,[5,6,7]);return g+['S','+','−'].map((n,k)=>'<text x="'+(X+5.2)+'" y="'+(5.5+k)+'" font-size="1" fill="#fff">'+n+'</text>').join('')+'<text x="'+(X+7)+'" y="10.2" font-size="1.4" fill="#fff">Line Tracking</text>';},
-sen147:()=>{const X=16;let g='<rect x="'+X+'" y="1" width="37" height="10" rx="0.8" fill="#16181b" stroke="#000" stroke-width="0.4"/><rect x="'+(X-0.6)+'" y="1.6" width="5.6" height="8.8" rx="0.3" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>'+[4,6,8].map(y=>'<circle cx="'+(X+2.2)+'" cy="'+y+'" r="0.35" fill="#e0a11b"/>').join('');
+g+=fils3(12,X+1,[5,6,7],r);return g+['S','+','−'].map((n,k)=>'<text x="'+(X+5.2)+'" y="'+(5.5+k)+'" font-size="1" fill="#fff">'+n+'</text>').join('')+'<text x="'+(X+7)+'" y="10.2" font-size="1.4" fill="#fff">Line Tracking</text>';},
+sen147:r=>{const X=16;let g='<rect x="'+X+'" y="1" width="37" height="10" rx="0.8" fill="#16181b" stroke="#000" stroke-width="0.4"/><rect x="'+(X-0.6)+'" y="1.6" width="5.6" height="8.8" rx="0.3" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>'+[4,6,8].map(y=>'<circle cx="'+(X+2.2)+'" cy="'+y+'" r="0.35" fill="#e0a11b"/>').join('');
 g+='<rect x="'+(X+8)+'" y="2.4" width="4" height="3.4" rx="0.2" fill="#2a2a2a"/><rect x="'+(X+8.4)+'" y="6.6" width="2.8" height="2.6" rx="0.2" fill="#2a2a2a"/>';
 g+='<circle cx="'+(X+19.9)+'" cy="6" r="2.6" fill="none" stroke="#cfcfcf" stroke-width="0.3"/><circle cx="'+(X+19.9)+'" cy="6" r="1.6" fill="#fff"/>';
 g+='<rect x="'+(X+24.2)+'" y="4.6" width="2.6" height="2.8" rx="0.3" fill="#cfcfcf"/><circle cx="'+(X+25.5)+'" cy="6" r="0.8" fill="#555"/><rect x="'+(X+24.6)+'" y="2.5" width="1.6" height="1.2" fill="#eee"/>';
 g+=[[30.3,4.4],[32.6,4.4],[30.3,7.6],[32.6,7.6]].map(([a,b])=>'<circle cx="'+(X+a)+'" cy="'+b+'" r="0.75" fill="#333" stroke="#888" stroke-width="0.2"/>').join('');
-g+=fils3(12,X-0.6,[4,6,8]);return g+'<text x="'+(X+25.5)+'" y="10.5" font-size="1" fill="#ddd" text-anchor="middle">mode</text>';},
-sharp:()=>{const X=17,B=X+7.5,cy=6.5;let g='';
+g+=fils3(12,X-0.6,[4,6,8],r);return g+'<text x="'+(X+25.5)+'" y="10.5" font-size="1" fill="#ddd" text-anchor="middle">mode</text>';},
+sharp:r=>{const X=17,B=X+7.5,cy=6.5;let g='';
 g+='<path d="M'+(X+3.75)+' '+(cy-3.75)+'H'+(X+40.75)+'A3.75 3.75 0 0 1 '+(X+40.75)+' '+(cy+3.75)+'H'+(X+3.75)+'A3.75 3.75 0 0 1 '+(X+3.75)+' '+(cy-3.75)+'Z" fill="#2b2b2b" stroke="#000" stroke-width="0.35"/>'+[X+3.75,X+40.75].map(x=>'<circle cx="'+x+'" cy="'+cy+'" r="1.6" fill="#f4f1ea" stroke="#555" stroke-width="0.3"/>').join('');
 g+='<rect x="'+B+'" y="0" width="29.5" height="13" rx="1" fill="#1a1a1a" stroke="#000" stroke-width="0.4"/><rect x="'+(B+1.2)+'" y="2.3" width="6.6" height="8.4" rx="0.8" fill="#33302c"/><rect x="'+(B+14.2)+'" y="2.3" width="14" height="8.4" rx="0.8" fill="#33302c"/>';
 g+='<circle cx="'+(B+4.5)+'" cy="'+cy+'" r="2.9" fill="#3d1414" stroke="#5a2b2b" stroke-width="0.3"/><circle cx="'+(B+24.2)+'" cy="'+cy+'" r="2.9" fill="#141f3d" stroke="#2b3b5a" stroke-width="0.3"/>';
 g+='<rect x="'+(B+9.7)+'" y="13" width="10.1" height="5.6" rx="0.4" fill="#f3efe6" stroke="#a9a193" stroke-width="0.25"/>'+[-2,0,2].map(d=>'<circle cx="'+(B+14.75+d)+'" cy="15.4" r="0.4" fill="#e0a11b"/>').join('')+['1','2','3'].map((n,k)=>'<text x="'+(B+14.75+(k-1)*2)+'" y="17.8" font-size="1.1" fill="#555" text-anchor="middle">'+n+'</text>').join('');
 // fils : ils descendent à la verticale sous la prise (1 Vo jaune, 2 GND noir, 3 Vcc rouge), puis rejoignent la fiche Grove à gauche
-g+=plugV(19);[[12.75,'#f2c230',23.6,6.5],[14.75,'#1b1b1b',24.8,12.5],[16.75,'#d32f2f',26,10.5]].forEach(([dx,c,yb,y0])=>{const xp=B+dx,d='M'+xp+' 18.4V'+(yb-3)+'Q'+xp+' '+yb+' '+(xp-3)+' '+yb+'H15C9.5 '+yb+' 10 '+y0+' 5.6 '+y0;g+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.95"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="0.65"/>';});
+g+=plugV(19);[[12.75,'#f2c230',23.6,r?12.5:6.5],[14.75,'#1b1b1b',24.8,r?6.5:12.5],[16.75,'#d32f2f',26,r?8.5:10.5]].forEach(([dx,c,yb,y0])=>{const xp=B+dx,d='M'+xp+' 18.4V'+(yb-3)+'Q'+xp+' '+yb+' '+(xp-3)+' '+yb+'H15C9.5 '+yb+' 10 '+y0+' 5.6 '+y0;g+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.95"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="0.65"/>';});
 return g+'<text x="'+(B+4.5)+'" y="12.2" font-size="1.2" fill="#aaa" text-anchor="middle">émetteur</text><text x="'+(B+24.2)+'" y="12.2" font-size="1.2" fill="#aaa" text-anchor="middle">récepteur</text><text x="'+(B+14.75)+'" y="1.7" font-size="1.3" fill="#bbb" text-anchor="middle">SHARP GP2Y0A41SK0F</text>';},
 line3:()=>{const X=32,Y=3,C=['#f2c230','#f4f4f4','#1b1b1b','#d32f2f'],cx=X+33.5,px=k=>cx+(k-2)*2.54;let g='';
 const fil=(y,x,c)=>{const d='M5.6 '+y+'C22 '+y+' '+(x-12)+' 43.6 '+x+' 36.5';g+='<path d="'+d+'" fill="none" stroke="#2a2a2a" stroke-width="0.95"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="0.65"/>';};
