@@ -15,7 +15,7 @@
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
 <script src="vaublocks-televerser.js?v=20261227a"></script>
 <script src="vaublocks-moniteur.js?v=20261228a"></script>
-<script src="vaublocks-microbit.js?v=20261228g"></script>
+<script src="vaublocks-microbit.js?v=20261228h"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
 /* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
@@ -323,12 +323,12 @@ const nomPort=i=>canalDe(i)?'le canal '+canalDe(i):listeEt(connsOf(i));
 const portPlus=(p,k)=>p[0]==='P'?(k?nextPin(p):p):p[0]+(+p.slice(1)+k);
 // module relié par plusieurs câbles (barrette suiveuse : 3 câbles sur Dn, Dn+2 et Dn+4) : connecteurs occupés et ports possibles
 function connsOf(i,port){const p=port||i.port,c=TYPES[i.type].cables;return !p?[]:c?c.map(k=>portPlus(p,k)):[p];}
-function portOk(i,id){const t=TYPES[i.type];if(!mbOk(i.type))return false;if(t.ports&&!t.ports.includes(id))return false;return !t.cables||connsOf(i,id).every(c=>CONN[c]&&CONN[c].kind===t.kind);}
+function portOk(i,id){const t=TYPES[i.type];if(!mbOk(i.type))return false;if(t.ports&&!t.ports.includes(id))return false;if(i.type==='sharp'&&board==='mbsumo'&&!/^P[012]$/.test(id))return false;return !t.cables||connsOf(i,id).every(c=>CONN[c]&&CONN[c].kind===t.kind);}
 const listeEt=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l[l.length-1];
 // connecteurs encore disponibles pour un type de branchement (un joystick occupe la place de deux)
-function freeSlots(kind){if(sansGrove())return 0;if(board==='mbsumo')return kind==='A'?3-INSTS.filter(i=>TYPES[i.type].kind==='A').length:0;if(estMicrobit()){const n=k=>INSTS.filter(i=>TYPES[i.type].kind===k).reduce((s,i)=>s+slotsOf(i.type),0),l=5-n('A')-n('D');return Math.max(0,kind==='A'?Math.min(3-n('A'),l):kind==='D'?l:1-n('I'));}const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind&&!(estServo(i.type)&&(canalDe(i)||(!i.port&&pcaInst())))).reduce((n,i)=>n+slotsOf(i.type),0);}
+function freeSlots(kind){if(sansGrove())return 0;if(board==='mbsumo')return kind==='I'?0:Math.max(0,8-INSTS.length);if(estMicrobit()){const n=k=>INSTS.filter(i=>TYPES[i.type].kind===k).reduce((s,i)=>s+slotsOf(i.type),0),l=5-n('A')-n('D');return Math.max(0,kind==='A'?Math.min(3-n('A'),l):kind==='D'?l:1-n('I'));}const total=Object.keys(CONN).filter(id=>CONN[id].kind===kind).length;return total-INSTS.filter(i=>TYPES[i.type].kind===kind&&!(estServo(i.type)&&(canalDe(i)||(!i.port&&pcaInst())))).reduce((n,i)=>n+slotsOf(i.type),0);}
 // raison pour laquelle un module ne peut pas être ajouté ('' si c'est possible)
-function addBlock(t){if(sansGrove())return 'il faut le BitMaker, la REKA:BIT ou la SUMO:BIT';if(!mbOk(t))return board==='mbsumo'?'la SUMO:BIT n’a pas de prise Grove':'pas encore avec la micro:bit';if(blocksTypeOf(t)==='mdrv'&&INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'))return puissance?'le shield de puissance commande déjà 2 moteurs':'un seul contrôleur de moteurs';if(t==='pca'&&INSTS.some(i=>i.type==='pca'))return 'une seule carte 16 servomoteurs';if(TYPES[t].kind==='S')return board==='uno'?'':'seulement avec l’Arduino Uno';if(estServo(t)&&pcaInst()&&INSTS.filter(i=>estServo(i.type)&&(canalDe(i)||!i.port)).length<16)return '';return freeSlots(TYPES[t].kind)>=slotsOf(t)?'':TYPES[t].cables?'il faut '+slotsOf(t)+' broches libres à la suite':'plus de connecteur libre';}
+function addBlock(t){if(sansGrove())return 'il faut le BitMaker, la REKA:BIT ou la SUMO:BIT';if(!mbOk(t))return board==='mbsumo'?'la SUMO:BIT n’a pas de prise Grove':'pas encore avec la micro:bit';if(t==='sharp'&&board==='mbsumo'&&INSTS.filter(i=>i.type==='sharp').length>=3)return 'P0, P1 et P2 sont les seules entrées analogiques';if(blocksTypeOf(t)==='mdrv'&&INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'))return puissance?'le shield de puissance commande déjà 2 moteurs':'un seul contrôleur de moteurs';if(t==='pca'&&INSTS.some(i=>i.type==='pca'))return 'une seule carte 16 servomoteurs';if(TYPES[t].kind==='S')return board==='uno'?'':'seulement avec l’Arduino Uno';if(estServo(t)&&pcaInst()&&INSTS.filter(i=>estServo(i.type)&&(canalDe(i)||!i.port)).length<16)return '';return freeSlots(TYPES[t].kind)>=slotsOf(t)?'':TYPES[t].cables?'il faut '+slotsOf(t)+' broches libres à la suite':'plus de connecteur libre';}
 function canAdd(t){return !addBlock(t);}
 let INSTS=[],uidSeq=0,montageMode='libre',maquetteId='';
 let sceneBoard='';  // mode Scène : '' (sans carte), 'maquette' ou 'libre'
@@ -924,7 +924,7 @@ mbseule:{name:'micro:bit V2',shield:'carte seule',seule:true,ide:'',size:{w:52,h
 mbreka:{name:'micro:bit V2',shield:'REKA:BIT',ide:'',size:{w:103.8,h:71.8},
  kindMsg:{A:'est une entrée analogique : branche-le sur P0, P1 ou P2.',D:'se branche sur P0, P1, P2, P13 ou P15.',I:'se branche sur le connecteur I2C.'}},
 // SUMO:BIT (Cytron) : capteurs d'adversaire et de bord, 2 moteurs avec cartes MD13S, 2 servomoteurs, 2 DEL de couleur ; pas de prise Grove
-mbsumo:{name:'micro:bit V2',shield:'SUMO:BIT',ide:'',size:{w:125,h:80},kindMsg:{A:'est une entrée analogique : branche-le sur P0, P1 ou P2.',D:'n’a pas de prise sur la SUMO:BIT.',I:'n’a pas de prise sur la SUMO:BIT.'}}};
+mbsumo:{name:'micro:bit V2',shield:'SUMO:BIT',ide:'',size:{w:125,h:80},kindMsg:{A:'est une entrée analogique : branche-le sur P0, P1 ou P2.',D:'se branche sur P0, P1, P2 ou P12 à P16.',I:'n’a pas de prise sur la SUMO:BIT.'}}};
 let board='uno',puissance=false;
 const estNano=()=>board==='seeed',estMicrobit=()=>board==='microbit'||/^mb/.test(board),sansGrove=()=>board==='mbseule';
 // un connecteur accepte son type de module ; sur le BitMaker, P0, P1 et P2 servent aussi bien en analogique qu'en numérique (alt)
@@ -933,8 +933,8 @@ const mbOk=t=>!estMicrobit()||VBMicrobit.modules(board).includes(t);
 function buildConn(){Object.keys(CONN).forEach(k=>delete CONN[k]);Object.assign(SH,{w:BOARDS[board].size.w,h:BOARDS[board].size.h});
 if(sansGrove())return;
 if(board==='mbsumo'){
-// SUMO:BIT : 3 connecteurs mâles à 3 broches (S, 5V, GND) reliés à une entrée analogique ; capteurs de bord sur P1 (gauche) et P0 (droite), capteur Sharp sur P2
-[['P1',12.9],['P2',83.2],['P0',111.7]].forEach(([id,x])=>{CONN[id]={x:SH.x+x-4.3,y:SH.y+0.3,w:8.6,h:28,kind:'A',trois:true,bord:'T',dir:[0,-1],ax:SH.x+x,ay:SH.y+7.6,pins:['S','5V','GND']};});
+// SUMO:BIT : 8 connecteurs mâles à 3 broches (S, 5V, GND) ; P0, P1 et P2 sont analogiques, les 5 autres ne lisent que 0 ou 1 (un Maker Reflect y donne clair ou foncé) ; capteurs de bord sur P1 (gauche) et P0 (droite), capteur Sharp sur P2
+[['P1',12.9],['P16',22.5],['P15',32],['P14',41.6],['P2',83.2],['P13',92.7],['P12',102.2],['P0',111.7]].forEach(([id,x])=>{const an=/^P[012]$/.test(id);CONN[id]={x:SH.x+x-4.3,y:SH.y+0.3,w:8.6,h:28,kind:an?'A':'D',alt:an?'D':'A',trois:true,bord:'T',dir:[0,-1],ax:SH.x+x,ay:SH.y+7.6,pins:['S','5V','GND']};});
 return;}
 if(board==='mbreka'){
 // REKA:BIT : 6 prises Grove sur le bord du bas, ouvertures vers le bas (schéma de brochage du fabricant) ; de gauche à droite GND, 3V3, fil blanc, fil jaune
@@ -1155,7 +1155,7 @@ const geo={};let y=SH.y-2;
 cfg.L.forEach(i=>{const t=TYPES[i.type],gr=groupePca(i);if(t.bottom||gr)y+=9;geo[i.uid]=placeGeom(i,'L',SH.x-14-dimW(i),y);y+=dimH(i)+(t.bottom?14:11);});
 y=SH.y-2;cfg.R.forEach(i=>{const t=TYPES[i.type],gr=groupePca(i);if(t.bottom||gr)y+=9;geo[i.uid]=placeGeom(i,'R',SH.x+SH.w+SH.dr+14,y);y+=dimH(i)+(t.bottom?14:11);});
 // au-dessus / en dessous : chaque module occupe la largeur de son nom si celui-ci est plus large que lui
-let x=SH.x-(board==='mbsumo'?22:0);cfg.T.forEach(i=>{if(TYPES[i.type].flat)x+=12;const b=boxOf(i,'T'),sl=Math.max(b.w,labelW(i));if(CONN[i.port].trois)x=Math.max(x,CONN[i.port].ax-sl/2-(i.port==='P2'?14:0));geo[i.uid]=placeGeom(i,'T',x+(sl-b.w)/2,SH.y-SH.dt-14-b.h);x+=sl+6;});
+let x=SH.x-(board==='mbsumo'?22:0);cfg.T.forEach(i=>{if(TYPES[i.type].flat)x+=12;const b=boxOf(i,'T'),sl=Math.max(b.w,labelW(i));if(CONN[i.port].trois)x=Math.max(x,CONN[i.port].ax-sl/2-(i.type==='sharp'?14:0));geo[i.uid]=placeGeom(i,'T',x+(sl-b.w)/2,SH.y-SH.dt-14-b.h);x+=sl+6;});
 x=SH.x;if(board==='mbreka')x+=(SH.w-cfg.B.reduce((n,i)=>n+Math.max(boxOf(i,'B').w,labelW(i))+6,-6))/2;cfg.B.forEach(i=>{if(TYPES[i.type].flat)x+=12;const b=boxOf(i,'B'),sl=Math.max(b.w,labelW(i));geo[i.uid]=placeGeom(i,'B',x+(sl-b.w)/2,SH.y+SH.h+SH.db+14);x+=sl+6;});
 const all=[].concat(cfg.L,cfg.R,cfg.T,cfg.B),pts=all.flatMap(i=>cablesOf(i,geo[i.uid]).map(c=>cablePoints(c.k)));let cross=0,len=0;
 for(let a=0;a<pts.length;a++){for(let b=a+1;b<pts.length;b++)if(curvesCross(pts[a],pts[b]))cross++;for(let s=0;s<pts[a].length-1;s++)len+=Math.hypot(pts[a][s+1][0]-pts[a][s][0],pts[a][s+1][1]-pts[a][s][1]);}
@@ -1341,7 +1341,7 @@ if(lastCrossings)wiringMsg('Attention : aucune disposition sans croisement de c�
  // après un clic (module branché, cavalier déplacé), le schéma est redessiné : la loupe suit
  box.addEventListener('click',e=>setTimeout(()=>{if(lp&&!lp.hidden)bouger(e);},0));})();
 function wiringMsg(t){$('wiringMsg').textContent=t;}
-function pinClash(i,id){if(!portOk(i,id))return '« '+i.label+' » utilise '+TYPES[i.type].cables.length+' connecteurs : branche-'+(TYPES[i.type].dir==='out'?'le':'la')+' sur '+portsFor(TYPES[i.type].kind).filter(p=>portOk(i,p)).sort().join(' ou ')+'.';
+function pinClash(i,id){if(i.type==='sharp'&&!portOk(i,id))return '« '+i.label+' » mesure une distance : branche-le sur P0, P1 ou P2. Le connecteur '+id+' ne sait lire que 0 ou 1.';if(!portOk(i,id))return '« '+i.label+' » utilise '+TYPES[i.type].cables.length+' connecteurs : branche-'+(TYPES[i.type].dir==='out'?'le':'la')+' sur '+portsFor(TYPES[i.type].kind).filter(p=>portOk(i,p)).sort().join(' ou ')+'.';
 if(TYPES[i.type].kind==='S'&&pinsOf(i,id).some(p=>PWM_SERVO.includes(p))&&INSTS.some(o=>TYPES[o.type].servo&&!canalDe(o)))return 'Avec un servomoteur, les broches D9 et D10 ne peuvent plus faire varier la vitesse des moteurs.';
 const mine=pinsOf(i,id);for(const o of INSTS){const sh=TYPES[o.type].kind==='S';if(o===i||!(o.port||sh))continue;if(TYPES[i.type].kind==='I'&&TYPES[o.type].kind==='I')continue;const theirs=sh?cavPris(o):pinsOf(o),both=mine.filter(p=>theirs.includes(p));if(both.length)return 'Conflit de broches : « '+i.label+' » sur '+id+' utiliserait '+listeEt(mine)+', mais '+both.join(', ')+' est déjà utilisé par « '+o.label+' ». Choisis un autre connecteur'+(TYPES[o.type].kind==='S'?', ou déplace le cavalier '+both.map(p=>CAVALIERS[cavsDe(o).indexOf(p)][0]).join(' et '):'')+'.';}
 return null;}
@@ -1584,7 +1584,7 @@ function setBoard(b,quiet){if(!BOARDS[b])return;
  const lost=[];INSTS.forEach(i=>{if(!i.port||canalDe(i))return;let p=i.port;if(!CONN[p]&&/^I2C/.test(p))p=Object.keys(CONN).find(k=>CONN[k].kind==='I'&&!INSTS.some(o=>o!==i&&o.port===k));
   if(p&&CONN[p]&&!INSTS.some(o=>o!==i&&o.port===p)&&accepte(CONN[p],TYPES[i.type].kind)&&portOk(i,p))i.port=p;else{lost.push(i.label);i.port=null;}});
  picked=null;buildMontage();refreshAll();syncLabels();generate(false);
- if(!quiet)wiringMsg((b==='mbseule'?'Carte : micro:bit V2 seule. Ses blocs sont dans les rubriques Base, Entrée, Musique, LED et Radio. Pour brancher des modules Grove, choisis « Avec le BitMaker V2 » ou « Avec la REKA:BIT ».':b==='mbsumo'?'Carte : micro:bit V2 + SUMO:BIT. Ses blocs sont dans les rubriques Moteurs, Capteurs sumo, DEL et batterie. Tu peux brancher les capteurs Maker Reflect sur P1 et P0, et le capteur de distance Sharp sur P2.':'Carte : '+BOARDS[b].name+' + '+BOARDS[b].shield+'.')+(lost.length?' Modules à rebrancher : '+lost.join(', ')+'.':''));}
+ if(!quiet)wiringMsg((b==='mbseule'?'Carte : micro:bit V2 seule. Ses blocs sont dans les rubriques Base, Entrée, Musique, LED et Radio. Pour brancher des modules Grove, choisis « Avec le BitMaker V2 » ou « Avec la REKA:BIT ».':b==='mbsumo'?'Carte : micro:bit V2 + SUMO:BIT. Ses blocs sont dans les rubriques Moteurs, Capteurs sumo, DEL et batterie. Tu peux brancher les suiveurs de ligne (Maker Reflect ou Grove) et, sur P0, P1 ou P2, le capteur de distance Sharp.':'Carte : '+BOARDS[b].name+' + '+BOARDS[b].shield+'.')+(lost.length?' Modules à rebrancher : '+lost.join(', ')+'.':''));}
 document.querySelector('.boardsel').addEventListener('click',e=>{const c=e.target.closest('.board-card[data-board],.uno-choix'),m=e.target.closest('.uno-menu');if(c){menuCarte(m,false,!!c.closest('.uno-pop'));choisirCarte(c.dataset.board);}else if(m&&e.target.closest('.board-card'))menuCarte(m,m.querySelector('.uno-pop').hidden);});
 // menus des cartes Uno et micro:bit : flèches, Origine, Fin, Échap ; se ferment aussi d'un clic à côté
 function menuCarte(m,o,retour){if(!m)return;const p=m.querySelector('.uno-pop'),b=m.querySelector('.board-card');if(p.hidden===!o)return;p.hidden=!o;b.setAttribute('aria-expanded',o);if(o)(p.querySelector('[aria-checked="true"]')||p.querySelector('.uno-choix')).focus();else if(retour)b.focus();}

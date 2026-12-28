@@ -6,8 +6,8 @@ const BASE=(typeof document!=='undefined'&&document.currentScript)?document.curr
 const VOISINE={P0:'P1',P1:'P2',P2:'P12',P8:'P14',P15:'P16'},VOISINE_REKA={P0:'P1',P1:'P9',P2:'P12',P13:'P14',P15:'P16'};
 // modules traduits en Python ; en ajouter un ici quand ses blocs sont écrits plus bas
 const MODULES=['led','button','light','pot','temp','switch','microsw','touch','buzzer'];
-// la SUMO:BIT n'a pas de prise Grove : capteurs à 3 fils, sur ses broches analogiques P0, P1 et P2
-const MODULES_SUMO=['reflect','sharp'],modules=c=>c==='mbsumo'?MODULES_SUMO:MODULES;
+// la SUMO:BIT n'a pas de prise Grove : capteurs à 3 fils ; P0, P1 et P2 sont analogiques, P12 à P16 ne lisent que 0 ou 1
+const MODULES_SUMO=['reflect','sharp','line'],analogique=p=>/^pin[012]$/.test(p),modules=c=>c==='mbsumo'?MODULES_SUMO:MODULES;
 const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels evenements attendre occupe i2c carte lire_carte moteur rouler servo adversaire aucun_adversaire seuils regler_bords bord_blanc tension etats_sharp distance_sharp ecran Ecran retourner'.split(' '));
 
 // ---- blocs propres à la micro:bit : mêmes familles, noms et couleurs que MakeCode
@@ -153,7 +153,7 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
   touche:b=>{const p='P'+F(b,'P'),i=C.INSTS.find(o=>o.port&&C.pinsOf(o).includes(p));if(i)warn('La broche '+p+' est déjà utilisée par « '+i.label+' » : elle ne peut pas servir de touche.');return 'pin'+F(b,'P')+'.is_touched()';},
   geste:b=>'accelerometer.'+(/shake|freefall/.test(F(b,'G'))?'was':'is')+'_gesture("'+F(b,'G')+'")',temp:()=>'temperature()',lum:()=>'display.read_light_level()',bruit:()=>'microphone.sound_level()',acc:b=>F(b,'AXE')==='force'?'accelerometer.get_strength()':'accelerometer.get_'+F(b,'AXE')+'()',bouss:()=>'compass.heading()',
   point:b=>A('led_allumee')+'('+E(b,'X')+', '+E(b,'Y')+')',recu:()=>{if(evts.some(e=>e.type==='vb_mb_ev_radio'))warn('« lorsqu’un message est reçu par radio » reçoit déjà les messages : n’utilise pas « un message est arrivé » en plus.');radio();A('radio');return 'radio_recu()';},recunb:()=>{radio();A('radio');return A('nombre_recu')+'()';},recutxt:b=>{radio();A('radio');return '(radio_message == '+chaine(String(F(b,'TXT')||''))+')';},
-  adv:b=>{const p=F(b,'P');K('adversaire');if(p==='0'){K('aucun_adversaire');return 'aucun_adversaire()';}return 'adversaire(pin'+p+')';},
+  adv:b=>{const p=F(b,'P'),pris=C.INSTS.filter(i=>/^P1[2-6]$/.test(i.port||'')&&(p==='0'||i.port==='P'+p));if(pris.length)warn('« adversaire détecté » lit la broche '+pris.map(i=>i.port+', déjà utilisée par « '+i.label+' »').join(' ; ')+'.');K('adversaire');if(p==='0'){K('aucun_adversaire');return 'aucun_adversaire()';}return 'adversaire(pin'+p+')';},
   blanc:b=>{K('bords');if(!ws.getAllBlocks(false).some(o=>o.type==='vb_mb_regler'))warn('Capteurs de bord : place « régler les capteurs de bord sur le noir » au démarrage, sinon le blanc risque d’être mal reconnu.');const c=F(b,'C');return c==='x'?'(bord_blanc(0) or bord_blanc(1))':'bord_blanc('+c+')';},
   bord:b=>'pin'+F(b,'C')+'.read_analog()',mode:()=>{K('lire_carte');return 'lire_carte(35)';},courant:b=>{K('lire_carte');const r=F(b,'M')==='g'?27:25;return '((lire_carte('+r+') * 256 + lire_carte('+(r+1)+')) / 100)';},
   tension:()=>{K('lire_carte');return CT==='reka:'?'(lire_carte(12) / 10)':'((lire_carte(31) * 256 + lire_carte(32)) / 100)';}};
@@ -182,9 +182,9 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
  const num=b=>{if(!b){warn('Un calcul est incomplet : une case vide a été remplacée par 0.');return '0';}return val(b);};
  const OP={ADD:'+',MINUS:'-',MULTIPLY:'*',DIVIDE:'/',POWER:'**'},CMP={EQ:'==',NEQ:'!=',LT:'<',LTE:'<=',GT:'>',GTE:'>='};
  const nu=c=>{if(c[0]!=='('||c[c.length-1]!==')')return c;let n=0;for(let k=0;k<c.length;k++){if(c[k]==='(')n++;else if(c[k]===')'&&!--n&&k<c.length-1)return c;}return c.slice(1,-1);};
- const LIRE={vb_reflect_read:p=>p+'.read_analog()',vb_sharp_raw:p=>p+'.read_analog()',vb_sharp_cm:p=>{K('distance_sharp');return 'distance_sharp('+p.slice(3)+')';},vb_light_read:p=>p+'.read_analog()',vb_pot_read:p=>p+'.read_analog()',vb_temp_read:p=>{besoin.temp=true;return 'lire_temperature('+p+')';}};
+ const LIRE={vb_reflect_read:p=>{if(analogique(p))return p+'.read_analog()';warn('La broche P'+p.slice(3)+' ne sait lire que 0 ou 1 : « réflexion » vaut ici 0 (clair) ou 1023 (foncé). Pour une vraie mesure, branche le Maker Reflect sur P0, P1 ou P2.');return '('+p+'.read_digital() * 1023)';},vb_sharp_raw:p=>p+'.read_analog()',vb_sharp_cm:p=>{K('distance_sharp');return 'distance_sharp('+p.slice(3)+')';},vb_light_read:p=>p+'.read_analog()',vb_pot_read:p=>p+'.read_analog()',vb_temp_read:p=>{besoin.temp=true;return 'lire_temperature('+p+')';}};
  const VRAI=p=>'('+p+'.read_digital() == 1)';
- const TEST={vb_reflect_black:p=>'('+p+'.read_analog() > 465)',vb_button_pressed:VRAI,vb_micro_pressed:VRAI,vb_touch:VRAI,vb_switch_on:(p,b)=>'('+p+'.read_digital() == '+(b.getFieldValue('LEVEL')==='LOW'?0:1)+')'};
+ const TEST={vb_reflect_black:p=>analogique(p)?'('+p+'.read_analog() > 465)':VRAI(p),vb_line_black:VRAI,vb_button_pressed:VRAI,vb_micro_pressed:VRAI,vb_touch:VRAI,vb_switch_on:(p,b)=>'('+p+'.read_digital() == '+(b.getFieldValue('LEVEL')==='LOW'?0:1)+')'};
  function val(b){const t=b&&b.type;
   if(!b){warn('Une comparaison est incomplète : une case vide a été remplacée par 0.');return '0';}
   if(t==='math_number')return String(Number(b.getFieldValue('NUM'))||0);
