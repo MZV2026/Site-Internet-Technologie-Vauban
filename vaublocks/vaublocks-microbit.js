@@ -169,7 +169,7 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
  const fonctions=evts.map((e,k)=>{const q=e.type.slice(9),x=q==='bouton'?'bouton_'+F(e,'B'):q==='geste'?'geste_'+F(e,'G').replace(' ','_'):q;let n='quand_'+x;if(evts.slice(0,k).some(o=>o.nom===n))n+='_'+(k+1);return {q,nom:n,b:q==='bouton'?F(e,'B'):'',g:q==='geste'?F(e,'G'):'',corps:suite(stmt(e,'DO'),'    ')};});
  if(evts.some(e=>e.type==='vb_mb_ev_radio')){besoin.radio=true;aide.add('radio');}
  let tete='from microbit import *\n',g='';
- if([...bcl.matchAll(/music\./g)].length||/music\./.test(deb))tete+='import music\n';if(besoin.radio)tete+='import radio\n';if(aide.has('rvb'))tete+='import neopixel\n';
+ if(/^\s*music\./m.test([deb,bcl,...fonctions.map(o=>o.corps)].join('\n')))tete+='import music\n';if(besoin.radio)tete+='import radio\n';if(aide.has('rvb'))tete+='import neopixel\n';
  if(besoin.radio)g+='\nradio.on()\n';Object.keys(AIDES).forEach(k=>{if(aide.has(k))g+='\n'+AIDES[k];});
  if(besoin.temp){tete+='import math\n';g+='\n# température en °C à partir de la thermistance (formule du fabricant, Grove Temperature Sensor V1.2)\ndef lire_temperature(broche):\n    a = min(max(broche.read_analog(), 1), 1022)\n    r = 1023 / a - 1\n    return 1 / (math.log(r) / 4275 + 1 / 298.15) - 273.15\n';}
  const vars=Object.values(C.varInfo()).filter(v=>v.used);
