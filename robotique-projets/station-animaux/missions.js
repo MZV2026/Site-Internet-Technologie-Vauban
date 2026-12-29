@@ -55,14 +55,21 @@ const MISSIONS=[
   panneau:{texte:'Un animal traverse, vite ! La station de ton équipier va prévenir ta carte, sans fil. Ta carte est le panneau d’alerte.',envoi:'Envoie le programme à ta carte.',
    indices:['Pose le bloc rose « lorsque l’autre carte prévient » dans un endroit vide.','Mets une image ou une musique à l’intérieur, comme ceci :'],modele:()=>M('ev_alerte',null,{DO:S(M('icone',{ICONE:'NO'}),M('air',{M:'BADDY'}))}),
    defi:'Demande à ton équipier de montrer un animal : ta carte doit réagir. Rien ? Comparez vos numéros d’équipe. Défi : fais clignoter ton alerte.'}},
- defi:'Rebranche la carte 1, clique sur « Relier la carte » et montre un animal : le panneau doit réagir. Défi : fais clignoter ton alerte.'}];
+ defi:'Rebranche la carte 1, clique sur « Relier la carte » et montre un animal : le panneau doit réagir. Défi : fais clignoter ton alerte.'},
+{nom:'Le panneau lumineux',role:'panneau',zoom:.66,texte:'Fabrique un vrai panneau avec le ruban de lumières ! Quand la station prévient, il doit s’allumer. Quelle couleur pour dire « attention » ?',
+ note:()=>e.carte==='mbseule'?'Demande à l’adulte de choisir la carte dans les réglages, en bas de la page.':'Branche le ruban sur la prise P'+e.prise+' de la carte 2.',
+ blocs2:[m('ev_alerte'),{...m('ruban_cligne'),inputs:{V:N(5)}},m('ruban_defile'),m('ruban_tout'),ATT,m('ruban_eteint'),SON],
+ buts:[{t:'Quand l’autre carte prévient, allume le ruban.',carte:'panneau',ok:l=>e.carte!=='mbseule'&&evs(l,'ev_alerte',b=>contient(b,['vb_mb_ruban_tout','vb_mb_ruban_cligne','vb_mb_ruban_defile'])).length>0},{t:'Envoie le programme à la carte 2.',envoi:'panneau'}],
+ indices:['Garde ton bloc rose « lorsque l’autre carte prévient » de la mission 6.','Ajoute « ruban : clignoter » à l’intérieur, comme ceci :','« ruban : tout allumer » reste allumé : il faut attendre, puis éteindre.'],
+ modele:()=>M('ev_alerte',null,{DO:S(M('ruban_cligne',{C:'255, 80, 0'},{V:N(3)}))}),
+ defi:'Montre un animal à la station : ton panneau doit s’allumer. Défi : décore ton panneau et invente ton propre signal.'}];
 function especes(l){return new Set(evs(l,'ev_animal',b=>val(b,'A')!=='x'&&contient(b)).map(b=>val(b,'A'))).size;}
 
 // ---- travail de l'équipe, gardé dans le navigateur
 const CLE='station-missions',ROLES=['station','panneau'],CARTES=['mbseule','microbit','mbreka'];
-const depart=()=>({...B('vb_setup'),deletable:false}),neuf=()=>({mission:0,faites:[],envois:{},vus:{},equipe:1+Math.floor(Math.random()*99),poste:'deux',source:'webcam',carte:'mbseule',station:null,panneau:null});
-let e=neuf(),role='station',pret=false,rang=0,apercu=null;
-function reprendre(d){const n=neuf();e={...n,...d};e.mission=Math.min(Math.max(0,e.mission|0),MISSIONS.length-1);if(!Array.isArray(e.faites))e.faites=[];if(!(e.equipe>=1&&e.equipe<=99))e.equipe=n.equipe;if(!CARTES.includes(e.carte))e.carte='mbseule';if(e.source!=='husky')e.source='webcam';if(!ROLES.includes(e.poste))e.poste='deux';e.envois=e.envois||{};e.vus=e.vus||{};}
+const depart=()=>({...B('vb_setup'),deletable:false}),neuf=()=>({mission:0,faites:[],envois:{},vus:{},equipe:1+Math.floor(Math.random()*99),poste:'deux',prise:'1',lum:'8',source:'webcam',carte:'mbseule',station:null,panneau:null});
+let rappeler=()=>{},e=neuf(),role='station',pret=false,rang=0,apercu=null;
+function reprendre(d){const n=neuf();e={...n,...d};e.mission=Math.min(Math.max(0,e.mission|0),MISSIONS.length-1);if(!Array.isArray(e.faites))e.faites=[];if(!(e.equipe>=1&&e.equipe<=99))e.equipe=n.equipe;if(!CARTES.includes(e.carte))e.carte='mbseule';if(e.source!=='husky')e.source='webcam';if(!['0','1','2'].includes(e.prise))e.prise='1';if(e.lum!=='40')e.lum='8';if(!ROLES.includes(e.poste))e.poste='deux';e.envois=e.envois||{};e.vus=e.vus||{};}
 try{const d=JSON.parse(localStorage.getItem(CLE));if(d)reprendre(d);}catch(x){}
 const garder=()=>{e[role]=Blockly.serialization.workspaces.save(ws);sauver();},sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(e));}catch(x){}};
 // espaces insécables : pas de guillemet ni de « ! » seul au bout d'une ligne
@@ -77,8 +84,8 @@ function poser(r){role=r;pret=false;Blockly.Events.disable();
  document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.role===r));
  bibliotheque();mettreAJour();ws.scroll(20,20);}
 const bibliotheque=()=>{const k=mission();ws.updateToolbox({kind:'flyoutToolbox',contents:role==='panneau'?k.blocs2:k.blocs});};
-function generer(){const {code,avis}=Station.generer(ws,{carte:e.carte,source:e.source,equipe:e.equipe,titre:role==='station'?'carte 1, la station':'carte 2, le panneau'});
- $('avis').replaceChildren(...avis.map(a=>{const li=document.createElement('li');li.textContent=a;return li;}));return code;}
+function generer(){const {code,avis}=Station.generer(ws,{carte:e.carte,source:e.source,equipe:e.equipe,ruban:{prise:e.prise,lum:e.lum},titre:role==='station'?'carte 1, la station':'carte 2, le panneau'});
+ $('avis').replaceChildren(...avis.map(a=>{const li=document.createElement('li');li.textContent=a.replace(/en haut de la page/g,'dans les réglages, en bas de la page');return li;}));return code;}
 
 // ---- buts : cochés tout seuls
 // les blocs de l'autre carte ne sont pas à l'écran : on les relit dans un espace invisible
@@ -96,10 +103,10 @@ $('pas').append(...MISSIONS.map((k,i)=>{const li=document.createElement('li'),b=
 function cacherIndices(){rang=0;$('indices').replaceChildren();$('modele').hidden=true;if(apercu){apercu.dispose();apercu=null;}$('indice').disabled=false;$('indice').textContent='Un indice';}
 function aller(i){if(pret)garder();taire();e.mission=i;sauver();const k=mission();
  $('titre').textContent=(i+1)+'. '+k.nom;$('consigne').textContent=fr(k.texte);$('defi').textContent=fr(k.defi);$('suite').textContent=i<MISSIONS.length-1?'Mission suivante':'Ouvrir le mode complet';
- $('numero').hidden=!k.numero;$('numero').textContent=fr('Équipe numéro '+e.equipe+' : ton équipier doit avoir le même numéro.');cacherIndices();$('onglets').hidden=!k.deux;poser(k.role||'station');camera();dire('Branche ta micro:bit avec le câble USB.');}
+ rappeler=()=>{const n=k.note?k.note():k.numero?'Équipe numéro '+e.equipe+' : ton équipier doit avoir le même numéro.':'';$('numero').hidden=!n;$('numero').textContent=fr(n);};rappeler();cacherIndices();$('onglets').hidden=!k.deux;poser(k.role||'station');camera();dire(k.role==='panneau'&&e.poste==='deux'?'Débranche la carte 1 et branche la carte 2.':'Branche ta micro:bit avec le câble USB.');}
 function camera(){const voir=!!mission().camera&&e.source!=='husky';$('colCam').hidden=!voir;$('page').classList.toggle('sansCam',!voir);Webcam.choisir(e.source==='husky');if(!voir)Webcam.arreter();Blockly.svgResize(ws);}
 $('indice').onclick=()=>{const k=mission(),li=document.createElement('li');const t=k.indices[rang++];li.textContent=fr(t);$('indices').append(li);
- if(/ceci :$/.test(t)){$('modele').hidden=false;apercu=ouvrirEspace('modele',{readOnly:true,zoom:{startScale:.75},move:{scrollbars:false,drag:false,wheel:false}});Blockly.serialization.workspaces.load(prog([at(k.modele(),0,0)]),apercu);apercu.scroll(12,12);}
+ if(/ceci :$/.test(t)){$('modele').hidden=false;apercu=ouvrirEspace('modele',{readOnly:true,zoom:{startScale:k.zoom||.75},move:{scrollbars:false,drag:false,wheel:false}});Blockly.serialization.workspaces.load(prog([at(k.modele(),0,0)]),apercu);apercu.scroll(12,12);}
  if(rang>=k.indices.length)$('indice').disabled=true;else $('indice').textContent='Un autre indice';};
 $('suite').onclick=()=>{if(e.mission<MISSIONS.length-1){aller(e.mission+1);$('titre').focus();}else location.href='complet.html';};
 
@@ -124,16 +131,17 @@ Webcam.vu=()=>{const i=e.mission;if(!e.vus[i]&&e.envois[i+'station']&&VBMicrobit
 
 // ---- réglages de l'adulte
 $('equipe').append(...Array.from({length:99},(_,i)=>new Option(i+1,i+1)));
-const reglages=()=>{$('equipe').value=e.equipe;$('poste').value=e.poste;$('source').value=e.source;$('carte').value=e.carte;VBMicrobit.choisirCarte(e.carte,ws);};
+const reglages=()=>{$('equipe').value=e.equipe;$('poste').value=e.poste;$('prise').value=e.prise;$('lum').value=e.lum;$('source').value=e.source;$('carte').value=e.carte;VBMicrobit.choisirCarte(e.carte,ws);};
 $('equipe').onchange=x=>{e.equipe=+x.target.value;sauver();aller(e.mission);};
 $('poste').onchange=x=>{garder();e.poste=x.target.value;aller(e.mission);};
 $('source').onchange=x=>{e.source=x.target.value;camera();mettreAJour();sauver();};
-$('carte').onchange=x=>{e.carte=x.target.value;reglages();mettreAJour();sauver();};
+$('carte').onchange=x=>{e.carte=x.target.value;reglages();rappeler();mettreAJour();sauver();};
+for(const i of ['prise','lum'])$(i).onchange=x=>{e[i]=x.target.value;rappeler();mettreAJour();sauver();};
 const charger=d=>{pret=false;reprendre(d);reglages();aller(e.mission);};
 $('enregistrer').onclick=()=>{garder();donner(JSON.stringify({app:'STATION-MISSIONS',format:1,...e},null,1),'equipe-'+e.equipe+'.missions','application/json');};
 $('ouvrir').onchange=async x=>{const f=x.target.files[0];x.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());if(d.app!=='STATION-MISSIONS')throw 0;}catch(_){dire('Ce fichier n’est pas un travail du mode « Missions ».',0,'err');return;}
  if(confirm('Ouvrir ce travail remplacera celui qui est à l’écran. Continuer ?')){const {app,format,...reste}=d;charger(reste);}};
-$('zero').onclick=()=>{if(confirm('Effacer tout le travail de cette équipe ? Enregistre-le d’abord si tu veux le garder.'))charger({source:e.source,carte:e.carte,poste:e.poste});};
+$('zero').onclick=()=>{if(confirm('Effacer tout le travail de cette équipe ? Enregistre-le d’abord si tu veux le garder.'))charger({source:e.source,carte:e.carte,poste:e.poste,prise:e.prise,lum:e.lum});};
 reglages();aller(e.mission);VBMicrobit.precharger();
 window.MISSIONS_TEST={ws,generer,poser,aller,prog,B,M,S,V,N,at,etatButs,etat:()=>e};
 if(window.ResizeObserver)new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('blocs'));

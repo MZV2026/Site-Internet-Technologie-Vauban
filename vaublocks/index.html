@@ -9,13 +9,13 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261228i"></script>
+<script src="grove-modules.js?v=20261229r"></script>
 <script src="vaublocks-scene.js?v=20261223b"></script>
 <script src="vaublocks-pont.js?v=20261224b"></script>
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
 <script src="vaublocks-televerser.js?v=20261227a"></script>
 <script src="vaublocks-moniteur.js?v=20261228a"></script>
-<script src="vaublocks-microbit.js?v=20261228j"></script>
+<script src="vaublocks-microbit.js?v=20261229r"></script>
 <style>
 :root{--ink:#3b2a24;--muted:#8a7b72;--paper:#f2ebe5;--card:#fff;--line:#eee6dd;--teal:#008e96;--green:#287a58;
 /* charte B « VAUBAN modernisé » : couleurs des catégories de blocs */
@@ -233,7 +233,7 @@ body:not(.mode-scene) #blocklyDiv .blocklySvg{background-color:var(--cf)!importa
 <div class="tip only-carte t-capt"><span class="tip-ico" aria-hidden="true">📏</span><div><b>Des nombres de 0 à 1023</b><p>Le capteur de luminosité et le potentiomètre donnent un nombre entre <strong>0</strong> et <strong>1023</strong>. Ce ne sont ni des lux, ni des degrés : à toi de mesurer pour savoir ce que « sombre » veut dire !</p></div></div>
 <div class="tip only-carte t-capt"><span class="tip-ico" aria-hidden="true">🌡️</span><div><b>La température en °C</b><p>Le capteur de température donne directement des degrés Celsius (formule du fabricant).</p></div></div>
 <div class="tip only-carte t-ctl"><span class="tip-ico" aria-hidden="true">🎚️</span><div><b>C'est toi qui règles</b><p>Les seuils (exemple : « si luminosité &lt; 300 ») sont des nombres que tu choisis dans les blocs. Essaie, observe, ajuste.</p></div></div>
-<div class="tip only-carte t-log"><span class="tip-ico" aria-hidden="true">📚</span><div><b>Bibliothèques à installer</b><p>Seulement si tu passes par Arduino IDE (<kbd>Télécharger .ino</kbd>) : certains modules ont besoin d'une bibliothèque (menu <em>Outils › Gérer les bibliothèques</em>). Le bouton Téléverser n'en a pas besoin.</p><ul class="tip-libs"><li>Télémètre à ultrasons : <span>Grove Ultrasonic Ranger</span></li><li>Afficheur 4 digits : <span>Grove 4-Digit Display</span></li><li>Contrôleur de moteurs : <span>Grove Motor Driver TB6612FNG</span></li><li>Écran LCD : <span>Grove - LCD RGB Backlight</span></li><li>Température et humidité DHT22 : <span>Grove Temperature And Humidity Sensor</span></li></ul><p class="tip-small">Le code te le rappelle en haut, dans un commentaire.</p></div></div>
+<div class="tip only-carte t-log"><span class="tip-ico" aria-hidden="true">📚</span><div><b>Bibliothèques à installer</b><p>Seulement si tu passes par Arduino IDE (<kbd>Télécharger .ino</kbd>) : certains modules ont besoin d'une bibliothèque (menu <em>Outils › Gérer les bibliothèques</em>). Le bouton Téléverser n'en a pas besoin.</p><ul class="tip-libs"><li>Télémètre à ultrasons : <span>Grove Ultrasonic Ranger</span></li><li>Afficheur 4 digits : <span>Grove 4-Digit Display</span></li><li>Contrôleur de moteurs : <span>Grove Motor Driver TB6612FNG</span></li><li>Écran LCD : <span>Grove - LCD RGB Backlight</span></li><li>Température et humidité DHT22 : <span>Grove Temperature And Humidity Sensor</span></li><li>Ruban 30 DEL : <span>Adafruit NeoPixel</span></li></ul><p class="tip-small">Le code te le rappelle en haut, dans un commentaire.</p></div></div>
 <div class="tip only-carte t-soon"><span class="tip-ico" aria-hidden="true">🚧</span><div><b>Bientôt</b><p>Mode <strong>LIVE</strong> : voir les capteurs bouger en direct pendant que le programme tourne. Déjà possible dans le mode Scène « avec la carte ».</p></div></div>
 </div></details>
 <details class="tip-prof only-carte"><summary>Pour le professeur</summary><p>Le code est généré dans le navigateur. Le bouton « Téléverser » l'envoie au <strong>serveur de compilation VAUBLOCKS</strong> (arduino-cli), puis transmet le programme compilé à la carte par USB (Web Serial). Installation du serveur : <a href="serveur-compilation/LISEZMOI.md">note pour le service informatique</a>.</p>
@@ -286,7 +286,7 @@ Blockly.defineBlocksWithJsonArray([
 const CATALOGUE=[
 ['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur de distance infrarouge Sharp (4 à 30 cm)','sharp'],['Capteur suiveur de ligne','line'],['Suiveur de ligne Maker Reflect','reflect'],['Suiveur de ligne Gravity SEN0017','sen17'],['Capteur de niveaux de gris Gravity SEN0147','sen147'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Suiveur de ligne Maker Line','mline'],['Capteur IR réfléchissant'],['Capteur de température et d’humidité (DHT22)','dht'],['Capteur humidité du sol (résistif)'],['Capteur d’humidité du sol (capacitif)','moist'],['Capteur de présence d’eau','water'],['Détecteur de bruit','sound']]],
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur','switch'],['Microrupteur','microsw'],['Touche tactile','touch'],['Joystick','joy']]],
-['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD 2 × 16 (rétroéclairage couleur)','lcd'],['Afficheur 4 digits','disp4'],['Bargraphe 10 DEL','ledbar']]],
+['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD 2 × 16 (rétroéclairage couleur)','lcd'],['Afficheur 4 digits','disp4'],['Bargraphe 10 DEL','ledbar'],['Ruban 30 DEL de couleur','ruban']]],
 ['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Servomoteur standard 180° (MG946R)','servostd'],['Servomoteur standard à rotation continue (FS5106R)','cservostd'],['Relais','relay'],['Carte 16 servomoteurs (I²C)','pca'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur Maker Drive (2 moteurs)','mkdrive'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
 ['communication / identification',[['Lecteur RFID 125 kHz','rfid'],['Module Bluetooth'],['Émetteur infrarouge','irem'],['Récepteur infrarouge','irrec']]]
 ];
@@ -296,7 +296,7 @@ const FONCTIONS=[
 ['Présence et mouvement',['Détecteur PIR','Détecteur PIR miniature']],['Distance et obstacles',['Télémètre à ultrasons','Capteur de distance infrarouge Sharp (4 à 30 cm)','Capteur IR réfléchissant']],
 ['Suivi de ligne',['Capteur suiveur de ligne','Suiveur de ligne Maker Reflect','Suiveur de ligne Gravity SEN0017','Capteur de niveaux de gris Gravity SEN0147','Barrette suiveuse 3 capteurs','Barrette suiveuse 5 capteurs','Suiveur de ligne Maker Line']],['Eau et sol',['Capteur d’humidité du sol (capacitif)','Capteur humidité du sol (résistif)','Capteur de présence d’eau']],['Bruit',['Détecteur de bruit']],
 ['Appui et contact',['Bouton','Interrupteur','Microrupteur','Touche tactile']],['Réglage et direction',['Potentiomètre','Joystick']],
-['Signal lumineux',['DEL','Bargraphe 10 DEL']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD 2 × 16 (rétroéclairage couleur)','Afficheur 4 digits']],
+['Signal lumineux',['DEL','Bargraphe 10 DEL','Ruban 30 DEL de couleur']],['Signal sonore',['Buzzer']],['Texte et nombres',['Écran LCD 2 × 16 (rétroéclairage couleur)','Afficheur 4 digits']],
 ['Mouvement',['Servomoteur 180°','Servomoteur à rotation continue','Servomoteur standard 180° (MG946R)','Servomoteur standard à rotation continue (FS5106R)','Carte 16 servomoteurs (I²C)','Contrôleur de 2 moteurs (I²C)','Contrôleur Maker Drive (2 moteurs)','Contrôleur + 2 moteurs TT','Contrôleur + 2 motoréducteurs FIT0564','Contrôleur + 2 motoréducteurs WT751']],['Commutation',['Relais']],['Eau',['Pompe PM3V (avec relais)']],
 ['Identification (RFID)',['Lecteur RFID 125 kHz']],['Sans fil (radio)',['Module Bluetooth']],['Infrarouge',['Émetteur infrarouge','Récepteur infrarouge']]];
 function fonctionOf(n){const f=FONCTIONS.find(([g,l])=>l.includes(n));return f?FONCTIONS.indexOf(f):-1;}
@@ -347,6 +347,8 @@ function instOptions(type,k=0){return function(){const l=INSTS.filter(i=>blocksT
 // canaux de la carte 16 servomoteurs PCA9685 (numéros imprimés sur la carte)
 const PCA_CANAUX=[['canal 0','0'],['canal 1','1'],['canal 2','2'],['canal 3','3'],['canal 4','4'],['canal 5','5'],['canal 6','6'],['canal 7','7'],['canal 8','8'],['canal 9','9'],['canal 10','10'],['canal 11','11'],['canal 12','12'],['canal 13','13'],['canal 14','14'],['canal 15','15']];
 // blocs bleus Grove : un menu permet de choisir l'exemplaire (DEL 1, DEL 2…)
+// couleurs du ruban de DEL, à pleine puissance (la luminosité les réduit)
+const COULEURS_RUBAN=[['en rouge','255, 0, 0'],['en orange','255, 80, 0'],['en jaune','200, 150, 0'],['en vert','0, 255, 0'],['en turquoise','0, 150, 150'],['en bleu','0, 0, 255'],['en violet','130, 0, 200'],['en rose','255, 20, 100'],['en blanc','110, 110, 110']];
 const GROVE_BLOCKS={
 light:[['vb_light_read','luminosité de','Number','Mesure analogique brute du capteur (0 à 1023).']],
 temp:[['vb_temp_read','température en °C de','Number','Température calculée à partir de la thermistance (formule du fabricant).']],
@@ -389,6 +391,12 @@ lcd:[['vb_lcd_text','🖥 écrire sur','stmt','Écrit un texte sur une ligne de 
 ['vb_lcd_value','🖥 écrire sur','stmt','Écrit un texte suivi d’une valeur (mesure, variable, calcul) sur une ligne de l’écran. Exemple : « Temp : » + la température.',{drops:[['LINE',[['ligne 1','0'],['ligne 2','1']]]],txt:'Valeur :',input:'V',label:''}],
 ['vb_lcd_color','🖥 couleur de l’écran','stmt','Change la couleur du rétroéclairage.',{drops:[['COLOR',[['blanc','255, 255, 255'],['rouge','255, 0, 0'],['vert','0, 255, 0'],['bleu','0, 0, 255'],['jaune','255, 170, 0'],['orange','255, 70, 0'],['violet','150, 0, 255'],['turquoise','0, 200, 200'],['éteint','0, 0, 0']]]]}],
 ['vb_lcd_clear','🖥 effacer l’écran','stmt','Efface les deux lignes de l’écran.',{}]],
+ruban:[['vb_ruban_tout','🌈 allumer tout','stmt','Allume les 30 DEL du ruban de la même couleur.',{drops:[['COULEUR',COULEURS_RUBAN]]}],
+['vb_ruban_une','🌈 allumer','stmt','Allume une seule DEL, sans changer les autres. La n° 1 est la plus proche du câble.',{drops:[['COULEUR',COULEURS_RUBAN]],input:'N',label:'la DEL n°',suffix:'(1 à 30)',shadow:1}],
+['vb_ruban_cligne','🌈 faire clignoter','stmt','Allume puis éteint tout le ruban, le nombre de fois choisi. Le programme attend la fin.',{drops:[['COULEUR',COULEURS_RUBAN]],input:'N',label:'',suffix:'fois',shadow:5}],
+['vb_ruban_defile','🌈 faire défiler','stmt','Un point de couleur parcourt le ruban une fois. Le programme attend la fin.',{drops:[['COULEUR',COULEURS_RUBAN]]}],
+['vb_ruban_off','🌈 éteindre','stmt','Éteint toutes les DEL du ruban.',{}],
+['vb_ruban_lum','🌈 luminosité de','stmt','8 % au départ. Au-delà de 20 %, le ruban demande trop de courant à la carte : il lui faut sa propre alimentation 5 V.',{input:'P',label:'à',suffix:'%',shadow:8}]],
 ledbar:[['vb_bar_level','📶 allumer sur','stmt','Allume les premières DEL du bargraphe, en partant de la DEL verte du bout droit (0 = toutes éteintes, 10 = toutes allumées jusqu’à la rouge).',{input:'N',label:'le nombre de DEL',suffix:'(0 à 10)'}],
 ['vb_bar_gauge','📶 jauge sur','stmt','Transforme une mesure en nombre de DEL allumées : par exemple la luminosité (0 à 1023) donne 0 à 10 DEL.',{input:'V',label:'avec la valeur',input2:'MAX',label2:'sur une échelle de 0 à',shadow2:1023}],
 ['vb_bar_led','📶','stmt','Allume ou éteint une seule DEL du bargraphe : n° 1 = DEL verte au bout droit, n° 10 = DEL rouge au bout gauche.',{drops:[['STATE',[['allumer','1'],['éteindre','0']]]],input:'N',label:'la DEL n°'}],
@@ -738,6 +746,14 @@ if(['vb_lcd_text','vb_lcd_value','vb_lcd_color','vb_lcd_clear'].includes(b.type)
  needs.lcdLigne=true;const t=texteLCD(b.getFieldValue('TXT')),l=b.getFieldValue('LINE')||'0';
  if(b.type==='vb_lcd_text')return ind+'ecrireLigne('+l+', String("'+t+'"));\n';
  const v=stmt(b,'V');return ind+'ecrireLigne('+l+', String("'+t+(t&&!/ $/.test(t)?' ':'')+'") + String('+(v?valCode(v):'0')+'));\n';}
+if(/^vb_ruban_/.test(b.type)){const i=pinOf(b);if(!i)return ind+'// ruban non branché\n';const e='ruban_'+digitalPin(i.port),c=b.getFieldValue('COULEUR'),n=b.getInput('N')?valCode(stmt(b,'N')):'';
+ if(b.type==='vb_ruban_off')return ind+e+'.clear();\n'+ind+e+'.show();\n';
+ if(b.type==='vb_ruban_lum'){const v=valCode(stmt(b,'P'));if(!isNum(v)||+v>20)warn('Ruban : au-delà de 20 %, il lui faut sa propre alimentation 5 V (jusqu’à 1,8 A). La carte ne suffit pas.');needs.ruban=true;return ind+'rubanLum = constrain('+v+', 0, 100);\n';}
+ needs.ruban=true;
+ if(b.type==='vb_ruban_tout')return ind+'rubanRemplir('+e+', 0, 30, '+c+');\n';
+ if(b.type==='vb_ruban_une')return ind+'rubanRemplir('+e+', (int)('+n+') - 1, (int)('+n+'), '+c+');\n';
+ if(b.type==='vb_ruban_cligne'){needs.rubanCligne=true;return ind+'rubanClignoter('+e+', '+n+', '+c+');\n';}
+ needs.rubanDefile=true;return ind+'rubanDefiler('+e+', '+c+');\n';}
 if(['vb_bar_level','vb_bar_gauge','vb_bar_led','vb_bar_off'].includes(b.type)){const i=pinOf(b);if(!i)return ind+'// bargraphe non branché\n';const n=digitalPin(i.port),e='bargraphe_'+n,aff=ind+'barAfficher('+n+', '+(+n+1)+', '+e+');\n';
  if(b.type==='vb_bar_off')return ind+e+' = 0;\n'+aff;
  if(b.type!=='vb_bar_led')needs.barNiveau=true;
@@ -829,6 +845,11 @@ if(dhts.length){head+='#include "DHT.h"  // bibliothèque Seeed « Grove Tempera
 const lcds=plugged.filter(i=>i.type==='lcd'&&needs[i.uid]);
 if(lcds.length){head+='#include <Wire.h>\n#include "rgb_lcd.h"  // bibliothèque Seeed « Grove - LCD RGB Backlight » à installer\n';glob+='rgb_lcd ecran;  // '+lcds[0].label+' (I2C)\n';init+='  ecran.begin(16, 2);\n  ecran.setRGB(255, 255, 255);\n';if(lcds.length>1)warn('Un seul écran LCD peut être utilisé (adresse I2C fixe).');}
 if(needs.lcdLigne)glob+='\n// écrit un texte sur une ligne de l\'écran (0 = ligne 1, 1 = ligne 2) et efface la fin de la ligne\nvoid ecrireLigne(int ligne, String texte) {\n  ecran.setCursor(0, ligne);\n  ecran.print(texte.substring(0, 16));\n  for (int i = texte.length(); i < 16; i++) ecran.print(\' \');\n}\n';
+const rubans=plugged.filter(i=>i.type==='ruban'&&needs[i.uid]);
+if(rubans.length){head+='#include <Adafruit_NeoPixel.h>  // bibliothèque « Adafruit NeoPixel » à installer\n';rubans.forEach(i=>{const n=digitalPin(i.port);glob+='Adafruit_NeoPixel ruban_'+n+'(30, '+n+', NEO_GRB + NEO_KHZ800);  // '+i.label+'\n';init+='  ruban_'+n+'.begin();\n  ruban_'+n+'.show();  // '+i.label+' éteint\n';});}
+if(needs.ruban)glob+='\nint rubanLum = 8;  // luminosité du ruban en % (au-delà de 20 : alimentation 5 V séparée)\n// donne une couleur aux DEL du ruban, de « debut » à « fin » (non comprise)\nvoid rubanRemplir(Adafruit_NeoPixel &r, int debut, int fin, int rouge, int vert, int bleu) {\n  for (int i = max(debut, 0); i < min(fin, 30); i++) r.setPixelColor(i, (long)rouge * rubanLum / 100, (long)vert * rubanLum / 100, (long)bleu * rubanLum / 100);\n  r.show();\n}\n';
+if(needs.rubanCligne)glob+='\nvoid rubanClignoter(Adafruit_NeoPixel &r, int fois, int rouge, int vert, int bleu) {\n  for (int k = 0; k < fois; k++) {\n    rubanRemplir(r, 0, 30, rouge, vert, bleu);\n    delay(300);\n    rubanRemplir(r, 0, 30, 0, 0, 0);\n    delay(300);\n  }\n}\n';
+if(needs.rubanDefile)glob+='\nvoid rubanDefiler(Adafruit_NeoPixel &r, int rouge, int vert, int bleu) {\n  for (int i = 0; i < 30; i++) {\n    r.clear();\n    rubanRemplir(r, i, i + 1, rouge, vert, bleu);\n    delay(30);\n  }\n  r.clear();\n  r.show();\n}\n';
 const bars=plugged.filter(i=>i.type==='ledbar'&&needs[i.uid]);
 if(bars.length){glob+=BAR_CODE;
  bars.forEach(i=>{const n=digitalPin(i.port);glob+='unsigned int bargraphe_'+n+' = 0;  // '+i.label+' : données = D'+n+', horloge = D'+(+n+1)+'\n';init+='  pinMode('+n+', OUTPUT);  // '+i.label+' : données\n  pinMode('+(+n+1)+', OUTPUT);  // '+i.label+' : horloge\n  barAfficher('+n+', '+(+n+1)+', 0);\n';});}
@@ -1513,23 +1534,24 @@ let conseilMinuteur=0;function majConseilBientot(){clearTimeout(conseilMinuteur)
 try{ws.addChangeListener(e=>{if(!e.isUiEvent)majConseilBientot();});}catch(e){}
 {const ra=refreshAll;refreshAll=function(){const r=ra.apply(this,arguments);majConseilBientot();return r;};}
 setTimeout(majConseil,300);
-function codeVide(){const pca=INSTS.some(i=>i.type==='pca'),mot=INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'&&TYPES[i.type].kind==='I'),lcd=INSTS.some(i=>i.type==='lcd'),aff=t=>INSTS.filter(i=>i.type===t&&i.port).map(i=>+digitalPin(i.port)),d4=aff('disp4'),bar=aff('ledbar'),frein=INSTS.filter(i=>i.port&&TYPES[i.type].kind!=='I'&&blocksTypeOf(i.type)==='mdrv').flatMap(i=>pinsOf(i));
+function codeVide(){const pca=INSTS.some(i=>i.type==='pca'),mot=INSTS.some(i=>blocksTypeOf(i.type)==='mdrv'&&TYPES[i.type].kind==='I'),lcd=INSTS.some(i=>i.type==='lcd'),aff=t=>INSTS.filter(i=>i.type===t&&i.port).map(i=>+digitalPin(i.port)),d4=aff('disp4'),bar=aff('ledbar'),rub=aff('ruban'),frein=INSTS.filter(i=>i.port&&TYPES[i.type].kind!=='I'&&blocksTypeOf(i.type)==='mdrv').flatMap(i=>pinsOf(i));
  return '// Programme « carte vide » envoyé par VAUBLOCKS : la carte ne fait plus rien, toutes les broches sont au repos.\n'+
  (pca&&!mot?'#include <Wire.h>\n':'')+(mot?'#include <Wire.h>\n#include "Grove_Motor_Driver_TB6612FNG.h"\nMotorDriver moteurs;\n':'')+
- (lcd?(pca||mot?'':'#include <Wire.h>\n')+'#include "rgb_lcd.h"\nrgb_lcd ecran;\n':'')+(d4.length?'#include "TM1637.h"\n':'')+d4.map(n=>'TM1637 afficheur_'+n+'('+n+', '+(n+1)+');\n').join('')+(bar.length?BAR_CODE:'')+
+ (lcd?(pca||mot?'':'#include <Wire.h>\n')+'#include "rgb_lcd.h"\nrgb_lcd ecran;\n':'')+(d4.length?'#include "TM1637.h"\n':'')+d4.map(n=>'TM1637 afficheur_'+n+'('+n+', '+(n+1)+');\n').join('')+(bar.length?BAR_CODE:'')+(rub.length?'#include <Adafruit_NeoPixel.h>\n':'')+rub.map(n=>'Adafruit_NeoPixel ruban_'+n+'(30, '+n+', NEO_GRB + NEO_KHZ800);\n').join('')+
  '\nvoid setup() {\n  for (int b = 2; b <= 13; b++) pinMode(b, INPUT);  // sorties coupées\n'+
  frein.map(p=>'  pinMode('+digitalPin(p)+', OUTPUT); digitalWrite('+digitalPin(p)+', LOW);  // moteur à l\'arrêt\n').join('')+
  (pca?'  Wire.begin();\n  Wire.beginTransmission(0x40);  // carte 16 servomoteurs : elle garde ses derniers ordres, on coupe tous les canaux\n  Wire.write(0xFD);\n  Wire.write(0x10);\n  Wire.endTransmission();\n':'')+
  (mot?'  Wire.begin();\n  moteurs.init();\n  moteurs.dcMotorStop(MOTOR_CHA);  // le contrôleur de moteurs garde sa dernière consigne : on l\'arrête\n  moteurs.dcMotorStop(MOTOR_CHB);\n':'')+
  (lcd?'  ecran.begin(16, 2);  // l\'écran garde son texte et sa lumière : on efface tout et on l\'éteint\n  ecran.clear();\n  ecran.noDisplay();\n  ecran.setRGB(0, 0, 0);\n':'')+
  d4.map(n=>'  pinMode('+n+', OUTPUT); pinMode('+(n+1)+', OUTPUT); afficheur_'+n+'.init();  // chiffres éteints\n  afficheur_'+n+'.clearDisplay();\n').join('')+
+ rub.map(n=>'  ruban_'+n+'.begin();\n  ruban_'+n+'.show();  // le ruban garde ses couleurs : on l\'éteint\n').join('')+
  bar.map(n=>'  pinMode('+n+', OUTPUT); pinMode('+(n+1)+', OUTPUT); barAfficher('+n+', '+(n+1)+', 0);  // bargraphe éteint\n').join('')+
  '}\n\nvoid loop() {\n}\n';}
 $('upload').onclick=()=>televerserCode(false);
 $('vider').onclick=()=>televerserCode(true);
 // micro:bit : envoi direct depuis le navigateur, sans serveur de compilation
 async function televerserMicrobit(vide){if(!navigator.usb){upEtat(VBMicrobit.expliquer({code:'unsupported'}),0,'err');return;}
- const code=vide?VBMicrobit.vide(board):generate(true);upEnCours=true;$('upload').disabled=$('vider').disabled=true;let rouvrir=!!(window.VBMoniteur&&VBMoniteur.ouvert());if(rouvrir)await VBMoniteur.fermer();
+ const code=vide?VBMicrobit.vide(board,INSTS.filter(i=>i.type==='ruban'&&i.port).map(i=>i.port)):generate(true);upEnCours=true;$('upload').disabled=$('vider').disabled=true;let rouvrir=!!(window.VBMoniteur&&VBMoniteur.ouvert());if(rouvrir)await VBMoniteur.fermer();
  try{await VBMicrobit.televerser(code,(t,f)=>upEtat(t,f,f>=1?'ok':''));if(vide){upEtat('✓ Carte vidée : elle ne fait plus rien (programme vide).',1,'ok');$('status').textContent='Carte vidée.';}
   else{$('status').textContent='Programme envoyé à la micro:bit.';if(/^\s*print\(/m.test(code)){rouvrir=true;if(window.VBMoniteur)VBMoniteur.vue(/print\([^"]|print\("[^"]*", /.test(code)?'courbe':'texte');}}}
  catch(e){upEtat(VBMicrobit.expliquer(e),0,'err');rouvrir=false;}

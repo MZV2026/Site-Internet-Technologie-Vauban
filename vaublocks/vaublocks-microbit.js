@@ -5,10 +5,10 @@ const BASE=(typeof document!=='undefined'&&document.currentScript)?document.curr
 // broche du 2e fil (blanc) de chaque connecteur du BitMaker
 const VOISINE={P0:'P1',P1:'P2',P2:'P12',P8:'P14',P15:'P16'},VOISINE_REKA={P0:'P1',P1:'P9',P2:'P12',P13:'P14',P15:'P16'};
 // modules traduits en Python ; en ajouter un ici quand ses blocs sont écrits plus bas
-const MODULES=['led','button','light','pot','temp','switch','microsw','touch','buzzer'];
+const MODULES=['led','button','light','pot','temp','switch','microsw','touch','buzzer','ruban'];
 // la SUMO:BIT n'a pas de prise Grove : capteurs à 3 fils ; P0, P1 et P2 sont analogiques, P12 à P16 ne lisent que 0 ou 1
 const MODULES_SUMO=['reflect','sharp','line'],analogique=p=>/^pin[012]$/.test(p),modules=c=>c==='mbsumo'?MODULES_SUMO:MODULES;
-const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels evenements attendre occupe i2c carte lire_carte moteur rouler servo adversaire aucun_adversaire seuils regler_bords bord_blanc tension etats_sharp distance_sharp'.split(' '));
+const RESERVES=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels evenements attendre occupe i2c carte lire_carte moteur rouler servo adversaire aucun_adversaire seuils regler_bords bord_blanc tension etats_sharp distance_sharp ruban ruban_lum ruban_remplir ruban_une ruban_clignoter ruban_defiler neopixel ruban_regler'.split(' '));
 
 // ---- blocs propres à la micro:bit : mêmes familles, noms et couleurs que MakeCode
 const COUL={base:'#1e88e5',entree:'#c400c4',musique:'#d9381e',led:'#5c2d91',radio:'#d6007f',bitmaker:'#3d4452',moteurs:'#b35900',sumo:'#00695c',del:'#3d4452'};
@@ -139,6 +139,11 @@ led_allumee:'# vrai si cette DEL de l\'écran est allumée\ndef led_allumee(x, y
 graphe:'# graphe en barres : remplit l\'écran de bas en haut\ndef graphe(v, maxi):\n    n = round(25 * v / maxi) if maxi else 0\n    for i in range(25):\n        display.set_pixel(i % 5, 4 - i // 5, 9 if i < n else 0)\n',
 radio:'# radio : garde le dernier message reçu\nradio_message = ""\ndef radio_recu():\n    global radio_message\n    try:\n        m = radio.receive()\n    except ValueError:  # message d\'une autre origine (MakeCode)\n        m = None\n    if m is None:\n        return False\n    radio_message = m\n    return True\n',
 nombre_recu:'def nombre_recu():\n    try:\n        v = float(radio_message)\n        return int(v) if v == int(v) else v\n    except ValueError:\n        return 0\n',
+ruban:'# ruban de 30 DEL de couleur (WS2813) : rouge, vert, bleu de 0 à 255, réduits par la luminosité (en %)\nruban_lum = 8\ndef ruban_remplir(ruban, couleur, debut=0, fin=30):\n    for n in range(debut, fin):\n        ruban[n] = tuple([c * ruban_lum // 100 for c in couleur])\n    ruban.show()\n',
+ruban_une:'# une seule DEL, numérotée de 1 à 30\ndef ruban_une(ruban, numero, couleur):\n    n = int(numero) - 1\n    if 0 <= n < 30:\n        ruban_remplir(ruban, couleur, n, n + 1)\n',
+ruban_clignoter:'def ruban_clignoter(ruban, couleur, fois):\n    for _ in range(max(0, min(50, int(fois)))):\n        ruban_remplir(ruban, couleur)\n        sleep(300)\n        ruban.clear()\n        sleep(300)\n',
+ruban_defiler:'def ruban_defiler(ruban, couleur):\n    for n in range(30):\n        ruban_remplir(ruban, (0, 0, 0))\n        ruban_remplir(ruban, couleur, n, n + 1)\n        sleep(30)\n    ruban.clear()\n',
+ruban_regler:'def ruban_regler(pourcent):\n    global ruban_lum\n    ruban_lum = max(0, min(100, int(pourcent)))\n',
 rvb:'# les 4 DEL de couleur du BitMaker (broche P13) : rouge, vert, bleu\npixels = neopixel.NeoPixel(pin13, 4)\ndef colorer(numeros, couleur):\n    for n in numeros:\n        pixels[n] = couleur\n    pixels.show()\n'};
 function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new Set(),evts=ws.getTopBlocks(true).filter(b=>/^vb_mb_ev_/.test(b.type)&&stmt(b,'DO')),dormir=evts.length?'attendre':'sleep';let niv=0;
  // blocs propres à la carte
@@ -207,6 +212,7 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
  const cond=b=>{if(!b){warn('Un bloc « si » n\'a pas de condition : sa partie « faire » ne s\'exécutera jamais.');return 'False';}return nu(val(b));};
  function suite(b,ind){let s='';while(b){s+=bloc(b,ind);b=b.getNextBlock();}return s;}
  const corps=(b,ind)=>{const s=suite(b,ind);return /^\s*[^\s#]/m.test(s)?s:s+ind+'pass\n';};
+ const rubans=new Map();
  const ECRIRE={vb_led_on:1,vb_led_off:0,vb_buzzer_on:1,vb_buzzer_off:0};
  function bloc(b,ind){const t=b.type,I=ind+'    ';
   if(/^vb_mb_/.test(t)&&MBI[t.slice(6)]&&pasIci(t.slice(6)))return ind+'# bloc ignoré : il a besoin d\'une autre carte\n';
@@ -222,6 +228,10 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
   if(t==='vb_delay'){const v=Math.max(0,Number(b.getFieldValue('MS'))||0),s=(b.getFieldValue('UNIT')||'ms')==='s';return ind+dormir+'('+Math.round(s?v*1000:v)+')'+(s?'  # '+String(v).replace('.',',')+' s':'')+'\n';}
   if(t==='vb_repeat'){const c=stmt(b,'TIMES');let n='0';if(c)n=nu(val(c));else warn('Un bloc « répéter … fois » n\'a pas de nombre : il est ignoré.');const x='tour'+(++niv>1?niv:''),d=corps(stmt(b,'DO'),I);niv--;return ind+'for '+x+' in range('+(isNum(n)?Math.max(0,Math.round(+n)):'round('+n+')')+'):\n'+d;}
   if(t==='controls_if'){let s='',n=0;while(b.getInput('IF'+n)){s+=ind+(n?'elif ':'if ')+cond(stmt(b,'IF'+n))+':\n'+corps(stmt(b,'DO'+n),I);n++;}if(b.getInput('ELSE'))s+=ind+'else:\n'+corps(stmt(b,'ELSE'),I);return s;}
+  if(/^vb_ruban_/.test(t)){const p=mod(b);if(!p)return ind+'# ruban non branché\n';const r='ruban_'+p,c='('+b.getFieldValue('COULEUR')+')',v=n=>{const x=stmt(b,n);return x?nu(val(x)):'0';};rubans.set(r,p);A('ruban');
+   if(t==='vb_ruban_off')return ind+r+'.clear()\n';if(t==='vb_ruban_tout')return ind+'ruban_remplir('+r+', '+c+')\n';if(t==='vb_ruban_une')return ind+A('ruban_une')+'('+r+', '+v('N')+', '+c+')\n';
+   if(t==='vb_ruban_cligne')return ind+A('ruban_clignoter')+'('+r+', '+c+', '+v('N')+')\n';if(t==='vb_ruban_defile')return ind+A('ruban_defiler')+'('+r+', '+c+')\n';
+   const l=v('P');if(!isNum(l)||+l>20)warn('Ruban : au-delà de 20 %, il lui faut sa propre alimentation 5 V (jusqu’à 1,8 A). La carte ne suffit pas.');return ind+A('ruban_regler')+'('+l+')\n';}
   if(b.getFieldValue('INST')){mod(b);return ind+'# bloc ignoré : module pas encore disponible avec la micro:bit\n';}
   warn('Le bloc « '+t+' » n\'est pas encore traduit pour la micro:bit.');return ind+'# bloc non traduit : '+t+'\n';}
  const tops=ws.getTopBlocks(true),d=tops.find(b=>b.type==='vb_setup'),l=tops.find(b=>b.type==='vb_loop');
@@ -229,8 +239,8 @@ function generer(C){const {ws,stmt,instOf,TYPES,warn,isNum}=C,besoin={},aide=new
  const fonctions=evts.map((e,k)=>{const q=e.type.slice(9),x=q==='bouton'?'bouton_'+F(e,'B'):q==='geste'?'geste_'+F(e,'G').replace(' ','_'):q;let n='quand_'+x;if(evts.slice(0,k).some(o=>o.nom===n))n+='_'+(k+1);return {q,nom:n,b:q==='bouton'?F(e,'B'):'',g:q==='geste'?F(e,'G'):'',corps:suite(stmt(e,'DO'),'    ')};});
  if(evts.some(e=>e.type==='vb_mb_ev_radio')){besoin.radio=true;aide.add('radio');}
  let tete='from microbit import *\n',g='';
- if(/^\s*music\./m.test([deb,bcl,...fonctions.map(o=>o.corps)].join('\n')))tete+='import music\n';if(besoin.radio)tete+='import radio\n';if(CT)K('carte');if(aide.has('rvb')||aide.has('reka:couleur'))tete+='import neopixel\n';
- if(besoin.radio)g+='\nradio.on()\n';Object.keys(AIDES).forEach(k=>{if(aide.has(k))g+='\n'+AIDES[k];});
+ if(/^\s*music\./m.test([deb,bcl,...fonctions.map(o=>o.corps)].join('\n')))tete+='import music\n';if(besoin.radio)tete+='import radio\n';if(CT)K('carte');if(aide.has('rvb')||aide.has('reka:couleur')||rubans.size)tete+='import neopixel\n';
+ if(besoin.radio)g+='\nradio.on()\n';Object.keys(AIDES).forEach(k=>{if(aide.has(k))g+='\n'+AIDES[k];});rubans.forEach((p,r)=>{g+='\n'+r+' = neopixel.NeoPixel('+p+', 30)\n'+r+'.clear()\n';});
  if(besoin.temp){tete+='import math\n';g+='\n# température en °C à partir de la thermistance (formule du fabricant, Grove Temperature Sensor V1.2)\ndef lire_temperature(broche):\n    a = min(max(broche.read_analog(), 1), 1022)\n    r = 1023 / a - 1\n    return 1 / (math.log(r) / 4275 + 1 / 298.15) - 273.15\n';}
  const vars=Object.values(C.varInfo()).filter(v=>v.used);
  if(vars.length){g+='\n# variables\n';vars.forEach(v=>{const c=RESERVES.has(v.c)||/^pin\d/.test(v.c)?v.c+'_var':v.c;g+=c+' = '+(v.kinds.size===1&&v.kinds.has('bool')?'False':'0')+(c!==v.name?'  # « '+v.name+' »':'')+'\n';if(!v.set)warn('La variable « '+v.name+' » est utilisée mais ne reçoit jamais de valeur : elle vaut 0.');});}
@@ -276,7 +286,8 @@ const port={async open(){await connecter();const enc=new TextEncoder();let suivi
  async close(){flux=null;},get readable(){return flux;},async setSignals(){}};
 const ARRET={'reka:':'for r in range(1, 9):\n    carte(r, 0)\n','sumo:':'carte(9, 0)\ncarte(12, 0)\n'};
 // programme « carte vide » : écran, DEL de couleur et moteurs éteints
-const vide=c=>c==='mbreka'||c==='mbsumo'?'# Programme « carte vide » envoyé par VAUBLOCKS\nfrom microbit import *\n'+(c==='mbreka'?'import neopixel\n':'')+'display.clear()\n'+(c==='mbreka'?AIDES['reka:carte']+ARRET['reka:']+'pixels = neopixel.NeoPixel(pin8, 2)\npixels.clear()\n':AIDES['sumo:carte']+ARRET['sumo:']+'for r in range(19, 25):  # DEL de couleur\n    carte(r, 0)\n'):VIDE;
+const vide=(c,rubans=[])=>vide_(c)+(rubans.length?'# le ruban de DEL garde ses couleurs : on l\'éteint\nimport neopixel\n'+rubans.map(p=>'neopixel.NeoPixel(pin'+p.slice(1)+', 30).clear()\n').join(''):'');
+const vide_=c=>c==='mbreka'||c==='mbsumo'?'# Programme « carte vide » envoyé par VAUBLOCKS\nfrom microbit import *\n'+(c==='mbreka'?'import neopixel\n':'')+'display.clear()\n'+(c==='mbreka'?AIDES['reka:carte']+ARRET['reka:']+'pixels = neopixel.NeoPixel(pin8, 2)\npixels.clear()\n':AIDES['sumo:carte']+ARRET['sumo:']+'for r in range(19, 25):  # DEL de couleur\n    carte(r, 0)\n'):VIDE;
 const VIDE='# Programme « carte vide » envoyé par VAUBLOCKS\nfrom microbit import *\nimport neopixel\ndisplay.clear()\n# les DEL de couleur du BitMaker gardent leur couleur : on les éteint\npixels = neopixel.NeoPixel(pin13, 4)\npixels.clear()\n';
 // carte choisie : les menus « moteur » et « servomoteur » des blocs déjà posés suivent
 function choisirCarte(c,ws){carteActive=c;if(ws)ws.getAllBlocks(false).filter(b=>/^vb_mb_(mot|motstop|servo|servooff)$/.test(b.type)).forEach(b=>['M','N'].forEach(n=>{const f=b.getField(n);if(f&&f.getOptions){const o=f.getOptions(false).find(x=>x[1]===f.getValue());if(o){f.doValueUpdate_(o[1]);if(f.forceRerender&&b.rendered)f.forceRerender();}}}));}

@@ -102,9 +102,12 @@ def receive():
 ra.on = lambda: note('radio.on'); ra.config = lambda group: note('groupe', group); ra.send = send; ra.receive = receive
 ne = M()
 class NP:
-    def __init__(s, p, n): assert (p.n, n) in ((13, 4), (8, 2)); s.l = [(0, 0, 0)] * n
+    def __init__(s, p, n): assert n == 30 or (p.n, n) in ((13, 4), (8, 2)); s.p = p.n; s.l = [(0, 0, 0)] * n
     def __setitem__(s, k, v): assert len(v) == 3; s.l[k] = v
-    def show(s): note('pixels', tuple(s.l))
+    def show(s):
+        if len(s.l) != 30: return note('pixels', tuple(s.l))
+        a = [k + 1 for k, c in enumerate(s.l) if any(c)]; assert all(type(v) is int and 0 <= v <= 255 for c in s.l for v in c)
+        note('ruban', s.p, (a[0], a[-1], len(a), s.l[a[0] - 1]) if a else 'éteint')   # première DEL allumée, dernière, nombre, couleur
     def clear(s): s.l = [(0, 0, 0)] * len(s.l); s.show()
 ne.NeoPixel = NP
 sys.modules['microbit'] = m; sys.modules['music'] = mu; sys.modules['radio'] = ra; sys.modules['neopixel'] = ne
