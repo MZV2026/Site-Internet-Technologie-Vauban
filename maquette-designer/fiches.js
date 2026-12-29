@@ -29,6 +29,7 @@ window.VM_FICHES = {
     wheel69: 'https://www.gotronic.fr/art-roue-pour-servo-srvt01n-28029.htm',
     wheel80: 'https://www.gotronic.fr/art-roue-en-silicone-80-mm-wh80-27412.htm',
     wheel: 'https://www.gotronic.fr/art-paire-de-roues-jaunes-eco-dgr002-18762.htm',
+    secours: 'https://www.wordans.fr/batterie-de-secours-volt-2-200-mah-egotierpro-123492-537192/c2777-rouge/s1199551-unique', pile9: 'https://fr.rs-online.com/web/p/piles-9-v/0325783',
     lipo45: 'https://technologieservices.fr/ts_fr/pr-215876.html',
     aa4: 'https://www.cytron.io/c-connectors/p-4xaa-battery-holder',
     ligne5: 'https://fr.aliexpress.com/item/1005006579229157.html',
