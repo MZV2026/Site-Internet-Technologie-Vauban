@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Point d’eau : les missions · VAUBAN Espace Technologie</title>
+<meta name="description" content="Neuf missions pour programmer un point d’eau qui se remplit tout seul et reconnaît les animaux, avec une micro:bit, à partir du CM1.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Asap:wght@500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="../station-animaux/blockly/blockly.min.js"></script>
+<link rel="icon" href="../../assets/vauban-logo.svg" type="image/svg+xml">
+<script src="../station-animaux/blockly/fr.js"></script>
+<script src="../station-animaux/moteur.js?v=20261229c"></script>
+<link rel="stylesheet" href="../station-animaux/commun.css?v=20261229c">
+<style>
+body{font-size:17px}
+#pas{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:14px 22px}
+#pas button{display:flex;align-items:center;gap:9px;border-radius:999px;padding:6px 16px 6px 6px}
+#pas b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e6dcd2;font-size:17px}
+#pas .fait b{background:var(--vert);color:#fff}
+#pas [aria-current]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);color:#006a70}#pas [aria-current]:not(.fait) b{background:var(--teal);color:#fff}
+main{grid-template-columns:300px minmax(0,1fr) 270px;padding-top:0}main.sansCam{grid-template-columns:300px minmax(0,1fr)}
+#mission h2{font-size:25px;line-height:1.15;margin-bottom:8px}#consigne{margin:0 0 12px;font-size:18px}#brancher{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#e3eff5;color:#0d4059}#brancher b{display:block}#memeEquipe{margin:10px 0;font-size:16px}
+.montage{grid-column:1/-1}.montage .deux{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 28px;margin-top:12px;align-items:start}.montage svg{width:100%;height:auto;max-width:560px}.montage ul{margin:0 0 14px;padding-left:20px;display:grid;gap:6px;font-size:16px}.montage h3{margin:0 0 6px;font:600 17px Asap,sans-serif}@media(max-width:900px){.montage .deux{grid-template-columns:minmax(0,1fr)}}
+#buts{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+#buts li{display:grid;grid-template-columns:28px 1fr;gap:9px;align-items:start}
+#buts i{width:26px;height:26px;border:2px solid #b9aa9d;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff}
+#buts .ok i{background:var(--vert);border-color:var(--vert)}#buts .ok{color:#1d6b35}
+#indices{margin:12px 0 0;padding-left:22px;display:grid;gap:6px}#indices:empty{display:none}
+#modele{height:150px;margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#bravo{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#e2f1e4;color:#1d4d27}#bravo p{margin:0 0 10px}#bravo strong{display:block;font-size:20px}
+.gros{font-size:18px;min-height:50px;width:100%}
+#onglets{margin-bottom:-1px}#zone{border-radius:14px;overflow:visible}#blocs{border-radius:14px;overflow:hidden;height:max(540px,calc(100vh - 170px))}
+.reglages{grid-column:1/-1}.reglages .ligne{align-items:center;margin-top:12px;gap:12px 20px}.reglages select{margin-left:6px}.reglages p{margin:10px 0 0;font-size:15px;color:var(--muted)}
+#webcam .btn,#webcam button{width:100%;justify-content:center}
+@media(max-width:1260px){main,main.sansCam{grid-template-columns:270px minmax(0,1fr)}#colCam{grid-column:1/-1}#colCam .panneau{max-width:420px}}
+@media(max-width:760px){main,main.sansCam{grid-template-columns:minmax(0,1fr)}#blocs{height:520px}#pas{padding:12px}#pas span{display:none}#pas button{padding:5px}#pas [aria-current] span{display:inline}#pas [aria-current]{padding-right:14px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="fil"><a href="../../">Accueil</a> / <a href="../">Robotique et projets</a></div><h1>Point d’eau</h1></div>
+ <div class="outils"><button type="button" id="annuler">↶ Annuler</button></div>
+</header>
+<nav aria-label="Missions"><ol id="pas"></ol></nav>
+<main id="page">
+ <div class="cote">
+  <section class="panneau" id="mission"><h2 id="titre" tabindex="-1"></h2><p id="consigne"></p><p id="brancher"><b>À brancher, carte éteinte</b><span></span></p><ul id="buts"></ul>
+   <button type="button" id="ecouter">Écouter</button>
+   <div id="bravo" hidden role="status"><p><strong>Mission réussie !</strong><span id="defi"></span></p><button type="button" class="primary gros" id="suite"></button></div></section>
+  <section class="panneau"><button type="button" class="primary gros" id="televerser">Envoyer à la carte</button><div class="barre" aria-hidden="true"><i id="avance"></i></div><p class="info" id="etat" aria-live="polite">Branche ta micro:bit avec le câble USB.</p><ul id="avis" aria-label="Conseils"></ul></section>
+  <section class="panneau" id="aide"><h2>Besoin d’aide ?</h2><button type="button" id="indice">Un indice</button><ol id="indices" aria-live="polite"></ol><div id="modele" hidden aria-label="Exemple de blocs"></div></section>
+ </div>
+ <div>
+  <div class="onglets" id="onglets" role="tablist" aria-label="Carte à programmer" hidden><button type="button" role="tab" data-role="station">Carte 1 : le bac</button><button type="button" role="tab" data-role="panneau">Carte 2 : dans la classe</button></div>
+  <p id="memeEquipe" hidden>Équipe n° <strong id="numero"></strong>. Avec deux ordinateurs, choisissez le même numéro sur les deux, dans les réglages.</p>
+  <section class="panneau" id="zone" aria-label="Programme en blocs"><div id="blocs"></div></section>
+ </div>
+ <div class="cote" id="colCam"><section class="panneau" id="webcam"><h2>L’œil du point d’eau</h2><div class="vue"><video id="video" playsinline muted hidden></video><img id="photo" alt="Photo à reconnaître" hidden><canvas id="cadres"></canvas><p id="attente">Démarre la webcam, puis montre-lui une photo d’animal.</p></div><p id="nom" aria-live="polite">Rien</p><div class="ligne"><button type="button" id="wcGo">Démarrer la webcam</button><label class="btn">Essayer une photo<input type="file" id="wcPhoto" accept="image/*"></label></div><p class="info" id="lien"></p><button type="button" id="relier" style="margin-top:10px">Relier la carte</button><p id="wcErr" role="alert"></p></section></div>
+ <details class="panneau montage"><summary>Le montage, pour l’adulte</summary><div class="deux"><svg viewBox="0 0 560 330" role="img" aria-label="Montage vu de côté : le télémètre au-dessus du bac, la réserve plus basse que le bac, la pompe dans la réserve, la carte au sec et à l’écart."><g font-family="Fira Sans,Arial,sans-serif" font-size="15" fill="#3b2a24">
+<rect x="0" y="312" width="560" height="6" fill="#cdbfb2"/><rect x="30" y="222" width="230" height="90" fill="#e6dcd2"/><text x="145" y="272" text-anchor="middle">support</text>
+<path d="M50 192h190v28H50z" fill="#9fd0e6"/><path d="M50 172v48h190v-48" fill="none" stroke="#3b2a24" stroke-width="4"/><text x="145" y="211" text-anchor="middle">bac</text>
+<path d="M36 222V62h84" fill="none" stroke="#8a7568" stroke-width="6"/><rect x="98" y="60" width="66" height="20" rx="4" fill="#1565c0"/><circle cx="115" cy="82" r="8" fill="#6f625a"/><circle cx="147" cy="82" r="8" fill="#6f625a"/><text x="131" y="48" text-anchor="middle">télémètre (P13)</text>
+<path d="M131 96v90m-5-82 5-8 5 8m-10 74 5 8 5-8" fill="none" stroke="#a3210f" stroke-width="2"/><text x="142" y="116" fill="#a3210f">8 cm ou plus, bac plein</text>
+<path d="M310 262h110v48H310z" fill="#9fd0e6"/><path d="M310 238v72h110v-72" fill="none" stroke="#3b2a24" stroke-width="4"/><text x="430" y="286">réserve</text><rect x="344" y="284" width="40" height="22" rx="4" fill="#b35900"/><text x="430" y="306">et pompe</text>
+<path d="M364 284V160H222v14" fill="none" stroke="#3b7f9c" stroke-width="6" stroke-linejoin="round"/><text x="250" y="152">tuyau, au-dessus de l’eau</text>
+<rect x="430" y="60" width="112" height="70" rx="8" fill="#fff" stroke="#3b2a24" stroke-width="2"/><text x="486" y="92" text-anchor="middle">REKA:BIT</text><text x="486" y="112" text-anchor="middle">au sec</text><path d="M164 70h266" stroke="#8a7568" stroke-width="2" stroke-dasharray="6 4"/><path d="M500 130v90H376v64" fill="none" stroke="#b35900" stroke-width="2" stroke-dasharray="6 4"/></g></svg><div>
+  <h3>Branchements</h3><ul><li>Télémètre à ultrasons Grove : prise P13.</li><li>Température Grove : prise P1. La prise P0 reste vide.</li><li>Détecteur de mouvement (PIR) Grove : prise P15.</li><li>Pompe immergée prévue pour 3 à 6 V : bornes MOTOR 1.</li><li>Alimentation de la REKA:BIT : boîtier de 4 piles, 6 V au plus, branché et allumé même quand le câble USB est relié : c’est lui qui fait tourner la pompe.</li></ul>
+  <h3>Eau et électricité</h3><ul><li>Jamais de secteur près du bac : piles, ou ordinateur portable sur batterie.</li><li>Éteignez la carte avant de brancher un capteur ou de toucher à l’eau.</li><li>Carte et capteurs dans une boîte, plus haut que l’eau et à l’écart.</li><li>Réserve plus petite que la place libre dans le bac : même en cas de panne, rien ne déborde.</li><li>Réserve plus basse que le bac et bout du tuyau au-dessus de l’eau : la pompe arrêtée, l’eau ne coule plus.</li></ul>
+  <h3>Pour les animaux</h3><ul><li>Bac peu profond, avec des pierres pour ressortir. Changez l’eau et nettoyez-le souvent.</li></ul></div></div></details>
+ <details class="panneau reglages"><summary>Réglages, pour l’adulte</summary>
+  <div class="ligne"><label>Numéro de l’équipe<select id="equipe"></select></label><label>Caméra<select id="source"><option value="webcam">webcam de l’ordinateur</option><option value="husky">HuskyLens</option></select></label><label>Cet ordinateur programme<select id="poste"><option value="deux">les deux cartes</option><option value="station">la carte 1 (le bac)</option><option value="panneau">la carte 2 (dans la classe)</option></select></label></div>
+  <p>Donne un numéro différent à chaque équipe : les cartes d’une équipe ne préviennent que les siennes. Deux élèves sur deux ordinateurs prennent le même numéro. Après un changement, renvoie le programme aux deux cartes.</p>
+  <div class="ligne"><button type="button" id="enregistrer">Enregistrer le travail</button><label class="btn">Ouvrir un travail<input type="file" id="ouvrir" accept=".missions,application/json"></label><button type="button" id="zero">Nouvelle équipe : tout recommencer</button></div></details>
+</main>
+<script src="../station-animaux/webcam.js?v=20261229c"></script>
+<script src="../station-animaux/commun.js?v=20261229c"></script>
+<script src="missions.js?v=20261229c"></script>
+</body>
+</html>

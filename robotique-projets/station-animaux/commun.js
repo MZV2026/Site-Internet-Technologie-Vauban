@@ -34,7 +34,7 @@ function generer(ws,options){avis=[];vars={};const tops=ws.getTopBlocks(true),nb
  if(nb('vb_loop')>1)warn('Il y a plusieurs blocs « Répéter indéfiniment » : seul le premier est utilisé.');
  if(perdus)warn(perdus>1?perdus+' groupes de blocs sont posés en dehors du programme : ils sont ignorés.':'Un bloc est posé en dehors du programme : il est ignoré.');
  const corps=VBMicrobit.generer({ws,stmt,valeurMon:b=>stmt(b,'V'),instOf:()=>null,TYPES:{},warn,isNum,varOf,kindOf,varInfo:()=>vars,INSTS:[],pinsOf:()=>[],...options});
- return {code:'# Station animaux : '+options.titre+'\n\n'+corps,avis};}
+ return {code:'# '+(options.projet||'Station animaux')+' : '+options.titre+'\n\n'+corps,avis};}
 
 // raccourcis pour décrire un programme en blocs
 const N=n=>({shadow:{type:'math_number',fields:{NUM:n}}});
