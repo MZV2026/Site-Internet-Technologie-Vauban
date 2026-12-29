@@ -1,6 +1,6 @@
 # Reprendre le travail dans un autre fil
 
-Mise à jour : 29 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md`, `vaublocks/JOURNAL_VAUBLOCKS.md` et `maquette-designer/JOURNAL_VAUMAKER.md` (VauMaker, galerie 3D, supports imprimés ; journal séparé depuis le 22 décembre) et `appli-bluetooth/JOURNAL_VAUPILOT.md` (VauPilot, appli Bluetooth, créée le 25 décembre). **Règle de l'enseignant : journaux mis à jour en une fois, en fin de journée (économie de tokens).**
+Mise à jour : 29 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md`, `vaublocks/JOURNAL_VAUBLOCKS.md` et `maquette-designer/JOURNAL_VAUMAKER.md` (VauMaker, galerie 3D, supports imprimés ; journal séparé depuis le 22 décembre) et `appli-bluetooth/JOURNAL_VAUPILOT.md` (VauPilot, appli Bluetooth, créée le 25 décembre), `robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md` (Station animaux et Point d'eau, FIRST LEGO League). **Règle de l'enseignant : journaux mis à jour en une fois, en fin de journée (économie de tokens).**
 
 ## Méthode
 
@@ -44,4 +44,5 @@ Mise à jour : 29 décembre 2026. À lire en premier, puis `JOURNAL_PROJET.md`, 
 7 sexies. **Micro:bit V2** (28 et 29 décembre) : programmée dans VAUBLOCKS en MicroPython, seule ou avec BitMaker V2, REKA:BIT ou SUMO:BIT. Étape 1 et radio validées sur la carte. **Prochain essai de l'enseignant, prévu le 30 décembre : la REKA:BIT** (essais 40 et 41) ; SUMO:BIT début janvier (essai 42).
 7 bis. **VauPilot** (25 décembre) : liaison Bluetooth, DEL, capteurs et servomoteur par crans validés sur la carte. Robot au joystick et arrêt de sécurité validés le 25 au soir. Attendue de l'enseignant : confirmation du déplacement des modules au doigt. **Prochaine étape : lien avec VAUBLOCKS** (blocs de dialogue avec l'appli, exemple de la serre autonome).
 7 ter. **Carte PCA9685** (25 décembre) : à essayer sur la vraie carte ; ensuite, retirer « Montage à valider » du PDF des servomoteurs FS5106R.
+7 septies. **Robotique et projets, FIRST LEGO League** (29 décembre) : ateliers Station animaux et Point d'eau en ligne. **Prochaine étape, 30 décembre en fin de journée : boîtier de répartition en 3D.** Attendus de l'enseignant : essai de la mission 5 corrigée, modèle d'imprimante et plastique. `station-animaux/moteur.js` sert aussi au Point d'eau. Tout est dans `robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md`.
 8. Serveur de compilation : installation au lycée pas avant mi-janvier ; d'ici là `vaublocks/serveur-compilation/tester-sur-mon-pc.bat` sur le PC de l'enseignant.

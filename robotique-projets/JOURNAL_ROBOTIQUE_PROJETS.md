@@ -1,0 +1,61 @@
+# Journal — Robotique et projets (FIRST LEGO League Luxembourg)
+
+Ce journal suit le dossier `robotique-projets/` : la page de section, l'atelier **Station animaux** et l'atelier **Point d'eau**. Méthode générale : [`REPRISE.md`](../REPRISE.md).
+
+- Projet : FIRST LEGO League Luxembourg, saison BIOGLOW, avec des élèves de CM1-CM2. Échéance : mi-février 2027.
+- Pages : https://mzv2026.github.io/Site-Internet-Technologie-Vauban/robotique-projets/
+- Règle : une page dédiée par projet, sans alourdir VAUBLOCKS.
+
+## Tâches restantes (mise à jour : 29 décembre 2026)
+
+**À essayer sur le vrai matériel** (testé en simulation seulement)
+1. Station, mission 5 : correction du logo tactile. Recharger la page (Ctrl + F5) et renvoyer le programme à la carte.
+2. Station, mission 6 : radio entre les deux cartes de l'atelier (la radio de VAUBLOCKS est validée).
+3. Station, mission 7 : ruban Grove de 30 DEL (WS2813), sur P1.
+4. HuskyLens version 1 et capteurs Grove.
+5. Point d'eau : tout, en commençant par le télémètre et la pompe. L'enseignant vérifie s'il a une pompe.
+6. Câblage du panneau : plan à vérifier au multimètre avant de brancher les cartes, surtout la polarité et la taille de la prise ronde de la REKA:BIT (non trouvées dans la documentation).
+
+**À réaliser**
+7. Boîtier de répartition imprimé en 3D : **prévu le 30 décembre en fin de journée**. Bac d'au moins 90 × 60 × 25 mm à l'intérieur, couvercle vissé, logements pour les bornes, passages de câbles avec collier, fentes d'aération, pattes de fixation. Mesurer les pièces reçues avant d'imprimer. À demander : imprimante et plastique.
+8. Blocs pour la matrice 16 × 16 (prévue sur P2), et envoi du nom de l'animal par radio de la carte 1 à la carte 2.
+9. Plan du panneau en bois (triangle d'environ 33 cm de côté, ruban sur le bord, matrice au centre).
+
+**À décider**
+10. Point d'eau : dessin du logo tactile dans la mission qui le demande, comme dans la station (proposé).
+11. Projet retenu pour l'équipe : les élèves choisissent parmi 5 idées.
+
+## 29 décembre 2026 — Création des deux ateliers (Claude)
+
+### Station animaux (`station-animaux/`) — en ligne
+- **Mode Missions** (`index.html`, `missions.js`) : 7 missions à partir du CM1, cases cochées automatiquement, indices, lecture à voix haute. **Mode complet** (`complet.html`, `app.js`) : tous les blocs et le journal des visites.
+- Reconnaissance par la webcam : oiseau, chat, chien, cheval, mouton, vache, personne. La HuskyLens peut la remplacer.
+- Réglage pour deux élèves sur deux ordinateurs, une carte chacun ; le groupe radio est le numéro d'équipe.
+- Mission 7 « Le panneau lumineux » : blocs du ruban de 30 DEL, ajoutés aussi à VAUBLOCKS (Uno, Nano, micro:bit). Luminosité de 8 % si la carte alimente le ruban, 40 % avec une alimentation 5 V séparée.
+- Mission 5 : dessin qui montre où se trouve le logo tactile.
+- **Validé par l'enseignant sur la carte** : webcam et premier téléversement.
+
+### Point d'eau (`point-d-eau/`) — en ligne
+- 9 missions, micro:bit sur REKA:BIT. Branchements fixes : télémètre P13, température P1, PIR P15, pompe MOTOR 1.
+- Sécurités de la pompe : 5 s au plus par bloc ; refus si le bac est plein, si la mesure est impossible, ou après 30 s de pompe sans que l'eau monte.
+- Utilise `station-animaux/moteur.js` : **toute modification de ce fichier concerne les deux ateliers**, changer `?v=` dans les deux.
+
+### Erreur corrigée : visage triste à la mission 5
+- Constat de l'enseignant sur la vraie carte : visage triste et erreur d'attribut.
+- Cause : `pin_logo.was_touched()` n'existe pas dans MicroPython 2.1.2, et la simulation l'acceptait à tort.
+- Correction dans la station, le Point d'eau et VAUBLOCKS : `is_touched()` avec mémoire de l'état précédent. Simulation rendue plus stricte.
+- Nouveau test `vaublocks/tests/test-fonctions-microbit.py` : compare les fonctions utilisées à celles du vrai firmware.
+
+### Panneau d'alerte : décisions de câblage
+- Matrice 16 × 16 WS2812 (256 DEL, 115 × 115 mm) sur P2 ; ruban sur P1 ; résistance de 330 Ω sur le fil de données, condensateur de 1000 µF à l'entrée de la matrice.
+- Alimentation séparée 5 V, 3 A. **REKA:BIT conseillée** pour le panneau : alimentée par sa prise ronde depuis la même source, masse commune. Avec le BitMaker : USB pour la carte et masses à relier.
+- HuskyLens sur le BitMaker : elle demande 320 mA en 3,3 V, plus que ce que donnent les prises de la REKA:BIT (300 mA).
+- Répartition : deux bornes Wago 221-415 dans un boîtier fermé et vissé, préparé par l'enseignant ; les élèves ne branchent que des fiches, alimentation débranchée.
+
+### Documents remis à l'enseignant, hors dépôt
+- Diaporama pour la classe (16 diapositives) et diaporama des 5 idées de projet.
+- Planches de 44 photos d'animaux, avec corrigé et crédits.
+- Plan de câblage (PDF, 5 pages) : station, panneau avec REKA:BIT ou BitMaker, matériel (22,65 € de pièces chiffrées, hors port), boîtier et mise en route.
+
+### Tests
+- `station-animaux/tests/` (`test-missions.py`, `test-station.py`) et `point-d-eau/tests/test-point-d-eau.py` : sans erreur en simulation le 29 décembre.
