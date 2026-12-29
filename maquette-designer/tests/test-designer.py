@@ -53,7 +53,7 @@ with sync_playwright() as p:
     bx = pg.locator("#plan").bounding_box(); pg.mouse.click(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] / 2)
     res["masqués : un clic ne choisit pas de composant"] = not str(pg.evaluate("MD_TEST.selected()") or "").startswith("c") or pg.evaluate("MD_TEST.selected()") == "chassis"
     pg.click("#masq"); res["composants réaffichés"] = pg.locator("#plan .comp").count() == n0
-    pg.click('[data-lib="g_ultra"]')
+    pg.press('[data-lib="g_ultra"]', "Enter")
     res["composant ajouté"] = pg.evaluate("MD_TEST.state().comps.length") == n0 + 1
     cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     pg.evaluate("document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'})")
@@ -72,17 +72,17 @@ with sync_playwright() as p:
     res["perçage supprimé : STL débloqué"] = not pg.locator("#expSTL").is_disabled()
     # supports moteur imprimés : fixation percée, STL fourni fermé, garde au sol
     for k in ["supfit", "supg16", "supwt"]:
-        pg.evaluate("MD_TEST.setTemplate('vide')"); pg.click('[data-lib="%s"]' % k)
+        pg.evaluate("MD_TEST.setTemplate('vide')"); pg.press('[data-lib="%s"]' % k, "Enter")
         res["support " + k + " : trous percés"] = pg.evaluate("MD_TEST.plate().fixHoles.length") == 4
         res["support " + k + " : fiche"] = pg.locator("#selPanel").inner_text().replace("\n", " ")
         res["support " + k + " : STL"] = stl_ok(page_path.parent / pg.locator("#selPanel a[download]").get_attribute("href"), 6)
-    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.press('[data-lib="g_ultra"]', "Enter"); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # roues de la classe : montage possible ou non selon l'axe du moteur
     for tpl, old, new in [("dragster", "wheel42", "wheel64"), ("dragster", "wheel42", "wheel80"), ("deuxroues", "wheel", "wheel80"), ("deuxroues", "wheel", "wheel28")]:
         pg.evaluate("k=>MD_TEST.setTemplate(k)", tpl)
         pg.evaluate("([o,n])=>{const w=MD_TEST.state().comps.find(c=>c.type===o),L=MD_TEST.LIB;w.x+=(L[o].w-L[n].w)/2;if(w.y<0)w.y+=L[o].h-L[n].h;w.type=n;MD_TEST.select(w.id);}", [old, new])
         res["roue " + new + " sur " + tpl] = pg.evaluate("MD_TEST.problems().map(p=>p.msg)") or "compatible"
-    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.press('[data-lib="g_ultra"]', "Enter"); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # roues folles : robot à plat, penché, cale proposée, cale STL fermée, cale conservée à l'enregistrement
     import base64
     P = "MD_TEST.problems().map(p=>p.msg)"
@@ -96,7 +96,7 @@ with sync_playwright() as p:
     pg.reload(); res["cale retrouvée après rechargement"] = pg.evaluate("MD_TEST.state().comps.find(c=>c.type==='follew420').cale")
     for k in ["folle950", "folle952", "follen20", "follew420"]:
         res["hauteur " + k] = pg.evaluate("k=>{const c=MD_TEST.state().comps.find(c=>/^folle/.test(c.type));c.type=k;c.cale=0;return MD_TEST.problems().map(p=>p.msg);}", k)
-    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.press('[data-lib="g_ultra"]', "Enter"); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # servomoteurs couchés : axe au ras du bord, roue FS90R montée, robot à plat avec sa cale
     pg.evaluate("MD_TEST.setTemplate('vide')")
     pg.evaluate("()=>{const S=MD_TEST.state(),a=(t,x,y,r,f)=>{const c=MD_TEST.addComp(t);Object.assign(c,{x,y,rot:r,face:f||c.face});return c;};a('g_cservo',10,0,0);a('g_cservo',10,72.3,180);a('wheel60',-9,-9.5,0);a('wheel60',-9,101.5,0);a('follew420',115,25,90);MD_TEST.select(MD_TEST.state().comps[1].id);}")
@@ -110,7 +110,7 @@ with sync_playwright() as p:
     pg.locator("#plan").screenshot(path=str(out / "md-servos.png"))
     pg.evaluate("()=>{MD_TEST.state().comps.find(c=>c.type==='wheel60').type='wheel42';MD_TEST.select(null);}")
     res["roue 3 mm sur servomoteur"] = [m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "monte pas" in m]
-    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.press('[data-lib="g_ultra"]', "Enter"); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # sélection à la souris : éléments sous la plaque, éléments recouverts, glisser
     nom = "MD_TEST.LIB[MD_TEST.state().comps.find(c=>c.id===MD_TEST.selected()).type].name"
     ok = True
@@ -128,13 +128,13 @@ with sync_playwright() as p:
     pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 60, y + 30, steps=5); pg.mouse.up(); c2 = pg.evaluate("MD_TEST.state().comps[0]")
     res["glisser un moteur sous la plaque"] = [c2["x"] > c["x"], c2["y"] > c["y"], pg.evaluate(nom)]
     pg.evaluate("MD_TEST.select(MD_TEST.state().comps[0].id)"); pg.locator("#plan").screenshot(path=str(out / "md-dessous.png"))
-    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.press('[data-lib="g_ultra"]', "Enter"); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # moteur TT : fente de la patte en T, STL de la plaque fermé ; WT751 et roue TAM6427B
     pg.evaluate("MD_TEST.setTemplate('quatreroues')"); res["patte en T : fentes"] = pg.evaluate("MD_TEST.plate().slots.filter(f=>f.comp).map(f=>[f.x,f.y,f.w,f.h].map(v=>+v.toFixed(2)))")
     res["patte en T : STL"] = stl_ok(page_path.parent / "stl/patte-t-moteur-tt.stl", 6)
     pg.evaluate("MD_TEST.setTemplate('vide')"); pg.evaluate("()=>{const a=(t,x,y)=>Object.assign(MD_TEST.addComp(t),{x,y});a('supwt',20,0);a('wheel64',11.75,-30);a('folle952',110,42);MD_TEST.select(null);}")
     res["WT751 + TAM6427B"] = pg.evaluate("MD_TEST.problems().map(p=>p.msg)")
-    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.press('[data-lib="g_ultra"]', "Enter"); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # vue de côté : tous les gabarits à plat, robot penché signalé, alignement avec le plan
     etat = lambda: pg.locator("#vueEtat").inner_text()
     for tpl in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster", "voiture", "sumo", "vide"]:
@@ -146,7 +146,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{const c=MD_TEST.state().comps.find(c=>c.type==='follew420');c.cale=15;MD_TEST.select(null);}"); res["vue cale trop haute"] = etat()
     pg.evaluate("MD_TEST.setTemplate('dragster')"); ids = pg.evaluate("MD_TEST.state().comps.filter(c=>c.type==='wheel42').map(c=>c.id)")
     res["vue alignée sur le plan"] = pg.evaluate("id=>{const m=s=>{const r=document.querySelector(s+' [data-id=\"'+id+'\"]').getBoundingClientRect();return r.x+r.width/2;};return Math.abs(m('#plan')-m('#vue'))<3;}", ids[0])
-    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.press('[data-lib="g_ultra"]', "Enter"); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # aimant : grille, bord, milieu, axe de moteur, clic sans déplacement, déplacement libre
     def glisse(i, x, y):  # amène le coin de l'élément vers (x, y), en mm du plan
         pg.evaluate("document.querySelector('#plan').scrollIntoView({block:'center',behavior:'instant'})")
@@ -167,7 +167,7 @@ with sync_playwright() as p:
     pg.evaluate("MD_TEST.setTemplate('deuxroues')"); w = pg.evaluate("MD_TEST.state().comps[1]"); v = glisse(w["id"], w["x"] + .5, w["y"]); res["clic tremblé : rien ne bouge"] = v[:2] == [w["x"], w["y"]]
     pg.select_option("#aimant", "10"); pg.evaluate("MD_TEST.setTemplate('vide')"); i = pg.evaluate("MD_TEST.addComp('g_ultra').id"); res["aimant 10"] = glisse(i, 24, 16)
     pg.select_option("#aimant", "0"); res["aimant non"] = glisse(i, 33.2, 17.1); pg.select_option("#aimant", "5")
-    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.press('[data-lib="g_ultra"]', "Enter"); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # roues et moteurs : centrage des gabarits, attraction dans les deux sens, roue qui suit, quel que soit l'aimant
     pos = lambda i: pg.evaluate("id=>{const c=MD_TEST.state().comps.find(c=>c.id===id);return [c.x,c.y,c.rot]}", i)
     ecarts = "()=>MD_TEST.state().comps.filter(c=>MD_TEST.LIB[c.type].wheel).map(w=>{const m=MD_TEST.motorOf(w);if(!m)return 'sans moteur';const t=MD_TEST.montage(w,m);return Math.round(Math.hypot(t.x-w.x,t.y-w.y)*100)/100+(t.rot!==w.rot%180?90:0)})"
@@ -303,7 +303,7 @@ with sync_playwright() as p:
     pg.click("#zNiv"); res["zoom : retour"] = z()
     pg.keyboard.down("Control"); pg.mouse.move(vide[0], vide[1]); pg.mouse.wheel(0, -60); pg.mouse.wheel(0, -60); pg.keyboard.up("Control"); res["zoom : Ctrl + molette"] = z()
     w = pg.evaluate("MD_TEST.state().comps[5]"); res["zoom : glisser l'Arduino"] = glisse(w["id"], 81, 31) ; pg.click("#zNiv")
-    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.click('[data-lib="g_ultra"]'); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
+    pg.evaluate("MD_TEST.setTemplate('deuxroues')"); pg.press('[data-lib="g_ultra"]', "Enter"); cid = pg.evaluate("MD_TEST.state().comps.slice(-1)[0].id")
     # rotation
     pg.evaluate("id=>MD_TEST.select(id)", cid); pg.click("#rot")
     res["rotation"] = pg.evaluate("id=>MD_TEST.state().comps.find(c=>c.id===id).rot", cid)

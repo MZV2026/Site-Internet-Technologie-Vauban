@@ -10,7 +10,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome"); g = b.new_page(viewport={"width": 1536, "height": 800}); g.on("pageerror", lambda e: err.append(str(e))); g.route("**/*", lambda r: r.abort() if not r.request.url.startswith(W) else r.continue_()); g.goto(W + "maquette-designer/index.html"); E = g.evaluate
     g.click('[data-etape="2"]'); t = g.locator("#libG [data-lib]").evaluate_all("l=>l.map(x=>x.dataset.lib)"); ok("2 montages dans la bibliothèque", "unomdd" in t and "unomddg" in t and "unomddsup" not in t and "mddimg" not in t)
     trous = lambda: E("MD_TEST.plate().fixHoles.map(h=>[Math.round(h.x*100)/100,Math.round(h.y*100)/100]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])"); typ = lambda: E("MD_TEST.state().comps[0].type"); etage = lambda v: g.click('[data-etage-uno="%s"]' % v)
-    E("MD_TEST.setTemplate('vide')"); g.click('[data-lib="uno"]'); t0 = trous(); ok("4 trous", len(t0) == 4)
+    E("MD_TEST.setTemplate('vide')"); g.press('[data-lib="uno"]', "Enter"); t0 = trous(); ok("4 trous", len(t0) == 4)
     for v, k in (("mdd", "unomdd"), ("mddg", "unomddg")):
         etage(v); ok(k + " : la carte et ses trous ne bougent pas", typ() == k and trous() == t0); g.wait_for_timeout(700); g.screenshot(path=str(out / (k + ".png")))
         print("  hauteur", E("k=>[MD_TEST.LIB[k].dessus,Math.max(...MD_TEST.LIB[k].pieces(0).map(q=>q[4]+q[5]))]", k), "encombrement", E("k=>[MD_TEST.LIB[k].w,MD_TEST.LIB[k].h]", k))

@@ -20,5 +20,5 @@ with sync_playwright() as p:
     for t in ("dragster", "sumo", "deuxroues", "voiture"):
         E("t=>{MD_TEST.setTemplate(t);MD_TEST.select(null)}", t); g.get_by_role("button", name="De face", exact=True).click(); g.wait_for_timeout(400); g.locator("#vue").screenshot(path=str(out / (t + ".png")))
     g.click('[data-etape="2"]'); E("MD_TEST.setTemplate('vide')")
-    for k, h in (("pile9", 17.5), ("secours", 21)): g.click('[data-lib="%s"]' % k); ok(k + " ajoutée", E("k=>MD_TEST.state().comps.some(c=>c.type===k)", k) and E("k=>!!MD_TEST.lienDe(k)", k))
+    for k, h in (("pile9", 17.5), ("secours", 21)): g.press('[data-lib="%s"]' % k, "Enter"); ok(k + " ajoutée", E("k=>MD_TEST.state().comps.some(c=>c.type===k)", k) and E("k=>!!MD_TEST.lienDe(k)", k))
     E("(()=>{const c=MD_TEST.state().comps;c[0].x=60;c[0].y=10;c[0].rot=0;c[1].x=35;c[1].y=60;c[1].rot=0;MD_TEST.select(c[1].id)})()"); g.wait_for_timeout(700); g.screenshot(path=str(out / "batteries.png")); print("KO :", ko, "erreurs :", err); b.close()

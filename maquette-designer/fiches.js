@@ -1,9 +1,22 @@
 // VAUBAN · VauMaker — images et liens des composants, montrés au survol de la bibliothèque et dans « Élément sélectionné ».
-// choix de l'enseignant (23/12/2026) : pas de photos ; un lien vers la page du vendeur pour les éléments achetés, la vue 3D pour nos pièces imprimées.
+// choix de l'enseignant (23/12/2026) : pas de photos prises en classe ; un lien vers la page du vendeur pour les éléments achetés, la vue 3D pour nos pièces imprimées.
 window.VM_FICHES = {
   photos: {},
   // rendus 3D de nos pièces imprimées (galerie des modèles)
   rendus: { supfit: 'support-fit0564', supg16: 'support-g16', supwt: 'support-wt751', supwtar: 'support-wt751-arriere', supgmar: 'support-wt751-arriere', supfitar: 'support-arriere-petits', supg16ar: 'support-arriere-petits', tt: 'patte-tt', supservo: 'support-servo', supcservo: 'support-servo', supcservostd: 'support-servo-standard', ligne3: 'support-ligne-3', supmline: 'support-maker-line', supmkdrive: 'support-maker-drive', train9: 'train-avant-df9gms', trainmg: 'train-avant-mg946r', unosup: 'support-arduino-uno', unomdrvsup: 'support-arduino-uno', unomdrv: 'entretoise-driver', unomddg: 'plaque-isolante', unomddsup: 'support-arduino-uno', unomddgsup: 'plaque-isolante', lame100: 'lame-100', lame150: 'lame-150' },
+  // photos réelles (29/12/2026) : wiki de Seeed Studio, textes et images sous licence CC BY-SA 4.0 (https://wiki.seeedstudio.com/License/) ; affichées par lien, non modifiées, avec le crédit. Chaque image a été regardée.
+  basePhotos: 'https://files.seeedstudio.com/wiki/',
+  reelles: {
+    light: 'Grove_Light_Sensor/images/cover.jpg', temp: 'Grove-Temperature_Sensor_V1.2/img/Grove_Temperature_Sensor_View.jpg', pot: 'Grove-Rotary_Angle_Sensor/img/rotary.jpg', button: 'Grove_Button/img/Button.jpg',
+    pir: 'Grove_PIR_Motion_Sensor/img/Grove_-_PIR_Motion_Sensor.jpg', line: 'Grove_Line_Finder/images/Grovelinefinder1.jpg', ultra: 'Grove_Ultrasonic_Ranger/V2.jpg', irem: 'Grove-Infrared_Emitter/img/main.jpg',
+    irrec: 'Grove-Infrared_Receiver/img/Grove-Infrared_Receiver.jpg', led: 'Grove-LED_Socket_Kit/img/Grove-White-LED-p-2016.jpeg', joy: 'Grove-Thumb_Joystick/img/Bgjoy1.jpg', buzzer: 'Grove_Buzzer/images/Grove%20Buzzer.jpg',
+    relay: 'Grove-Relay/img/Twig-Relay.jpg', disp4: 'Grove-4-Digit_Display/img/Grove-4_digit_display.jpg', mdrv: 'Grove-I2C_Motor_Driver-TB6612FNG/img/main.jpg', switch: 'Grove-Switch-P/img/switch_p.jpg',
+    touch: 'Grove-Touch_Sensor/img/surface.jpg', water: 'Grove-Water_Sensor/img/Grove-Water_Sensor_1.png', moist: 'Grove-Capacitive_Moisture_Sensor_Corrosion_Resistant/img/main.jpg', sound: 'Grove_Sound_Sensor/img/page_small_1.jpg',
+    dht: 'Grove-Temperature_and_Humidity_Sensor_Pro/img/main.jpg', lcd: 'Grove_LCD_RGB_Backlight/images/intro.jpg', ledbar: 'Grove-LED_Bar/img/Grove-LED_Bar-1.jpg', rfid: 'Grove-125KHz_RFID_Reader/img/Grove-125KHz_RFID_Reader.jpg',
+    shield: 'Base_Shield_V2/img/Base_Shield_v2-1.png'
+  },
+  memePhoto: { ultrad: 'ultra', uno: 'shield', unosup: 'shield', unomdrv: 'mdrv', unomdrvsup: 'mdrv' },
+  legendes: { ultrad: 'Photo du capteur seul', uno: 'Photo du shield Grove seul', unosup: 'Photo du shield Grove seul', unomdrv: 'Photo du contrôleur seul', unomdrvsup: 'Photo du contrôleur seul' },
   // pages vérifiées ; les modules Grove prennent leur lien dans vaublocks/grove-modules.js
   liens: {
     uno: 'https://www.gotronic.fr/art-module-grove-base-shield-sld12148p-19068.htm', unomdrv: 'https://www.gotronic.fr/art-commande-i2c-de-2-moteurs-cc-grove-108020103-29016.htm',

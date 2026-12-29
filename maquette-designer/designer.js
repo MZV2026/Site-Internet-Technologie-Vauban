@@ -1417,7 +1417,7 @@ function panel(pbs) {
   else if (arSel() >= 0) { const g = G.cote(ptsContour(), arSel()); p.innerHTML = '<div class="info"><strong>Un côté du châssis</strong><br>' + (g.f ? 'Côté courbe, ' : '') + fmt(g.c) + ' mm entre ses deux extrémités</div><div class="btns" style="margin-top:8px"><button type="button" class="danger" data-ar="refaire">Supprimer ce côté et le redessiner</button><button type="button" data-ar="libre">Arrondir ou modifier ce côté</button></div>'; }
   else if (!e) p.innerHTML = '<span class="sel-empty">Clique sur un élément du plan pour le modifier.</span>';
   else if (e.type) { const L = LIB[e.type], d = dims(e);
-    p.innerHTML = (imageDe(e.type) ? '<img class="imgsel" src="' + imageDe(e.type).u + '" alt="' + imageDe(e.type).t + '">' : '') + '<div class="info"><strong>' + L.name + '</strong><br><small>' + L.src + '</small>' + (lienDe(e.type) ? '<br>' + boutonLien(e.type) : '') + '<br>Encombrement : ' + fmt(d.w) + ' × ' + fmt(d.h) + ' mm · ' + (e.face === 'dessous' ? 'sous le châssis' : 'sur le châssis') + (LIB[e.type].bord ? ligneInfo(e) : supportInfo(e)) + entretoiseInfo(e) + colonneInfo(e) + lameInfo(e) + casterInfo(e) + '</div>' +
+    p.innerHTML = (imageDe(e.type) ? '<img class="imgsel" src="' + imageDe(e.type).u + '" alt="' + imageDe(e.type).t + '">' : '') + '<div class="info"><strong>' + L.name + '</strong><br><small>' + L.src + '</small>' + (lienDe(e.type) ? '<br>' + boutonLien(e.type) : '') + '<br>Encombrement : ' + fmt(d.w) + ' × ' + fmt(d.h) + ' mm · ' + (e.face === 'dessous' ? 'sous le châssis' : 'sur le châssis') + (LIB[e.type].bord ? ligneInfo(e) : supportInfo(e)) + entretoiseInfo(e) + colonneInfo(e) + lameInfo(e) + casterInfo(e) + '</div>' + photoHTML(e.type, 'reelle tactile') +
       '<div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="1" data-edit="x" value="' + fmt(e.x).replace(',', '.') + '"></label><label class="f">Y (mm)<input type="number" step="1" data-edit="y" value="' + fmt(e.y).replace(',', '.') + '"></label></div>' + casterTools(e) + entretoiseTools(e) + colonneTools(e) + pieceTools(e) + (AVEC_SUPPORT[e.type] ? '<div class="btns" style="margin-bottom:6px"><button type="button" data-support="1">Ajouter le support imprimé</button></div>' : SANS_SUPPORT[e.type] ? '<div class="btns" style="margin-bottom:6px"><button type="button" data-support="' + SANS_SUPPORT[e.type] + '">Retirer le support imprimé</button></div>' : '') + roueInfo(e) + (LIB[e.type].wheel && motorOf(e) ? '' : panneauSym(e)) + unoTools(e) + (L.flanc ? '<div class="btns"><button type="button" data-flanc="y">⇋ Retourner gauche-droite (axe Y)</button><button type="button" data-flanc="x">⇅ Retourner haut-bas (axe X)</button></div><p class="hint">' + (e.type === 'tt' ? 'La patte reste du côté opposé à la roue, vers l\'intérieur du châssis. ' : '') + 'La roue montée sur le moteur le suit.</p>' : ''); }
   else if (e.d !== undefined) p.innerHTML = '<div class="info"><strong>Perçage</strong></div><div class="row" style="margin-top:8px"><label class="f">Centre X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Centre Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row one"><label class="f">Diamètre (mm)<input type="number" min="1" max="60" step="0.1" data-edit="d" value="' + e.d + '"></label></div>' + panneauSym(e);
   else p.innerHTML = '<div class="info"><strong>Découpe</strong></div><div class="row" style="margin-top:8px"><label class="f">X (mm)<input type="number" step="0.5" data-edit="x" value="' + e.x + '"></label><label class="f">Y (mm)<input type="number" step="0.5" data-edit="y" value="' + e.y + '"></label></div><div class="row"><label class="f">Longueur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="w" value="' + e.w + '"></label><label class="f">Largeur (mm)<input type="number" min="2" max="300" step="0.5" data-edit="h" value="' + e.h + '"></label></div>' + panneauSym(e);
@@ -1455,14 +1455,18 @@ const FICHES = window.VM_FICHES || { photos: {}, rendus: {}, liens: {} };
 const lienDe = k => FICHES.liens[k] || (/^g_/.test(k) && TYPES[k.slice(2)] ? TYPES[k.slice(2)].wiki : '') || '';
 const imageDe = k => (FICHES.photos[k] ? { u: 'photos/' + FICHES.photos[k], t: 'Photo' } : FICHES.rendus[k] ? { u: 'modeles/apercus/' + FICHES.rendus[k] + '.png', t: 'Pièce imprimée, vue 3D' } : null);
 function boutonLien(k) { const u = lienDe(k); if (!u) return ''; let h = ''; try { h = new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } return '<a class="lienfiche" href="' + u.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer">Voir les photos sur ' + h + ' ↗</a>'; }
+// photo réelle du module, affichée par lien depuis le wiki de Seeed Studio (licence CC BY-SA 4.0, crédit obligatoire) ; sans réseau, elle disparaît simplement
+const photoDe = k => { const o = FICHES.reelles || {}, m = (FICHES.memePhoto || {})[k] || (/^g_/.test(k) ? k.slice(2) : ''); return Object.hasOwn(o, m) ? { u: FICHES.basePhotos + o[m], t: (FICHES.legendes || {})[k] || 'Photo du module' } : null; };
+const photoHTML = (k, c) => { const q = photoDe(k); return q ? '<figure class="' + (c || 'reelle') + '" data-photo="' + k + '"><img src="' + q.u + '" alt="' + q.t + '" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>' + q.t + ' : Seeed Studio, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption></figure>' : ''; };
+document.addEventListener('error', ev => { const f = ev.target.closest && ev.target.closest('[data-photo]'); if (f) f.remove(); }, true);
 function ficheHTML(k) {
   const L = LIB[k], im = imageDe(k), d = '<figure><svg viewBox="-1 -1 ' + (L.w + 2) + ' ' + (L.h + 2) + '" role="img" aria-label="Dessin agrandi">' + L.draw() + '</svg><figcaption>Vu de dessus, comme sur le plan</figcaption></figure>';
-  return '<strong>' + L.name + '</strong><div class="fimg deux">' + (im ? '<figure><img src="' + im.u + '" alt="' + im.t + '"><figcaption>' + im.t + '</figcaption></figure>' : '<figure><canvas width="340" height="280" data-img3d="' + k + '" role="img" aria-label="Vue 3D"></canvas><figcaption>Vue 3D simplifiée</figcaption></figure>') + d + '</div><p>' + fmt(L.w) + ' × ' + fmt(L.h) + ' mm · ' + (L.src || '') + '</p>' + boutonLien(k);
+  return '<strong>' + L.name + '</strong><div class="fimg deux">' + (im ? '<figure><img src="' + im.u + '" alt="' + im.t + '"><figcaption>' + im.t + '</figcaption></figure>' : '<figure><canvas width="340" height="280" data-img3d="' + k + '" role="img" aria-label="Vue 3D"></canvas><figcaption>Vue 3D simplifiée</figcaption></figure>') + d + photoHTML(k) + '</div><p>' + fmt(L.w) + ' × ' + fmt(L.h) + ' mm · ' + (L.src || '') + '</p>' + boutonLien(k);
 }
-function fichePlan(k) { const im = imageDe(k); return '<strong>' + LIB[k].name + '</strong><div class="fimg"><figure>' + (im ? '<img src="' + im.u + '" alt="' + im.t + '">' : '<canvas width="340" height="280" data-img3d="' + k + '" role="img" aria-label="Vue 3D"></canvas>') + '</figure></div>' + boutonLien(k); }
+function fichePlan(k) { const im = imageDe(k); return '<strong>' + LIB[k].name + '</strong><div class="fimg"><figure>' + (im ? '<img src="' + im.u + '" alt="' + im.t + '">' : '<canvas width="340" height="280" data-img3d="' + k + '" role="img" aria-label="Vue 3D"></canvas>') + '</figure>' + photoHTML(k) + '</div>' + boutonLien(k); }
 function installerFiches() { // au survol (souris) ou au clavier ; sur un écran tactile, la fiche est dans « Élément sélectionné »
   const f = $('fiche'); let att = 0, fin = 0, sur = null; const fermer = () => { clearTimeout(att); f.hidden = true; sur = null; };
-  const ouvrir = b => { clearTimeout(fin); clearTimeout(att); if (sur === b) return; att = setTimeout(() => { sur = b; remplir(b.dataset.lib); const r = b.getBoundingClientRect(), p = $('panneaux').getBoundingClientRect(), w = f.offsetWidth, h = f.offsetHeight; f.style.left = Math.max(6, p.right + 8 + w < innerWidth ? p.right + 8 : innerWidth - w - 6) + 'px'; f.style.top = Math.max(6, Math.min(r.top - 20, innerHeight - h - 6)) + 'px'; }, sur ? 60 : 280); };
+  const ouvrir = b => { clearTimeout(fin); clearTimeout(att); if (sur === b || porte) return; att = setTimeout(() => { sur = b; remplir(b.dataset.lib); const r = b.getBoundingClientRect(), p = $('panneaux').getBoundingClientRect(), w = f.offsetWidth, h = f.offsetHeight; f.style.left = Math.max(6, p.right + 8 + w < innerWidth ? p.right + 8 : innerWidth - w - 6) + 'px'; f.style.top = Math.max(6, Math.min(r.top - 20, innerHeight - h - 6)) + 'px'; }, sur ? 60 : 280); };
   const quitter = () => { clearTimeout(att); clearTimeout(fin); fin = setTimeout(fermer, 260); }, remplir = (k, petit) => { f.innerHTML = petit ? fichePlan(k) : ficheHTML(k); f.hidden = false; f.querySelectorAll('[data-img3d]').forEach(cv => image3D(cv, cv.dataset.img3d)); };
   // sur le plan : la souris posée sur un composant montre son image, à côté de lui
   let imgOn = true, vise = null; try { imgOn = localStorage.getItem('vm-image') !== '0'; } catch (e) { /* stockage indisponible */ }
@@ -1507,6 +1511,37 @@ function addComp(k) {
   for (let k = 0; k < 40 && S.comps.some(o => superpose(o, c)); k++) { c.x = cent(c.x + 8); c.y = cent(c.y + 8); } // jamais caché exactement sous le même élément
   S.comps.push(c); sel = c.id; changed(); return c;
 }
+// ---------- placer à la souris : l'élément choisi dans la bibliothèque suit le pointeur, un clic sur le plan le pose ----------
+let porte = null, lib = null, sansMenu = false, souris = false; // porte : élément tenu ; lib : bouton de la bibliothèque sur lequel la souris vient d'appuyer
+function prendre(k, ev, glisse) {
+  lacher(); if (trace) { addComp(k); return; } if (metre) modeMetre(false); if (trait) modeTrait(false); if (masque) masquer(false);
+  const L = LIB[k], c = comp(k, 0, 0); if (L.bord || L.bordT || L.entre) c.rot = 90;
+  porte = { c, sel, glisse, x: ev.clientX, y: ev.clientY }; const f = $('porte'); f.innerHTML = '<svg viewBox="0 0 ' + L.w + ' ' + L.h + '">' + L.draw() + '</svg>'; $('porteAide').hidden = false; suivre();
+}
+function suivre() { // hors du plan : une image de l'élément, à l'échelle du plan
+  const f = $('porte'); f.hidden = !!drag; if (drag) return; const L = LIB[porte.c.type], m = $('plan').getScreenCTM(), a = m && m.a || 2, g = f.firstChild; g.style.width = L.w * a + 'px'; g.style.height = L.h * a + 'px'; g.style.transform = 'translate(-50%,-50%) rotate(' + porte.c.rot + 'deg)'; f.style.left = porte.x + 'px'; f.style.top = porte.y + 'px';
+}
+function entrer() { const c = porte.c; snapshot(); c.x = c.y = -9999; S.comps.push(c); sel = c.id; drag = { e: c, porte: true, apres: null, next: null, groupe: [], roues: [], dx: 0, dy: 0, cx: porte.x, cy: porte.y, moved: true, parti: true }; $('plan').classList.add('dragging'); }
+function sortir() { S.comps = S.comps.filter(c => c !== porte.c); undo.pop(); drag = null; guides = []; sel = porte.sel; $('plan').classList.remove('dragging'); render(true); }
+function lacher() { if (!porte) return; if (drag) sortir(); finPorte(); } // on renonce : le projet reste comme avant
+function finPorte() { porte = null; $('porte').hidden = true; $('porte').innerHTML = ''; $('porteAide').hidden = true; }
+function tournerPorte() { const c = porte.c; c.rot = (c.rot + 90) % 360; if (!drag) { suivre(); return; } c.x = -9999; $('plan').dispatchEvent(new PointerEvent('pointermove', { clientX: porte.x, clientY: porte.y, pointerType: 'mouse', bubbles: true })); }
+document.addEventListener('pointermove', ev => {
+  if (lib && !porte && ev.buttons & 1 && Math.hypot(ev.clientX - lib.x, ev.clientY - lib.y) > 8) { const k = lib.k; lib = null; prendre(k, ev, true); } // tirer directement depuis la bibliothèque
+  if (!porte || ev.pointerType !== 'mouse') return; porte.x = ev.clientX; porte.y = ev.clientY;
+  const d = !!(ev.target.closest && ev.target.closest('#plan')); if (d && !drag) entrer(); else if (!d && drag) sortir(); suivre();
+}, true);
+document.addEventListener('pointerdown', ev => {
+  sansMenu = false; souris = ev.pointerType === 'mouse'; const b = ev.target.closest('[data-lib]'); lib = b && ev.pointerType === 'mouse' && ev.button === 0 ? { k: b.dataset.lib, x: ev.clientX, y: ev.clientY } : null;
+  if (!porte) return; if (ev.button === 2) { lacher(); sansMenu = true; } else if (ev.pointerType !== 'mouse' || !ev.target.closest('#plan,#panneaux,#zPlus,#zMoins,#zNiv,#undo')) lacher();
+}, true);
+document.addEventListener('pointerup', () => { lib = null; if (porte && porte.glisse) lacher(); }); // tiré puis relâché hors du plan
+document.addEventListener('contextmenu', ev => { if (sansMenu) { sansMenu = false; ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+document.addEventListener('keydown', ev => {
+  if (!porte) return; const k = ev.key, z = (ev.ctrlKey || ev.metaKey) && k.toLowerCase() === 'z';
+  if (k === 'Escape' || k === 'Delete' || k === 'Backspace' || z) lacher(); else if (ev.ctrlKey || ev.metaKey || ev.altKey) { if (!/^[acvy]$/i.test(k)) return; } else if (k === 'r' || k === 'R') tournerPorte(); else if (!/^Arrow|^[a-z]$/i.test(k)) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+}, true);
 function removeSel() {
   const l = choix(); if (!l.length) return; snapshot();
   ['comps', 'holes', 'slots', 'reperes'].forEach(k => { if (S[k]) S[k] = S[k].filter(x => !l.includes(x.id)); }); sel = null; changed();
@@ -1738,6 +1773,7 @@ const doigts = new Map(); let pan = null, pince = null, tire = null;
 const milieu = () => { const [a, b] = [...doigts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
 $('plan').addEventListener('pointerdown', ev => {
   if (ev.button === 2) return; // clic droit : menu
+  if (porte) { ev.preventDefault(); return; } // posé au relâchement
   doigts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
   $('plan').setPointerCapture(ev.pointerId);
   if (doigts.size === 2) { // deux doigts : zoom ; un déplacement commencé avec le premier est annulé
@@ -1800,7 +1836,7 @@ $('plan').addEventListener('pointermove', ev => {
   const p = svgPoint(ev), g0 = guides.join(), d = drag.e.type ? dims(drag.e) : { w: 0, h: 0 }, r0 = drag.e.rot, [nx, ny] = aimante(drag.e, p.x - drag.dx - d.w / 2, p.y - drag.dy - d.h / 2);
   if (nx !== drag.e.x || ny !== drag.e.y || r0 !== drag.e.rot || g0 !== guides.join()) { drag.e.x = nx; drag.e.y = ny; drag.roues.forEach(w => monter(w, drag.e)); drag.groupe.forEach(k => decaler(k.e, drag.e.x + k.x - k.e.x, drag.e.y + k.y - k.e.y)); drag.moved = true; render(true); }
 });
-function endDrag() { if (!drag) return; if (!drag.moved) { undo.pop(); if (drag.apres) choisir(drag.apres); else if (drag.next) sel = drag.next; } drag = null; guides = []; $('plan').classList.remove('dragging'); render(true); }
+function endDrag() { if (!drag) return; if (!drag.moved) { undo.pop(); if (drag.apres) choisir(drag.apres); else if (drag.next) sel = drag.next; } if (drag.porte) finPorte(); drag = null; guides = []; $('plan').classList.remove('dragging'); render(true); }
 function lever(ev) { doigts.delete(ev.pointerId); pan = null;
   if (metre && !pince) { metre.appui = false; if (ev.type === 'pointerup' && longMetre() > 0.5) { metre.fini = true; metre.vise = null; render(true); } return; }
   if (trait && !pince) { trait.appui = false; if (ev.type === 'pointerup' && trait.a && trait.b) finTrait(); return; } // deux clics, ou un seul glissé
@@ -1847,7 +1883,7 @@ document.addEventListener('keydown', ev => {
 function apresHisto() { if (sel && !findSel() && sel !== 'chassis' && !ptSel()) sel = null; changed(); redoDe = JSON.stringify(S); majHisto(); }
 const peutRefaire = () => redo.length > 0 && JSON.stringify(S) === redoDe; // « refaire » n'est plus possible dès que le projet a changé
 function dernierPoint() { if (trace.pts.length > (trace.part && trace.part.but ? 1 : 0)) { trace.refaits.push(trace.pts.pop()); render(true); } }
-function doUndo() { if (trace) { dernierPoint(); return; } if (trait) { modeTrait(false); return; } if (!undo.length) return; if (!peutRefaire()) redo = []; redo.push(JSON.stringify(S)); S = JSON.parse(undo.pop()); apresHisto(); }
+function doUndo() { if (porte) { lacher(); return; } if (trace) { dernierPoint(); return; } if (trait) { modeTrait(false); return; } if (!undo.length) return; if (!peutRefaire()) redo = []; redo.push(JSON.stringify(S)); S = JSON.parse(undo.pop()); apresHisto(); }
 function doRedo() { if (trace) { if (trace.refaits.length) { trace.pts.push(trace.refaits.pop()); render(true); } return; } if (!peutRefaire()) return; undo.push(JSON.stringify(S)); S = JSON.parse(redo.pop()); apresHisto(); }
 function majHisto() { const t = trace; $('undo').disabled = t ? t.pts.length <= (t.part && t.part.but ? 1 : 0) : !undo.length; $('refaire').disabled = t ? !t.refaits.length : !peutRefaire(); }
 
@@ -1901,7 +1937,7 @@ $('selPanel').addEventListener('click', ev => {
   else if (b.dataset.piecestl) { const L = LIB[e.type], T = lameH(e); if (L.lame) download('lame-sumo-' + L.w + '-h' + String(T).replace('.', '-') + 'mm.stl', lameSTL(L.w, T), 'model/stl'); else if (L.msw) download(L.msw.cartes.length > 1 ? 'equerre-deux-microrupteurs.stl' : 'equerre-microrupteur.stl', G.stlBinary(equerreMicrosw(e.type), 'equerre'), 'model/stl'); else if (e.type === 'sharpimp') download('equerre-capteur-sharp.stl', G.stlBinary(equerreSharp(), 'equerre'), 'model/stl'); else download('equerre-telemetre-ultrasons.stl', G.stlBinary(equerreTriangles(), 'equerre'), 'model/stl'); }
   else if (b.dataset.calestl) download('cale-' + e.type.replace('folle', '') + '-' + String(e.cale).replace('.', '-') + 'mm.stl', caleSTL(e.type, e.cale), 'model/stl');
 });
-['libG', 'libD'].forEach(id => $(id).addEventListener('click', ev => { const b = ev.target.closest('[data-lib]'); if (b) addComp(b.dataset.lib); const c = ev.target.closest('[data-cale-lib]'); if (c) poserCale(c.dataset.caleLib); }));
+['libG', 'libD'].forEach(id => $(id).addEventListener('click', ev => { const b = ev.target.closest('[data-lib]'); if (b) { if (ev.detail && ev.pointerType !== 'touch' && ev.pointerType !== 'pen' && souris) prendre(b.dataset.lib, ev); else { lacher(); addComp(b.dataset.lib); } } const c = ev.target.closest('[data-cale-lib]'); if (c) poserCale(c.dataset.caleLib); }));
 ['checks', 'conseils'].forEach(id => $(id).addEventListener('click', ev => { if (ev.target.closest('[data-doublons]')) { const l = doublons(); snapshot(); S.comps = S.comps.filter(c => !l.includes(c)); sel = null; changed(); return; } const li = ev.target.closest('[data-goto]'); if (!li) return; const e = trouver(li.dataset.goto); if (e && e.cache) delete e.cache; if (e && e.type) masque = false; sel = li.dataset.goto; render(true); }));
 $('mission').addEventListener('change', ev => { snapshot(); if (ev.target.value) S.mission = ev.target.value; else delete S.mission; changed(); });
 { // vue en perspective : glisser pour tourner
@@ -2081,5 +2117,5 @@ try { const raw = localStorage.getItem('vauban-maquette-designer'); if (raw) sta
 S = TEMPLATES.deuxroues();
 if (start) { try { load(start); undo = []; } catch (e) { setState(TEMPLATES.deuxroues(), true); } } else setState(S, true);
 
-window.MD_TEST = { lienDe, imageDe, COQUE, depasse, conge, congeMax, boitesCoque, zone, coque, coqueSTL, coqueTriangles, toWorld, colonne, equerreMicroswSTL: k => G.stlBinary(equerreMicrosw(k), 'equerre'), equerreSharpSTL: () => G.stlBinary(equerreSharp(), 'equerre'), conseils, lameSTL, lameH, equerreSTL: () => G.stlBinary(equerreTriangles(), 'equerre'), solides, cam, vue3, montage, casterState, redessiner, effacerPlaque, axes, symetrie, plaqueSym, creerMiroir, ptsChoisis: () => ptsChoisis().map(p => p.id), metre: () => metre, longMetre, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
+window.MD_TEST = { porte: () => porte, photoDe, lienDe, imageDe, COQUE, depasse, conge, congeMax, boitesCoque, zone, coque, coqueSTL, coqueTriangles, toWorld, colonne, equerreMicroswSTL: k => G.stlBinary(equerreMicrosw(k), 'equerre'), equerreSharpSTL: () => G.stlBinary(equerreSharp(), 'equerre'), conseils, lameSTL, lameH, equerreSTL: () => G.stlBinary(equerreTriangles(), 'equerre'), solides, cam, vue3, montage, casterState, redessiner, effacerPlaque, axes, symetrie, plaqueSym, creerMiroir, ptsChoisis: () => ptsChoisis().map(p => p.id), metre: () => metre, longMetre, trousLibres, ficheConception, inventaire, etapesAssemblage, enregistrerProjet, posture, pointsBas, selected: () => sel, caleSTL, state: () => S, problems, plate, exportSTL, exportSVG, printSheet, addComp, setTemplate: k => { snapshot(); setState(TEMPLATES[k](), true); }, select: id => { sel = id; render(true); }, LIB, tient, entretoise, entretoiseSTL, ptSel, trace: () => trace, choix, choisir: ids => { choisir(ids); render(true); }, aligner, cadre, reglage, bascule, centreGravite, montage, motorOf };
 })();

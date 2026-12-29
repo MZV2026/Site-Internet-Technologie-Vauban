@@ -67,7 +67,7 @@ with sync_playwright() as p:
     # éléments ajoutés plusieurs fois : jamais empilés ; anciens projets : un message et un bouton
     al = lambda: pg.locator("#checks li").all_inner_texts()
     gab("suiveur"); E("(()=>{const s=MD_TEST.state();s.comps=s.comps.filter(c=>c.type!=='wheel42');MD_TEST.select(null)})()")
-    for i in range(4): pg.click('[data-lib="wheel28"]')
+    for i in range(4): pg.press('[data-lib="wheel28"]', "Enter")
     print("roues posées :", E("MD_TEST.state().comps.filter(c=>c.type==='wheel28').map(c=>[c.x,c.y,!!MD_TEST.motorOf(c)])")); print("alertes :", al())
     gab("suiveur"); E("(()=>{const s=MD_TEST.state();for(let i=0;i<6;i++)s.comps.push({id:'z'+i,type:'wheel28',x:66,y:41.5,rot:0,face:'dessous'});MD_TEST.select(null)})()"); print("pile de 6 :", al()); photo("pile", "#checks")
     pg.click("[data-doublons]"); print("après le bouton :", al()); E("MD_TEST.select('z0')"); pg.click("#del"); print("roue retirée :", al())
