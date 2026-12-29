@@ -13,7 +13,7 @@ Ce journal suit le dossier `robotique-projets/` : la page de section, l'atelier 
 2. Station, mission 6 : radio entre les deux cartes de l'atelier (la radio de VAUBLOCKS est validée).
 3. Station, mission 7 : ruban Grove de 30 DEL (WS2813), sur P1.
 4. HuskyLens version 1 et capteurs Grove.
-5. Point d'eau : tout, en commençant par le télémètre et la pompe. L'enseignant vérifie s'il a une pompe.
+5. Point d'eau : tout, en commençant par le télémètre (missions 1 à 3), puis la pompe. À la mission 2, relever la distance avec le bac plein, puis presque vide, pour choisir le seuil de la mission 3. L'enseignant vérifie s'il a une pompe, sinon il la commande (petit modèle immergé, 3 à 6 V, avec tuyau) ; un moteur sur MOTOR 1 peut la remplacer en attendant.
 6. Câblage du panneau : plan à vérifier au multimètre avant de brancher les cartes, surtout la polarité et la taille de la prise ronde de la REKA:BIT (non trouvées dans la documentation).
 
 **À réaliser**
@@ -23,7 +23,7 @@ Ce journal suit le dossier `robotique-projets/` : la page de section, l'atelier 
 
 **À décider**
 10. Point d'eau : dessin du logo tactile dans la mission qui le demande, comme dans la station (proposé).
-11. Projet retenu pour l'équipe : les élèves choisissent parmi 5 idées.
+11. Projet retenu : les élèves choisissent parmi 5 idées. **Le Point d'eau est destiné à une autre équipe que la Station animaux** (décidé le 29 décembre) : les deux ateliers sont gardés.
 
 ## 29 décembre 2026 — Création des deux ateliers (Claude)
 
@@ -37,6 +37,15 @@ Ce journal suit le dossier `robotique-projets/` : la page de section, l'atelier 
 
 ### Point d'eau (`point-d-eau/`) — en ligne
 - 9 missions, micro:bit sur REKA:BIT. Branchements fixes : télémètre P13, température P1, PIR P15, pompe MOTOR 1.
+- **Destiné à une autre équipe** : il ne remplace pas la station.
+- Choix de l'enseignant : capteurs Grove disponibles (télémètre, température, PIR), remplissage par une petite pompe, page séparée.
+- Missions : 1 Réveille la carte, 2 Mesure l'eau, 3 L'eau est basse !, 4 La pompe, 5 Il se remplit tout seul, 6 Il fait chaud, 7 Compte les visites, 8 Qui vient boire ?, 9 L'alerte à distance (deuxième carte).
+- Réglage pour deux élèves sur deux ordinateurs, même numéro d'équipe. Groupe radio : 100 + numéro d'équipe, pour ne pas gêner la station.
+- Télémètre Grove : il faut la version 2.0, car les prises de la REKA:BIT sont en 3,3 V. L'enseignant en a une.
+- Alimentation : boîtier de 4 piles, allumé même quand le câble USB est relié. Prise P0 laissée vide.
+- Montage : réserve plus basse que le bac et plus petite que la place libre dans le bac ; bout du tuyau au-dessus de l'eau ; carte au sec ; jamais de secteur près du bac. Schéma dans la page, « Le montage, pour l'adulte ».
+- Essai avec un moteur à la place de la pompe : l'eau ne monte pas, donc la carte affiche « reserve ? » après 30 s de marche au total. C'est normal : verser de l'eau (au moins 1 cm) ou redémarrer la carte.
+- Pas encore faits : humidité (DHT22), enregistrement des mesures dans la carte sans ordinateur. Le compteur de visites repart de 0 quand la carte s'éteint.
 - Sécurités de la pompe : 5 s au plus par bloc ; refus si le bac est plein, si la mesure est impossible, ou après 30 s de pompe sans que l'eau monte.
 - Utilise `station-animaux/moteur.js` : **toute modification de ce fichier concerne les deux ateliers**, changer `?v=` dans les deux.
 
