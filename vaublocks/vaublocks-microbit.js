@@ -7,7 +7,8 @@ const VOISINE={P0:'P1',P1:'P2',P2:'P12',P8:'P14',P15:'P16'},VOISINE_REKA={P0:'P1
 // modules traduits en Python ; en ajouter un ici quand ses blocs sont écrits plus bas
 const MODULES=['led','button','light','pot','temp','switch','microsw','touch','buzzer','ruban'];
 // la SUMO:BIT n'a pas de prise Grove : capteurs à 3 fils ; P0, P1 et P2 sont analogiques, P12 à P16 ne lisent que 0 ou 1
-const MODULES_SUMO=['reflect','sharp','line'],analogique=p=>/^pin[012]$/.test(p),modules=c=>c==='mbsumo'?MODULES_SUMO:MODULES;
+const MODULES_SUMO=['reflect','sharp','line'],analogique=p=>/^pin[012]$/.test(p),MODULES_REKA=[...MODULES,'line'], // suiveur de ligne : en 3,3 V, prendre le Grove Infrared Reflective Sensor (mêmes 0 et 1 que le Line Finder, prévu pour 5 V)
+ modules=c=>c==='mbsumo'?MODULES_SUMO:c==='mbreka'?MODULES_REKA:MODULES;
 const RESERVES=new Set('logo_touche False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print min max round range abs sleep running_time display Image button_a button_b math lire_temperature chrono_debut temperature compass accelerometer microphone music radio audio Sound speaker set_volume neopixel int float str isinstance montrer led led_allumee inverser graphe radio_recu radio_message nombre_recu colorer pixels evenements attendre occupe i2c carte lire_carte moteur rouler servo adversaire aucun_adversaire seuils regler_bords bord_blanc tension etats_sharp distance_sharp ruban ruban_lum ruban_remplir ruban_une ruban_clignoter ruban_defiler neopixel ruban_regler'.split(' '));
 
 // ---- blocs propres à la micro:bit : mêmes familles, noms et couleurs que MakeCode
