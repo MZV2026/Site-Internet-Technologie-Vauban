@@ -43,6 +43,12 @@ Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des mod�
 
 # Journal — du plus récent au plus ancien
 
+## 29 décembre 2026 — Accueil : tuiles réorganisées en trois lignes (Claude, fil « Réalisation du site technologie ») — mis en ligne avec l'accord de l'enseignant
+
+- **Demande de l'enseignant** : ligne 1 Systèmes intelligents et connectés, Mes séquences en cours, Tutoriels ; ligne 2 les trois logiciels VAUBLOCKS, VAUMAKER, VAUPILOT ; ligne 3 Robotique et projets, Modèles 3D à imprimer (sur deux cases).
+- `index.html` : ordre des tuiles changé, textes inchangés ; tuile VAUPILOT passée du turquoise au bleu comme les deux autres logiciels. Sur téléphone, les tuiles restent l'une sous l'autre dans le même ordre.
+- Vérifié par capture d'écran en largeur ordinateur.
+
 ## 27 décembre 2026 — 3e « Programmer un robot » : activité 4 « Une IA règle la vitesse du robot » (Claude) — fiche grisée
 
 **Fait**
