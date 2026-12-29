@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2ebe5">
+  <meta name="description" content="Tutoriel : imprimer une jante en 3D et couler un pneu en silicone pour un dragster.">
+  <title>Fabriquer une roue de dragster · VAUBAN Espace Technologie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;500;600;700&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../styles.css?v=4">
+  <style>
+.intro{display:grid;grid-template-columns:1fr 300px;gap:34px;align-items:center;padding:34px 0 10px}
+.breadcrumb{font-size:13px;color:#756e69;margin:0 0 20px}.breadcrumb a,.t a{color:#005a82}
+.intro h1{font-size:clamp(34px,3.8vw,52px);margin-bottom:12px}
+.intro p{font-size:18px;line-height:1.55;color:#5f5853;max-width:720px;margin:0 0 10px}
+.intro img,.t figure img{width:100%;height:auto;display:block;border-radius:16px;border:1px solid #eee9e5;background:#fafafa}
+.t{max-width:980px;font-size:16.5px;line-height:1.6;color:#4c4143}
+.t h2{font:600 26px/1.2 Asap,sans-serif;margin:40px 0 12px}
+.t h2 b{display:inline-grid;place-items:center;width:36px;height:36px;margin-right:10px;border-radius:50%;background:#006896;color:#fff;font-size:18px}
+.t p{margin:8px 0}.t li{margin:7px 0}
+.t figure{margin:18px 0}.t figcaption{font-size:14px;color:#5f5853;margin-top:8px}
+.wrap{overflow-x:auto}.t table{border-collapse:collapse;width:100%;background:#fff;font-size:15px;margin:12px 0}
+.t th,.t td{border:1px solid #e0d8d1;padding:9px 12px;text-align:left;vertical-align:top}.t th{background:#e6f0f5}
+.box{background:#fff;border:1px solid #e7dfd7;border-left:6px solid #006896;border-radius:0 12px 12px 0;padding:12px 18px;margin:16px 0}
+.warn{border-left-color:#c2410c;background:#fff7f0}.ask{border-left-color:#d9a520;background:#fffaeb}
+.jeux{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.jeux a{padding:9px 14px;border-radius:11px;background:#e6f0f5;font-weight:600;text-decoration:none}.jeux a:hover,.jeux a:focus-visible{text-decoration:underline;background:#d3e5ee}
+@media(max-width:760px){.intro{grid-template-columns:1fr}.intro img{max-width:260px}.t{font-size:16px}}
+@media print{.header,.nav,.menu{display:none}body{background:#fff}.box,figure,tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="../../../" aria-label="VAUBAN Espace Technologie, accueil">
+    <svg class="brand-logo" viewBox="0 0 760 142" role="img" aria-labelledby="brand-title brand-desc">
+      <title id="brand-title">VAUBAN Espace Technologie</title>
+      <desc id="brand-desc">Deux demi-cercles bicolores séparés par un fin espace, autour d'un trou central, prolongés de part et d'autre par des pistes électroniques turquoise, avec le nom VAUBAN Espace Technologie.</desc>
+      <g class="brand-circuits" fill="none" stroke="#006896" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M36 34 L58 34 L70 46 L66.4 46 M6 68 L62.5 68 M20 104 L56 104 L68 92 L67.2 92 M187.6 46 L198 46 L216 28 L230 28 M191.5 68 L212 68 L228 52 L234 52 M186.8 92 L206 92 L222 108 L230 108"/>
+        <circle cx="36" cy="34" r="4.5" fill="#006896"/><circle cx="6" cy="68" r="4.5" fill="#006896"/><circle cx="20" cy="104" r="4.5" fill="#006896"/><circle cx="230" cy="28" r="4.5" fill="#006896"/><circle cx="234" cy="52" r="4.5" fill="#006896"/><circle cx="230" cy="108" r="4.5" fill="#006896"/>
+      </g>
+      <g class="brand-mark">
+        <path d="M124.5 4A64 64 0 0 0 124.5 132V90A22 22 0 0 1 124.5 46Z" fill="#4c4143"/>
+        <path d="M129.5 4A64 64 0 0 1 129.5 132V90A22 22 0 0 0 129.5 46Z" fill="#9f8d83"/>
+      </g>
+      <path d="M246 15V127" stroke="#b7aaa0" stroke-width="1.5"/>
+      <text x="266" y="72" font-family="Georgia,'Times New Roman',serif" font-size="65" letter-spacing="2.5" fill="#4c4143">VAUBAN</text>
+      <text x="269" y="119" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="600" letter-spacing="1.1" fill="#4c4143">ESPACE TECHNOLOGIE</text>
+    </svg>
+  </a>
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="../../../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>Accueil</a>
+    <a class="active" href="../../../#applications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H10l2 2h7.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>Ressources</a>
+    <a href="../../../#footer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>À propos</a>
+  </nav>
+  <button class="menu" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+
+<main>
+<section class="intro"><div>
+<p class="breadcrumb"><a href="../../../">Accueil</a> / <a href="../../">Tutoriels</a> / Fabrication et prototypage</p>
+<h1>Fabriquer une roue de dragster</h1>
+<p>Tu imprimes la jante en 3D, puis tu coules un pneu souple autour. La roue mesure 42 mm de diamètre et 10 mm de large, pour un moteur à axe de 3 mm.</p>
+<p><strong>Niveau :</strong> 4e et 3e, en équipe. Le silicone se coule avec le professeur.</p>
+</div><img src="roue.webp" width="600" height="690" alt="Roue terminée : jante claire à cinq branches doubles et pneu lisse rouge"></section>
+<div class="t">
+<div class="box warn"><strong>Prototype à valider.</strong> Cette roue a été dessinée sur ordinateur, mais pas encore imprimée ni essayée. Fabrique une seule roue et fais-la contrôler par le professeur avant de lancer les autres.</div>
+
+<figure><img src="pieces.webp" width="1200" height="660" alt="Les pièces : couvercle du moule, roue, cale d'essai avec six trous et coupelle du moule"><figcaption>En vert, le couvercle et la coupelle du moule. En jaune, la cale d'essai. Au centre, la roue terminée.</figcaption></figure>
+
+<h2>Ce qu'il te faut</h2>
+<ul>
+<li>une imprimante 3D et du filament PLA ou PETG ;</li>
+<li>un pied à coulisse et une balance précise à 0,1 g ;</li>
+<li>du silicone de moulage « platine » à deux composants, dureté Shore A 20 à 30 : environ 4 ml par pneu, mais prépare au moins 15 g pour le peser correctement ;</li>
+<li>un agent de démoulage pour silicone ou un peu de vaseline, et un pinceau fin ;</li>
+<li>une seringue de 20 ml sans aiguille, un gobelet et un bâtonnet ;</li>
+<li>deux élastiques larges, des ciseaux fins, des gants en nitrile et des lunettes de protection.</li>
+</ul>
+
+<h2>Les fichiers à imprimer</h2>
+<div class="wrap"><table>
+<tr><th>Pièce</th><th>Fichier</th><th>Réglages conseillés</th></tr>
+<tr><td>Cale d'essai</td><td><a href="stl/cale-essai-axe.stl" download>Télécharger (STL)</a></td><td>Les mêmes que pour la jante</td></tr>
+<tr><td>Jante</td><td><a href="#jante">À choisir à l'étape 2</a></td><td>4 parois, remplissage 40 %</td></tr>
+<tr><td>Coupelle du moule</td><td><a href="stl/moule-coupelle.stl" download>Télécharger (STL)</a></td><td>4 parois, remplissage 20 %, couches fines</td></tr>
+<tr><td>Couvercle du moule</td><td><a href="stl/moule-couvercle.stl" download>Télécharger (STL)</a></td><td>4 parois, remplissage 20 %, couches fines</td></tr>
+<tr><td>Pneu en TPU 95A (autre solution, sans silicone)</td><td><a href="stl/pneu-tpu.stl" download>Télécharger (STL)</a></td><td>3 parois, remplissage 100 %</td></tr>
+</table></div>
+<p>Les pièces sont déjà posées dans le bon sens et s'impriment sans support.</p>
+
+<h2><b>1</b>Trouve le bon ajustement</h2>
+<ol>
+<li>Mesure l'axe du moteur : il doit faire <strong>3 mm</strong> de diamètre et <strong>2,5 mm</strong> d'épaisseur au méplat. Si tes mesures sont différentes, préviens le professeur : il faudra modifier le modèle.</li>
+<li>Imprime la cale avec la même imprimante, le même filament et les mêmes réglages que la jante.</li>
+<li>Enfile l'axe dans chaque trou, du côté biseauté. Garde le trou qui entre <strong>en poussant à la main, sans bouger ensuite</strong>, et note sa valeur.</li>
+</ol>
+<div class="box"><strong>Le jeu</strong> est l'espace laissé entre l'axe et le trou. S'il est trop petit, la roue n'entre pas. S'il est trop grand, elle patine ou tourne de travers.</div>
+
+<h2 id="jante"><b>2</b>Imprime la jante et le moule</h2>
+<p>Télécharge la jante qui a le même jeu que ton trou :</p>
+<div class="jeux"><a href="stl/jante-jeu-0-00.stl" download>Jeu 0,00 mm</a><a href="stl/jante-jeu-0-05.stl" download>Jeu 0,05 mm</a><a href="stl/jante-jeu-0-10.stl" download>Jeu 0,10 mm</a><a href="stl/jante-jeu-0-15.stl" download>Jeu 0,15 mm</a><a href="stl/jante-jeu-0-20.stl" download>Jeu 0,20 mm</a><a href="stl/jante-jeu-0-25.stl" download>Jeu 0,25 mm</a></div>
+<p>Essaie la jante sur l'axe avant de couler le pneu. Imprime ensuite la coupelle et le couvercle du moule, puis débouche les six petits trous du couvercle : ils laissent sortir l'air. N'utilise pas de moule en résine, car elle peut empêcher le silicone de durcir.</p>
+
+<h2><b>3</b>Coule le pneu avec le professeur</h2>
+<div class="box warn"><strong>Sécurité.</strong> Mets des gants en nitrile et des lunettes, et travaille dans une pièce aérée. Suis la notice du silicone pour le dosage et la durée de prise.</div>
+<ol>
+<li>Passe une fine couche d'agent de démoulage dans la coupelle et sous le couvercle, mais <strong>pas sur la jante</strong> : le pneu doit s'y accrocher.</li>
+<li>Pèse les deux composants, mélange lentement 2 à 3 minutes en raclant les bords, puis remplis la seringue.</li>
+<li>Dépose un cordon de silicone au fond de la gorge. Pose la jante, côté plat en bas, avec ses branches entre les cinq plots.</li>
+<li>Remplis lentement l'espace autour de la jante, toujours au même endroit, jusqu'au bord. Tapote le moule une minute pour faire monter les bulles.</li>
+<li>Pose le couvercle, appuie, puis passe un élastique sur chaque oreille et sous la coupelle.</li>
+<li>Laisse durcir à plat, à température ambiante. Pas de four : le moule se déformerait.</li>
+</ol>
+
+<h2><b>4</b>Démoule et termine</h2>
+<ol>
+<li>Retire le couvercle par ses oreilles, puis pousse le moyeu avec un doigt par le trou du fond. Si le silicone colle encore, attends plus longtemps.</li>
+<li>Coupe les petits picots laissés par les trous d'air.</li>
+<li>Le professeur dégraisse le pneu à l'alcool isopropylique, loin de toute flamme. Laisse sécher.</li>
+</ol>
+
+<h2><b>5</b>Monte et contrôle la roue</h2>
+<ol>
+<li>Tords le pneu à la main : il ne doit pas glisser sur la jante.</li>
+<li>Aligne le méplat et pousse la roue à la main, côté biseauté vers le moteur, sans marteau.</li>
+<li>Laisse environ <strong>1 mm</strong> entre le pneu et le support du moteur.</li>
+<li>Fais tourner la roue lentement. Si elle patine sur l'axe, refais une jante avec un jeu plus petit.</li>
+</ol>
+
+<h2>Pour ton dossier technique</h2>
+<div class="box ask"><p><strong>Calcule la vitesse de ton dragster.</strong> À chaque tour, la roue avance de son périmètre : vitesse = π × diamètre × nombre de tours par seconde.</p>
+<p>Exemple à 680 tr/min, sans charge : 680 ÷ 60 = 11,3 tours par seconde, donc 3,14 × 0,042 m × 11,3 ≈ <strong>1,5 m/s</strong>. En course, la vitesse sera plus faible.</p></div>
+<div class="box ask"><strong>Compare deux pneus.</strong> Essaie le silicone et le TPU sur la même piste, trois fois chacun. Note le temps, la trajectoire et l'arrêt, puis explique ton choix au jury.</div>
+<p><a href="../../">← Tous les tutoriels</a></p>
+</div>
+</main>
+<footer id="footer"><span></span><strong>VAUBAN · ESPACE TECHNOLOGIE</strong><span></span></footer>
+<script>
+const menu=document.querySelector('.menu'),nav=document.querySelector('.nav');
+menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
+</script>
+</body>
+</html>
