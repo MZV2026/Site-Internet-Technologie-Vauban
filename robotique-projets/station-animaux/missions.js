@@ -47,19 +47,29 @@ const MISSIONS=[
  buts:[{t:'Carte 1 : quand la caméra voit un animal, préviens l’autre carte.',carte:'station',ok:l=>evs(l,'ev_animal',b=>contient(b,['vb_mb_previent'])).length>0},{t:'Envoie le programme à la carte 1.',envoi:'station'},{t:'Carte 2 : quand l’autre carte prévient, montre une alerte.',carte:'panneau',ok:l=>evs(l,'ev_alerte',b=>contient(b)).length>0},{t:'Branche la carte 2 et envoie-lui son programme.',envoi:'panneau'}],
  indices:['Carte 1 : ajoute « prévenir l’autre carte » sous « ajouter une visite ».','Clique sur « Carte 2 : le panneau », au-dessus des blocs. Cette carte a son propre programme.','Le panneau ressemble à ceci :'],
  modele:()=>M('ev_alerte',null,{DO:S(M('icone',{ICONE:'NO'}),M('air',{M:'BADDY'}))}),
+ // deux élèves, deux ordinateurs : chacun ne voit que sa carte
+ seul:{
+  station:{texte:'Un animal traverse, vite ! Ta station doit prévenir la carte de ton équipier, sans fil.',envoi:'Envoie le programme à ta carte.',
+   indices:['Garde tes blocs verts. Il faut en compléter un.','Dans « lorsque la caméra voit un animal », ajoute « prévenir l’autre carte », comme ceci :'],modele:()=>M('ev_animal',{A:'x'},{DO:S(M('ajoute'),M('previent'))}),
+   defi:'Montre un animal à la webcam : la carte de ton équipier doit réagir. Rien ? Comparez vos numéros d’équipe.'},
+  panneau:{texte:'Un animal traverse, vite ! La station de ton équipier va prévenir ta carte, sans fil. Ta carte est le panneau d’alerte.',envoi:'Envoie le programme à ta carte.',
+   indices:['Pose le bloc rose « lorsque l’autre carte prévient » dans un endroit vide.','Mets une image ou une musique à l’intérieur, comme ceci :'],modele:()=>M('ev_alerte',null,{DO:S(M('icone',{ICONE:'NO'}),M('air',{M:'BADDY'}))}),
+   defi:'Demande à ton équipier de montrer un animal : ta carte doit réagir. Rien ? Comparez vos numéros d’équipe. Défi : fais clignoter ton alerte.'}},
  defi:'Rebranche la carte 1, clique sur « Relier la carte » et montre un animal : le panneau doit réagir. Défi : fais clignoter ton alerte.'}];
 function especes(l){return new Set(evs(l,'ev_animal',b=>val(b,'A')!=='x'&&contient(b)).map(b=>val(b,'A'))).size;}
 
 // ---- travail de l'équipe, gardé dans le navigateur
 const CLE='station-missions',ROLES=['station','panneau'],CARTES=['mbseule','microbit','mbreka'];
-const depart=()=>({...B('vb_setup'),deletable:false}),neuf=()=>({mission:0,faites:[],envois:{},vus:{},equipe:1+Math.floor(Math.random()*99),source:'webcam',carte:'mbseule',station:null,panneau:null});
+const depart=()=>({...B('vb_setup'),deletable:false}),neuf=()=>({mission:0,faites:[],envois:{},vus:{},equipe:1+Math.floor(Math.random()*99),poste:'deux',source:'webcam',carte:'mbseule',station:null,panneau:null});
 let e=neuf(),role='station',pret=false,rang=0,apercu=null;
-function reprendre(d){const n=neuf();e={...n,...d};e.mission=Math.min(Math.max(0,e.mission|0),MISSIONS.length-1);if(!Array.isArray(e.faites))e.faites=[];if(!(e.equipe>=1&&e.equipe<=99))e.equipe=n.equipe;if(!CARTES.includes(e.carte))e.carte='mbseule';if(e.source!=='husky')e.source='webcam';e.envois=e.envois||{};e.vus=e.vus||{};}
+function reprendre(d){const n=neuf();e={...n,...d};e.mission=Math.min(Math.max(0,e.mission|0),MISSIONS.length-1);if(!Array.isArray(e.faites))e.faites=[];if(!(e.equipe>=1&&e.equipe<=99))e.equipe=n.equipe;if(!CARTES.includes(e.carte))e.carte='mbseule';if(e.source!=='husky')e.source='webcam';if(!ROLES.includes(e.poste))e.poste='deux';e.envois=e.envois||{};e.vus=e.vus||{};}
 try{const d=JSON.parse(localStorage.getItem(CLE));if(d)reprendre(d);}catch(x){}
 const garder=()=>{e[role]=Blockly.serialization.workspaces.save(ws);sauver();},sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(e));}catch(x){}};
 // espaces insécables : pas de guillemet ni de « ! » seul au bout d'une ligne
 const fr=t=>t.replace(/« /g,'«\u00a0').replace(/ ([»:!?;])/g,'\u00a0$1').replace(/(carte|mission) (\d)/gi,'$1\u00a0$2');
-const mission=()=>MISSIONS[e.mission];
+// sur un poste réservé à une carte, la mission 6 ne garde que les buts, les indices et les textes de cette carte
+function mission(){const k=MISSIONS[e.mission];if(!k.deux||e.poste==='deux')return k;const v=k.seul[e.poste];
+ return {...k,...v,deux:false,numero:true,role:e.poste,camera:e.poste==='station',buts:k.buts.filter(b=>(b.carte||b.envoi)===e.poste).map(b=>({...b,t:b.envoi?v.envoi:b.t.replace(/^Carte \d : q/,'Q')}))};}
 
 function poser(r){role=r;pret=false;Blockly.Events.disable();
  const debut=()=>prog([at(depart(),40,40)]);
@@ -86,7 +96,7 @@ $('pas').append(...MISSIONS.map((k,i)=>{const li=document.createElement('li'),b=
 function cacherIndices(){rang=0;$('indices').replaceChildren();$('modele').hidden=true;if(apercu){apercu.dispose();apercu=null;}$('indice').disabled=false;$('indice').textContent='Un indice';}
 function aller(i){if(pret)garder();taire();e.mission=i;sauver();const k=mission();
  $('titre').textContent=(i+1)+'. '+k.nom;$('consigne').textContent=fr(k.texte);$('defi').textContent=fr(k.defi);$('suite').textContent=i<MISSIONS.length-1?'Mission suivante':'Ouvrir le mode complet';
- cacherIndices();$('onglets').hidden=!k.deux;poser('station');camera();dire('Branche ta micro:bit avec le câble USB.');}
+ $('numero').hidden=!k.numero;$('numero').textContent=fr('Équipe numéro '+e.equipe+' : ton équipier doit avoir le même numéro.');cacherIndices();$('onglets').hidden=!k.deux;poser(k.role||'station');camera();dire('Branche ta micro:bit avec le câble USB.');}
 function camera(){const voir=!!mission().camera&&e.source!=='husky';$('colCam').hidden=!voir;$('page').classList.toggle('sansCam',!voir);Webcam.choisir(e.source==='husky');if(!voir)Webcam.arreter();Blockly.svgResize(ws);}
 $('indice').onclick=()=>{const k=mission(),li=document.createElement('li');const t=k.indices[rang++];li.textContent=fr(t);$('indices').append(li);
  if(/ceci :$/.test(t)){$('modele').hidden=false;apercu=ouvrirEspace('modele',{readOnly:true,zoom:{startScale:.75},move:{scrollbars:false,drag:false,wheel:false}});Blockly.serialization.workspaces.load(prog([at(k.modele(),0,0)]),apercu);apercu.scroll(12,12);}
@@ -114,15 +124,16 @@ Webcam.vu=()=>{const i=e.mission;if(!e.vus[i]&&e.envois[i+'station']&&VBMicrobit
 
 // ---- réglages de l'adulte
 $('equipe').append(...Array.from({length:99},(_,i)=>new Option(i+1,i+1)));
-const reglages=()=>{$('equipe').value=e.equipe;$('source').value=e.source;$('carte').value=e.carte;VBMicrobit.choisirCarte(e.carte,ws);};
-$('equipe').onchange=x=>{e.equipe=+x.target.value;mettreAJour();sauver();};
+const reglages=()=>{$('equipe').value=e.equipe;$('poste').value=e.poste;$('source').value=e.source;$('carte').value=e.carte;VBMicrobit.choisirCarte(e.carte,ws);};
+$('equipe').onchange=x=>{e.equipe=+x.target.value;sauver();aller(e.mission);};
+$('poste').onchange=x=>{garder();e.poste=x.target.value;aller(e.mission);};
 $('source').onchange=x=>{e.source=x.target.value;camera();mettreAJour();sauver();};
 $('carte').onchange=x=>{e.carte=x.target.value;reglages();mettreAJour();sauver();};
 const charger=d=>{pret=false;reprendre(d);reglages();aller(e.mission);};
 $('enregistrer').onclick=()=>{garder();donner(JSON.stringify({app:'STATION-MISSIONS',format:1,...e},null,1),'equipe-'+e.equipe+'.missions','application/json');};
 $('ouvrir').onchange=async x=>{const f=x.target.files[0];x.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());if(d.app!=='STATION-MISSIONS')throw 0;}catch(_){dire('Ce fichier n’est pas un travail du mode « Missions ».',0,'err');return;}
  if(confirm('Ouvrir ce travail remplacera celui qui est à l’écran. Continuer ?')){const {app,format,...reste}=d;charger(reste);}};
-$('zero').onclick=()=>{if(confirm('Effacer tout le travail de cette équipe ? Enregistre-le d’abord si tu veux le garder.'))charger({source:e.source,carte:e.carte});};
+$('zero').onclick=()=>{if(confirm('Effacer tout le travail de cette équipe ? Enregistre-le d’abord si tu veux le garder.'))charger({source:e.source,carte:e.carte,poste:e.poste});};
 reglages();aller(e.mission);VBMicrobit.precharger();
 window.MISSIONS_TEST={ws,generer,poser,aller,prog,B,M,S,V,N,at,etatButs,etat:()=>e};
 if(window.ResizeObserver)new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('blocs'));

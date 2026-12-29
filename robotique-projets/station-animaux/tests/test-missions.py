@@ -71,5 +71,14 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('details').open=true")
     with pg.expect_download() as d: pg.click('#enregistrer')
     f = pathlib.Path('equipe.missions'); f.write_bytes(pathlib.Path(d.value.path()).read_bytes()); pg.click('#zero'); pg.wait_for_timeout(400); print('remis à zéro :', buts(), pg.locator('#pas .fait').count(), pg.inner_text('#titre')); pg.set_input_files('#ouvrir', str(f)); pg.wait_for_timeout(500); print('rouvert :', code() == c1, pg.locator('#pas .fait').count(), pg.input_value('#equipe'))
+    # deux ordinateurs : chaque poste ne voit que sa carte, et la mission peut être réussie de chaque côté
+    c1b, c2b = c1, c
+    for poste, prog_ in (('station', c1b), ('panneau', c2b)):
+        pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('station-missions'));s.envois={};s.faites=[0,1,2,3,4];localStorage.setItem('station-missions',JSON.stringify(s))}"); pg.reload(); pg.wait_for_timeout(800); pg.evaluate("()=>{Object.defineProperty(navigator,'usb',{value:{},configurable:true});document.querySelector('details').open=true}")
+        pg.select_option('#poste', poste); pg.wait_for_timeout(300); a = buts(); pg.click('#televerser'); pg.wait_for_timeout(1200)
+        print('POSTE', poste, a, buts(), 'réussie :', pg.locator('#bravo:visible').count(), 'onglets :', pg.locator('#onglets:visible').count(), 'webcam :', pg.locator('#webcam:visible').count(), 'bon programme :', code() == prog_, '|', pg.inner_text('#numero'))
+        for _ in range(2): pg.click('#indice')
+        pg.evaluate("()=>{document.querySelector('details').open=false;scrollTo(0,0)}"); pg.wait_for_timeout(300); pg.screenshot(path=f'mi-poste-{poste}.png', full_page=True)
+    pg.evaluate("document.querySelector('details').open=true"); pg.screenshot(path='mi-reglages.png', full_page=True); pg.click('#pas li:nth-child(3) button'); pg.wait_for_timeout(300); print('mission 3 sur le poste 2 :', buts(), pg.locator('#webcam:visible').count(), pg.locator('#numero:visible').count()); pg.click('#pas li:nth-child(6) button'); pg.select_option('#poste', 'deux'); pg.wait_for_timeout(300); print('retour à deux cartes :', len(buts()), pg.locator('#onglets:visible').count(), code() == c1)
     pg.select_option('#source', 'husky'); pg.select_option('#carte', 'microbit'); pg.wait_for_timeout(200); print('HuskyLens :', executer(code(), SCENE, [(12000, 'logo')])[-330:], pg.locator('#webcam:visible').count(), pg.evaluate("[...document.querySelectorAll('#avis li')].map(e=>e.textContent)"))
     pg.set_viewport_size({'width': 390, 'height': 800}); pg.wait_for_timeout(300); print('déborde :', pg.evaluate('document.documentElement.scrollWidth>innerWidth')); print('erreurs :', err); b.close()
