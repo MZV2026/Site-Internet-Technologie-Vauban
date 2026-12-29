@@ -10,13 +10,15 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 
 À savoir : l'adresse reste `maquette-designer/` ; `vaublocks/grove-modules.js` sert aussi à VauMaker (changer son numéro `?v=` dans les deux pages) ; tests dans `maquette-designer/tests/` (mode d'emploi en tête de chaque fichier).
 
-## Tâches restantes VauMaker (mise à jour : 27 décembre 2026)
+## Tâches restantes VauMaker (mise à jour : 29 décembre 2026)
 
 1. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; redessinées le 22 décembre d'après les plans ; vérifier au premier montage l'entraxe de la WL-BTU-N20 (15 mm ± 1) et de la W420 (40 ou 40,6 mm).
 2. **Modèles 3D à imprimer** (23 dans la galerie, 3 validés : FIT0564, G16, WT751). **L'enseignant n'a pas d'imprimante avant début janvier.** À imprimer d'abord, une pièce de chaque : équerre pour un microrupteur (valide aussi la double), plaque isolante MDD10, support Maker Line, cadre Maker Drive, équerres du télémètre et du Sharp. Puis : entretoise du driver (version du 25 décembre, deux sens), support de la Uno, support arrière du WT751 / GM25, support arrière FIT0564 / G16, support des servomoteurs, patte en T, cales, supports des barrettes 3 et 5 capteurs. Aussi, téléchargées depuis VauMaker : coque, lame de sumo, entretoises des petits capteurs de ligne. Passer ensuite leur état à `valide` dans `maquette-designer/modeles/modeles.js`.
     - **Mesures attendues** : 3 entraxes des trous de fixation du support de la Uno (48,2, 38,4 et 62 mm relevés sur photo) ; équerre métal du GM25 (hauteur de l'axe, trous, sens de la semelle) ; trous de l'équerre MPSH02 du Sharp ; épaisseur du SEN0017 (8 mm supposés) ; moteurs N20 de l'enseignant ; portée réelle du SEN0147 posé sur le châssis.
     - **Coque** : première version en ligne le 23 décembre, à imprimer (pas avant début janvier). Suite : style (pente, arrondis, aérations, prénom en relief), puis base à finir dans Tinkercad.
-    - **À confirmer** : couleur réelle du DF9GMS ; liens Cytron et AliExpress des fiches.
+    - **À confirmer** : couleur réelle du DF9GMS ; liens Cytron et AliExpress des fiches ; hauteurs des montages MDD10 (28 et 43 mm supposées) ; côté de la prise de la batterie de secours ; version du capteur de température de la classe (le dessin montre l'ancienne, avec une perle ; la V1.2 a une sonde à plat).
+    - **Prochaine étape : modéliser en 3D** les moteurs (FIT0564, G16, WT751, GM25, TT), puis les batteries et les autres roues, d'après les images que l'enseignant enverra.
+    - **Tests à adapter** : `test-coque.py` et `test-page.py`, arrêtés sur le bouton de la coque grisée.
 3. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support imprimé pour servomoteur standard (FS5106R, MG946R) — **fait le 17 décembre pour le FS5106R, pas encore imprimé** ; premier essai d'impression du train avant directeur ;
     - support réglable pour la barrette bleue 5 capteurs et la Maker Line (HW-871 : fait le 22 décembre, à imprimer ; Maker Line : fait le 24 décembre d'après la fiche du fabricant, à imprimer ; fait pour la barrette 3 capteurs) ;
@@ -32,6 +34,26 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 7. Le dépôt est partagé avec d'autres fils (site complet, VAUBLOCKS, Concours Robotique Francfort) : récupérer `main` avant toute modification.
 
 # Journal — du plus récent au plus ancien
+
+## 29 décembre 2026 — Placement à la souris, photos, roues en 3D (Claude)
+
+- **Placement à la souris** (demande de l'enseignant) : l'élément choisi dans la liste suit le pointeur, un clic sur le plan le pose ; aimant, guides et enclenchement roue-moteur actifs pendant le déplacement. R tourne, Échap ou clic droit annule ; on peut aussi tirer depuis la liste. Au doigt et au clavier : ajout direct, comme avant (`prendre`, `entrer`, `lacher` dans `designer.js` ; `addComp` inchangé).
+- **Photos réelles pour 29 éléments** : 24 modules Grove, télémètre debout et 4 montages Uno. Wiki de Seeed Studio, licence CC BY-SA 4.0, crédit affiché, images **affichées par lien** (rien dans le dépôt). Si le réseau bloque `files.seeedstudio.com`, la photo disparaît et la fiche reste. Affichage vérifié sur le site en ligne. Liste : `reelles` dans `fiches.js`.
+- **Moteurs, roues, batteries** : pas de photo libre des modèles exacts. Solution retenue avec l'enseignant : les **modéliser en 3D nous-mêmes** d'après les images qu'il envoie.
+- **Cinq roues modélisées** (nouveau fichier `roues3d.js`) : RW2, 1088, FIT0085, FIT0494, WH80, dans les fiches et sur le robot. Diamètre et largeur d'après les vendeurs ; face arrière et épaisseurs estimées. Lien de la FIT0494 corrigé (Gotronic).
+- **Congé appliqué à plusieurs points** du contour choisis avec Ctrl. **Axes des moteurs** visibles de côté, de face et en 3D. **Pile 9 V** et **batterie de secours USB 2200 mAh** ajoutées.
+- **Vitesse** : vue 3D du robot à environ 0,10 s par image avec deux nouvelles roues (0,07 s avant), sur la machine de test : à observer en classe.
+- **Tests ajoutés** : `test-pointeur.py`, `test-roues3d.py`, `test-axes.py`. Les tests qui ajoutent un élément depuis la liste passent maintenant par la touche Entrée.
+
+## 28 décembre 2026 — Plaque dessinée, alignements, moteurs seuls, MDD10, mètre (Claude)
+
+- **Plaque** : gabarit « Ma plaque, dessinée point par point », bouton « Effacer la plaque », bouton « Refaire », milieux et centres accrochés par les traits pointillés.
+- **Alignement** : guides pendant le déplacement, cotes des côtés d'un contour libre, axe et contrôle de symétrie avec création de l'élément en miroir.
+- **Moteurs sans support** : FIT0564, G16, WT751 et GM25.
+- **Roues ordinaires sur les supports arrière**, du côté où l'axe est nu ; message quand une roue est montée ou incompatible.
+- **Shield de puissance MDD10** sur la Uno, seul ou avec le shield Grove au-dessus, avec ou sans support. **Hauteurs approximatives (28 et 43 mm), à mesurer.**
+- **Sélection multiple** avec Ctrl (éléments et points), **mètre** (touche M), **image 3D au survol** des composants du plan (case « Image au survol »).
+- **Tests ajoutés** : `test-editeur-28dec.py`, `test-symetrie.py`, `test-roues.py`, `test-mdd10.py`, `test-metre.py`.
 
 ## 27 décembre 2026 — Émetteur et récepteur infrarouges Grove (Claude, fil « Concours Robotique Francfort »)
 
