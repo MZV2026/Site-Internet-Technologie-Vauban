@@ -36,7 +36,7 @@ const MISSIONS=[
  indices:['Dans ton bloc vert de la mission 3, clique sur « un animal » et choisis « un oiseau ».','Pose un autre bloc vert pour le deuxième animal.','Mets un signal différent dans chaque bloc, comme ceci :'],
  modele:()=>M('ev_animal',{A:'2'},{DO:S(M('icone',{ICONE:'HEART'}),M('air',{M:'JUMP_UP'}))}),
  defi:'Défi : ajoute un troisième animal. Et si la caméra voit une personne ?'},
-{nom:'Le compteur',camera:true,texte:'Les scientifiques comptent les animaux. Ta carte aussi peut retenir un nombre ! Chaque animal vu compte pour une visite.',
+{nom:'Le compteur',camera:true,dessin:true,texte:'Les scientifiques comptent les animaux. Ta carte aussi peut retenir un nombre ! Chaque animal vu compte pour une visite.',
  blocs:[m('ev_animal',{A:'x'}),m('ajoute'),m('ev_logo'),m('visites')],
  buts:[{t:'Quand la caméra voit un animal, ajoute une visite.',ok:l=>evs(l,'ev_animal',b=>contient(b,['vb_mb_ajoute'])).length>0},{t:'Quand on touche le logo doré, montre le nombre de visites.',ok:l=>evs(l,'ev_logo',b=>contient(b,['vb_mb_visites'])).length>0},{t:'Envoie le programme, montre des animaux, puis touche le logo.',envoi:'station'}],
  indices:['Pose un nouveau bloc « lorsque la caméra voit un animal » et mets « ajouter une visite » dedans. Garde tes autres blocs verts !','Pose « lorsque le logo est touché » et mets « montrer le nombre de visites » dedans.','Le compteur ressemble à ceci :'],
@@ -103,7 +103,7 @@ $('pas').append(...MISSIONS.map((k,i)=>{const li=document.createElement('li'),b=
 function cacherIndices(){rang=0;$('indices').replaceChildren();$('modele').hidden=true;if(apercu){apercu.dispose();apercu=null;}$('indice').disabled=false;$('indice').textContent='Un indice';}
 function aller(i){if(pret)garder();taire();e.mission=i;sauver();const k=mission();
  $('titre').textContent=(i+1)+'. '+k.nom;$('consigne').textContent=fr(k.texte);$('defi').textContent=fr(k.defi);$('suite').textContent=i<MISSIONS.length-1?'Mission suivante':'Ouvrir le mode complet';
- rappeler=()=>{const n=k.note?k.note():k.numero?'Équipe numéro '+e.equipe+' : ton équipier doit avoir le même numéro.':'';$('numero').hidden=!n;$('numero').textContent=fr(n);};rappeler();cacherIndices();$('onglets').hidden=!k.deux;poser(k.role||'station');camera();dire(k.role==='panneau'&&e.poste==='deux'?'Débranche la carte 1 et branche la carte 2.':'Branche ta micro:bit avec le câble USB.');}
+ $('dessin').hidden=!k.dessin;rappeler=()=>{const n=k.note?k.note():k.numero?'Équipe numéro '+e.equipe+' : ton équipier doit avoir le même numéro.':'';$('numero').hidden=!n;$('numero').textContent=fr(n);};rappeler();cacherIndices();$('onglets').hidden=!k.deux;poser(k.role||'station');camera();dire(k.role==='panneau'&&e.poste==='deux'?'Débranche la carte 1 et branche la carte 2.':'Branche ta micro:bit avec le câble USB.');}
 function camera(){const voir=!!mission().camera&&e.source!=='husky';$('colCam').hidden=!voir;$('page').classList.toggle('sansCam',!voir);Webcam.choisir(e.source==='husky');if(!voir)Webcam.arreter();Blockly.svgResize(ws);}
 $('indice').onclick=()=>{const k=mission(),li=document.createElement('li');const t=k.indices[rang++];li.textContent=fr(t);$('indices').append(li);
  if(/ceci :$/.test(t)){$('modele').hidden=false;apercu=ouvrirEspace('modele',{readOnly:true,zoom:{startScale:k.zoom||.75},move:{scrollbars:false,drag:false,wheel:false}});Blockly.serialization.workspaces.load(prog([at(k.modele(),0,0)]),apercu);apercu.scroll(12,12);}

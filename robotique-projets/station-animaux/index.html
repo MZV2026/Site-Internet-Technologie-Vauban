@@ -9,8 +9,8 @@
 <script src="blockly/blockly.min.js"></script>
 <link rel="icon" href="../../assets/vauban-logo.svg" type="image/svg+xml">
 <script src="blockly/fr.js"></script>
-<script src="moteur.js?v=20261229r"></script>
-<link rel="stylesheet" href="commun.css?v=20261229r">
+<script src="moteur.js?v=20261229s"></script>
+<link rel="stylesheet" href="commun.css?v=20261229s">
 <style>
 body{font-size:17px}
 #pas{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:14px 22px}
@@ -26,6 +26,7 @@ main{grid-template-columns:300px minmax(0,1fr) 270px;padding-top:0}main.sansCam{
 #buts .ok i{background:var(--vert);border-color:var(--vert)}#buts .ok{color:#1d6b35}
 #numero{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fbe3a6;color:#4a3205;font-weight:600}
 #indices{margin:12px 0 0;padding-left:22px;display:grid;gap:6px}#indices:empty{display:none}
+#dessin{margin:0 0 14px;padding:10px;border:1px solid var(--line);border-radius:12px}#dessin svg{display:block;width:100%;max-width:260px;margin:auto}#dessin figcaption{margin-top:6px;font-size:16px;line-height:1.35}
 #modele{height:150px;margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #bravo{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#e2f1e4;color:#1d4d27}#bravo p{margin:0 0 10px}#bravo strong{display:block;font-size:20px}
 .gros{font-size:18px;min-height:50px;width:100%}
@@ -45,6 +46,7 @@ main{grid-template-columns:300px minmax(0,1fr) 270px;padding-top:0}main.sansCam{
 <main id="page">
  <div class="cote">
   <section class="panneau" id="mission"><h2 id="titre" tabindex="-1"></h2><p id="consigne"></p><p id="numero" hidden></p><ul id="buts"></ul>
+   <figure id="dessin" hidden><svg viewBox="0 0 260 172" role="img" aria-label="La carte micro:bit vue de face. Une flèche montre le logo : l’ovale doré tout en haut, au-dessus de l’écran."><rect x="30" y="34" width="200" height="134" rx="14" fill="#1b1f24"/><circle cx="54" cy="96" r="14" fill="#cfd3d6"/><circle cx="54" cy="96" r="8" fill="#23272b"/><circle cx="206" cy="96" r="14" fill="#cfd3d6"/><circle cx="206" cy="96" r="8" fill="#23272b"/><g fill="#fff" font-size="13" font-weight="700" text-anchor="middle"><text x="54" y="76">A</text><text x="206" y="76">B</text></g><g fill="#5a2a25"><rect x="104" y="82" width="4" height="7" rx="1"/><rect x="116" y="82" width="4" height="7" rx="1"/><rect x="128" y="82" width="4" height="7" rx="1"/><rect x="140" y="82" width="4" height="7" rx="1"/><rect x="152" y="82" width="4" height="7" rx="1"/><rect x="104" y="93" width="4" height="7" rx="1"/><rect x="116" y="93" width="4" height="7" rx="1"/><rect x="128" y="93" width="4" height="7" rx="1"/><rect x="140" y="93" width="4" height="7" rx="1"/><rect x="152" y="93" width="4" height="7" rx="1"/><rect x="104" y="104" width="4" height="7" rx="1"/><rect x="116" y="104" width="4" height="7" rx="1"/><rect x="128" y="104" width="4" height="7" rx="1"/><rect x="140" y="104" width="4" height="7" rx="1"/><rect x="152" y="104" width="4" height="7" rx="1"/><rect x="104" y="115" width="4" height="7" rx="1"/><rect x="116" y="115" width="4" height="7" rx="1"/><rect x="128" y="115" width="4" height="7" rx="1"/><rect x="140" y="115" width="4" height="7" rx="1"/><rect x="152" y="115" width="4" height="7" rx="1"/><rect x="104" y="126" width="4" height="7" rx="1"/><rect x="116" y="126" width="4" height="7" rx="1"/><rect x="128" y="126" width="4" height="7" rx="1"/><rect x="140" y="126" width="4" height="7" rx="1"/><rect x="152" y="126" width="4" height="7" rx="1"/></g><g fill="#d9b25a"><path d="M36 168v-14a14 14 0 0 1 28 0v14zM80 168v-14a14 14 0 0 1 28 0v14zM116 168v-14a14 14 0 0 1 28 0v14zM152 168v-14a14 14 0 0 1 28 0v14zM196 168v-14a14 14 0 0 1 28 0v14z"/></g><rect x="106" y="42" width="48" height="24" rx="12" fill="none" stroke="#f0c04c" stroke-width="5"/><circle cx="122" cy="54" r="3.6" fill="#f0c04c"/><circle cx="138" cy="54" r="3.6" fill="#f0c04c"/><rect x="97" y="35" width="66" height="38" rx="19" fill="none" stroke="#e5533d" stroke-width="3"/><path d="M196 17H176L160 33" fill="none" stroke="#e5533d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M154 39l3-13 10 10z" fill="#e5533d"/><text x="202" y="22" font-size="16" font-weight="700" fill="#b3341f">Ici !</text></svg><figcaption>Le logo, c’est l’ovale doré en haut de la carte. Pose ton doigt dessus.</figcaption></figure>
    <button type="button" id="ecouter">Écouter</button>
    <div id="bravo" hidden role="status"><p><strong>Mission réussie !</strong><span id="defi"></span></p><button type="button" class="primary gros" id="suite"></button></div></section>
   <section class="panneau"><button type="button" class="primary gros" id="televerser">Envoyer à la carte</button><div class="barre" aria-hidden="true"><i id="avance"></i></div><p class="info" id="etat" aria-live="polite">Branche ta micro:bit avec le câble USB.</p><ul id="avis" aria-label="Conseils"></ul></section>
@@ -62,8 +64,8 @@ main{grid-template-columns:300px minmax(0,1fr) 270px;padding-top:0}main.sansCam{
   <p>Mission 7 : le ruban Grove de 30 DEL se branche sur le BitMaker V2 ou la REKA:BIT. La lumière forte demande une alimentation 5 V séparée.</p>
   <div class="ligne"><button type="button" id="enregistrer">Enregistrer le travail</button><label class="btn">Ouvrir un travail<input type="file" id="ouvrir" accept=".missions,application/json"></label><button type="button" id="zero">Nouvelle équipe : tout recommencer</button></div></details>
 </main>
-<script src="webcam.js?v=20261229r"></script>
-<script src="commun.js?v=20261229r"></script>
-<script src="missions.js?v=20261229r"></script>
+<script src="webcam.js?v=20261229s"></script>
+<script src="commun.js?v=20261229s"></script>
+<script src="missions.js?v=20261229s"></script>
 </body>
 </html>
