@@ -20,7 +20,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 6. **Organisation du site** (à décider) : menu du haut (« Ressources », « À propos ») ; pages Ariane, ébullition et musée à ranger dans un dossier par activité, avec redirection.
 7. **Systèmes intelligents** : fiches des autres modules Grove (potentiomètre, joystick, PIR miniature, RFID…), page Actionneurs à compléter avec le matériel de la classe, illustrations à l'échelle.
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
-9. Rubrique **Tutoriels** : autres tutoriels à ajouter (suiveur de ligne PID : tutoriel et diaporama à jour depuis le 18 décembre).
+9. Rubrique **Tutoriels** : autres tutoriels à ajouter (suiveur de ligne PID : tutoriel et diaporama à jour depuis le 18 décembre ; roue de dragster en ligne le 29 décembre, prototype à valider : voir l'entrée du 29 décembre).
 10. **VauMaker (ex-Maquette Designer), galerie 3D et modèles à imprimer** : liste détaillée dans [`maquette-designer/JOURNAL_VAUMAKER.md`](maquette-designer/JOURNAL_VAUMAKER.md).
 11. **VauPilot (appli Bluetooth pour téléphone)** : robot validé le 25 décembre ; prochaine étape, le lien avec VAUBLOCKS. Liste dans [`appli-bluetooth/JOURNAL_VAUPILOT.md`](appli-bluetooth/JOURNAL_VAUPILOT.md).
 12. **Robotique et projets (FIRST LEGO League)** : ateliers Station animaux et Point d'eau en ligne le 29 décembre ; essais sur le matériel, boîtier 3D et panneau à faire. Liste dans [`robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md`](robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md).
@@ -44,6 +44,25 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des modèles 3D et aux supports imprimés (10 → 21 décembre 2026) sont dans [`maquette-designer/JOURNAL_VAUMAKER.md`](maquette-designer/JOURNAL_VAUMAKER.md).
 
 # Journal — du plus récent au plus ancien
+
+## 29 décembre 2026 — Tutoriels : fabriquer une roue de dragster (Claude, fil « Concours Robotique Francfort ») — mis en ligne avec l'accord de l'enseignant
+
+**Fait**
+
+- Premier tutoriel de la rubrique « Fabrication et prototypage » : `tutoriels/fabrication-prototypage/roue-dragster/`. Jante imprimée en 3D et pneu en silicone coulé dans un moule imprimé, Ø 42 × 10 mm, axe de 3 mm en D.
+- Fichiers STL joints (`stl/`) : cale d'essai, six jantes (jeu de 0,00 à 0,25 mm, par pas de 0,05), coupelle et couvercle du moule, pneu en TPU 95A (variante).
+- Huit illustrations des étapes, dessinées à partir des STL ; scripts de dessin dans `sources/`.
+- Vérifié : page et liens testés en largeur ordinateur et téléphone, maillages fermés, aucune collision dans le modèle 3D.
+
+**À valider : rien n'a encore été imprimé.** La page porte la mention « Prototype à valider ».
+
+**Attendu de l'enseignant**
+
+1. Cotes de l'axe du moteur : diamètre, épaisseur au méplat (2,5 mm supposés) et longueur qui dépasse (environ 9 mm supposés).
+2. Trou retenu sur la cale d'essai.
+3. Résultat du premier pneu : démoulage, bulles, accroche sur la jante ; tenue du moyeu quand le moteur force.
+
+**Ensuite** : corriger le modèle, les STL et les images si besoin, puis retirer la mention « Prototype à valider » (page du tutoriel et liste des tutoriels). Déclinaisons proposées, non demandées : Ø 32 pour les suiveurs de ligne, version large pour les sumos.
 
 ## 29 décembre 2026 — Robotique et projets : ateliers Station animaux et Point d'eau (Claude) — en ligne
 
