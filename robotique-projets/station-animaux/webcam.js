@@ -31,7 +31,7 @@ function traiter(vus,s){const c=$('cadres'),W=c.width=s.videoWidth||s.width,H=c.
  g.lineWidth=Math.max(3,W/160);g.font='700 '+t+'px "Fira Sans",Arial,sans-serif';g.textBaseline='top';
  const d=vus.sort((a,b)=>poids(b)-poids(a))[0],id=d?COCO[d.class]:0;
  vus.forEach(v=>{const [x,y,w,h]=v.bbox,n=NOMS[COCO[v.class]]+' '+Math.round(v.score*100)+' %',px=Math.max(0,x),py=Math.max(0,y);g.strokeStyle=g.fillStyle='#fecc00';g.strokeRect(x,y,w,h);g.fillRect(px,py,g.measureText(n).width+12,t+10);g.fillStyle='#2b211d';g.fillText(n,px+6,py+5);});
- if($('nom').textContent!==NOMS[id])$('nom').textContent=NOMS[id];envoyer(id);lien();}
+ if($('nom').textContent!==NOMS[id])$('nom').textContent=NOMS[id];envoyer(id);lien();if(id&&id<7&&Webcam.vu)Webcam.vu(id);}
 $('wcGo').onclick=()=>flux?arreter():demarrer();
 $('wcPhoto').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;arreter();const im=$('photo');im.onerror=()=>dire('Cette photo ne peut pas être lue : essaie un fichier JPG ou PNG.');im.onload=()=>montrer(im);im.src=URL.createObjectURL(f);};
 window.Webcam={lien,arreter,choisir(h){husky=h;lien();}};

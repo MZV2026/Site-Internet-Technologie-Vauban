@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station animaux, mode complet · VAUBAN Espace Technologie</title>
+<meta name="description" content="Programme une micro:bit en blocs pour reconnaître des animaux, compter leurs visites et prévenir une deuxième carte.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Asap:wght@500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="blockly/blockly.min.js"></script>
+<link rel="icon" href="../../assets/vauban-logo.svg" type="image/svg+xml">
+<script src="blockly/fr.js"></script>
+<script src="moteur.js?v=20261229b"></script>
+<link rel="stylesheet" href="commun.css?v=20261229b">
+</head>
+<body>
+<header>
+ <div><div class="fil"><a href="../../">Accueil</a> / <a href="../">Robotique et projets</a> / <a href="./">Missions</a></div><h1>Station animaux : mode complet</h1></div>
+ <div class="outils"><button type="button" id="annuler" title="Annuler la dernière action (Ctrl + Z)">↶ Annuler</button><button type="button" id="exemple">Voir l’exemple</button><button type="button" id="vierge">Recommencer</button><label class="btn">Ouvrir<input type="file" id="ouvrir" accept=".station,application/json"></label><button type="button" id="enregistrer">Enregistrer</button></div>
+</header>
+<div class="cartes">
+ <div class="onglets" role="tablist" aria-label="Programme à modifier"><button type="button" role="tab" data-role="station" aria-selected="true">Carte 1 : la station</button><button type="button" role="tab" data-role="panneau" aria-selected="false">Carte 2 : le panneau</button></div>
+ <label>Ma micro:bit est<select id="carte"><option value="mbseule">seule</option><option value="microbit">sur le BitMaker V2</option><option value="mbreka">sur la REKA:BIT</option></select></label>
+</div>
+<main>
+ <section class="panneau" id="zone" aria-label="Programme en blocs"><div id="blocs"></div></section>
+ <div class="cote">
+  <section class="panneau"><h2>Envoyer à la carte</h2><div class="ligne"><button type="button" class="primary" id="televerser">Téléverser</button><button type="button" id="hex" title="Enregistre un fichier .hex à glisser sur le lecteur MICROBIT">Fichier .hex</button></div><div class="barre" aria-hidden="true"><i id="avance"></i></div><p class="info" id="etat" aria-live="polite">Branche la micro:bit V2 en USB, puis clique sur « Téléverser ».</p><ul id="avis" aria-label="Conseils sur le programme"></ul></section>
+  <section class="panneau" id="webcam"><h2>Webcam</h2><div class="vue"><video id="video" playsinline muted hidden></video><img id="photo" alt="Photo à reconnaître" hidden><canvas id="cadres"></canvas><p id="attente">Démarre la webcam, puis montre-lui une photo d’animal.</p></div><p id="nom" aria-live="polite">Rien</p><div class="ligne"><button type="button" id="wcGo">Démarrer la webcam</button><label class="btn">Essayer une photo<input type="file" id="wcPhoto" accept="image/*"></label></div><p class="info" id="lien"></p><button type="button" id="relier" style="margin-top:10px">Relier la carte sans téléverser</button><p id="wcErr" role="alert"></p></section>
+ </div>
+ <section class="panneau journal"><div class="tete"><h2>Journal</h2><button type="button" id="csv" disabled>Enregistrer pour un tableur</button><button type="button" id="vider" disabled>Vider</button></div><p class="bilan" id="bilan"></p><p class="info" id="vide">Le journal se remplit quand la carte exécute un bloc « noter dans le journal », câble USB branché.</p><div class="defile" id="defile" hidden><table><thead><tr><th>Date</th><th>Heure</th><th>Quoi</th><th>Valeur</th></tr></thead><tbody id="lignes"></tbody></table></div></section>
+ <details class="panneau code"><summary>Voir le programme en Python</summary><pre id="code"></pre></details>
+</main>
+<script src="webcam.js?v=20261229b"></script>
+<script src="commun.js?v=20261229b"></script>
+<script src="app.js?v=20261229b"></script>
+</body>
+</html>

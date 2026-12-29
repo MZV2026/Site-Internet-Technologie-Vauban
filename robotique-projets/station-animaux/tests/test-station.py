@@ -49,7 +49,7 @@ with sync_playwright() as p:
     def route(r):
         if '127.0.0.1' in r.request.url or r.request.url.startswith(('blob:', 'data:')): return r.continue_()
         ext.append(r.request.url[:60]); r.fulfill(body='')
-    pg.route('**/*', route); pg.add_init_script(FAUX); U = f'http://127.0.0.1:{srv.server_port}/'; pg.goto(U); pg.click('text=ROBOTIQUE ET PROJETS'); pg.screenshot(path='st-section.png'); pg.click('text=Programmer la station'); pg.wait_for_timeout(1200)
+    pg.route('**/*', route); pg.add_init_script(FAUX); U = f'http://127.0.0.1:{srv.server_port}/'; pg.goto(U); pg.click('text=ROBOTIQUE ET PROJETS'); pg.screenshot(path='st-section.png'); pg.click('.tuto-list a:has-text("Mode complet")'); pg.wait_for_timeout(1200)
     code = lambda: pg.evaluate("STATION_TEST.generer()"); avis = lambda: pg.evaluate("[...document.querySelectorAll('#avis li')].map(e=>e.textContent)")
     pg.screenshot(path='st-depart.png'); print('départ :', code()[-120:], avis())
     print('rubriques :', pg.evaluate("[...document.querySelectorAll('.blocklyToolboxCategoryLabel,.blocklyTreeLabel')].map(e=>e.textContent)"))
