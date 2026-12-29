@@ -218,6 +218,10 @@ Pour chacun : ajouter le module en mode Libre, le brancher, écrire le petit pro
 | 36 | Récepteur infrarouge (D8) + DEL (D3) — à tester | si « reçoit un signal infrarouge » alors allumer la DEL sinon l'éteindre | la DEL s'allume avec une télécommande de télévision |
 | 37 | Seeeduino Nano + Grove Shield Nano, avec un module I2C sur la prise de la carte rouge — **validé le 27/12** | choisir « Seeeduino Nano », port « I2C carte » pour le module I2C, téléverser | l'envoi marche sans cocher « ancien chargeur » ; le module répond |
 | 38 | « Vider la carte » avec un afficheur (écran LCD — **validé le 27/12** ; afficheur 4 digits et bargraphe à tester) | afficher un texte ou un nombre, puis cliquer sur « Vider la carte », module toujours dans le schéma | l'écran s'efface et sa lumière s'éteint ; il se rallume au programme suivant |
+| 39 | Radio entre deux micro:bit, blocs « lorsque… » — **validé le 28/12** | exemple `radio-deux-cartes.vaublocks` | l'icône s'affiche et la note se joue sur l'autre carte |
+| 40 | REKA:BIT + 4 piles AA, roues en l'air — à tester | avancer à 30 %, attendre 2 s, arrêter ; servomoteur S1 à 90° ; DEL de couleur ; un module Grove | moteur gauche sur MOTOR 1, droit sur MOTOR 2 ; roue à l'envers : inverser ses 2 fils, carte éteinte |
+| 41 | REKA:BIT + Grove Infrared Reflective Sensor (3,3 V) — à tester | si « voit du noir » alors allumer une DEL de l'écran sinon l'éteindre | régler la petite vis : voyant allumé sur le blanc, éteint sur le noir |
+| 42 | SUMO:BIT, roues en l'air — à tester (début janvier) | moteurs ; main devant chaque capteur d'adversaire ; Maker Reflect sur P1 et P0 ; Sharp sur P2 | gauche et droite justes ; distance affichée à 10 cm : ___ et à 20 cm : ___ |
 
 **En mode Scène, avec la carte** : ultrasons, DHT22 et Sharp **validés le 24/12** ; SEN0017 à tester.
 

@@ -66,3 +66,10 @@ L'ordre des trois cotes **n'est pas le même sur toutes les fiches** :
 - Roue Ø 65 mm pour moteur TT : largeur ≈ 26 mm, **à mesurer**.
 - Roue folle à bille Ø 25 mm (RobotShop CW-25) : **à mesurer**.
 - Coupleur 4 piles AA 2 × 2 (Pololu 1154) : 57 × 32 × 30 mm ; coupleur 4 AA à plat ≈ 62 × 58 × 15 mm, **à mesurer**.
+
+## Cartes micro:bit et suiveurs de ligne (28 et 29 décembre 2026)
+
+- REKA:BIT : https://www.gotronic.fr/art-module-reka-bit-37240.htm ; brochage https://static.cytron.io/image/catalog/products/REKABIT/REKABIT-pinout-lres.png ; code officiel https://github.com/CytronTechnologies/pxt-rekabit. Carte 103,8 × 71,8 mm.
+- SUMO:BIT : https://www.cytron.io/p-sumo-bit ; fiche technique https://cdn.robotshop.com/media/C/Cyt/RB-Cyt-429/pdf/sumobit-expansion-board-for-microbit-datasheet.pdf ; code officiel https://github.com/CytronTechnologies/pxt-sumobit. Carte 125 × 80 mm, 4 trous Ø 3,2 mm.
+- Grove Line Finder (5 V) : https://wiki.seeedstudio.com/Grove-Line_Finder/
+- Grove Infrared Reflective Sensor (3,3 à 5 V, 4 à 15 mm du sol, vis de réglage) : https://wiki.seeedstudio.com/Grove-Infrared_Reflective_Sensor/

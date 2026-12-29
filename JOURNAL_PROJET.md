@@ -13,6 +13,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 1. **Mission Labyrinthe** : partie 1 terminée le 25 décembre (fiches, cinq outils de création, synthèse, évaluation). Restent les fiches de la partie 2, la remise à zéro des votes de test (script SQL), un essai depuis un poste du lycée et le référent RGPD.
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : validé avec la vraie manette le 23 décembre.
 3. **Essai sur carte Arduino** des programmes VAUBLOCKS : 14 modules validés le 21 décembre avec le téléversement intégré (détail dans le journal VAUBLOCKS) ; restent la manette réelle, le RFID avec un vrai badge et les nouveaux modules (eau, sol, son, DHT22, écran LCD, bargraphe).
+3 ter. **micro:bit dans VAUBLOCKS** (28 et 29 décembre) : en ligne ; essais de la REKA:BIT puis de la SUMO:BIT à faire (détail dans le journal VAUBLOCKS).
 3 bis. **Serveur de compilation VAUBLOCKS** à faire installer au lycée par le service informatique (pas avant mi-janvier) : note `vaublocks/serveur-compilation/LISEZMOI.md`, et en attendant `tester-sur-mon-pc.bat` sur le PC de l'enseignant.
 4. **Fiches d'activités à déposer** : Mission Labyrinthe partie 2 (activités 1 à 4), Ariane (5e EIST), musée des objets techniques (4e), robot mBot (3e : fiches 2, 3 et travail à la maison déposées le 25 décembre, fiche 4 le 27, toutes grisées) ; liens à renseigner dans `activites/sequences.js`.
 5. **Barème** de Mission Labyrinthe (probablement sur 40).

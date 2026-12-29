@@ -7,13 +7,13 @@
 
 Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno R3 + Grove Base Shield V2) : câblage graphique, modules Grove, blocs, génération du code, tests et charte graphique. Les entrées antérieures au 11 décembre 2026 ont été déplacées depuis le journal du site, sans modification.
 
-## Tâches restantes VAUBLOCKS (mise à jour : 27 décembre 2026)
+## Tâches restantes VAUBLOCKS (mise à jour : 29 décembre 2026)
 
 1. **Maquette « Manette joystick »** : essai dans l'interface réelle (vrai Blockly) avec la manette en main.
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **essayé avec la vraie manette le 23 décembre** : valeurs, sens des axes et les deux boutons validés. Déplacement du lutin confirmé le 23 décembre au soir.
 3. **Essai sur carte Arduino** (protocole `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md`) — **validés du 19 au 23 décembre** sur la Uno avec le téléversement intégré : DEL, luminosité, joystick X/Y, température, PIR miniature, ultrasons, bouton, potentiomètre, buzzer, afficheur 4 digits, contrôleur de moteurs, microrupteur, interrupteur, touche tactile, DHT22, bruit, présence d'eau, humidité du sol, écran LCD, bargraphe, relais, barrettes 3 et 5 capteurs, Maker Reflect, SEN0147, Sharp ; manette en mode Scène. **Validés le 24 décembre** : bloc « répéter … fois », ultrasons, DHT22 et Sharp en mode Scène, Maker Line (sortie AN), shield de puissance MDD10 avec le shield Grove au-dessus, Maker Drive avec les blocs de déplacement. **Restent** : SEN0017 (carte et scène), RFID, servomoteur avec vitesse sur un servomoteur de meilleure qualité (le DF9GMS saccade même avec l'exemple « balayage »).
 4. **En attente de l'enseignant** : liste des maquettes (mode Maquettes) et photos.
-5. **micro:bit V2 + BitMaker V2** : environnement MakeCode à construire. **Prochaine étape, prévue le 28 décembre par l'enseignant.**
+5. **micro:bit V2** : intégrée le 28 décembre (MicroPython, envoi par USB sans serveur), seule ou avec le BitMaker V2, la REKA:BIT ou la SUMO:BIT. **Validés sur la vraie carte le 28** : étape 1 avec le BitMaker, radio entre deux cartes avec les blocs « lorsque… ». **Restent à essayer** : REKA:BIT (prévu le 30 décembre), SUMO:BIT (carte disponible début janvier), autres blocs propres à la micro:bit (essais 39 à 42 du protocole). Ensuite : autres modules Grove un par un (DHT22, PIR…).
 6. **Modules suivants** : écran LCD, interrupteur, touche tactile **faits le 21 décembre** (avec microrupteur, présence d'eau, humidité du sol, son, DHT22, bargraphe) ; bloc « répéter … fois » **fait et validé le 24 décembre**. Autres montages avec la carte Uno annoncés par l'enseignant : attendre ses références.
    **Suiveur de ligne** : essai de l'enseignant prévu sur un robot avec la barrette 3 capteurs, le shield de puissance et les blocs de déplacement ; puis PID (réglage de Kp et Kd, distance d'arrêt).
 7. **Mode Scène** : voir la liste « ce qui n'est pas encore pris en charge » ci-dessous.
@@ -73,6 +73,28 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules qui demandent de compléter le programme pont : télémètre à ultrasons, DHT22, RFID, servomoteurs, moteurs, afficheur 4 digits, écran LCD, bargraphe. Joystick et bouton essayés sur une vraie Uno le 23 décembre.
 
 # Journal — du plus récent au plus ancien
+
+## 29 décembre 2026 — VAUBLOCKS : suiveur de ligne sur la REKA:BIT
+
+- **Capteur suiveur de ligne ajouté à la REKA:BIT** (demande de l'enseignant), sur P0, P1, P2, P13 et P15, avec le bloc existant. Testé sur carte simulée seulement.
+- **Deux capteurs Grove, un seul bloc** (décision de l'enseignant, qui a les deux) : Line Finder et Infrared Reflective Sensor donnent tous deux 1 sur le noir et 0 sur le blanc. Le Line Finder est prévu pour 5 V (Uno, SUMO:BIT) ; l'Infrared Reflective Sensor accepte 3,3 à 5 V : c'est lui qu'il faut sur la REKA:BIT, dont les prises Grove sont en 3,3 V.
+- Envoyés par un autre fil le même jour (voir les commits `63e6c14` et `c495641`) : blocs du ruban Grove de 30 DEL ; correction du logo tactile de la micro:bit (`was_touched` n'existe pas dans MicroPython 2.1.2, remplacé par `is_touched`).
+- Fichiers : `vaublocks-microbit.js`, `index.html`, `tests/test-microbit-cartes.py`.
+
+## 28 décembre 2026 — VAUBLOCKS : la micro:bit et ses cartes d'extension
+
+- **Micro:bit V2 programmée dans VAUBLOCKS** : les blocs sont traduits en MicroPython (`vaublocks-microbit.js`) et envoyés par USB depuis Chrome ou Edge, sans serveur de compilation (`microbit/`, licences dans `microbit/LICENCES.md`).
+- **Étape 1, validée par l'enseignant sur la vraie carte** : BitMaker V2 redessiné d'après ses photos, modules DEL, bouton, luminosité, etc.
+- **Étape 2** : choix « Carte seule », blocs propres à la carte avec les noms et couleurs de MakeCode (affichage, dessin à cliquer, boutons, gestes, sons, radio), blocs « lorsque… » (demande de l'enseignant). **Radio entre deux cartes validée sur le matériel.** Pas de dialogue radio avec une carte programmée dans MakeCode : jugé non gênant.
+- **Tutoriel** « Faire communiquer deux micro:bit par radio » en ligne : `tutoriels/programmation/radio-deux-microbit.pdf` et exemple `vaublocks/exemples/radio-deux-cartes.vaublocks`.
+- **Fenêtres 2 et 3 à la couleur de la carte choisie** (demande de l'enseignant). Idée pour plus tard : distinguer aussi le mode Scène.
+- **REKA:BIT (Cytron)** : 6 prises Grove en 3,3 V, 2 moteurs (MOTOR 1 à gauche, MOTOR 2 à droite), 4 servomoteurs, 2 DEL de couleur, tension des piles (3,6 à 6 V).
+- **SUMO:BIT (Cytron)** : moteurs, 2 servomoteurs, 5 capteurs d'adversaire, 2 capteurs de bord, interrupteurs MODE, courant des moteurs, batterie de 7 à 25 V. 8 connecteurs à 3 broches : P0, P1 et P2 lisent une valeur (Sharp, Maker Reflect), P12 à P16 seulement 0 ou 1. Carte dessinée micro:bit à l'endroit, avant du robot en bas (demande de l'enseignant).
+- Commandes des deux cartes reprises des extensions MakeCode officielles (licence MIT). **Aucune des deux n'est encore essayée sur le matériel.** Sharp sur la SUMO:BIT : distance calculée avec 5 V ramenés à 3 V environ, à vérifier à 10 et 20 cm.
+- Au départ de chaque programme et avec « Vider la carte », les moteurs s'arrêtent. Une croix sur l'écran : la carte d'extension ne répond pas.
+- **Couleurs des fils corrigées** (signalé par l'enseignant) : même ordre des deux côtés de la fiche pour Maker Reflect, Sharp, SEN0017 et SEN0147, sur toutes les cartes.
+- Dans un autre fil, le même jour : molette qui fait défiler la page, blocs DEL, buzzer et relais à menu, duplication avec les blocs du dessous.
+- Tests : `test-microbit.py`, `test-microbit-blocs.py`, `test-microbit-cartes.py` (vrai MicroPython, carte simulée).
 
 ## 27 décembre 2026 — Seeeduino Nano, chargeur trouvé tout seul, afficheurs éteints au vidage (Claude, demandes de l'enseignant)
 
