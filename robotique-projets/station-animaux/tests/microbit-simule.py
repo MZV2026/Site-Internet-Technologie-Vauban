@@ -36,11 +36,10 @@ class B:
         return False
 class P:
     def __init__(s, n): s.n = n
-    def is_touched(s): return True
-    def was_touched(s):
-        for e in APPUIS or []:
-            if e[1] == s.n and e[0] <= T[0]: APPUIS.remove(e); return True
-        return False
+    # pas de was_touched ici : MicroPython 2.1.2 ne l'a pas, la vraie carte s'arrête sur une erreur d'attribut
+    def is_touched(s):
+        if s.n != 'logo' or APPUIS is None: return True
+        return any(e[1] == 'logo' and e[0] <= T[0] <= e[0] + 150 for e in APPUIS)
     def read_digital(s): return 1
     def read_analog(s): return ANALOG.get(s.n, 500)
     PULL_UP = 1
