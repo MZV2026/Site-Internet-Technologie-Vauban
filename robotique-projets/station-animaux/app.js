@@ -6,7 +6,7 @@ const ws=ouvrirEspace('blocs',{toolbox:{kind:'categoryToolbox',contents:[]},tras
 ws.registerToolboxCategoryCallback('VARIABLE',w=>Blockly.Variables.flyoutCategory(w,false).map(b=>b.type==='variables_set'?{...b,inputs:{VALUE:{shadow:{type:'math_number',fields:{NUM:0}}}}}:b));
 
 // ---- bibliothèque : seulement les blocs utiles au projet
-const GARDE=new Set('leds icone nombre texte efface ev_bouton ev_logo bouton temp lum bruit camera ev_animal animal presence distance tempair ruban ruban_tout ruban_une ruban_cligne ruban_defile ruban_eteint journal_a journal_t groupe ev_radio envtxt envnb recutxt recunb recumtr note melodie son silence rvb rvb2'.split(' '));
+const GARDE=new Set('leds icone nombre texte efface ev_bouton ev_logo bouton temp lum bruit camera ev_animal animal presence distance tempair ruban ruban_tout ruban_une ruban_cligne ruban_defile ruban_eteint mat mat_image mat_dessin mat_animal mat_texte mat_cligne mat_eteint mat_cherche previent_nom journal_a journal_t groupe ev_radio envtxt envnb recutxt recunb recumtr note melodie son silence rvb rvb2'.split(' '));
 const bl=(type,inputs,fields)=>({kind:'block',type,...(inputs?{inputs}:{}),...(fields?{fields}:{})});
 function bibliotheque(){const r=VBMicrobit.rubriques(carte).map(c=>({...c,contents:c.contents.filter(b=>!/^vb_mb_/.test(b.type)||GARDE.has(b.type.slice(6)))})).filter(c=>c.contents.length);
  ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démarrage',categorystyle:'start_category',contents:[bl('vb_setup'),bl('vb_loop')]},...r,

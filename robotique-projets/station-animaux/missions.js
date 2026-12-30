@@ -62,19 +62,39 @@ const MISSIONS=[
  buts:[{t:'Quand l’autre carte prévient, allume le ruban.',carte:'panneau',ok:l=>e.carte!=='mbseule'&&evs(l,'ev_alerte',b=>contient(b,['vb_mb_ruban_tout','vb_mb_ruban_cligne','vb_mb_ruban_defile'])).length>0},{t:'Envoie le programme à la carte 2.',envoi:'panneau'}],
  indices:['Garde ton bloc rose « lorsque l’autre carte prévient » de la mission 6.','Ajoute « ruban : clignoter » à l’intérieur, comme ceci :','« ruban : tout allumer » reste allumé : il faut attendre, puis éteindre.'],
  modele:()=>M('ev_alerte',null,{DO:S(M('ruban_cligne',{C:'255, 80, 0'},{V:N(3)}))}),
- defi:'Montre un animal à la station : ton panneau doit s’allumer. Défi : décore ton panneau et invente ton propre signal.'}];
+ defi:'Montre un animal à la station : ton panneau doit s’allumer. Défi : décore ton panneau et invente ton propre signal.'},
+{nom:'Le grand écran',role:'panneau',zoom:.6,texte:'Ton panneau a un écran de 256 lumières ! Quand la station prévient, il doit montrer une image que l’on comprend de loin.',
+ note:()=>e.carte==='mbseule'?'Demande à l’adulte de choisir la carte dans les réglages, en bas de la page.':'L’adulte branche la matrice sur la prise P'+e.mprise+' de la carte 2, avec son alimentation 5 V.',
+ blocs2:[m('ev_alerte'),m('mat_image'),{...m('mat_cligne'),inputs:{V:N(3)}},m('mat_texte'),ATT,m('mat_eteint'),m('mat_dessin')],
+ buts:[{t:'Quand l’autre carte prévient, montre une image ou ton dessin sur la matrice.',carte:'panneau',ok:l=>e.carte!=='mbseule'&&evs(l,'ev_alerte',b=>b.getDescendants(false).some(x=>['vb_mb_mat_image','vb_mb_mat_texte'].includes(x.type)||x.type==='vb_mb_mat_dessin'&&/[^0]/.test(val(x,'D')))).length>0},{t:'Envoie le programme à la carte 2.',envoi:'panneau'}],
+ indices:['Garde ton bloc rose « lorsque l’autre carte prévient ».','Mets « matrice : montrer l’image » à l’intérieur, comme ceci :','Pour dessiner toi-même, prends « matrice : montrer mon dessin ». Choisis une couleur en bas du bloc, puis clique sur les cases.'],
+ modele:()=>M('ev_alerte',null,{DO:S(M('mat_image',{I:'attention'}),M('mat_cligne',null,{V:N(3)}))}),
+ defi:'Recule de dix grands pas : comprend-on encore ton panneau ? Défi : dessine ton propre animal.'},
+{nom:'Quel animal ?',camera:true,deux:true,zoom:.7,texte:'Un vrai panneau dit quel animal traverse ! La station doit envoyer le nom de l’animal, et le panneau doit montrer son dessin.',
+ blocs:[m('ev_animal',{A:'x'}),m('previent_nom')],blocs2:[m('ev_alerte'),m('mat_animal'),{...m('mat_cligne'),inputs:{V:N(3)}},ATT,m('mat_eteint'),m('mat_texte'),SON],
+ buts:[{t:'Carte 1 : quand la caméra voit un animal, envoie son nom.',carte:'station',ok:l=>evs(l,'ev_animal',b=>contient(b,['vb_mb_previent_nom'])).length>0},{t:'Envoie le programme à la carte 1.',envoi:'station'},{t:'Carte 2 : quand l’autre carte prévient, montre l’animal annoncé.',carte:'panneau',ok:l=>e.carte!=='mbseule'&&evs(l,'ev_alerte',b=>contient(b,['vb_mb_mat_animal'])).length>0},{t:'Branche la carte 2 et envoie-lui son programme.',envoi:'panneau'}],
+ indices:['Carte 1 : jette « prévenir l’autre carte » dans la corbeille et mets « envoyer le nom de l’animal » à sa place.','Clique sur « Carte 2 : le panneau », au-dessus des blocs, et retire l’image de la mission 8.','Le panneau ressemble à ceci :'],
+ modele:()=>M('ev_alerte',null,{DO:S(M('mat_animal'),M('mat_cligne',null,{V:N(3)}))}),
+ seul:{
+  station:{texte:'Un vrai panneau dit quel animal traverse ! Ta station doit envoyer le nom de l’animal à la carte de ton équipier.',envoi:'Envoie le programme à ta carte.',
+   indices:['Jette « prévenir l’autre carte » dans la corbeille.','Mets « envoyer le nom de l’animal » à sa place, comme ceci :'],modele:()=>M('ev_animal',{A:'x'},{DO:S(M('ajoute'),M('previent_nom'))}),
+   defi:'Montre trois animaux différents : le panneau de ton équipier donne-t-il chaque fois le bon ?'},
+  panneau:{texte:'Un vrai panneau dit quel animal traverse ! La station de ton équipier va envoyer son nom. Ton panneau doit montrer son dessin.',envoi:'Envoie le programme à ta carte.',
+   indices:['Retire l’image de la mission 8 du bloc rose.','Mets « matrice : montrer l’animal annoncé » à sa place, comme ceci :'],modele:()=>M('ev_alerte',null,{DO:S(M('mat_animal'),M('mat_cligne',null,{V:N(3)}))}),
+   defi:'Demande à ton équipier de montrer trois animaux différents. Défi : éteins le panneau après 10 secondes.'}},
+ defi:'Rebranche la carte 1, clique sur « Relier la carte » et montre trois animaux différents. Le panneau donne-t-il chaque fois le bon ?'}];
 function especes(l){return new Set(evs(l,'ev_animal',b=>val(b,'A')!=='x'&&contient(b)).map(b=>val(b,'A'))).size;}
 
 // ---- travail de l'équipe, gardé dans le navigateur
 const CLE='station-missions',ROLES=['station','panneau'],CARTES=['mbseule','microbit','mbreka'];
-const depart=()=>({...B('vb_setup'),deletable:false}),neuf=()=>({mission:0,faites:[],envois:{},vus:{},equipe:1+Math.floor(Math.random()*99),poste:'deux',prise:'1',lum:'8',source:'webcam',carte:'mbseule',station:null,panneau:null});
+const depart=()=>({...B('vb_setup'),deletable:false}),neuf=()=>({mission:0,faites:[],envois:{},vus:{},equipe:1+Math.floor(Math.random()*99),poste:'deux',prise:'1',lum:'8',mprise:'2',msens:'0',mlum:'6',source:'webcam',carte:'mbseule',station:null,panneau:null});
 let rappeler=()=>{},e=neuf(),role='station',pret=false,rang=0,apercu=null;
-function reprendre(d){const n=neuf();e={...n,...d};e.mission=Math.min(Math.max(0,e.mission|0),MISSIONS.length-1);if(!Array.isArray(e.faites))e.faites=[];if(!(e.equipe>=1&&e.equipe<=99))e.equipe=n.equipe;if(!CARTES.includes(e.carte))e.carte='mbseule';if(e.source!=='husky')e.source='webcam';if(!['0','1','2'].includes(e.prise))e.prise='1';if(e.lum!=='40')e.lum='8';if(!ROLES.includes(e.poste))e.poste='deux';e.envois=e.envois||{};e.vus=e.vus||{};}
+function reprendre(d){const n=neuf();e={...n,...d};e.mission=Math.min(Math.max(0,e.mission|0),MISSIONS.length-1);if(!Array.isArray(e.faites))e.faites=[];if(!(e.equipe>=1&&e.equipe<=99))e.equipe=n.equipe;if(!CARTES.includes(e.carte))e.carte='mbseule';if(e.source!=='husky')e.source='webcam';if(!['0','1','2'].includes(e.prise))e.prise='1';if(e.lum!=='40')e.lum='8';if(!['0','1','2'].includes(e.mprise))e.mprise='2';if(!/^(\d|1[0-5])$/.test(e.msens))e.msens='0';if(e.mlum!=='15')e.mlum='6';if(!ROLES.includes(e.poste))e.poste='deux';e.envois=e.envois||{};e.vus=e.vus||{};}
 try{const d=JSON.parse(localStorage.getItem(CLE));if(d)reprendre(d);}catch(x){}
 const garder=()=>{e[role]=Blockly.serialization.workspaces.save(ws);sauver();},sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(e));}catch(x){}};
 // espaces insécables : pas de guillemet ni de « ! » seul au bout d'une ligne
 const fr=t=>t.replace(/« /g,'«\u00a0').replace(/ ([»:!?;])/g,'\u00a0$1').replace(/(carte|mission) (\d)/gi,'$1\u00a0$2');
-// sur un poste réservé à une carte, la mission 6 ne garde que les buts, les indices et les textes de cette carte
+// sur un poste réservé à une carte, les missions 6 et 9 ne gardent que les buts, les indices et les textes de cette carte
 function mission(){const k=MISSIONS[e.mission];if(!k.deux||e.poste==='deux')return k;const v=k.seul[e.poste];
  return {...k,...v,deux:false,numero:true,role:e.poste,camera:e.poste==='station',buts:k.buts.filter(b=>(b.carte||b.envoi)===e.poste).map(b=>({...b,t:b.envoi?v.envoi:b.t.replace(/^Carte \d : q/,'Q')}))};}
 
@@ -84,7 +104,7 @@ function poser(r){role=r;pret=false;Blockly.Events.disable();
  document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.role===r));
  bibliotheque();mettreAJour();ws.scroll(20,20);}
 const bibliotheque=()=>{const k=mission();ws.updateToolbox({kind:'flyoutToolbox',contents:role==='panneau'?k.blocs2:k.blocs});};
-function generer(){const {code,avis}=Station.generer(ws,{carte:e.carte,source:e.source,equipe:e.equipe,ruban:{prise:e.prise,lum:e.lum},titre:role==='station'?'carte 1, la station':'carte 2, le panneau'});
+function generer(){const {code,avis}=Station.generer(ws,{carte:e.carte,source:e.source,equipe:e.equipe,ruban:{prise:e.prise,lum:e.lum},matrice:{prise:e.mprise,sens:e.msens,lum:e.mlum},titre:role==='station'?'carte 1, la station':'carte 2, le panneau'});
  $('avis').replaceChildren(...avis.map(a=>{const li=document.createElement('li');li.textContent=a.replace(/en haut de la page/g,'dans les réglages, en bas de la page');return li;}));return code;}
 
 // ---- buts : cochés tout seuls
@@ -131,18 +151,24 @@ Webcam.vu=()=>{const i=e.mission;if(!e.vus[i]&&e.envois[i+'station']&&VBMicrobit
 
 // ---- réglages de l'adulte
 $('equipe').append(...Array.from({length:99},(_,i)=>new Option(i+1,i+1)));
-const reglages=()=>{$('equipe').value=e.equipe;$('poste').value=e.poste;$('prise').value=e.prise;$('lum').value=e.lum;$('source').value=e.source;$('carte').value=e.carte;VBMicrobit.choisirCarte(e.carte,ws);};
+const reglages=()=>{$('equipe').value=e.equipe;$('poste').value=e.poste;$('prise').value=e.prise;$('lum').value=e.lum;$('mprise').value=e.mprise;$('msens').value=e.msens;$('mlum').value=e.mlum;$('source').value=e.source;$('carte').value=e.carte;VBMicrobit.choisirCarte(e.carte,ws);};
 $('equipe').onchange=x=>{e.equipe=+x.target.value;sauver();aller(e.mission);};
 $('poste').onchange=x=>{garder();e.poste=x.target.value;aller(e.mission);};
 $('source').onchange=x=>{e.source=x.target.value;camera();mettreAJour();sauver();};
 $('carte').onchange=x=>{e.carte=x.target.value;reglages();rappeler();mettreAJour();sauver();};
-for(const i of ['prise','lum'])$(i).onchange=x=>{e[i]=x.target.value;rappeler();mettreAJour();sauver();};
+$('msens').append(...[...'ABCDEFGHIJKLMNOP'].map((l,i)=>new Option(l,i)));
+// programme de réglage de la matrice, écrit dans un espace invisible : les blocs de l'élève ne changent pas
+$('mtest').onclick=async()=>{if(!navigator.usb){dire(expliquer({code:'unsupported'}),0,'err');return;}if(e.carte==='mbseule'){dire('Choisis d’abord la carte (BitMaker V2 ou REKA:BIT) dans les réglages.',0,'err');return;}
+ const b=$('mtest');b.disabled=$('televerser').disabled=$('relier').disabled=true;
+ try{await VBMicrobit.televerser(codeReglage(),(t,f)=>dire(t,f));dire('Appuie sur le bouton A de la carte jusqu’à voir un F bien droit. Choisis ensuite, dans les réglages, la lettre montrée par la micro:bit, puis renvoie le programme.',1,'ok');}catch(x){dire(expliquer(x),0,'err');}b.disabled=$('televerser').disabled=$('relier').disabled=false;Webcam.lien();};
+function codeReglage(){const w=new Blockly.Workspace();try{Blockly.Events.disable();Blockly.serialization.workspaces.load(prog([B('vb_setup',null,{DO:S(M('mat_cherche'))})]),w);return Station.generer(w,{carte:e.carte,matrice:{prise:e.mprise,sens:'0',lum:e.mlum},titre:'réglage de la matrice'}).code;}finally{Blockly.Events.enable();w.dispose();}}
+for(const i of ['prise','lum','mprise','msens','mlum'])$(i).onchange=x=>{e[i]=x.target.value;rappeler();mettreAJour();sauver();};
 const charger=d=>{pret=false;reprendre(d);reglages();aller(e.mission);};
 $('enregistrer').onclick=()=>{garder();donner(JSON.stringify({app:'STATION-MISSIONS',format:1,...e},null,1),'equipe-'+e.equipe+'.missions','application/json');};
 $('ouvrir').onchange=async x=>{const f=x.target.files[0];x.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());if(d.app!=='STATION-MISSIONS')throw 0;}catch(_){dire('Ce fichier n’est pas un travail du mode « Missions ».',0,'err');return;}
  if(confirm('Ouvrir ce travail remplacera celui qui est à l’écran. Continuer ?')){const {app,format,...reste}=d;charger(reste);}};
-$('zero').onclick=()=>{if(confirm('Effacer tout le travail de cette équipe ? Enregistre-le d’abord si tu veux le garder.'))charger({source:e.source,carte:e.carte,poste:e.poste,prise:e.prise,lum:e.lum});};
+$('zero').onclick=()=>{if(confirm('Effacer tout le travail de cette équipe ? Enregistre-le d’abord si tu veux le garder.'))charger({source:e.source,carte:e.carte,poste:e.poste,prise:e.prise,lum:e.lum,mprise:e.mprise,msens:e.msens,mlum:e.mlum});};
 reglages();aller(e.mission);VBMicrobit.precharger();
-window.MISSIONS_TEST={ws,generer,poser,aller,prog,B,M,S,V,N,at,etatButs,etat:()=>e};
+window.MISSIONS_TEST={ws,generer,poser,aller,prog,B,M,S,V,N,at,etatButs,codeReglage,etat:()=>e};
 if(window.ResizeObserver)new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('blocs'));
 })();
