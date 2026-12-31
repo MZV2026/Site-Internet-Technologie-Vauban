@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Point d’eau : les missions · VAUBAN Espace Technologie</title>
-<meta name="description" content="Neuf missions pour programmer un point d’eau qui se remplit tout seul et reconnaît les animaux, avec une micro:bit, à partir du CM1.">
+<meta name="description" content="Huit missions pour programmer un point d’eau qui se remplit tout seul, et un bonus pour reconnaître les animaux, avec une micro:bit, à partir du CM1.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Asap:wght@500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="../station-animaux/blockly/blockly.min.js"></script>
 <link rel="icon" href="../../assets/vauban-logo.svg" type="image/svg+xml">
 <script src="../station-animaux/blockly/fr.js"></script>
-<script src="../station-animaux/moteur.js?v=20261231a"></script>
+<script src="../station-animaux/moteur.js?v=20261231b"></script>
 <link rel="stylesheet" href="../station-animaux/commun.css?v=20261229c">
 <style>
 body{font-size:17px}
@@ -64,7 +64,7 @@ main{grid-template-columns:300px minmax(0,1fr) 270px;padding-top:0}main.sansCam{
 <path d="M310 262h110v48H310z" fill="#9fd0e6"/><path d="M310 238v72h110v-72" fill="none" stroke="#3b2a24" stroke-width="4"/><text x="430" y="286">réserve</text><rect x="344" y="284" width="40" height="22" rx="4" fill="#b35900"/><text x="430" y="306">et pompe</text>
 <path d="M364 284V160H222v14" fill="none" stroke="#3b7f9c" stroke-width="6" stroke-linejoin="round"/><text x="250" y="152">tuyau, au-dessus de l’eau</text>
 <rect x="430" y="60" width="112" height="70" rx="8" fill="#fff" stroke="#3b2a24" stroke-width="2"/><text x="486" y="92" text-anchor="middle">REKA:BIT</text><text x="486" y="112" text-anchor="middle">au sec</text><path d="M164 70h266" stroke="#8a7568" stroke-width="2" stroke-dasharray="6 4"/><path d="M500 130v90H376v64" fill="none" stroke="#b35900" stroke-width="2" stroke-dasharray="6 4"/></g></svg><div>
-  <h3>Branchements</h3><ul><li>Télémètre HC-SR04P (3 à 5,5 V) : prise P13, avec un câble Grove vers fiches femelles. Noir : Gnd. Rouge : Vcc. Jaune : Trig. Blanc : Echo.</li><li>Jamais un HC-SR04 prévu seulement pour 5 V : il peut abîmer la carte.</li><li>Un télémètre Grove version 2.0 convient aussi, sur P13 : le choisir dans les réglages.</li><li>Température Grove : prise P1. La prise P0 reste vide.</li><li>Détecteur de mouvement (PIR) Grove : prise P15.</li><li>Pompe immergée prévue pour 3 à 6 V : bornes MOTOR 1.</li><li>Alimentation de la REKA:BIT : boîtier de 4 piles, 6 V au plus, branché et allumé même quand le câble USB est relié : c’est lui qui fait tourner la pompe.</li></ul>
+  <h3>Branchements</h3><ul><li>Télémètre HC-SR04P (3 à 5,5 V) : prise P13, avec un câble Grove vers fiches femelles. Noir : Gnd. Rouge : Vcc. Jaune : Trig. Blanc : Echo.</li><li>Jamais un HC-SR04 prévu seulement pour 5 V : il peut abîmer la carte.</li><li>Un télémètre Grove version 2.0 convient aussi, sur P13 : le choisir dans les réglages.</li><li>Température Grove : prise P1. La prise P0 reste vide. Quand il fait chaud, la pompe démarre à un niveau d’eau plus haut (mission 6).</li><li>Détecteur de mouvement (PIR) Grove : prise P15.</li><li>Pompe immergée prévue pour 3 à 6 V : bornes MOTOR 1.</li><li>Alimentation de la REKA:BIT : boîtier de 4 piles, 6 V au plus, branché et allumé même quand le câble USB est relié : c’est lui qui fait tourner la pompe.</li></ul>
   <h3>Hauteur du télémètre</h3><ul><li>Avant du capteur à 4,5 cm au-dessus du bord du bac. La sécurité « plein » agit alors avant le débordement. Bac de 5,5 cm de haut : 10 cm au-dessus du fond.</li></ul>
   <h3>Eau et électricité</h3><ul><li>Jamais de secteur près du bac : piles, ou ordinateur portable sur batterie.</li><li>Éteignez la carte avant de brancher un capteur ou de toucher à l’eau.</li><li>Carte et capteurs dans une boîte, plus haut que l’eau et à l’écart.</li><li>Réserve plus petite que la place libre dans le bac : même en cas de panne, rien ne déborde.</li><li>Réserve plus basse que le bac et bout du tuyau au-dessus de l’eau : la pompe arrêtée, l’eau ne coule plus.</li></ul>
   <h3>Pour les animaux</h3><ul><li>Bac peu profond, avec des pierres pour ressortir. Changez l’eau et nettoyez-le souvent.</li></ul></div></div></details>
@@ -75,6 +75,6 @@ main{grid-template-columns:300px minmax(0,1fr) 270px;padding-top:0}main.sansCam{
 </main>
 <script src="../station-animaux/webcam.js?v=20261229c"></script>
 <script src="../station-animaux/commun.js?v=20261231a"></script>
-<script src="missions.js?v=20261231a"></script>
+<script src="missions.js?v=20261231b"></script>
 </body>
 </html>

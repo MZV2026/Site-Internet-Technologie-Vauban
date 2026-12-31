@@ -36,12 +36,14 @@ Ce journal suit le dossier `robotique-projets/` : la page de section, l'atelier 
 - **Validé par l'enseignant sur la carte** : webcam et premier téléversement.
 
 ### Point d'eau (`point-d-eau/`) — en ligne
-- 9 missions, micro:bit sur REKA:BIT. Branchements fixes : télémètre P13, température P1, PIR P15, pompe MOTOR 1.
+- 8 missions et un bonus (la caméra), micro:bit sur REKA:BIT. Branchements fixes : télémètre P13, température P1, PIR P15, pompe MOTOR 1.
 - **Destiné à une autre équipe** : il ne remplace pas la station.
 - Choix de l'enseignant : capteurs Grove disponibles (télémètre, température, PIR), remplissage par une petite pompe, page séparée.
 - Missions : 1 Réveille la carte, 2 Mesure l'eau, 3 L'eau est basse !, 4 La pompe, 5 Il se remplit tout seul, 6 Il fait chaud, 7 Compte les visites, 8 Qui vient boire ?, 9 L'alerte à distance (deuxième carte).
 - Réglage pour deux élèves sur deux ordinateurs, même numéro d'équipe. Groupe radio : 100 + numéro d'équipe, pour ne pas gêner la station.
 - Télémètre retenu par l'enseignant le 31 décembre : **HC-SR04P** (3 à 5,5 V, 4 broches), acheté exprès pour la REKA:BIT, car son télémètre Grove n'était pas reconnu. Prise P13 par un câble Grove vers fiches femelles : noir Gnd, rouge Vcc, jaune Trig (P13), blanc Echo (P14). Réglage « Télémètre » dans la page ; le Grove version 2.0 (un seul fil de signal) reste possible. Ne jamais brancher un HC-SR04 prévu seulement pour 5 V.
+- Mission 6, demandée par l'enseignant le 31 décembre : quand il fait chaud, la pompe démarre plus tôt. Bloc « lorsqu'il fait plus de … °C et que l'eau est à plus de … cm ». Le nombre de cm doit être plus petit que celui de la mission 3 (bac de 5,5 cm : 7 en mission 3, 6 en mission 6) ; la page le rappelle sinon. Mêmes sécurités de pompe.
+- Caméra en bonus, après l'alerte à distance (devenue mission 8) : « on verra comment ils avancent ». Les travaux déjà enregistrés sont remis dans le nouvel ordre.
 - Hauteur du télémètre, corrigée le 31 décembre : avant du capteur à 4,5 cm au-dessus du bord du bac (10 cm au-dessus du fond pour le bac de 18 × 11 × 5,5 cm), pour que la sécurité « plein » (5 cm) agisse avant le débordement. Réserve : 0,5 litre au plus. Pompe : 1 ou 2 secondes à la fois.
 - Hors dépôt : diaporama de 21 diapositives, plan de câblage et matériel, support du télémètre à imprimer en 3D (pas encore imprimé).
 - Alimentation : boîtier de 4 piles, allumé même quand le câble USB est relié. Prise P0 laissée vide.

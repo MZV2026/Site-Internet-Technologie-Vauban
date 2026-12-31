@@ -1,4 +1,4 @@
-// Point d'eau — neuf missions (à partir du CM1) : une consigne à la fois, peu de blocs, un seul programme qui grandit.
+// Point d'eau — huit missions et un bonus avec la caméra (à partir du CM1) : une consigne à la fois, peu de blocs, un seul programme qui grandit.
 // Le moteur, l'aspect et la webcam viennent de ../station-animaux/ ; cette page a ses propres missions et son propre travail enregistré.
 (function(){'use strict';
 const $=i=>document.getElementById(i),{ouvrirEspace,donner,N,B,M,V,S,at,prog}=Station;
@@ -45,11 +45,11 @@ const MISSIONS=[
  indices:['Garde ton bloc de la mission 3 et ajoute « donner de l’eau » dedans.','La carte vérifie de nouveau toutes les 10 secondes, jusqu’à ce qu’il y ait assez d’eau.','L’ensemble ressemble à ceci :'],
  modele:()=>M('ev_basse',{CM:12},{DO:S(M('icone',{ICONE:'SAD'}),M('pompe',{S:2}))}),
  defi:'Défi : combien de temps faut-il pour remplir le bac ? Chronomètre !'},
-{nom:'Il fait chaud',brancher:'Le capteur de température sur la prise P1, à l’ombre et au sec. Laisse la prise P0 vide.',texte:'Quand il fait très chaud, les animaux ont plus soif. Ton point d’eau doit le savoir.',
- blocs:[m('ev_chaud'),m('ev_logo'),m('montre_temp'),...IMG,SON],
- buts:[{t:'Quand on touche le logo doré, montre la température.',ok:l=>evs(l,'ev_logo',b=>contient(b,['vb_mb_montre_temp'])).length>0},{t:'Quand il fait trop chaud, montre une image.',ok:l=>evs(l,'ev_chaud',b=>contient(b,AFFICHE)).length>0},{t:'Envoie le programme, puis touche le logo.',envoi:'station'}],
- indices:['Pose « lorsque le logo est touché » et mets « montrer la température » dedans.','Pour tester sans attendre l’été : choisis 1 degré de plus que la classe, puis réchauffe le capteur entre tes doigts.','L’alerte de chaleur ressemble à ceci :'],
- modele:()=>M('ev_chaud',{C:28},{DO:S(M('icone',{ICONE:'ANGRY'}))}),
+{nom:'Il fait chaud',brancher:'Le capteur de température sur la prise P1, à l’ombre et au sec. Laisse la prise P0 vide.',texte:'Quand il fait très chaud, les animaux ont plus soif et l’eau disparaît plus vite. Ton point d’eau va se remplir plus tôt, pour garder de l’eau d’avance.',
+ blocs:[m('ev_logo'),m('montre_temp'),m('ev_chaud_basse'),m('pompe'),...IMG],
+ buts:[{t:'Quand on touche le logo doré, montre la température.',ok:l=>evs(l,'ev_logo',b=>contient(b,['vb_mb_montre_temp'])).length>0},{t:'Quand il fait chaud, donne de l’eau plus tôt.',ok:l=>evs(l,'ev_chaud_basse',b=>contient(b,['vb_mb_pompe'])).length>0},{t:'Envoie le programme, puis réchauffe le capteur entre tes doigts.',envoi:'station'}],
+ indices:['Pose « lorsque le logo est touché » et mets « montrer la température » dedans.','Garde ton bloc « lorsque l’eau est à plus de … cm ». Dans le nouveau bloc, choisis un nombre de cm plus petit : la pompe démarre plus tôt.','Pour tester sans attendre l’été : choisis 1 degré de plus que la classe, et un niveau d’eau entre tes deux nombres.','Le remplissage d’été ressemble à ceci :'],
+ modele:()=>M('ev_chaud_basse',{C:28,CM:10},{DO:S(M('icone',{ICONE:'ANGRY'}),M('pompe',{S:2}))}),
  defi:'Défi : cherche à partir de quelle température les oiseaux souffrent de la chaleur.'},
 {nom:'Compte les visites',brancher:'Le détecteur de mouvement sur la prise P15. Il se règle tout seul pendant une minute.',texte:'Combien d’animaux viennent au point d’eau ? Le détecteur sent la chaleur de ceux qui bougent, même la nuit.',
  blocs:[m('ev_visite'),m('ajoute'),m('ev_bouton',{B:'ab'}),m('visites'),...IMG],
@@ -57,25 +57,28 @@ const MISSIONS=[
  indices:['Entre deux visites, ne bouge plus pendant 5 secondes : sinon la carte croit que c’est le même animal.','Garde tes blocs des boutons A et B, et ajoute celui de A+B.','Le compteur ressemble à ceci :'],
  modele:()=>M('ev_visite',null,{DO:S(M('ajoute'))}),
  defi:'Défi : note les visites chaque jour, puis fais un graphique.'},
-{nom:'Qui vient boire ?',camera:true,texte:'Le détecteur sent un animal, mais lequel ? La caméra le reconnaît. Choisis au moins deux animaux et donne à chacun son image.',
- blocs:[m('ev_animal',{A:'1'}),m('ev_animal',{A:'2'}),...IMG,SON,ATT],
- buts:[{t:'Un premier animal a son signal.',ok:l=>especes(l)>0},{t:'Un deuxième animal a un autre signal.',ok:l=>especes(l)>1},{t:'Envoie le programme à la carte.',envoi:'station'},{t:'Montre une photo d’animal à la webcam et regarde ta carte.',vu:true}],
- indices:['Pose un bloc vert par animal, dans un endroit vide.','Montre la photo bien à plat, pas trop près, et attends une seconde.','Un des deux blocs ressemble à ceci :'],
- modele:()=>M('ev_animal',{A:'1'},{DO:S(M('icone',{ICONE:'DUCK'}))}),
- defi:'Défi : montre 10 photos et compte combien de fois la caméra a raison.'},
 {nom:'L’alerte à distance',deux:true,brancher:'Une deuxième micro:bit, avec son câble ou ses piles.',texte:'Personne ne reste toute la journée près du bac. Une deuxième carte, dans la classe, doit prévenir quand l’eau est basse.',
  blocs:[m('ev_basse'),m('previent')],blocs2:[m('ev_alerte'),...IMG,m('efface'),SON,ATT,{...bl('vb_repeat'),inputs:{TIMES:N(5)}}],
  buts:[{t:'Carte 1 : quand l’eau est basse, préviens l’autre carte.',carte:'station',ok:l=>evs(l,'ev_basse',b=>contient(b,['vb_mb_previent'])).length>0},{t:'Envoie le programme à la carte 1.',envoi:'station'},{t:'Carte 2 : quand l’autre carte prévient, montre une alerte.',carte:'panneau',ok:l=>evs(l,'ev_alerte',b=>contient(b)).length>0},{t:'Envoie le programme à la carte 2.',envoi:'panneau'}],
  indices:['Carte 1 : ajoute « prévenir l’autre carte » dans ton bloc « lorsque l’eau est à plus de … cm ».','Avec un seul ordinateur, clique sur « Carte 2 : dans la classe », au-dessus des blocs. Cette carte a son propre programme.','La carte 2 ressemble à ceci :'],
  modele:()=>M('ev_alerte',null,{DO:S(M('icone',{ICONE:'NO'}),M('air',{M:'BADDY'}))}),
- defi:'Enlève de l’eau : la carte 2 doit réagir. Défi : jusqu’à quelle distance les deux cartes se parlent-elles ?'}];
+ defi:'Enlève de l’eau : la carte 2 doit réagir. Défi : jusqu’à quelle distance les deux cartes se parlent-elles ?'},
+{nom:'Qui vient boire ?',bonus:true,camera:true,texte:'Le détecteur sent un animal, mais lequel ? La caméra le reconnaît. Choisis au moins deux animaux et donne à chacun son image.',
+ blocs:[m('ev_animal',{A:'1'}),m('ev_animal',{A:'2'}),...IMG,SON,ATT],
+ buts:[{t:'Un premier animal a son signal.',ok:l=>especes(l)>0},{t:'Un deuxième animal a un autre signal.',ok:l=>especes(l)>1},{t:'Envoie le programme à la carte.',envoi:'station'},{t:'Montre une photo d’animal à la webcam et regarde ta carte.',vu:true}],
+ indices:['Pose un bloc vert par animal, dans un endroit vide.','Montre la photo bien à plat, pas trop près, et attends une seconde.','Un des deux blocs ressemble à ceci :'],
+ modele:()=>M('ev_animal',{A:'1'},{DO:S(M('icone',{ICONE:'DUCK'}))}),
+ defi:'Défi : montre 10 photos et compte combien de fois la caméra a raison.'}];
 function especes(l){return new Set(evs(l,'ev_animal',b=>val(b,'A')!=='x'&&contient(b)).map(b=>val(b,'A'))).size;}
 
 // ---- travail de l'équipe, gardé dans le navigateur
 const CLE='point-d-eau-missions',CARTE={station:'mbreka',panneau:'mbseule'},POSTES=['deux','station','panneau'];
-const depart=()=>({...B('vb_setup'),deletable:false}),neuf=()=>({mission:0,faites:[],envois:{},vus:{},equipe:1+Math.floor(Math.random()*99),source:'webcam',telemetre:'hcsr04p',poste:'deux',station:null,panneau:null});
+const depart=()=>({...B('vb_setup'),deletable:false}),neuf=()=>({mission:0,faites:[],envois:{},vus:{},equipe:1+Math.floor(Math.random()*99),source:'webcam',telemetre:'hcsr04p',poste:'deux',ordre:2,station:null,panneau:null});
+// avant le 31 décembre 2026, la caméra était la mission 8 et l'alerte à distance la mission 9 : un travail ancien est remis dans le nouvel ordre
+const DISTANCE=MISSIONS.findIndex(k=>k.deux);
+function ranger(d){if(!d||d.ordre===2)return d;const n=i=>+i===7?8:+i===8?7:+i,cles=o=>Object.fromEntries(Object.entries(o||{}).map(([c,v])=>[c.replace(/^\d+/,n),v]));return {...d,ordre:2,mission:n(d.mission|0),faites:Array.isArray(d.faites)?d.faites.map(n):[],envois:cles(d.envois),vus:cles(d.vus)};}
 let e=neuf(),role='station',pret=false,rang=0,apercu=null;
-function reprendre(d){const n=neuf();e={...n,...d};e.mission=Math.min(Math.max(0,e.mission|0),MISSIONS.length-1);if(!Array.isArray(e.faites))e.faites=[];if(!(e.equipe>=1&&e.equipe<=99))e.equipe=n.equipe;if(!POSTES.includes(e.poste))e.poste='deux';if(e.source!=='husky')e.source='webcam';if(e.telemetre!=='grove')e.telemetre='hcsr04p';e.envois=e.envois||{};e.vus=e.vus||{};}
+function reprendre(d){d=ranger(d);const n=neuf();e={...n,...d};e.mission=Math.min(Math.max(0,e.mission|0),MISSIONS.length-1);if(!Array.isArray(e.faites))e.faites=[];if(!(e.equipe>=1&&e.equipe<=99))e.equipe=n.equipe;if(!POSTES.includes(e.poste))e.poste='deux';if(e.source!=='husky')e.source='webcam';if(e.telemetre!=='grove')e.telemetre='hcsr04p';e.envois=e.envois||{};e.vus=e.vus||{};}
 try{const d=JSON.parse(localStorage.getItem(CLE));if(d)reprendre(d);}catch(x){}
 const garder=()=>{e[role]=Blockly.serialization.workspaces.save(ws);sauver();},sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(e));}catch(x){}};
 // espaces insécables : pas de guillemet ni de « ! » seul au bout d'une ligne
@@ -101,12 +104,12 @@ function mettreAJour(){generer();const l=etatButs(),tout=l.every(b=>b.ok);
  $('buts').replaceChildren(...l.map(b=>{const li=document.createElement('li'),i=document.createElement('i'),s=document.createElement('span');i.textContent=b.ok?'✓':'';i.setAttribute('aria-hidden','true');s.textContent=fr(b.t);li.className=b.ok?'ok':'';li.setAttribute('aria-label',b.t+(b.ok?' Fait.':' À faire.'));li.append(i,s);return li;}));
  if(tout&&!e.faites.includes(e.mission)){e.faites.push(e.mission);sauver();}
  $('bravo').hidden=!tout;montrerPas();}
-function montrerPas(){const n=e.mission;[...$('pas').querySelectorAll('button')].forEach((b,i)=>{const f=e.faites.includes(i);b.classList.toggle('fait',f);b.firstChild.textContent=f?'✓':i+1;b.setAttribute('aria-label','Mission '+(i+1)+' : '+MISSIONS[i].nom+(f?', réussie':''));if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});}
-$('pas').append(...MISSIONS.map((k,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span');b.type='button';s.textContent=k.nom;b.append(n,s);b.onclick=()=>aller(i);li.append(b);return li;}));
+function montrerPas(){const n=e.mission;[...$('pas').querySelectorAll('button')].forEach((b,i)=>{const f=e.faites.includes(i);b.classList.toggle('fait',f);b.firstChild.textContent=f?'✓':MISSIONS[i].bonus?'★':i+1;b.setAttribute('aria-label',(MISSIONS[i].bonus?'Bonus':'Mission '+(i+1))+' : '+MISSIONS[i].nom+(f?', réussie':''));if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});}
+$('pas').append(...MISSIONS.map((k,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span');b.type='button';s.textContent=(k.bonus?'Bonus : ':'')+k.nom;b.append(n,s);b.onclick=()=>aller(i);li.append(b);return li;}));
 
 function cacherIndices(){rang=0;$('indices').replaceChildren();$('modele').hidden=true;if(apercu){apercu.dispose();apercu=null;}$('indice').disabled=false;$('indice').textContent='Un indice';}
 function aller(i){if(pret)garder();taire();e.mission=i;sauver();const k=mission();
- $('titre').textContent=(i+1)+'. '+k.nom;$('consigne').textContent=fr(k.texte);$('defi').textContent=fr(k.defi);$('suite').textContent=i<MISSIONS.length-1?'Mission suivante':'Retour aux projets';
+ $('titre').textContent=(k.bonus?'Bonus : ':(i+1)+'. ')+k.nom;$('consigne').textContent=fr(k.texte);$('defi').textContent=fr(k.defi);$('suite').textContent=i<MISSIONS.length-1?(MISSIONS[i+1].bonus?'Aller au bonus':'Mission suivante'):'Retour aux projets';
  cacherIndices();$('brancher').hidden=!k.brancher;$('brancher').lastChild.textContent=fr(k.brancher||'');$('onglets').hidden=!k.deux||e.poste!=='deux';$('memeEquipe').hidden=!k.deux;poser(k.deux&&e.poste==='panneau'?'panneau':'station');camera();dire('Relie la carte à l’ordinateur avec le câble USB.');}
 function camera(){const voir=!!mission().camera&&e.source!=='husky';$('colCam').hidden=!voir;$('page').classList.toggle('sansCam',!voir);Webcam.choisir(e.source==='husky');if(!voir)Webcam.arreter();Blockly.svgResize(ws);}
 $('indice').onclick=()=>{const k=mission(),li=document.createElement('li');const t=k.indices[rang++];li.textContent=fr(t);$('indices').append(li);
@@ -139,12 +142,12 @@ const reglages=()=>{$('equipe').value=e.equipe;$('numero').textContent=e.equipe;
 $('equipe').onchange=x=>{e.equipe=+x.target.value;reglages();mettreAJour();sauver();};
 $('telemetre').onchange=x=>{e.telemetre=x.target.value;mettreAJour();sauver();};
 $('source').onchange=x=>{e.source=x.target.value;camera();mettreAJour();sauver();};
-$('poste').onchange=x=>{e.poste=x.target.value;aller(e.poste==='panneau'?MISSIONS.length-1:e.mission);};
+$('poste').onchange=x=>{e.poste=x.target.value;aller(e.poste==='panneau'?DISTANCE:e.mission);};
 const charger=d=>{pret=false;reprendre(d);reglages();aller(e.mission);};
 $('enregistrer').onclick=()=>{garder();donner(JSON.stringify({app:'POINT-D-EAU',format:1,...e},null,1),'point-d-eau-equipe-'+e.equipe+'.missions','application/json');};
 $('ouvrir').onchange=async x=>{const f=x.target.files[0];x.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());if(d.app!=='POINT-D-EAU')throw 0;}catch(_){dire('Ce fichier n’est pas un travail du projet « Point d’eau ».',0,'err');return;}
  if(confirm('Ouvrir ce travail remplacera celui qui est à l’écran. Continuer ?')){const {app,format,...reste}=d;charger(reste);}};
-$('zero').onclick=()=>{if(confirm('Effacer tout le travail de cette équipe ? Enregistre-le d’abord si tu veux le garder.'))charger({source:e.source,telemetre:e.telemetre,poste:e.poste});};
+$('zero').onclick=()=>{if(confirm('Effacer tout le travail de cette équipe ? Enregistre-le d’abord si tu veux le garder.'))charger({ordre:2,source:e.source,telemetre:e.telemetre,poste:e.poste});};
 VBMicrobit.choisirCarte('mbreka',ws);reglages();aller(e.mission);VBMicrobit.precharger();
 window.MISSIONS_TEST={ws,generer,poser,aller,prog,B,M,S,V,N,at,etatButs,etat:()=>e};
 if(window.ResizeObserver)new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('blocs'));
