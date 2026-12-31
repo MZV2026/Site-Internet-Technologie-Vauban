@@ -45,6 +45,13 @@ Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des mod�
 
 # Journal — du plus récent au plus ancien
 
+## 31 décembre 2026 — Rubrique « Maquettes » et barrière de parking (Claude)
+
+- Nouvelle rubrique `systemes-intelligents/maquettes/` (choix de l'enseignant : dans Systèmes intelligents et connectés).
+- Page `systemes-intelligents/maquettes/barriere/` : 9 missions progressives tirées des défis de l'enseignant (câblage, feu, minuterie, angles, bouton, parking complet, capteur de passage, fermeture après la voiture, sortie). VAUBLOCKS est affiché dans la page (`?missions`) ; `simulateur.js` exécute les blocs pour l'essai sans la carte et la vérification.
+- Test : `systemes-intelligents/maquettes/barriere/tests/test-barriere.py` (une bonne solution et des erreurs fréquentes par mission, chevauchements sur 5 tailles d'écran).
+- À faire : essai sur la vraie maquette (sens du servomoteur, niveau du capteur : 1 = voiture supposé) ; mission « Lis la plaque » (webcam, ordinateur, ordre par USB) ; badge RFID en option.
+
 ## 29 décembre 2026 — Tutoriels : fabriquer une roue de dragster (Claude, fil « Concours Robotique Francfort ») — mis en ligne avec l'accord de l'enseignant
 
 **Fait**

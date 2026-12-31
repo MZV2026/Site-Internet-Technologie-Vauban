@@ -68,5 +68,15 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_function('document.getElementById("charge").hidden', timeout=30000); pg.wait_for_timeout(600); assert all(buts()) and pg.locator('#pas .fait').count() == 9
     assert pg.evaluate('localStorage.getItem("vb-auto-carte")') is None
     pg.click('#pas button >> nth=7'); [pg.click('#indice') for _ in range(3)]; assert pg.is_visible('#algo'); pg.screenshot(path=str(out / 'indices.png'), full_page=True)
+    pg.eval_on_selector('.reglages', 'e=>e.open=true')
+    for l, h in [(1500, 1000), (1366, 650), (1100, 700), (1920, 1080), (800, 900)]:
+        pg.set_viewport_size({'width': l, 'height': h})
+        for i in range(9):
+            pg.click('#pas button >> nth=%d' % i)
+            for v in ['cablage', 'programme'][:1 if i == 0 else 2]:
+                pg.click('[data-vue=%s]' % v); pg.wait_for_timeout(120)
+                for y in [0, 300, 99999]:
+                    r = pg.evaluate("y=>{scrollTo(0,y);const b=s=>document.querySelector(s).getBoundingClientRect(),z=b('#zone'),p=b('.reglages'),c=b('.cote');return [p.top-z.bottom,p.top-c.bottom,b('.travail').top-b('#pas').bottom]}", y)
+                    assert r[0] >= 0 and r[1] >= 0 and r[2] >= -1, ('chevauchement', l, h, i + 1, v, y, r)
     pg.set_viewport_size({'width': 600, 'height': 900}); assert pg.evaluate('document.documentElement.scrollWidth') <= 600
     print('erreurs JS :', [x for x in err if 'contextMenu_variableDynamic' not in x]); print('9 missions : conformes'); b.close()

@@ -74,6 +74,14 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 # Journal — du plus récent au plus ancien
 
+## 31 décembre 2026 — Maquette de la barrière automatisée (Claude)
+
+- Deux maquettes : `barriere` (bouton D2, servomoteur DF9GMS D3, DEL rouge D6, DEL verte D7) et `barriere-passage` (capteur de passage D5 en plus). Socle de 120 × 90 mm, positions d'après le modèle SolidWorks de l'enseignant ; barrière fermée à 0°, ouverte vers 90°.
+- Noms des modules et affectation donnés par la maquette (`noms`, `ports`) ; câbles du bouton et du servomoteur qui contournent le socle (`via`), demande de l'enseignant ; avertissement de croisement gardé.
+- Nouveau module : Grove IR Distance Interrupter v1.2 (`irdist`, bloc « détecte un passage »), et sa version debout dans son support (`irdistd`). Servomoteur couché vu de côté : `servocote`.
+- Affichage « missions » (`?missions`) pour la page de la barrière ; il ne touche pas à la sauvegarde habituelle de VAUBLOCKS.
+- Test : `tests/test-maquette-barriere.py`. Rien d'essayé sur la vraie carte. Non proposée en mode Scène (servomoteur).
+
 ## 29 décembre 2026 — VAUBLOCKS : suiveur de ligne sur la REKA:BIT
 
 - **Capteur suiveur de ligne ajouté à la REKA:BIT** (demande de l'enseignant), sur P0, P1, P2, P13 et P15, avec le bloc existant. Testé sur carte simulée seulement.

@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261231b"></script>
+<script src="grove-modules.js?v=20261231c"></script>
 <script src="vaublocks-scene.js?v=20261223b"></script>
 <script src="vaublocks-pont.js?v=20261224b"></script>
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
@@ -320,12 +320,13 @@ const MAQUETTES=[{id:'suiveur3',name:'Suiveur de ligne : barrette 3 capteurs + 2
 // les 2 DEL, l'une au-dessus de l'autre en réalité, sont dessinées côte à côte ; leg : place du nom du module, G = à gauche, H = au-dessus (sinon en dessous)
 {id:'barriere',name:'Barrière automatisée : bouton-poussoir + servomoteur + DEL rouge et verte',carteSeule:true,items:[['button'],['servocote'],['led'],['led']],
  noms:{button:['Bouton-poussoir'],servocote:['Servomoteur'],led:['DEL rouge','DEL verte']},ports:{button:['D2'],servocote:['D3'],led:['D6','D7']},delVerte:1,
- support:{nom:'Socle de la barrière automatisée (120 × 90 mm)',path:'M45.6 -142H133.6a1 1 0 0 1 1 1V-23a1 1 0 0 1 -1 1H45.6a1 1 0 0 1 -1 -1V-141a1 1 0 0 1 1 -1Z',holes:[],slots:[],box:[38,-146,149,70],
+ support:{nom:'Socle de la barrière automatisée (120 × 90 mm)',path:'M45.6 -142H133.6a1 1 0 0 1 1 1V-23a1 1 0 0 1 -1 1H45.6a1 1 0 0 1 -1 -1V-141a1 1 0 0 1 1 -1Z',holes:[],slots:[],box:[27,-146,149,70],
   // support du servomoteur, fourche d'appui, barrière fermée (de chant, vue de dessus), poteau et support des DEL
   decor:'<rect x="112.5" y="-138" width="13" height="34" rx="0.6" fill="#8b91a3" stroke="#5d6270" stroke-width="0.4"/><rect x="101" y="-38" width="9" height="12" rx="0.5" fill="#8b91a3" stroke="#5d6270" stroke-width="0.4"/><rect x="103.7" y="-141" width="3.8" height="114.5" rx="0.5" fill="#4d5162" stroke="#2f3240" stroke-width="0.4"/><text x="98.5" y="-86" font-size="2.7" fill="#302d2b" text-anchor="middle">Barrière : 0° fermée · 90° ouverte</text><rect x="91" y="-38" width="8.6" height="12" rx="0.4" fill="#8b91a3" stroke="#5d6270" stroke-width="0.4"/><rect x="46.6" y="-43.5" width="44.8" height="20" rx="0.8" fill="#8b91a3" stroke="#5d6270" stroke-width="0.4"/>'},
- places:{button:[{x:54,y:-136,side:'T'}],servocote:[{x:108,y:-137,side:'T',leg:'H'}],led:[{x:70,y:-42,side:'T',leg:'G'},{x:48,y:-42,side:'T',leg:'G'}]},tourner:-90}];
-// même barrière avec le détecteur de passage sur D5, dessiné derrière la barrière (place à confirmer par l'enseignant)
-{const m=MAQUETTES.find(x=>x.id==='barriere');MAQUETTES.push({...m,id:'barriere-passage',name:'Barrière automatisée + capteur de passage',items:[...m.items,['irdist']],noms:{...m.noms,irdist:['Capteur de passage']},ports:{...m.ports,irdist:['D5']},support:{...m.support,box:[38,-146,166,70]},places:{...m.places,irdist:[{x:142,y:-60,side:'T',leg:'G'}]}});}
+ // via : points de passage du câble, du module vers la carte (null = à la hauteur du connecteur) : les fils contournent le socle, le bouton par l'avant, le servomoteur par l'arrière
+ places:{button:[{x:54,y:-136,side:'T',via:[[64,-109],[39.5,-109],[39.5,-4],[null,-4]]}],servocote:[{x:108,y:-137,side:'T',leg:'H',via:[[130,-86],[138.8,-86],[138.8,-13],[null,-13]]}],led:[{x:70,y:-42,side:'T',leg:'G'},{x:48,y:-42,side:'T',leg:'G'}]},tourner:-90}];
+// même barrière avec le détecteur de passage sur D5 : derrière la barrière, côté parking, debout dans son support vissé, dans l'axe des 2 DEL (enseignant, 31 décembre)
+{const m=MAQUETTES.find(x=>x.id==='barriere');MAQUETTES.push({...m,id:'barriere-passage',name:'Barrière automatisée + capteur de passage',items:[...m.items,['irdistd']],noms:{...m.noms,irdistd:['Capteur de passage']},ports:{...m.ports,irdistd:['D5']},support:{...m.support,box:[27,-146,172,70]},places:{...m.places,irdistd:[{x:145,y:-43,side:'T',leg:'G'}]}});}
 // maquette choisie, son rang dans la maquette et le nom qu'elle donne à chaque module (ex. DEL rouge, DEL verte)
 const maquetteChoisie=()=>montageKind()==='maquette'?MAQUETTES.find(m=>m.id===maquetteId):null,rangDe=i=>INSTS.filter(o=>o.type===i.type).indexOf(i);
 function affectation(m){return m&&m.ports?Object.keys(m.ports).flatMap(t=>m.ports[t].map((p,k)=>m.noms[t][k]+' '+p)).join(' · '):'';}
@@ -1159,7 +1160,7 @@ function rotOf(i,side){const t=TYPES[i.type];if(t.flat)return 0;if(side==='T')re
 function boxOf(i,side){const t={w:dimW(i),h:dimH(i)},r=rotOf(i,side);return Math.abs(r)===90?{w:t.h,h:t.w}:{w:t.w,h:t.h};}
 function placeGeom(i,side,x,y,plugY){const t=TYPES[i.type],r=rotOf(i,side),bx=boxOf(i,side),pY=plugY!=null?plugY:t.plugY!=null?t.plugY:t.h/2,H=(cx,cy)=>({cx,cy,w:10.4,h:5.4}),V=(cx,cy)=>({cx,cy,w:5.4,h:10.4});
 const g={x,y,side,rot:r,bw:bx.w,bh:bx.h,flip:false,labelAbove:side==='T'||(r===0&&!!t.bottom)||!!groupePca(i)};
-if(r===-90)return Object.assign(g,{px:x+pY,py:y+t.w-1.6,ex:0,ey:1,plug:H(x+pY,y+t.w-3.6)});
+if(r===-90)return Object.assign(g,{px:x+pY,py:y+t.w-(t.fond?0.3:1.6),ex:0,ey:1,plug:H(x+pY,y+t.w-(t.fond||1.6)-2)});
 if(r===90)return Object.assign(g,{px:x+t.h-pY,py:y+1.6,ex:0,ey:-1,plug:H(x+t.h-pY,y+3.6)});
 if(r===180)return Object.assign(g,{px:x+t.w-(t.plugX||21.75),py:y,ex:0,ey:-1,plug:H(x+t.w-(t.plugX||21.75),y+4.3)});
 if(t.bottom)return Object.assign(g,{px:x+(t.plugX||21.75),py:y+t.h,ex:0,ey:1,plug:H(x+(t.plugX||21.75),y+t.h-4.3)});
@@ -1174,9 +1175,14 @@ if(ports.length<3)return ports.map((p,n)=>({k:cableCtrl(p,fiches[n]),port:p,plug
 for(const o of ORDRES3){const l=ports.map((p,n)=>({k:cableCtrl(p,fiches[o[n]]),port:p,plug:fiches[o[n]].plug,g:fiches[o[n]],alim:o[n]===0})),pts=l.map(c=>cablePoints(c.k));
 const x=curvesCross(pts[0],pts[1])+curvesCross(pts[0],pts[2])+curvesCross(pts[1],pts[2]);if(!best||x<best.x)best={x,l};if(!x)break;}
 return best.l;}
-function cableCtrl(port,g){const c=CONN[port],d=c.dir||SIDE_DIR[g.side];return [c.ax,c.ay,c.ax+d[0]*14,c.ay+d[1]*14,g.px+g.ex*14,g.py+g.ey*14,g.px,g.py];}
+function cableCtrl(port,g){const c=CONN[port],d=c.dir||SIDE_DIR[g.side],k=[c.ax,c.ay,c.ax+d[0]*14,c.ay+d[1]*14,g.px+g.ex*14,g.py+g.ey*14,g.px,g.py];
+if(g.via){const q=[c.ax+d[0]*8,c.ay+d[1]*8];k.trace=traceArrondi([[c.ax,c.ay],q,...g.via.map(([x,y])=>[x==null?q[0]:x,y]).reverse(),[g.px,g.py]]);}return k;}
+// câble qui suit des points de passage : ligne brisée aux angles arrondis, découpée en petits pas
+function traceArrondi(l){const p=l.filter((a,i)=>!i||Math.hypot(a[0]-l[i-1][0],a[1]-l[i-1][1])>.01),r=[p[0]],vers=(a,b,d)=>{const n=Math.hypot(b[0]-a[0],b[1]-a[1]);return [a[0]+(b[0]-a[0])*d/n,a[1]+(b[1]-a[1])*d/n];};
+for(let i=1;i<p.length-1;i++){const a=p[i-1],b=p[i],c=p[i+1],d=Math.min(7,Math.hypot(b[0]-a[0],b[1]-a[1])/2,Math.hypot(c[0]-b[0],c[1]-b[1])/2),u=vers(b,a,d),v=vers(b,c,d);for(let n=0;n<=8;n++){const t=n/8,w=1-t;r.push([w*w*u[0]+2*w*t*b[0]+t*t*v[0],w*w*u[1]+2*w*t*b[1]+t*t*v[1]]);}}
+r.push(p[p.length-1]);const f=[r[0]];for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2));for(let j=1;j<=n;j++)f.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n]);}return f.filter((a,i)=>!i||Math.hypot(a[0]-f[i-1][0],a[1]-f[i-1][1])>.01);}
 function cablePath(k){return 'M'+k[0]+' '+k[1]+'C'+k[2]+' '+k[3]+' '+k[4]+' '+k[5]+' '+k[6]+' '+k[7];}
-function cablePoints(k){const pts=[];for(let n=0;n<=20;n++){const t=n/20,u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;pts.push([a*k[0]+b*k[2]+c*k[4]+d*k[6],a*k[1]+b*k[3]+c*k[5]+d*k[7]]);}return pts;}
+function cablePoints(k){if(k.trace)return k.trace;const pts=[];for(let n=0;n<=20;n++){const t=n/20,u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;pts.push([a*k[0]+b*k[2]+c*k[4]+d*k[6],a*k[1]+b*k[3]+c*k[5]+d*k[7]]);}return pts;}
 function segCross(a,b,c,d){const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);const d1=o(c,d,a),d2=o(c,d,b),d3=o(a,b,c),d4=o(a,b,d);return d1*d2<0&&d3*d4<0;}
 function curvesCross(p,q){for(let i=0;i<p.length-1;i++)for(let j=0;j<q.length-1;j++)if(segCross(p[i],p[i+1],q[j],q[j+1]))return true;return false;}
 // servomoteurs branchés sur la carte 16 servomoteurs : rangés sous les canaux, dans l'ordre des canaux (câbles sans croisement)
@@ -1219,7 +1225,7 @@ function maquetteCourante(){return montageKind()==='maquette'?MAQUETTES.find(m=>
 function inclineGeom(g,a){const r=a*Math.PI/180,c=Math.cos(r),n=Math.sin(r),ox=g.x+g.bw/2,oy=g.y+g.bh/2,tr=(x,y)=>[ox+(x-ox)*c-(y-oy)*n,oy+(x-ox)*n+(y-oy)*c];
 [g.px,g.py]=tr(g.px,g.py);[g.plug.cx,g.plug.cy]=tr(g.plug.cx,g.plug.cy);g.plug.a=a;[g.ex,g.ey]=[g.ex*c-g.ey*n,g.ex*n+g.ey*c];g.incl=a;return g;}
 function layoutSupport(m){const geo={},used={};
-INSTS.forEach(i=>{const k=used[i.type]=(used[i.type]||0),pl=(m.places[i.type]||[])[k];used[i.type]++;if(pl){const g=placeGeom(i,pl.side,pl.x,pl.y);if(pl.incl)inclineGeom(g,pl.incl);if(pl.leg)g.leg=pl.leg;geo[i.uid]=g;}});
+INSTS.forEach(i=>{const k=used[i.type]=(used[i.type]||0),pl=(m.places[i.type]||[])[k];used[i.type]++;if(pl){const g=placeGeom(i,pl.side,pl.x,pl.y);if(pl.incl)inclineGeom(g,pl.incl);if(pl.leg)g.leg=pl.leg;if(pl.via)g.via=pl.via;geo[i.uid]=g;}});
 let [x0,y0,x1,y1]=m.support.box;const free=INSTS.filter(i=>!geo[i.uid]);let px=x0+1,py=y1+8,rowH=0;const paletteY=free.length?py:null;
 free.forEach(i=>{const t=TYPES[i.type];geo[i.uid]={x:px,y:py+4,side:'R',free:true,flip:false,rot:0,bw:t.w,bh:t.h,labelAbove:!!t.bottom};px+=t.w+10;rowH=Math.max(rowH,t.h);});
 if(free.length)y1=py+rowH+14;
@@ -1289,7 +1295,7 @@ if(cb.alim)[[0,'G',-6.2],[1,5,-3]].forEach(([j,q,dec])=>{const o=(j-1.5)*2,x0=k[
 return {wires,tops};}
 // tour : câble qui part vers la gauche du shield ; GND (noir) est en haut de chaque connecteur, les fils se croisent donc une fois en chemin
 function groveCable(k,plugEnds,tour){
-const N=48,P=[],T=[];for(let n=0;n<=N;n++){const t=n/N,u=1-t;P.push([u*u*u*k[0]+3*u*u*t*k[2]+3*u*t*t*k[4]+t*t*t*k[6],u*u*u*k[1]+3*u*u*t*k[3]+3*u*t*t*k[5]+t*t*t*k[7]]);
+const N=k.trace?k.trace.length-1:48,P=[],T=[];if(k.trace)k.trace.forEach((p,n,l)=>{const a=l[Math.max(0,n-1)],b=l[Math.min(N,n+1)];P.push(p);T.push([b[0]-a[0],b[1]-a[1]]);});else for(let n=0;n<=N;n++){const t=n/N,u=1-t;P.push([u*u*u*k[0]+3*u*u*t*k[2]+3*u*t*t*k[4]+t*t*t*k[6],u*u*u*k[1]+3*u*u*t*k[3]+3*u*t*t*k[5]+t*t*t*k[7]]);
 T.push([3*u*u*(k[2]-k[0])+6*u*t*(k[4]-k[2])+3*t*t*(k[6]-k[4]),3*u*u*(k[3]-k[1])+6*u*t*(k[5]-k[3])+3*t*t*(k[7]-k[5])]);}
 let len=0;const L=[0];for(let n=1;n<=N;n++){len+=Math.hypot(P[n][0]-P[n-1][0],P[n][1]-P[n-1][1]);L.push(len);}
 const spread=n=>{const d=Math.min(L[n],len-L[n]),f=Math.max(0,Math.min(1,(7-d)/5));return 0.62+(2-0.62)*f*f*(3-2*f);};

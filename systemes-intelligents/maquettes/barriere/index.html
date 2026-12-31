@@ -32,7 +32,7 @@ main{grid-template-columns:350px minmax(0,1fr);padding-top:0}
 #zone{padding:0;border-radius:0 14px 14px 14px;overflow:hidden;position:relative}#vaublocks{display:block;border:0;width:100%;height:max(620px,calc(100vh - 190px));background:var(--paper)}
 #charge{position:absolute;inset:0;margin:0;display:grid;place-items:center;background:#fff;color:var(--muted)}
 .barreHaut{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.barreHaut #reprendre{margin:0 0 6px auto}.onglets{margin-bottom:-1px;position:relative;z-index:1}
-.travail{position:sticky;top:8px}
+.droite{align-self:stretch;min-width:0}.travail{position:sticky;top:8px}
 .reglages{grid-column:1/-1}.reglages ul{margin:12px 0 0;padding-left:20px;display:grid;gap:6px}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.travail{position:static}#pas{padding:12px}#pas span{display:none}#pas button{padding:5px}#pas [aria-current] span{display:inline}#pas [aria-current]{padding-right:14px}}
 </style>
@@ -66,10 +66,10 @@ main{grid-template-columns:350px minmax(0,1fr);padding-top:0}
    <div class="ligne"><button type="button" id="bp">Appuyer sur le bouton</button><button type="button" id="entrer" disabled>Une voiture arrive</button><button type="button" id="sortir" disabled hidden>Une voiture sort</button></div></section>
   <section class="panneau" id="aide"><h2>Besoin d’aide ?</h2><button type="button" id="indice">Un indice</button><ol id="indices" aria-live="polite"></ol><div id="algo" hidden></div></section>
  </div>
- <div class="travail">
+ <div class="droite"><div class="travail">
   <div class="barreHaut"><div class="onglets" id="onglets" role="tablist" aria-label="Espace de travail"><button type="button" role="tab" data-vue="cablage" aria-selected="false">Câblage</button><button type="button" role="tab" data-vue="programme" id="voirProg" aria-selected="false">Programme</button></div><button type="button" id="reprendre" hidden></button></div>
   <section class="panneau" id="zone" aria-label="VAUBLOCKS"><iframe id="vaublocks" src="../../../vaublocks/?missions=barriere" title="VAUBLOCKS : câblage et programme" allow="serial"></iframe><p id="charge">Ouverture de VAUBLOCKS…</p></section>
- </div>
+ </div></div>
  <details class="panneau reglages"><summary>Pour le professeur</summary><ul>
   <li>Une mission est réussie quand le programme fait ce qui est demandé dans l’essai sans la carte : plusieurs solutions sont acceptées.</li>
   <li>Toutes les missions sont ouvertes : on peut commencer où l’on veut. Le travail reste dans le navigateur de l’ordinateur ; « Enregistrer mon travail » le met dans un fichier.</li>
@@ -79,6 +79,6 @@ main{grid-template-columns:350px minmax(0,1fr);padding-top:0}
   <div class="ligne" style="margin-top:12px"><button type="button" id="refaire">Recommencer cette mission</button><button type="button" id="zero">Effacer tout le travail</button></div></details>
 </main>
 <script src="simulateur.js?v=20261231a"></script>
-<script src="missions.js?v=20261231a"></script>
+<script src="missions.js?v=20261231b"></script>
 </body>
 </html>

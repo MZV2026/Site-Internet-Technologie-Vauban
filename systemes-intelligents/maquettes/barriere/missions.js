@@ -110,7 +110,7 @@ const mission=()=>MISSIONS[e.mission],fr=t=>t.replace(/« /g,'«\u00a0').replace
 const MODULES=[['m1','button','D2'],['m2','servocote','D3'],['m3','led','D6'],['m4','led','D7']];
 function depart(i,blocs){const k=MISSIONS[i],prec=e.projets[i-1],anc=u=>prec&&(prec.modules||[]).find(x=>x.uid===u);
  const modules=MODULES.map(([uid,type,port])=>({uid,type,port:i===0?null:(anc(uid)||{}).port||port}));
- if(k.capteur)modules.push({uid:'m5',type:'irdist',port:i===6?null:(anc('m5')||{}).port||'D5'});
+ if(k.capteur)modules.push({uid:'m5',type:'irdistd',port:i===6?null:(anc('m5')||{}).port||'D5'});
  const l=[];if(i>=5&&i!==6)l.push({type:'vb_setup',x:40,y:30});if(i)l.push({type:'vb_loop',x:40,y:i>=5&&i!==6?300:30});
  return {app:'VAUBLOCKS',format:1,carte:'uno',mode:'maquette',maquette:k.capteur?'barriere-passage':'barriere',modules,blocs:blocs||{blocks:{languageVersion:0,blocks:l}}};}
 const nbBlocs=d=>JSON.stringify(d&&d.blocs||'').split('"type":"').length-1;
@@ -128,13 +128,16 @@ setInterval(surveiller,400);window.addEventListener('pagehide',surveiller);
 $('pas').append(...MISSIONS.map((k,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span');b.type='button';s.textContent=k.nom;b.append(n,s);b.onclick=()=>aller(i);li.append(b);return li;}),
  ...PROCHAINES.map((t,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span');b.type='button';b.disabled=true;n.textContent=MISSIONS.length+1+i;s.textContent=t+' · bientôt';b.append(n,s);li.append(b);return li;}));
 function pas(){[...$('pas').querySelectorAll('button:not(:disabled)')].forEach((b,i)=>{const f=e.faites.includes(i);b.classList.toggle('fait',f);b.firstChild.textContent=f?'✓':i+1;b.setAttribute('aria-label','Mission '+(i+1)+' : '+MISSIONS[i].nom+(f?', réussie':''));if(i===e.mission)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});}
-function vue(v){vb.vue(v);document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.vue===v));}
+// onglet Câblage : le cadre prend la hauteur du schéma, sans vide en dessous
+function hauteur(){const p=cadre.contentDocument.querySelector('.config-wide'),h=p?Math.ceil(p.getBoundingClientRect().height):0;cadre.style.height=h?Math.max(420,h+2)+'px':'';}
+function vue(v){vb.vue(v);hauteur();document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.vue===v));}
 $('onglets').onclick=x=>{const b=x.target.closest('[data-vue]');if(b&&vb)vue(b.dataset.vue);};
 function aller(i){if(pret)surveiller();taire();arreter();pret=false;e.mission=i;sauver();const k=mission();
  $('titre').textContent=(i+1)+'. '+k.nom;$('consigne').textContent=fr(k.texte);$('defi').textContent=fr(k.defi);$('suite').textContent=i<MISSIONS.length-1?'Mission suivante':'Retour aux maquettes';
  $('utiles').hidden=!k.blocs;$('utilesListe').replaceChildren(...(k.blocs||[]).map(t=>{const li=document.createElement('li');li.textContent=fr(t);return li;}));
  rang=0;$('indices').replaceChildren();$('algo').hidden=true;$('indice').disabled=false;$('indice').textContent='Un indice';
  $('essai').hidden=i===0;$('capteurDessin').style.display=k.capteur?'':'none';$('sortir').hidden=!k.capteur;
+ (((e.projets[i]||{}).modules)||[]).forEach(m=>{if(m.type==='irdist')m.type='irdistd';});  // travaux du 31 décembre
  $('voirProg').hidden=i===0;vb.charger(e.projets[i]||depart(i));dernier='';vue(k.vue||'programme');pret=true;surveiller();}
 function majReprendre(){const i=e.mission,p=e.projets[i-1];$('reprendre').hidden=!(i>1&&p&&nbBlocs(p)>2&&nbBlocs(e.projets[i])<=2);$('reprendre').textContent='Partir des blocs de la mission '+i;}
 $('reprendre').onclick=()=>{const p=e.projets[e.mission-1],d=depart(e.mission,p.blocs);const a=e.projets[e.mission];if(a)d.modules=a.modules;pret=false;vb.charger(d);dernier='';pret=true;surveiller();};
@@ -183,7 +186,7 @@ $('zero').onclick=()=>{if(confirm('Effacer le travail de toutes les missions ? E
 // ---- VAUBLOCKS dans la page
 const cadre=$('vaublocks');let essais=0;
 (function attendre(){let w=null;try{w=cadre.contentWindow&&cadre.contentWindow.VBMissions;}catch(x){}
- if(w){vb=w;vb.surEnvoi=()=>{if(!e.envois.includes(e.mission))e.envois.push(e.mission);sauver();};$('charge').hidden=true;aller(e.mission);return;}
+ if(w){vb=w;vb.surEnvoi=()=>{if(!e.envois.includes(e.mission))e.envois.push(e.mission);sauver();};new cadre.contentWindow.ResizeObserver(hauteur).observe(cadre.contentDocument.querySelector('.config-wide'));$('charge').hidden=true;aller(e.mission);return;}
  if(++essais>150){$('charge').textContent='VAUBLOCKS ne s’ouvre pas : vérifie la connexion Internet, puis recharge la page.';}
  setTimeout(attendre,100);})();
 window.MISSIONS_TEST={MISSIONS,aller,etat:()=>e,surveiller,charger:blocs=>{const d=vb.donnees();d.blocs=blocs;vb.charger(d);surveiller();},demarrer,jeu:()=>jeu,voiture:()=>voiture};

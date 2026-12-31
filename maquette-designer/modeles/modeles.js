@@ -350,6 +350,24 @@ window.MODELES = [
     note: 'Cotes de la fiche du fabricant, pas encore essayé avec une vraie carte. Régler la hauteur avant l\'étalonnage : si la hauteur change, il faut étalonner de nouveau. Le robot s\'allonge de 37,6 mm.'
   },
   {
+    id: 'support-capteur-grove',
+    nom: 'Support debout pour module Grove',
+    categorie: 'Supports de capteurs',
+    etat: 'valide',
+    usage: 'Se visse sur une maquette ; le module Grove de 20 × 20 mm se glisse debout dans les rainures. Exemple : le capteur de passage de la barrière de parking.',
+    stl: '../stl/support-capteur-grove.stl',
+    apercu: 'apercus/support-capteur-grove.png',
+    fiche: [
+      ['Dimensions', '23,5 × 22 × 15,3 mm'],
+      ['Module', 'Grove de 20 × 20 mm : détecteur de passage infrarouge, bouton, DEL…'],
+      ['Emboîtement', '2 paires de rainures de 2 mm ; 20,7 mm entre les parois'],
+      ['Perçages', '4 trous Ø 3 en losange · 10 mm entre deux trous opposés'],
+      ['Matière', '≈ 2 g en PETG plein'],
+      ['Impression', 'fond à plat, parois vers le haut, sans supports']
+    ],
+    note: 'Pièce dessinée par l\'enseignant et utilisée sur la maquette de la barrière de parking.'
+  },
+  {
     id: 'equerre-telemetre-ultrasons',
     nom: 'Équerre pour télémètre à ultrasons Grove',
     categorie: 'Supports de capteurs',
