@@ -6,7 +6,7 @@ Ce journal suit le dossier `robotique-projets/` : la page de section, l'atelier 
 - Pages : https://mzv2026.github.io/Site-Internet-Technologie-Vauban/robotique-projets/
 - Règle : une page dédiée par projet, sans alourdir VAUBLOCKS.
 
-## Tâches restantes (Point d'eau mis à jour le 1er janvier 2027 ; le reste, le 29 décembre 2026)
+## Tâches restantes (mises à jour le 1er janvier 2027)
 
 **À essayer sur le vrai matériel** (testé en simulation seulement)
 1. Station, mission 5 : correction du logo tactile. Recharger la page (Ctrl + F5) et renvoyer le programme à la carte.
@@ -15,16 +15,50 @@ Ce journal suit le dossier `robotique-projets/` : la page de section, l'atelier 
 4. HuskyLens version 1 et capteurs Grove.
 5. Point d'eau : tout, en commençant par le **télémètre HC-SR04P avec la mission 2**, sans eau ni pompe : livre à plat à 10 cm, bouton A, la carte affiche environ 10. Ensuite les missions 1 à 3, puis la pompe. L'enseignant attend du matériel ; un moteur sur MOTOR 1 peut remplacer la pompe.
    Avant d'imprimer : mesurer le boîtier de piles (66 × 100 × 21 mm au plus), la hauteur de la REKA:BIT avec la micro:bit (17,6 mm au plus) et la carte du télémètre (45 × 20 mm).
-6. Câblage du panneau : plan à vérifier au multimètre avant de brancher les cartes, surtout la polarité et la taille de la prise ronde de la REKA:BIT (non trouvées dans la documentation).
+6. Station, missions 8 et 9 : matrice 16 × 16 sur P2. Commencer par « Envoyer le test de réglage » (16 réglages, de A à P).
+7. Câblage du panneau : plan à vérifier au multimètre avant de brancher les cartes, surtout la polarité et la taille de la prise ronde de la REKA:BIT (non trouvées dans la documentation).
 
 **À réaliser**
-7. Boîtier de répartition imprimé en 3D : **prévu le 30 décembre en fin de journée**. Bac d'au moins 90 × 60 × 25 mm à l'intérieur, couvercle vissé, logements pour les bornes, passages de câbles avec collier, fentes d'aération, pattes de fixation. Mesurer les pièces reçues avant d'imprimer. À demander : imprimante et plastique.
-8. Blocs pour la matrice 16 × 16 (prévue sur P2), et envoi du nom de l'animal par radio de la carte 1 à la carte 2.
-9. Plan du panneau en bois (triangle d'environ 33 cm de côté, ruban sur le bord, matrice au centre).
+8. Station chouette : **mesurer avant d'imprimer** l'épaisseur de la HuskyLens au bord, la place de son objectif, le côté de ses prises, le dôme et la référence du détecteur PIR (tableau page 3 du plan d'assemblage). Puis corriger le modèle et préparer les fichiers d'impression.
+9. Panneau au laser : mesurer l'épaisseur réelle du contreplaqué (dessins faits pour 3 mm), vérifier que la découpeuse accepte des plaques de 500 × 300 mm, puis découper, imprimer le capot et le boîtier, et monter.
 
 **À décider**
 10. Point d'eau : dessin du logo tactile dans la mission qui le demande, comme dans la station (proposé).
 11. Projet retenu : les élèves choisissent parmi 5 idées. **Le Point d'eau est destiné à une autre équipe que la Station animaux** (décidé le 29 décembre) : les deux ateliers sont gardés.
+
+## 30 et 31 décembre 2026 — Station animaux : matrice, panneau et boîtiers (Claude)
+
+Rien n'a encore été découpé, imprimé, câblé ni essayé en vrai : tout est vérifié en simulation ou sur les modèles 3D.
+
+### Blocs de la matrice — en ligne le 30 décembre
+- Blocs de la matrice 16 × 16 dans la station, sur P2 : images, dessin libre, animal reconnu, texte, clignotement, extinction.
+- Missions 8 « Le grand écran » et 9 « Quel animal ? » : la carte 1 envoie le nom de l'animal par radio, la carte 2 l'affiche. La station compte donc 9 missions.
+- « Envoyer le test de réglage » cherche le sens de la matrice parmi 16 réglages (A à P). Test : `station-animaux/tests/test-matrice.py`.
+- Luminosité : 6 % (douce) ou 15 % (forte, environ 1,4 A au plus).
+
+### Panneau au laser
+- Découpeuse de l'enseignant : OMTech Polar S 55 W. 7 plaques de contreplaqué de 500 × 300 × 3 mm, fichiers SVG et DXF, notice de 5 pages. Remplace le plan en planches.
+- Au dos, un capot et un boîtier à imprimer (Bambu X1) : aucun fil ni borne apparent. Le boîtier contient les deux bornes Wago 221-415.
+- L'interrupteur de la carte n'éteint pas les DEL : débrancher le bloc 5 V avant d'ouvrir.
+
+### Câblage simplifié du panneau
+- Matrice : souder sur le coin marqué « + − IN », jamais sur « DO − + », où l'ordre est inversé.
+- Ruban : un seul câble Grove jusqu'à P1. Jaune entier, blanc laissé tel quel ; rouge et noir coupés, côté ruban vers le boîtier, côté carte isolés un par un. **Le rouge doit être coupé** : le 5 V ne doit pas arriver sur le 3,3 V de la carte.
+- Résistance de 330 Ω soudée dans le fil jaune de la matrice, sous gaine. Plus de petites bornes 221-412.
+- Condensateur de 1000 µF (20 mm de long au plus) sous le capot, debout au-dessus du trou de 25 mm. Passer son collier avant de fermer le panneau. Bande « − » vers le fil noir.
+- Fils fins du câble Grove : pas d'embout. Dénuder 22 mm, torsader, plier en deux, torsader encore.
+- Pièces chiffrées : 19,70 € hors port (au lieu de 22,65 €).
+
+### Station chouette (carte 1)
+- Boîtier en forme de chouette, 13 × 13 × 14 cm, environ 163 g de PETG : HuskyLens dans un œil, détecteur PIR dans l'autre, tête inclinable de 5° vers le haut à 30° vers le bas, dos ouvert pour la carte. Rien à souder.
+- Branchements : HuskyLens sur I2C (− GND, + VCC, T SDA, R SCL), détecteur sur P8.
+- Alimentation par la **prise USB du BitMaker**, pas par celle de la micro:bit. Chargeur 5 V de 1 A ou plus, plutôt qu'une batterie externe. Laisser vide la prise pour batterie.
+- Contrôle de sécurité fait sur le modèle seulement : faire vérifier le premier exemplaire avant de le confier aux élèves.
+
+### Documents remis à l'enseignant, hors dépôt
+- Panneau : fichiers laser et notice, capot et boîtier (STL et 3MF), modèle 3D avec étapes de montage.
+- Station : modèle 3D avec étapes de montage et animation, plan d'assemblage (PDF de 6 pages).
+- Plan de câblage (PDF, 5 pages) et diaporama de la classe (20 diapositives, 9 missions) mis à jour.
 
 ## 29 décembre 2026 — Création des deux ateliers (Claude)
 

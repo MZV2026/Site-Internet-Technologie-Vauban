@@ -23,7 +23,7 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 9. Rubrique **Tutoriels** : autres tutoriels à ajouter (suiveur de ligne PID : tutoriel et diaporama à jour depuis le 18 décembre ; roue de dragster en ligne le 29 décembre, prototype à valider : voir l'entrée du 29 décembre).
 10. **VauMaker (ex-Maquette Designer), galerie 3D et modèles à imprimer** : liste détaillée dans [`maquette-designer/JOURNAL_VAUMAKER.md`](maquette-designer/JOURNAL_VAUMAKER.md).
 11. **VauPilot (appli Bluetooth pour téléphone)** : robot validé le 25 décembre ; prochaine étape, le lien avec VAUBLOCKS. Liste dans [`appli-bluetooth/JOURNAL_VAUPILOT.md`](appli-bluetooth/JOURNAL_VAUPILOT.md).
-12. **Robotique et projets (FIRST LEGO League)** : ateliers Station animaux et Point d'eau en ligne le 29 décembre ; essais sur le matériel, boîtier 3D et panneau à faire. Liste dans [`robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md`](robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md).
+12. **Robotique et projets (FIRST LEGO League)** : ateliers Station animaux et Point d'eau en ligne ; matrice et missions 8 et 9 de la station ajoutées le 30 décembre ; panneau et boîtiers dessinés, à fabriquer ; essais sur le matériel à faire. Liste dans [`robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md`](robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md).
 
 ## Règles de mise à jour
 
