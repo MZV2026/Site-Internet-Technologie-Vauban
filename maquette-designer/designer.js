@@ -142,6 +142,10 @@ function moteurNuSVG(w, red, can, bout, nom) { // moteur sans support ; red, can
   const r = rectC(w / 2); return r(w > 20 ? 4 : 3, -10, 10, '#c9ced3', '#7d848b') + (reducteurSVG[nom] || r(red[0], 0, red[1], '#a9b0b6', '#6f777e')) + r(can[0], red[1], can[1], '#c9ced3', '#7d848b') + r(bout[0], red[1] + can[1], bout[1], '#3a3f44', '#222') +
     '<text x="' + w / 2 + '" y="' + (red[1] + can[1] / 2 + 1.4) + '" font-size="' + (w > 20 ? 4.6 : 3.2) + '" font-weight="bold" fill="#3c3432" text-anchor="middle">' + nom + '</text>';
 }
+// carte et prise du G16, mesurées sur la photo de l'enseignant (règle à côté, 1er janvier 2027) : 38 mm de la façade au bout de la prise, 6,5 mm de dépassement sur un côté du corps
+const PRISE_G16 = (cx, y0) => ({ x: cx - 5.4, y: y0 + 29.8, w: 18, h: 8.2 }); // cx : axe du moteur ; y0 : façade du réducteur
+const priseSVG = (cx, y0) => '<rect x="' + (cx - 5.4) + '" y="' + (y0 + 30.2) + '" width="18" height="1.6" rx="0.3" fill="#74585f" stroke="#4a363c" stroke-width="0.25"/><path d="M' + (cx + 4.5) + ' ' + (y0 + 31.8) + 'h7.5v6.2h-5.8l-1.7 -1.9z" fill="#f6ecc9" stroke="#b9ab7d" stroke-width="0.25"/>';
+const lisible = (svg, w, mir) => (mir ? svg.replace(/<text x="([\d.]+)"/, (t, x) => '<text transform="translate(' + w + ' 0) scale(-1 1)" x="' + (w - x) + '"') : svg); // texte à l'endroit sur un dessin retourné
 const SANS_SUP = ' ; moteur seul, posé sur la plaque : aucun trou n\'est percé, prévois ta fixation (collier, bride, pièce dessinée par toi)';
 const supHoles = ys => ys.flatMap(y => [[4.75, y, 3.2], [31.75, y, 3.2]]);
 function smallWheelSVG(D, w, tyre, hub, moyeu) { // w : largeur totale ; tyre : largeur du pneu ; hub, moyeu : couleurs de la jante et du moyeu qui dépasse
@@ -199,15 +203,15 @@ const EXTRA = {
   supfitar: { name: 'Support arrière imprimé + FIT0564 ou 570 tr/min (roue à creux)', cat: 'Motorisation', w: 36.8, h: 26.1, face: 'dessous', nu: { arbre: 3, y: -13.5 }, arbre: 'creux18', axe: 6, dessus: 14.5, saillie: [24, 0], bouts: [[18.4, -12.5]], stl: 'stl/support-arriere-fit0564-g16.stl', holes: [[3.9, 4, 3.2], [32.9, 4, 3.2], [3.9, 11, 3.2], [32.9, 11, 3.2]],
     src: 'bride de 36,8 × 15 × 14,5 mm serrée sur le corps du moteur, 4 vis M3 × 10 ; le réducteur entre de 11,5 mm dans la roue JSumo orange (creux de 18 mm) ; à essayer', draw: () => petitArSVG(true) },
   supg16ar: { name: 'Support arrière imprimé + Cytron G16 (roue à creux)', cat: 'Motorisation', w: 36.8, h: 18, face: 'dessous', nu: { arbre: 3, y: -13.5 }, arbre: 'creux17', axe: 6, dessus: 14.5, saillie: [24, 0], bouts: [[18.4, -12.5]], stl: 'stl/support-arriere-fit0564-g16.stl', holes: [[3.9, 4, 3.2], [32.9, 4, 3.2], [3.9, 11, 3.2], [32.9, 11, 3.2]],
-    src: 'bride de 36,8 × 15 × 14,5 mm serrée sur le corps du moteur, 4 vis M3 × 10 ; le réducteur entre de 11,5 mm dans la roue JSumo orange ou Cytron 3222 bleue ; à essayer', draw: () => petitArSVG(false) },
+    src: 'bride de 36,8 × 15 × 14,5 mm serrée sur le corps du moteur, 4 vis M3 × 10 ; le réducteur entre de 11,5 mm dans la roue JSumo orange ou Cytron 3222 bleue ; à essayer', prise: { x: 11.8, y: 16.3, w: 13.2, h: 8.2 }, draw: () => '<rect x="11.8" y="16.7" width="13.2" height="1.6" rx="0.3" fill="#74585f" stroke="#4a363c" stroke-width="0.25"/><rect x="14" y="18.3" width="8.8" height="6.2" rx="0.4" fill="#f6ecc9" stroke="#b9ab7d" stroke-width="0.25"/>' + petitArSVG(false) },
   fit0564: { name: 'FIT0564 ou Cytron 570 tr/min (moteur seul)', cat: 'Motorisation', w: 15.5, h: 39.5, face: 'dessous', axe: 6, dessus: 12, arbre: 3, saillie: [10, 0], bouts: [[7.75, -5]], src: 'Gotronic 38116 : réducteur 13 × 11 mm, corps 15,5 × 26,7 mm, axe 3 mm (plan DFRobot)' + SANS_SUP, draw: () => moteurNuSVG(15.5, [13, 11], [15.5, 26.7], [8, 1.8], 'FIT0564') },
-  g16: { name: 'Cytron G16 680 tr/min (moteur seul)', cat: 'Motorisation', w: 15.5, h: 31.4, face: 'dessous', axe: 7.75, dessus: 15.5, arbre: 3, saillie: [10, 0], bouts: [[7.75, -5]], src: 'réducteur Ø 15,5 × 11 mm, corps 12 × 18,6 mm, axe 3 mm (cotes d\'un modèle équivalent)' + SANS_SUP, draw: () => moteurNuSVG(15.5, [15.5, 11], [12, 18.6], [8, 1.8], 'G16') },
+  g16: { name: 'Cytron G16 680 tr/min (moteur seul)', cat: 'Motorisation', w: 15.5, h: 31.4, face: 'dessous', axe: 7.75, dessus: 15.5, arbre: 3, saillie: [10, 0], bouts: [[7.75, -5]], src: 'réducteur Ø 15,5 × 11 mm, corps 12 × 18,6 mm, axe 3 mm (cotes d\'un modèle équivalent)' + SANS_SUP, flanc: true, prise: PRISE_G16(7.75, 0), draw: mir => priseSVG(7.75, 0) + lisible(moteurNuSVG(15.5, [15.5, 11], [12, 18.6], [8, 1.8], 'G16'), 15.5, mir) },
   wt751: { name: 'WT751 Ø 25 mm (moteur seul)', cat: 'Motorisation', w: 25, h: 57.6, face: 'dessus', axe: 12.5, dessus: 25, arbre: 4, saillie: [10, 0], bouts: [[12.5, -5]], src: 'Gotronic 25891, 133 tr/min, axe 4 mm (plan du constructeur)' + SANS_SUP, draw: () => moteurNuSVG(25, [25, 23.2], [24.4, 30.8], [6, 3.6], 'WT751') },
   gm25nu: { name: 'Cytron GM25 580 tr/min (moteur seul)', cat: 'Motorisation', w: 25, h: 58.3, face: 'dessus', axe: 12.5, dessus: 25, arbre: 4, saillie: [12, 0], bouts: [[12.5, -5]], src: 'moteur 12 V, 580 tr/min, axe 4 mm (plan du fabricant)' + SANS_SUP, draw: () => moteur25(rectC(12.5), 0, true) + '<text x="12.5" y="38" font-size="4.6" font-weight="bold" fill="#fff" text-anchor="middle">GM25</text>' },
   supfit: { name: 'Support imprimé + FIT0564 ou 570 tr/min', cat: 'Motorisation', w: 36.5, h: 44, face: 'dessous', axe: 6, dessus: 14, arbre: 3, saillie: [8, 0], bouts: [[18.25, -5]], stl: 'stl/support-fit0564-cytron-570rpm.stl', holes: supHoles([8, 34]),
     src: 'support 36,5 × 42,2 × 14 mm, 4 vis M3 ; moteur FIT0564 (Gotronic 38116) ou Cytron 570 tr/min, plan DFRobot ; support imprimé et validé', draw: () => supportSVG(42.2, [8, 34], [13, 11], [15.5, 26.7], 'FIT0564') },
   supg16: { name: 'Support imprimé + Cytron G16 680 tr/min', cat: 'Motorisation', w: 36.5, h: 35, face: 'dessous', axe: 7.75, dessus: 17.5, arbre: 3, saillie: [8, 0], bouts: [[18.25, -5]], stl: 'stl/support-cytron-g16-680rpm.stl', holes: supHoles([5.5, 20.5]),
-    src: 'support 36,5 × 26 × 17,5 mm, 4 vis M3 ; cotes du moteur tirées d\'un modèle équivalent (NFP-GM16-030) ; support imprimé et validé', draw: () => supportSVG(26, [5.5, 20.5], [15.5, 11], [12, 18.6], 'G16') },
+    src: 'support 36,5 × 26 × 17,5 mm, 4 vis M3 ; cotes du moteur tirées d\'un modèle équivalent (NFP-GM16-030) ; support imprimé et validé', flanc: true, prise: PRISE_G16(18.25, 2), draw: mir => priseSVG(18.25, 2) + lisible(supportSVG(26, [5.5, 20.5], [15.5, 11], [12, 18.6], 'G16'), 36.5, mir) },
   // roues disponibles dans la classe (cotes Gotronic) ; arbre : Ø de l'axe moteur accepté (mm)
   wheel28: { name: 'Roue Solarbotics RW2 Ø 28 mm (axe 3 mm)', cat: 'Motorisation', w: 28, h: 17, face: 'dessous', wheel: true, arbre: 3, src: 'Gotronic 25370 : pneu 28 × 12 mm, 17 mm avec le moyeu ; axe 3 mm serré par une vis', draw: () => smallWheelSVG(28, 17, 12, '#4a4d52', '#3a3d42') },
   wheel32: { name: 'Roue blanche 1088 Ø 32 mm (axe 3 mm)', cat: 'Motorisation', w: 32, h: 7, face: 'dessous', wheel: true, arbre: 3, src: 'Pololu 1088, Gotronic 32876 : 32 × 7 mm, axe 3 mm à méplat', draw: () => smallWheelSVG(32, 7) },
@@ -762,6 +766,8 @@ function problems() {
     const mx = r.x + r.w / 2, my = r.y + r.h / 2, ras = p => [p[0] + Math.sign(mx - p[0]) * 0.05, p[1] + Math.sign(my - p[1]) * 0.05];
     if (!pts.every(p => G.pointInPoly(ras(p), outline))) list.push({ id: r.c.id, msg: '« ' + L.name + ' » dépasse du châssis.' });
   });
+  const prises = rects.filter(r => LIB[r.c.type].prise).map(r => { const q = LIB[r.c.type].prise; return { c: r.c, ...zone(r.c, q.x, q.y, q.w, q.h) }; }), touche2 = (a, b) => a.c !== b.c && a.c.face === b.c.face && Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5;
+  prises.forEach((q, i) => { const b = prises.find((p, j) => j > i && touche2(q, p)) || rects.find(r => touche2(q, r) && !touche2(rects.find(o => o.c === q.c), r) && !(LIB[r.c.type].wheel && motorOf(r.c) === q.c)); if (b) list.push({ id: q.c.id, msg: 'La carte et la prise du moteur G16 touchent « ' + LIB[b.c.type].name + ' » : elles dépassent derrière le moteur et sur un côté. Écarte-les, ou retourne le moteur (« Retourner »).' }); });
   for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
     const a = rects[i], b = rects[j];
     if (a.c.face !== b.c.face) continue;
@@ -1436,7 +1442,7 @@ function panel(pbs) {
   save();
 }
 function vignette(L) {
-  const [up, dn, g = 0] = L.saillie || [0, 0], w = L.w + 2 + g, h = L.h + 2 + up + dn;
+  const q = L.prise, [up, dn0, g = 0] = L.saillie || [0, 0], dn = q ? Math.max(dn0, q.y + q.h - L.h) : dn0, w = L.w + 2 + g + (q ? Math.max(0, q.x + q.w - L.w) : 0), h = L.h + 2 + up + dn;
   return '<svg class="vg" viewBox="' + (-1 - g) + ' ' + (-1 - up) + ' ' + w + ' ' + h + '" aria-hidden="true">' + L.draw() + '</svg>';
 }
 // cales de roue folle : elles se glissent entre la plaque et une roue folle (épaisseur t ; ajout = s'ajoute à la cale déjà posée ; sans t = épaisseur calculée)

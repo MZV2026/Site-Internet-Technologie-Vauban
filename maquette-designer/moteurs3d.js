@@ -11,6 +11,7 @@
   const axe = () => prisme(aligne(rogne(1.5, 9, 9, 40).map(p => [p[0], Math.min(1, p[1])])), [], -10, 0.5, ACIER); // axe de 3 mm à méplat
   const pignon = (r, n, cx, cy, y0, y1, c) => prisme(Array.from({ length: n * 4 }, (_, i) => { const a = i * Math.PI / (n * 2), q = i % 4 < 2 ? r : r - Math.min(0.55, r * 0.22); return [cx + q * Math.cos(a), cy + q * Math.sin(a)]; }), [], y0, y1, c || ENGR);
   const platine = () => [[-6.5, -3.6], [-5.1, -5], [5.1, -5], [6.5, -3.6], [6.5, 3.6], [5.1, 5], [-5.1, 5], [-6.5, 3.6]];
+  const flanc = (l, h0, h1) => { const q = prisme(l, [], h0, h1, CREME); return { t: q.t.map(f => f.map(p => [p[0], p[2], p[1]])), c: CREME }; }; // contour [x, y] épaissi en hauteur
   const MODELES = {
     fit0564: () => [ // réducteur ouvert : trois plaques de cuivre, entretoises en laiton, engrenages apparents ; corps à plat
       axe(), prisme(platine(), [], 0, 0.9, CUIVRE), prisme(platine(), [], 5, 5.8, CUIVRE), prisme(platine(), [], 9.5, 11, CUIVRE),
@@ -21,8 +22,9 @@
     g16: () => [ // réducteur rond nickelé à façade en laiton ; corps tenu sur la tranche, comme dans le support ; carte et prise au bout
       axe(), tour([[0, -1.2], [1.95, -1.2], [1.95, 0.1], [0, 0.1]], LAITON, 32), tour([[0, 0], [7.5, 0], [7.75, 0.25], [7.75, 1], [0, 1]], LAITON, 60), tour([[0, 1], [7.65, 1], [7.75, 1.2], [7.75, 10.9], [7.6, 11], [0, 11]], NICKEL, 60),
       prisme(corps(6, 9, 0.95), [], 11, 11.5, ZINC), prisme(corps(6, 9), [], 11.5, 27.6, ZINC), prisme(corps(6, 9, 0.985), [], 27.6, 29.6, NOIR), boite(-6.05, -5.8, -4.2, -3, 26, 27.7, NOIR), boite(-6.05, -5.8, 3, 4.2, 26, 27.7, NOIR), boite(5.8, 6.05, -4.2, -3, 26, 27.7, NOIR), boite(5.8, 6.05, 3, 4.2, 26, 27.7, NOIR),
-      boite(-3, 3, -5, 5, 29.5, 30.3, NOIR), prisme([[-6, -5.6], [4.5, -6.6], [11.5, -5.4], [11.5, 5.4], [4.5, 6.6], [-6, 5.6]], [], 30.2, 31.8, CARTE),
-      prisme([[4.6, -4.4], [10.8, -4.4], [10.8, 4.4], [4.6, 4.4]], [], 31.8, 33, CREME), prisme([[4.6, -4.4], [10.8, -4.4], [10.8, 4.4], [4.6, 4.4]], [[[5.5, -3.5], [9.9, -3.5], [9.9, 3.5], [5.5, 3.5]]], 33, 37.8, CREME), boite(7.4, 8, -1.3, -0.7, 33, 36.6, LAITON), boite(7.4, 8, 0.7, 1.3, 33, 36.6, LAITON)]
+      boite(-3, 3, -5, 5, 29.5, 30.3, NOIR), prisme([[-5.4, -5.6], [4.5, -6.6], [12.6, -5.4], [12.6, 5.4], [4.5, 6.6], [-5.4, 5.6]], [], 30.2, 31.8, CARTE), // cotes relevées sur la photo avec la règle (1er janvier 2027)
+      flanc([[4.5, 31.8], [12, 31.8], [12, 38], [6.2, 38], [4.5, 36.1]], -4.4, -3.6), flanc([[4.5, 31.8], [12, 31.8], [12, 38], [6.2, 38], [4.5, 36.1]], 3.6, 4.4), flanc([[4.5, 31.8], [12, 31.8], [12, 32.6], [6.5, 32.6], [6.5, 37.2], [12, 37.2], [12, 38], [6.2, 38], [4.5, 36.1]], -3.7, 3.7), // prise ouverte sur le côté
+      boite(6.4, 11, -1.3, -0.7, 34.6, 35.2, LAITON), boite(6.4, 11, 0.7, 1.3, 34.6, 35.2, LAITON)]
   };
   // supports imprimés, d'après leurs fichiers STL : [x, h, y], h compté depuis la face posée sur la plaque
   const BLEU = [66, 146, 214], couche = (l, trous, h0, h1) => { const q = prisme(l, trous, h0, h1, BLEU); return { t: q.t.map(f => f.map(p => [p[0], p[2], p[1]])), c: BLEU }; };
