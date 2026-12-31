@@ -50,6 +50,8 @@ cservo:{name:'Servomoteur à rotation continue',ref:'FS90R (Feetech)',kind:'D',w
 // servomoteurs standards (corps 41 × 20 mm, pattes 54 mm) : mêmes blocs que les petits servomoteurs
 servostd:{name:'Servomoteur standard 180°',ref:'MG946R (Cytron)',kind:'D',w:72,h:22,dir:'out',cat:'Actionneurs Grove',servo:true,blocksOf:'servo',noLib:true},
 cservostd:{name:'Servomoteur standard à rotation continue',ref:'FS5106R (Gotronic 25840)',kind:'D',w:72,h:22,dir:'out',cat:'Actionneurs Grove',servo:true,blocksOf:'cservo',noLib:true},
+// même servomoteur couché, vu de côté, axe vers l'avant (maquette « Barrière automatisée ») : cotes relevées sur le modèle SolidWorks de l'enseignant
+servocote:{name:'Servomoteur 180°',ref:'DF9GMS (DFRobot SER0006)',kind:'D',w:46,h:30,plugY:22,dir:'out',cat:'Actionneurs Grove',servo:true,blocksOf:'servo',noLib:true},
 // train avant directeur imprimé en 3D (maquette-designer/modeles) : un seul servomoteur commande les deux roues avant ; avant du robot vers le haut
 train:{name:'Train avant directeur',ref:'pièces imprimées + servomoteur 180°',kind:'D',w:180,h:114,plugY:105,dir:'out',cat:'Actionneurs Grove',servo:true,noLib:true,flat:true},
 // afficheur 4 digits (TM1637) : carte Grove 40 × 20 mm (42 × 24 × 14 mm hors tout avec les oreilles, wiki Seeed), CLK = Dn (fil jaune), DIO = Dn+1 (fil blanc)
@@ -241,6 +243,11 @@ pirmini:()=>pcb(20,20)+plugV(20)+'<circle cx="13.6" cy="10" r="5.4" fill="#f5f5f
 buzzer:()=>pcb(20,20)+plugV(20)+'<circle cx="13.2" cy="10" r="5.8" fill="#1f2226" stroke="#0e1012" stroke-width="0.4"/><circle cx="13.2" cy="10" r="4.4" fill="none" stroke="#3a3f45" stroke-width="0.4"/><circle cx="13.2" cy="10" r="1" fill="#0e1012"/><text x="13.2" y="5.8" font-size="2.2" fill="#c8ccd0" text-anchor="middle">+</text>',
 // relais : 42 × 20 mm vue de dessus (Gotronic 42 x 24 x 20, 24 = hauteur) ; carte 1×2 de 40 mm, le bornier à vis dépasse de 2 mm
 relay:()=>pcb(40,20)+plugV(20)+'<rect x="8.6" y="2.25" width="19" height="15.5" rx="0.8" fill="#2a6fdb" stroke="#123d82" stroke-width="0.4"/><text x="18.1" y="9.6" font-size="2.6" fill="#e8f0ff" text-anchor="middle" font-weight="700">RELAIS</text><text x="18.1" y="13.2" font-size="2.1" fill="#e8f0ff" text-anchor="middle">10 A</text><circle cx="7" cy="17.6" r="0.9" fill="#e53935"/><rect x="29.5" y="3.5" width="10" height="13" rx="0.6" fill="#2e9e5b" stroke="#1b5e37" stroke-width="0.4"/>'+[6.8,13.2].map(y=>'<circle cx="34.1" cy="'+y+'" r="2.1" fill="#c9ced3" stroke="#7d848b" stroke-width="0.3"/><path d="M32.7 '+y+'h2.8" stroke="#5f666c" stroke-width="0.5"/>').join(''),
+servocote:()=>'<rect x="1.6" y="17.5" width="4" height="9" rx="0.4" fill="#f3efe6"/>'+[-3,-1,1,3].map(d=>'<circle cx="3.6" cy="'+(22+d)+'" r="0.45" fill="#e0a11b"/>').join('')+
+'<path d="M5.6 21.2H19" stroke="#f0a020" stroke-width="0.6"/><path d="M5.6 22H19" stroke="#c62828" stroke-width="0.6"/><path d="M5.6 22.8H19" stroke="#6d4c2f" stroke-width="0.6"/>'+
+'<rect x="33.4" y="0" width="3.2" height="2.4" rx="0.3" fill="#f5f5f5" stroke="#9e9e9e" stroke-width="0.3"/><rect x="29" y="2" width="12" height="4" rx="1" fill="#1976d2" stroke="#0d5aa7" stroke-width="0.4"/>'+
+'<rect x="19" y="5.4" width="22.5" height="22.6" rx="0.8" fill="#1e88e5" stroke="#0d5aa7" stroke-width="0.4"/><rect x="14" y="10" width="32" height="2.6" rx="0.4" fill="#1e88e5" stroke="#0d5aa7" stroke-width="0.4"/>'+
+'<rect x="21.5" y="14.5" width="17.5" height="11.5" rx="0.6" fill="#d9a400"/><text x="30.2" y="20.6" font-size="3" fill="#302d2b" text-anchor="middle" font-weight="700">180°</text>',
 servo:()=>servoSVG('#1e88e5','#0d5aa7',false,22,12.5),
 cservo:()=>servoSVG('#2440d0','#12227e',true,23,12),
 servostd:()=>servoStdDessusSVG(false),

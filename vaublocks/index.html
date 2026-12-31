@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261229r"></script>
+<script src="grove-modules.js?v=20261231a"></script>
 <script src="vaublocks-scene.js?v=20261223b"></script>
 <script src="vaublocks-pont.js?v=20261224b"></script>
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
@@ -312,7 +312,18 @@ const MAQUETTES=[{id:'suiveur3',name:'Suiveur de ligne : barrette 3 capteurs + 2
  support:{path:'M112.8 115.2C111.0 115.1 109.2 114.7 107.5 114.3C105.8 113.8 104.0 113.2 102.4 112.4C100.8 111.7 99.2 110.9 97.7 109.9C96.3 108.9 95.0 107.6 93.7 106.4C92.5 105.1 91.3 103.7 90.3 102.2C89.2 100.7 88.4 99.2 87.6 97.5C86.8 95.9 86.2 94.2 85.6 92.5C85.0 90.8 84.5 89.1 84.0 87.3C83.4 85.6 82.9 83.9 82.4 82.1C81.9 80.4 81.5 78.6 81.1 76.9C80.6 75.1 80.2 73.4 79.8 71.6C79.4 69.9 79.1 68.1 78.7 66.3C78.4 64.5 78.1 62.8 77.8 61.0C77.5 59.2 77.3 57.4 77.0 55.6C76.8 53.8 76.6 52.0 76.4 50.2C76.2 48.4 76.1 46.6 75.9 44.8C75.8 43.0 75.7 41.2 75.6 39.4C75.6 37.6 75.5 35.8 75.5 34.0C75.5 32.2 75.5 30.4 75.5 28.6C75.6 26.8 75.6 25.0 75.7 23.2C75.8 21.4 75.9 19.6 76.1 17.8C76.2 16.0 76.4 14.2 76.6 12.4C76.8 10.6 77.1 8.8 77.3 7.0C77.6 5.2 77.9 3.4 78.2 1.7C78.5 -0.1 78.7 -1.9 79.1 -3.7C79.4 -5.5 79.8 -7.2 80.3 -9.0C80.7 -10.7 81.1 -12.5 81.6 -14.2C82.0 -16.0 82.4 -17.7 82.9 -19.5C83.5 -21.2 84.0 -22.9 84.6 -24.6C85.2 -26.3 85.7 -28.1 86.3 -29.8C86.9 -31.4 87.6 -33.1 88.5 -34.7C89.4 -36.3 90.4 -37.8 91.5 -39.2C92.6 -40.6 93.9 -42.0 95.2 -43.1C96.5 -44.3 97.9 -45.4 99.4 -46.3C100.9 -47.2 102.6 -48.0 104.3 -48.6C105.9 -49.2 107.7 -49.7 109.5 -50.1C111.2 -50.4 113.0 -50.7 114.7 -50.7C116.5 -50.7 118.2 -50.5 119.9 -50.2C121.6 -49.8 123.5 -49.4 125.1 -48.8C126.8 -48.2 128.5 -47.5 130.0 -46.6C131.6 -45.7 133.0 -44.8 134.4 -43.6C135.7 -42.5 137.0 -41.1 138.1 -39.8C139.3 -38.4 140.3 -36.9 141.2 -35.3C142.1 -33.8 142.9 -32.1 143.5 -30.4C144.1 -28.7 144.5 -27.0 144.8 -25.2C145.1 -23.4 145.2 -21.6 145.2 -19.8C145.1 -18.0 144.9 -16.2 144.6 -14.4C144.3 -12.7 143.7 -10.9 143.2 -9.2C142.7 -7.5 142.1 -5.8 141.5 -4.0C141.0 -2.3 140.5 -0.6 140.1 1.2C139.6 2.9 139.2 4.7 138.8 6.4C138.4 8.2 138.1 10.0 137.8 11.8C137.5 13.5 137.2 15.3 137.0 17.1C136.8 18.9 136.6 20.7 136.5 22.5C136.3 24.3 136.2 26.1 136.1 27.9C136.0 29.7 136.0 31.5 136.0 33.3C136.1 35.1 136.1 36.9 136.2 38.7C136.3 40.5 136.5 42.4 136.6 44.1C136.8 45.9 137.0 47.7 137.3 49.5C137.5 51.3 137.8 53.1 138.1 54.9C138.5 56.6 138.9 58.4 139.3 60.2C139.7 61.9 140.1 63.7 140.6 65.4C141.0 67.2 141.6 68.9 142.2 70.6C142.7 72.3 143.3 74.0 143.8 75.8C144.2 77.5 144.7 79.3 144.9 81.1C145.1 82.8 145.2 84.7 145.1 86.5C145.1 88.2 144.8 90.1 144.4 91.8C144.0 93.6 143.4 95.3 142.7 96.9C142.0 98.6 141.2 100.2 140.2 101.7C139.2 103.2 138.0 104.6 136.8 105.9C135.6 107.2 134.3 108.5 132.9 109.5C131.4 110.6 129.8 111.4 128.2 112.2C126.6 112.9 124.9 113.6 123.2 114.1C121.5 114.6 119.7 114.9 117.9 115.1C116.2 115.3 114.5 115.3 112.8 115.2Z',
   holes:[],slots:[],box:[56,-55,151,121]},
  // tourner:90 : tout l'ensemble est affiché pivoté d'un quart de tour, comme le modèle SolidWorks (connecteurs A0 à A3 en haut, bouton à gauche, joystick à droite)
- places:{joy:[{x:102,y:-37,side:'T',incl:17}],button:[{x:107,y:75,side:'B',incl:-17}]},tourner:90}];
+ places:{joy:[{x:102,y:-37,side:'T',incl:17}],button:[{x:107,y:75,side:'B',incl:-17}]},tourner:90},
+// barrière automatisée : socle de 120 × 90 mm (cote de l'enseignant), positions relevées sur la vue de dessus de son modèle SolidWorks, prise USB vers l'avant
+// les 2 DEL, l'une au-dessus de l'autre en réalité, sont dessinées côte à côte ; leg : place du nom du module, G = à gauche, H = au-dessus (sinon en dessous)
+{id:'barriere',name:'Barrière automatisée : bouton-poussoir + servomoteur + DEL rouge et verte',carteSeule:true,items:[['button'],['servocote'],['led'],['led']],
+ noms:{button:['Bouton-poussoir'],servocote:['Servomoteur'],led:['DEL rouge','DEL verte']},ports:{button:['D2'],servocote:['D3'],led:['D6','D7']},delVerte:1,
+ support:{nom:'Socle de la barrière automatisée (120 × 90 mm)',path:'M45.6 -142H133.6a1 1 0 0 1 1 1V-23a1 1 0 0 1 -1 1H45.6a1 1 0 0 1 -1 -1V-141a1 1 0 0 1 1 -1Z',holes:[],slots:[],box:[38,-146,149,70],
+  // support du servomoteur, fourche d'appui, barrière fermée (de chant, vue de dessus), poteau et support des DEL
+  decor:'<rect x="112.5" y="-138" width="13" height="34" rx="0.6" fill="#8b91a3" stroke="#5d6270" stroke-width="0.4"/><rect x="101" y="-38" width="9" height="12" rx="0.5" fill="#8b91a3" stroke="#5d6270" stroke-width="0.4"/><rect x="103.7" y="-141" width="3.8" height="114.5" rx="0.5" fill="#4d5162" stroke="#2f3240" stroke-width="0.4"/><text x="98.5" y="-86" font-size="2.7" fill="#302d2b" text-anchor="middle">Barrière : 0° fermée · 90° ouverte</text><rect x="91" y="-38" width="8.6" height="12" rx="0.4" fill="#8b91a3" stroke="#5d6270" stroke-width="0.4"/><rect x="46.6" y="-43.5" width="44.8" height="20" rx="0.8" fill="#8b91a3" stroke="#5d6270" stroke-width="0.4"/>'},
+ places:{button:[{x:54,y:-136,side:'T'}],servocote:[{x:108,y:-137,side:'T',leg:'H'}],led:[{x:70,y:-42,side:'T',leg:'G'},{x:48,y:-42,side:'T',leg:'G'}]},tourner:-90}];
+// maquette choisie, son rang dans la maquette et le nom qu'elle donne à chaque module (ex. DEL rouge, DEL verte)
+const maquetteChoisie=()=>montageKind()==='maquette'?MAQUETTES.find(m=>m.id===maquetteId):null,rangDe=i=>INSTS.filter(o=>o.type===i.type).indexOf(i);
+function affectation(m){return m&&m.ports?Object.keys(m.ports).flatMap(t=>m.ports[t].map((p,k)=>m.noms[t][k]+' '+p)).join(' · '):'';}
 const ADVISED_MODULES=6;  // repère d'usage en classe (5 ou 6), pas une limite : la vraie limite est le nombre de connecteurs du shield
 // nombre de connecteurs neutralisés par un module : autant que de broches (joystick : 2, barrette suiveuse : 5)
 const slotsOf=t=>TYPES[t].pins||1;
@@ -333,7 +344,8 @@ function canAdd(t){return !addBlock(t);}
 let INSTS=[],uidSeq=0,montageMode='libre',maquetteId='';
 let sceneBoard='';  // mode Scène : '' (sans carte), 'maquette' ou 'libre'
 function montageKind(){return montageMode==='scene'?(sceneBoard||'libre'):montageMode;}
-function relabel(){const c={};INSTS.forEach(i=>{c[i.type]=(c[i.type]||0)+1;});const n={};INSTS.forEach(i=>{n[i.type]=(n[i.type]||0)+1;i.label=TYPES[i.type].name+(c[i.type]>1?' '+n[i.type]:'');});}
+function relabel(){const c={};INSTS.forEach(i=>{c[i.type]=(c[i.type]||0)+1;});const n={};INSTS.forEach(i=>{n[i.type]=(n[i.type]||0)+1;i.label=TYPES[i.type].name+(c[i.type]>1?' '+n[i.type]:'');});
+const m=maquetteChoisie();if(m&&m.noms)INSTS.forEach(i=>{const nom=(m.noms[i.type]||[])[rangDe(i)];if(nom)i.label=nom;});}
 function addInst(type,port){INSTS.push({uid:'m'+(++uidSeq),type,port:port||null});relabel();}
 function instOf(uid){return INSTS.find(i=>i.uid===uid);}
 function nextPin(p){if(p[0]==='P')return (board==='mbreka'?VBMicrobit.VOISINE_REKA:VBMicrobit.VOISINE)[p]||p;return p[0]+(+p.slice(1)+1);}
@@ -1201,7 +1213,7 @@ function maquetteCourante(){return montageKind()==='maquette'?MAQUETTES.find(m=>
 function inclineGeom(g,a){const r=a*Math.PI/180,c=Math.cos(r),n=Math.sin(r),ox=g.x+g.bw/2,oy=g.y+g.bh/2,tr=(x,y)=>[ox+(x-ox)*c-(y-oy)*n,oy+(x-ox)*n+(y-oy)*c];
 [g.px,g.py]=tr(g.px,g.py);[g.plug.cx,g.plug.cy]=tr(g.plug.cx,g.plug.cy);g.plug.a=a;[g.ex,g.ey]=[g.ex*c-g.ey*n,g.ex*n+g.ey*c];g.incl=a;return g;}
 function layoutSupport(m){const geo={},used={};
-INSTS.forEach(i=>{const k=used[i.type]=(used[i.type]||0),pl=(m.places[i.type]||[])[k];used[i.type]++;if(pl){const g=placeGeom(i,pl.side,pl.x,pl.y);if(pl.incl)inclineGeom(g,pl.incl);geo[i.uid]=g;}});
+INSTS.forEach(i=>{const k=used[i.type]=(used[i.type]||0),pl=(m.places[i.type]||[])[k];used[i.type]++;if(pl){const g=placeGeom(i,pl.side,pl.x,pl.y);if(pl.incl)inclineGeom(g,pl.incl);if(pl.leg)g.leg=pl.leg;geo[i.uid]=g;}});
 let [x0,y0,x1,y1]=m.support.box;const free=INSTS.filter(i=>!geo[i.uid]);let px=x0+1,py=y1+8,rowH=0;const paletteY=free.length?py:null;
 free.forEach(i=>{const t=TYPES[i.type];geo[i.uid]={x:px,y:py+4,side:'R',free:true,flip:false,rot:0,bw:t.w,bh:t.h,labelAbove:!!t.bottom};px+=t.w+10;rowH=Math.max(rowH,t.h);});
 if(free.length)y1=py+rowH+14;
@@ -1211,7 +1223,7 @@ lastCrossings=cross;return {geo,x0,y0,x1,y1,paletteY};}
 function supportSVG(m){const S=m.support;return '<g aria-hidden="true"><path d="'+S.path+'" fill="#a3a8b8" stroke="#6b7080" stroke-width="0.8"/>'+
 '<path d="'+S.path+'" fill="none" stroke="#d6d9e3" stroke-width="0.5" transform="translate(0.8 0.8)" opacity="0.6"/>'+
 S.holes.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.5" fill="#f4f5f8" stroke="#5d6270" stroke-width="0.3"/>').join('')+(S.slots||[]).map(([x,y])=>'<rect x="'+(x-1)+'" y="'+(y-0.75)+'" width="2" height="1.5" fill="#f4f5f8" stroke="#5d6270" stroke-width="0.3"/>').join('')+
-'<text x="'+(S.box[0]+8)+'" y="'+(S.box[3]-2)+'" font-size="3" fill="#55596a">Support de la manette</text></g>';}
+(S.decor||'')+'<text x="'+(S.box[0]+8)+'" y="'+(S.box[3]-2)+'" font-size="3" fill="#55596a">'+(S.nom||'Support de la manette')+'</text></g>';}
 function layout(){
 const mq=maquetteCourante();if(mq)return layoutSupport(mq);
 const placed=INSTS.filter(i=>i.port&&!canalDe(i)&&TYPES[i.type].kind!=='S');  // le shield de puissance fait partie de la carte
@@ -1284,6 +1296,7 @@ return {wires:out,plugs};}
 function moduleSVG(i,geo){const t=TYPES[i.type],r=geo.rot||0;
 // zone cliquable sur toute l'emprise du module (les grands modules ont des vides entre leurs pièces)
 let g='<rect width="'+t.w+'" height="'+t.h+'" fill="transparent"/>'+(t.kind==='S'?DRAW[i.type](i.port):['sen17','sen147','reflect','sharp'].includes(i.type)?DRAW[i.type](!geo.flip&&!(CONN[i.port]||{}).trois):DRAW[i.type]());
+const mv=i.type==='led'&&maquetteChoisie();if(mv&&mv.delVerte===rangDe(i))g=g.replace('fill="#d32f2f" stroke="#8e1b1b"','fill="#2e9e44" stroke="#17662a"').replace('#ff8a80','#a9e8b3');
 // servomoteur sur un canal : sa fiche est enfoncée sur la carte, l'adaptateur Grove ne sert pas
 if(geo.canal)g=g.replace(/<rect x="1\.6"[^>]*\/>(?:<circle[^>]*\/>){4}/,'');
 // module retourné (à gauche du shield) : les textes sont retournés une seconde fois pour rester lisibles
@@ -1296,6 +1309,8 @@ return g;}
 // canaux cliquables de la carte 16 servomoteurs ; en surbrillance quand un servomoteur est choisi
 function canauxSVG(target){const cible=target&&estServo(target.type),pris=servosPca();let s='';for(let n=0;n<16;n++){const u=pris.find(i=>+canalDe(i)===n),libre=cible&&!u;
 s+='<rect data-canal="'+n+'"'+(cible?' tabindex="0" role="button" aria-label="Canal '+n+(u?', utilisé par '+u.label:'')+'"':'')+' x="'+(X_CANAL(n)-1.35)+'" y="13.6" width="2.7" height="13" rx="0.5" fill="'+(libre?'#19c6cf':'transparent')+'" fill-opacity="0.45" stroke="'+(libre?'#fff':'none')+'" stroke-width="0.3" style="cursor:pointer"><title>Canal '+n+(u?' : '+u.label:'')+'</title></rect>';}return s;}
+// vue pivotée de -90° : nom du connecteur écrit sous lui, sinon le connecteur voisin le cache
+const nomLisible=(c,t)=>c.side?t.replace('translate('+(c.x-0.9)+' ','translate('+(c.x-2.3)+' '):t.replace(/<text x="[^"]*" y="[^"]*" font-size="2.6" font-weight="bold"/,'<text x="'+(c.x-2.5)+'" y="'+(c.y+c.h/2)+'" font-size="2.6" font-weight="bold"');
 function drawWiring(){
 const L=layout(),geo=L.geo,mq=maquetteCourante(),rot=(mq&&mq.tourner)||0;
 // vue pivotée (maquette « tourner ») : on fait tourner le dessin autour du centre et on recalcule le cadre
@@ -1310,7 +1325,7 @@ const boiteTournee=(x,y,w,h)=>{const r=rot*Math.PI/180,c=Math.cos(r),n=Math.sin(
 if(rot)s+='<g data-tourne transform="rotate('+rot+' '+cx+' '+cy+')">';
 if(mq){let sup=supportSVG(mq);
  // légende du support : remise à l'horizontale en bas à gauche de la vue pivotée
- if(rot)sup=sup.replace(/<text x="[^"]*" y="[^"]*"([^>]*>Support[^<]*<\/text>)/,(m,fin)=>{horsRot+='<text x="'+(bx0+3)+'" y="'+(by0+vh-3)+'"'+fin;return '';});
+ if(rot)sup=sup.replace(/<text x="[^"]*" y="[^"]*"([^>]*>(?:Support|Socle)[^<]*<\/text>)/,(m,fin)=>{horsRot+='<text x="'+(bx0+3)+'" y="'+(by0+vh-3)+'"'+fin;return '';});
  s+=sup;}
 let shieldDessin=shieldSVG();
 if(rot){const m=shieldDessin.match(/<g class="legende">([\s\S]*?)<\/g>/);
@@ -1319,7 +1334,7 @@ if(rot){const m=shieldDessin.match(/<g class="legende">([\s\S]*?)<\/g>/);
 s+=shieldDessin;
 if(L.paletteY)s+='<text x="'+(L.x0+1)+'" y="'+(L.paletteY+1)+'" font-size="2.8" fill="#77716c">Modules à brancher</text>';
 const target=picked&&instOf(picked);
-Object.keys(CONN).forEach(id=>{if(CONN[id].kind==='S')return;const c=CONN[id],used=INSTS.find(i=>connsOf(i).includes(id)),pris=connPris(id),ok=target&&accepte(c,TYPES[target.type].kind)&&!used&&!pris&&portOk(target,id);s+=connSVG(id,c,ok,used);if(pris)s+='<g pointer-events="none"><title>Broche prise par un cavalier du shield de puissance</title><path d="M'+c.x+' '+(c.y+0.6)+'l'+c.w+' 9M'+(c.x+c.w)+' '+(c.y+0.6)+'l-'+c.w+' 9" stroke="#e53935" stroke-width="1.1" stroke-linecap="round"/></g>';});
+Object.keys(CONN).forEach(id=>{if(CONN[id].kind==='S')return;const c=CONN[id],used=INSTS.find(i=>connsOf(i).includes(id)),pris=connPris(id),ok=target&&accepte(c,TYPES[target.type].kind)&&!used&&!pris&&portOk(target,id);s+=rot===-90?nomLisible(c,connSVG(id,c,ok,used)):connSVG(id,c,ok,used);if(pris)s+='<g pointer-events="none"><title>Broche prise par un cavalier du shield de puissance</title><path d="M'+c.x+' '+(c.y+0.6)+'l'+c.w+' 9M'+(c.x+c.w)+' '+(c.y+0.6)+'l-'+c.w+' 9" stroke="#e53935" stroke-width="1.1" stroke-linecap="round"/></g>';});
 let plugsSVG='';INSTS.forEach(i=>{if(!i.port)return;if(canalDe(i)){const p=pcaInst();if(geo[i.uid]&&p){const c=cableServo(geo[p.uid],geo[i.uid],+canalDe(i),TYPES[i.type]);plugsSVG+=c.w+c.p;}return;}cablesOf(i,geo[i.uid]).forEach(cb=>{const k=CONN[cb.port];
 // fiches orientées comme les connecteurs où elles sont enfoncées
 const pa=k.horiz?{cx:k.x+k.w/2,cy:k.y+k.h/2,w:10.6,h:5.6}:k.cote==='R'?{cx:k.x+k.w-2.6,cy:k.y+k.h/2,w:5.2,h:10.2}:k.side||k.cote?{cx:k.x+2.6,cy:k.y+k.h/2,w:5.2,h:10.2}:{cx:k.x+k.w/2,cy:k.y+k.h/2,w:5.6,h:10.6};
@@ -1331,7 +1346,7 @@ s+='<g data-mod="'+i.uid+'" tabindex="0" role="button" aria-pressed="'+sel+'" ar
 s+='<rect x="-1.4" y="-1.4" width="'+((i.type==='pca'?t.w:g.bw)+2.8)+'" height="'+((i.type==='pca'?t.h:g.bh)+2.8)+'" rx="2.4" fill="none" stroke="'+(sel?'#008e96':'transparent')+'" stroke-width="0.7" stroke-dasharray="1.6 1"/>'+moduleSVG(i,g)+(i.type==='pca'?canauxSVG(target):'');
 if(g.canal){const nu=(i.label.match(/ (\d+)$/)||[])[1];s+='<text x="'+g.bw/2+'" y="'+(g.bh+3.6)+'" font-size="2.6" fill="#302d2b" text-anchor="middle">'+t.ref.split(' ')[0]+(nu?' n° '+nu:'')+'</text><text x="'+g.bw/2+'" y="'+(g.bh+6.8)+'" font-size="2.4" fill="#07777a" text-anchor="middle">canal '+canalDe(i)+'</text><title>'+i.label+'</title></g>';return;}
 const ly=g.labelAbove?-5.2:g.bh+4.4,etiq=(x,y)=>'<text x="'+x+'" y="'+y+'" font-size="2.6" fill="#302d2b" text-anchor="middle">'+i.label+'</text><text x="'+x+'" y="'+(y+3.2)+'" font-size="2.4" fill="'+(i.port?'#07777a':'#a5491b')+'" text-anchor="middle">'+(i.port?(t.kind==='S'?'empilé avec l’Uno · cavaliers '+i.port:'branché sur '+nomPort(i)):'non branché')+'</text>';
-if(rot){const b=boiteTournee(g.x,g.y,g.bw,g.bh);horsRot+=etiq((b.x0+b.x1)/2,b.y1+4.4);s+='</g>';}else s+=etiq((i.type==='pca'?t.w:g.bw)/2,ly)+'</g>';});
+if(rot){const b=boiteTournee(g.x,g.y,g.bw,g.bh);horsRot+=g.leg==='H'?etiq((b.x0+b.x1)/2,b.y0-5.4):g.leg==='G'?etiq(b.x0-4.5,(b.y0+b.y1)/2+2).replace(/text-anchor="middle"/g,'text-anchor="end"'):etiq((b.x0+b.x1)/2,b.y1+4.4);s+='</g>';}else s+=etiq((i.type==='pca'?t.w:g.bw)/2,ly)+'</g>';});
 s+='<g pointer-events="none">'+plugsSVG+'</g>'+(rot?'</g>'+horsRot:'')+'</svg>';
 $('wiring').innerHTML=s;
 // dans la vue pivotée, chaque texte est remis à l'horizontale autour de son point d'ancrage
@@ -1398,7 +1413,7 @@ function lienFiche(t,court){const u=ficheOf(t);return u?(court?'<a class="fiche"
 function showPreview(btn){const pop=btn.closest('.cat-pop');if(!pop)return;pop.querySelector('.cat-prev').innerHTML=previewHTML([btn.dataset.name,btn.dataset.prev]);pop.querySelectorAll('.cat-item').forEach(b=>b.classList.toggle('on',b===btn));}
 function buildMontage(){
 let h='';
-if(montageKind()==='maquette')h+='<div class="montage-bar"><strong>Maquette :</strong><select id="maquetteSel" aria-label="Choix de la maquette"><option value="">— choisir une maquette —</option>'+MAQUETTES.filter(m=>!m.carteSeule||montageMode!=='scene').map(m=>'<option value="'+m.id+'"'+(m.id===maquetteId?' selected':'')+'>'+m.name+'</option>').join('')+'</select></div>';
+if(montageKind()==='maquette')h+='<div class="montage-bar"><strong>Maquette :</strong><select id="maquetteSel" aria-label="Choix de la maquette"><option value="">— choisir une maquette —</option>'+MAQUETTES.filter(m=>!m.carteSeule||montageMode!=='scene').map(m=>'<option value="'+m.id+'"'+(m.id===maquetteId?' selected':'')+'>'+m.name+'</option>').join('')+'</select>'+(affectation(maquetteChoisie())?'<small class="affect">Affectation des entrées / sorties : <b>'+affectation(maquetteChoisie())+'</b></small>':'')+'</div>';
 // mode libre : un menu déroulant par famille, éléments par ordre alphabétique ;
 // survoler (ou parcourir au clavier) un élément affiche son dessin à l'échelle ; cliquer l'ajoute au montage
 if(montageKind()==='libre'){
@@ -1462,7 +1477,7 @@ if(e.key==='Escape'){const k=openFam;openFam=null;buildMontage();const b=$('mont
 if(e.key==='ArrowDown'||e.key==='ArrowUp'){const l=[...$('montage').querySelectorAll('.cat-pop .cat-item')],x=l.indexOf(document.activeElement);if(!l.length)return;e.preventDefault();const n=l[(x+(e.key==='ArrowDown'?1:-1)+l.length)%l.length];n.focus();}});
 document.addEventListener('click',e=>{if(openFam!==null&&!e.target.closest('.cat-fam')){openFam=null;buildMontage();}});
 $('montage').addEventListener('change',e=>{
-if(e.target.id==='maquetteSel'){maquetteId=e.target.value;INSTS=[];const m=MAQUETTES.find(x=>x.id===maquetteId),missing=[];if(m)m.items.forEach(([t,name])=>{if(t&&TYPES[t])addInst(t);else missing.push(name);});wiringMsg(m?'Maquette « '+m.name+' » : branche chaque module.'+(missing.length?' Pas encore disponible dans VAUBLOCKS : '+missing.join(', ')+'.':''):'');picked=null;refreshAll();}
+if(e.target.id==='maquetteSel'){maquetteId=e.target.value;INSTS=[];const m=MAQUETTES.find(x=>x.id===maquetteId),missing=[];if(m)m.items.forEach(([t,name])=>{if(t&&TYPES[t])addInst(t);else missing.push(name);});wiringMsg(m?'Maquette « '+m.name+' » : branche chaque module.'+(missing.length?' Pas encore disponible dans VAUBLOCKS : '+missing.join(', ')+'.':''):'');picked=null;buildMontage();$('maquetteSel').focus();refreshAll();}
 });
 
 // --- retour visuel des boutons : onde au clic, confirmation « ✓ » sur les actions principales, barre d'état qui s'illumine ---
