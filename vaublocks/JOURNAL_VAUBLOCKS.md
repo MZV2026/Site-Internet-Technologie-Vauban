@@ -74,6 +74,12 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 
 # Journal — du plus récent au plus ancien
 
+## 1er janvier 2027 — Bloc « l'IA voit une plaque » (Claude)
+
+- Bloc `vb_plaque` (autorisée / refusée), visible seulement dans les missions 10 et 11 de la barrière (maquette `barriere-plaque`). Le programme lit A, R ou 0 sur la liaison USB à 9600 bauds ; sans nouvelles de l'ordinateur pendant 3 secondes, la carte considère qu'il n'y a pas de plaque.
+- `vaublocks-moniteur.js` : envoi d'un message à la carte (`VBMoniteur.ecrire`).
+- Code généré compilé et exécuté sur une carte simulée ; à essayer sur la vraie Uno.
+
 ## 31 décembre 2026 — Maquette de la barrière automatisée (Claude)
 
 - Deux maquettes : `barriere` (bouton D2, servomoteur DF9GMS D3, DEL rouge D6, DEL verte D7) et `barriere-passage` (capteur de passage D5 en plus). Socle de 120 × 90 mm, positions d'après le modèle SolidWorks de l'enseignant ; barrière fermée à 0°, ouverte vers 90°.

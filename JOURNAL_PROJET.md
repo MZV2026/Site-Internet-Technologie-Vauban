@@ -45,6 +45,14 @@ Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des mod�
 
 # Journal — du plus récent au plus ancien
 
+## 1er janvier 2027 — Barrière de parking : l'élève entraîne l'IA (Claude)
+
+- Mission 10 « Entraîne l'IA » et mission 11 « L'accès sécurisé » en ligne. Choix de l'enseignant : l'élève fait lui-même l'apprentissage, choisit les plaques autorisées, puis teste. Un lecteur de caractères tout prêt a été essayé puis écarté.
+- `ia.js` : repérage de la plaque et petit réseau de neurones entraîné dans le navigateur ; `atelier-ia.js` : onglet « IA » (images, entraînement, droits, essai, liaison avec la carte). Aucune image envoyée sur Internet.
+- Sans la catégorie « Autres plaques », une plaque inconnue est prise pour une plaque connue : c'est la leçon de sécurité de la mission 11.
+- Test : `tests/test-barriere.py` (11 missions, plaques dessinées, webcam et carte simulées). À essayer avec une vraie webcam et la vraie carte.
+- Reste : badge RFID (mission 12 grisée), remis à plus tard par l'enseignant.
+
 ## 31 décembre 2026 — Rubrique « Maquettes » et barrière de parking (Claude)
 
 - Nouvelle rubrique `systemes-intelligents/maquettes/` (choix de l'enseignant : dans Systèmes intelligents et connectés).

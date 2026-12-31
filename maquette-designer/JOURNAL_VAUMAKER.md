@@ -35,6 +35,10 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 
 # Journal — du plus récent au plus ancien
 
+## 1er janvier 2027 — Support pour module Grove (Claude)
+
+- Nom raccourci à la demande de l'enseignant : la pièce se monte debout ou couchée.
+
 ## 31 décembre 2026 — Support debout pour module Grove (Claude)
 
 - Pièce de l'enseignant ajoutée à la galerie (24 modèles) : `stl/support-capteur-grove.stl`, 23,5 × 22 × 15,3 mm, 4 trous Ø 3. Forme inchangée ; seulement tournée pour être posée à plat. Notée « validée » : l'enseignant l'utilise sur la maquette de la barrière.
