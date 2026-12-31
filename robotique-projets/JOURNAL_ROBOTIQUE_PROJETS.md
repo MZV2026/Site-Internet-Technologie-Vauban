@@ -41,7 +41,9 @@ Ce journal suit le dossier `robotique-projets/` : la page de section, l'atelier 
 - Choix de l'enseignant : capteurs Grove disponibles (télémètre, température, PIR), remplissage par une petite pompe, page séparée.
 - Missions : 1 Réveille la carte, 2 Mesure l'eau, 3 L'eau est basse !, 4 La pompe, 5 Il se remplit tout seul, 6 Il fait chaud, 7 Compte les visites, 8 Qui vient boire ?, 9 L'alerte à distance (deuxième carte).
 - Réglage pour deux élèves sur deux ordinateurs, même numéro d'équipe. Groupe radio : 100 + numéro d'équipe, pour ne pas gêner la station.
-- Télémètre Grove : il faut la version 2.0, car les prises de la REKA:BIT sont en 3,3 V. L'enseignant en a une.
+- Télémètre retenu par l'enseignant le 31 décembre : **HC-SR04P** (3 à 5,5 V, 4 broches), acheté exprès pour la REKA:BIT, car son télémètre Grove n'était pas reconnu. Prise P13 par un câble Grove vers fiches femelles : noir Gnd, rouge Vcc, jaune Trig (P13), blanc Echo (P14). Réglage « Télémètre » dans la page ; le Grove version 2.0 (un seul fil de signal) reste possible. Ne jamais brancher un HC-SR04 prévu seulement pour 5 V.
+- Hauteur du télémètre, corrigée le 31 décembre : avant du capteur à 4,5 cm au-dessus du bord du bac (10 cm au-dessus du fond pour le bac de 18 × 11 × 5,5 cm), pour que la sécurité « plein » (5 cm) agisse avant le débordement. Réserve : 0,5 litre au plus. Pompe : 1 ou 2 secondes à la fois.
+- Hors dépôt : diaporama de 21 diapositives, plan de câblage et matériel, support du télémètre à imprimer en 3D (pas encore imprimé).
 - Alimentation : boîtier de 4 piles, allumé même quand le câble USB est relié. Prise P0 laissée vide.
 - Montage : réserve plus basse que le bac et plus petite que la place libre dans le bac ; bout du tuyau au-dessus de l'eau ; carte au sec ; jamais de secteur près du bac. Schéma dans la page, « Le montage, pour l'adulte ».
 - Essai avec un moteur à la place de la pompe : l'eau ne monte pas, donc la carte affiche « reserve ? » après 30 s de marche au total. C'est normal : verser de l'eau (au moins 1 cm) ou redémarrer la carte.

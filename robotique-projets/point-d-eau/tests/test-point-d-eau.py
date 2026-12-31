@@ -39,14 +39,16 @@ class Therm(P):
         import math
         r = math.exp((1 / (t + 273.15) - 1 / 298.15) * 4275); return int(1023 / (r + 1))
 m.pin1 = Therm(1)
+def ECHO(): return m.pin14 if DEUX else m.pin13
 class Broche(P):
     def write_digital(s, v): pass
 m.pin13 = Broche(13)
-def pouls(p, v, t): couler(); T[0] += 2; return -1 if CAPTEUR == 0 else int(BAC['d'] * 58)
+m.pin14 = Broche(14)
+def pouls(p, v, t): assert p is ECHO(); couler(); T[0] += 2; return -1 if CAPTEUR == 0 else int(BAC['d'] * 58)
 ut = M(); ut.sleep_us = lambda n: None; ma = M(); ma.time_pulse_us = pouls; sys.modules['utime'] = ut; sys.modules['machine'] = ma
 '''
-def executer(code, fin=16000, d0=10, fuite=0, reserve=1, capteur=1, appuis=(), pir=(), cam=()):
-    tete = 'FIN,D0,FUITE,RESERVE,CAPTEUR,PIR,CAM=%r,%r,%r,%r,%r,%r,%r\n' % (fin, d0, fuite, reserve, capteur, list(pir), list(cam))
+def executer(code, fin=16000, d0=10, fuite=0, reserve=1, capteur=1, appuis=(), pir=(), cam=(), deux=1):
+    tete = 'DEUX=%d\n' % deux + 'FIN,D0,FUITE,RESERVE,CAPTEUR,PIR,CAM=%r,%r,%r,%r,%r,%r,%r\n' % (fin, d0, fuite, reserve, capteur, list(pir), list(cam))
     src = tete + BASE + SIM + '\nAPPUIS = %r\ng = {}\ntry:\n    exec(%s, g)\nexcept Fin: pass\nprint(repr([x for x in J if x[1] != "pin"]))\nprint("eau", round(BAC["d"], 1), "pompe", BAC["pompe"])\n' % (list(appuis), json.dumps(code.replace('while True:\n    pass', 'while True:\n    sleep(10)')))
     js = "import('%s/micropython.mjs').then(async m=>{const p=await m.loadMicroPython({stdout:x=>console.log(x),heapsize:8000000});p.runPython(require('fs').readFileSync(0,'utf8'));}).catch(e=>{console.log('ERREUR',e.message);process.exit(1)})" % mp
     r = subprocess.run(['node', '-e', js], input=src, capture_output=True, text=True, timeout=120); return (r.stdout + r.stderr).strip()
@@ -78,6 +80,9 @@ with sync_playwright() as p:
         if i == 7: pg.evaluate("()=>{MISSIONS_TEST.etat().vus[7]=true}"); poser(sol[7])
         if i < 8: pg.click('#suite')
     c = codes
+    ok('HC-SR04P par défaut : Trig P13, Echo P14', 'distance_deux(pin13, pin14)' in c[1] and 'distance_cm' not in c[1], c[1])
+    poser(sol[1]); pg.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)"); pg.select_option('#telemetre', 'grove'); pg.wait_for_timeout(200); grove = code(); pg.select_option('#telemetre', 'hcsr04p'); poser(sol[8])
+    ok('réglage Grove : un seul fil', 'distance_cm(pin13)' in grove and 'pin14' not in grove, grove); r = executer(grove, d0=10, appuis=[(1000, 'a')], deux=0); ok('Grove : montre 10', "'10'" in r, r)
     r = executer(c[1], d0=10, appuis=[(1000, 'a')]); ok('bouton A : montre 10', "'10'" in r, r)
     r = executer(c[1], capteur=0, appuis=[(1000, 'a')]); ok('capteur débranché : ?', "'?'" in r, r)
     r = executer(c[2], fin=30000, d0=10, fuite=.5); ok('alerte quand l’eau descend, répétée', 1 < r.count("0000001010000000111010001") + r.count("'SAD'") <= 4, r)

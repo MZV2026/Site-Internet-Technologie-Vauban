@@ -73,9 +73,9 @@ function especes(l){return new Set(evs(l,'ev_animal',b=>val(b,'A')!=='x'&&contie
 
 // ---- travail de l'équipe, gardé dans le navigateur
 const CLE='point-d-eau-missions',CARTE={station:'mbreka',panneau:'mbseule'},POSTES=['deux','station','panneau'];
-const depart=()=>({...B('vb_setup'),deletable:false}),neuf=()=>({mission:0,faites:[],envois:{},vus:{},equipe:1+Math.floor(Math.random()*99),source:'webcam',poste:'deux',station:null,panneau:null});
+const depart=()=>({...B('vb_setup'),deletable:false}),neuf=()=>({mission:0,faites:[],envois:{},vus:{},equipe:1+Math.floor(Math.random()*99),source:'webcam',telemetre:'hcsr04p',poste:'deux',station:null,panneau:null});
 let e=neuf(),role='station',pret=false,rang=0,apercu=null;
-function reprendre(d){const n=neuf();e={...n,...d};e.mission=Math.min(Math.max(0,e.mission|0),MISSIONS.length-1);if(!Array.isArray(e.faites))e.faites=[];if(!(e.equipe>=1&&e.equipe<=99))e.equipe=n.equipe;if(!POSTES.includes(e.poste))e.poste='deux';if(e.source!=='husky')e.source='webcam';e.envois=e.envois||{};e.vus=e.vus||{};}
+function reprendre(d){const n=neuf();e={...n,...d};e.mission=Math.min(Math.max(0,e.mission|0),MISSIONS.length-1);if(!Array.isArray(e.faites))e.faites=[];if(!(e.equipe>=1&&e.equipe<=99))e.equipe=n.equipe;if(!POSTES.includes(e.poste))e.poste='deux';if(e.source!=='husky')e.source='webcam';if(e.telemetre!=='grove')e.telemetre='hcsr04p';e.envois=e.envois||{};e.vus=e.vus||{};}
 try{const d=JSON.parse(localStorage.getItem(CLE));if(d)reprendre(d);}catch(x){}
 const garder=()=>{e[role]=Blockly.serialization.workspaces.save(ws);sauver();},sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(e));}catch(x){}};
 // espaces insécables : pas de guillemet ni de « ! » seul au bout d'une ligne
@@ -88,7 +88,7 @@ function poser(r){role=r;pret=false;Blockly.Events.disable();
  document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.role===r));
  bibliotheque();mettreAJour();ws.scroll(20,20);}
 const bibliotheque=()=>{const k=mission();ws.updateToolbox({kind:'flyoutToolbox',contents:role==='panneau'?k.blocs2:k.blocs});};
-function generer(){const {code,avis}=Station.generer(ws,{projet:'Point d’eau',carte:CARTE[role],source:e.source,equipe:100+e.equipe,titre:role==='station'?'carte 1, le bac':'carte 2, dans la classe'});
+function generer(){const {code,avis}=Station.generer(ws,{projet:'Point d’eau',carte:CARTE[role],source:e.source,telemetre:e.telemetre,equipe:100+e.equipe,titre:role==='station'?'carte 1, le bac':'carte 2, dans la classe'});
  $('avis').replaceChildren(...avis.map(a=>{const li=document.createElement('li');li.textContent=a;return li;}));return code;}
 
 // ---- buts : cochés tout seuls
@@ -135,15 +135,16 @@ Webcam.vu=()=>{const i=e.mission;if(!e.vus[i]&&e.envois[i+'station']&&VBMicrobit
 
 // ---- réglages de l'adulte
 $('equipe').append(...Array.from({length:99},(_,i)=>new Option(i+1,i+1)));
-const reglages=()=>{$('equipe').value=e.equipe;$('numero').textContent=e.equipe;$('source').value=e.source;$('poste').value=e.poste;};
+const reglages=()=>{$('equipe').value=e.equipe;$('numero').textContent=e.equipe;$('source').value=e.source;$('telemetre').value=e.telemetre;$('poste').value=e.poste;};
 $('equipe').onchange=x=>{e.equipe=+x.target.value;reglages();mettreAJour();sauver();};
+$('telemetre').onchange=x=>{e.telemetre=x.target.value;mettreAJour();sauver();};
 $('source').onchange=x=>{e.source=x.target.value;camera();mettreAJour();sauver();};
 $('poste').onchange=x=>{e.poste=x.target.value;aller(e.poste==='panneau'?MISSIONS.length-1:e.mission);};
 const charger=d=>{pret=false;reprendre(d);reglages();aller(e.mission);};
 $('enregistrer').onclick=()=>{garder();donner(JSON.stringify({app:'POINT-D-EAU',format:1,...e},null,1),'point-d-eau-equipe-'+e.equipe+'.missions','application/json');};
 $('ouvrir').onchange=async x=>{const f=x.target.files[0];x.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());if(d.app!=='POINT-D-EAU')throw 0;}catch(_){dire('Ce fichier n’est pas un travail du projet « Point d’eau ».',0,'err');return;}
  if(confirm('Ouvrir ce travail remplacera celui qui est à l’écran. Continuer ?')){const {app,format,...reste}=d;charger(reste);}};
-$('zero').onclick=()=>{if(confirm('Effacer tout le travail de cette équipe ? Enregistre-le d’abord si tu veux le garder.'))charger({source:e.source,poste:e.poste});};
+$('zero').onclick=()=>{if(confirm('Effacer tout le travail de cette équipe ? Enregistre-le d’abord si tu veux le garder.'))charger({source:e.source,telemetre:e.telemetre,poste:e.poste});};
 VBMicrobit.choisirCarte('mbreka',ws);reglages();aller(e.mission);VBMicrobit.precharger();
 window.MISSIONS_TEST={ws,generer,poser,aller,prog,B,M,S,V,N,at,etatButs,etat:()=>e};
 if(window.ResizeObserver)new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('blocs'));

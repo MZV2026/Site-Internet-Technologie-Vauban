@@ -28,7 +28,7 @@ function varOf(b){const ws=b.workspace,id=b.getFieldValue('VAR'),v=ws.getVariabl
  if(!vars[id]){let c=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'')||'variable';if(/^\d/.test(c))c='v_'+c;if(INTERDITS.has(c))c+='_var';const pris=Object.values(vars).map(x=>x.c);let u=c,n=2;while(pris.includes(u))u=c+'_'+n++;vars[id]={name,c:u,kinds:new Set(),set:false,used:true};}
  return vars[id];}
 const kindOf=b=>!b?'int':BOOL.has(b.type)?'bool':'int';
-// options : carte, titre, et pour les missions source (caméra) et equipe (groupe radio)
+// options : carte, titre, et pour les missions source (caméra), equipe (groupe radio) et telemetre (hcsr04p : deux fils de signal ; sinon Grove)
 function generer(ws,options){avis=[];vars={};const tops=ws.getTopBlocks(true),nb=t=>tops.filter(b=>b.type===t).length,ev=tops.filter(b=>/^vb_mb_ev_/.test(b.type)).length,perdus=tops.length-nb('vb_setup')-nb('vb_loop')-ev;
  if(nb('vb_setup')>1)warn('Il y a plusieurs blocs « Au démarrage de la carte » : seul le premier est utilisé.');
  if(nb('vb_loop')>1)warn('Il y a plusieurs blocs « Répéter indéfiniment » : seul le premier est utilisé.');

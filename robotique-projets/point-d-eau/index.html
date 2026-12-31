@@ -9,7 +9,7 @@
 <script src="../station-animaux/blockly/blockly.min.js"></script>
 <link rel="icon" href="../../assets/vauban-logo.svg" type="image/svg+xml">
 <script src="../station-animaux/blockly/fr.js"></script>
-<script src="../station-animaux/moteur.js?v=20261230a"></script>
+<script src="../station-animaux/moteur.js?v=20261231a"></script>
 <link rel="stylesheet" href="../station-animaux/commun.css?v=20261229c">
 <style>
 body{font-size:17px}
@@ -60,20 +60,21 @@ main{grid-template-columns:300px minmax(0,1fr) 270px;padding-top:0}main.sansCam{
 <rect x="0" y="312" width="560" height="6" fill="#cdbfb2"/><rect x="30" y="222" width="230" height="90" fill="#e6dcd2"/><text x="145" y="272" text-anchor="middle">support</text>
 <path d="M50 192h190v28H50z" fill="#9fd0e6"/><path d="M50 172v48h190v-48" fill="none" stroke="#3b2a24" stroke-width="4"/><text x="145" y="211" text-anchor="middle">bac</text>
 <path d="M36 222V62h84" fill="none" stroke="#8a7568" stroke-width="6"/><rect x="98" y="60" width="66" height="20" rx="4" fill="#1565c0"/><circle cx="115" cy="82" r="8" fill="#6f625a"/><circle cx="147" cy="82" r="8" fill="#6f625a"/><text x="131" y="48" text-anchor="middle">télémètre (P13)</text>
-<path d="M131 96v90m-5-82 5-8 5 8m-10 74 5 8 5-8" fill="none" stroke="#a3210f" stroke-width="2"/><text x="142" y="116" fill="#a3210f">8 cm ou plus, bac plein</text>
+<path d="M131 96v90m-5-82 5-8 5 8m-10 74 5 8 5-8" fill="none" stroke="#a3210f" stroke-width="2"/><text x="142" y="112" fill="#a3210f">à 4,5 cm au-dessus</text><text x="142" y="130" fill="#a3210f">du bord du bac</text>
 <path d="M310 262h110v48H310z" fill="#9fd0e6"/><path d="M310 238v72h110v-72" fill="none" stroke="#3b2a24" stroke-width="4"/><text x="430" y="286">réserve</text><rect x="344" y="284" width="40" height="22" rx="4" fill="#b35900"/><text x="430" y="306">et pompe</text>
 <path d="M364 284V160H222v14" fill="none" stroke="#3b7f9c" stroke-width="6" stroke-linejoin="round"/><text x="250" y="152">tuyau, au-dessus de l’eau</text>
 <rect x="430" y="60" width="112" height="70" rx="8" fill="#fff" stroke="#3b2a24" stroke-width="2"/><text x="486" y="92" text-anchor="middle">REKA:BIT</text><text x="486" y="112" text-anchor="middle">au sec</text><path d="M164 70h266" stroke="#8a7568" stroke-width="2" stroke-dasharray="6 4"/><path d="M500 130v90H376v64" fill="none" stroke="#b35900" stroke-width="2" stroke-dasharray="6 4"/></g></svg><div>
-  <h3>Branchements</h3><ul><li>Télémètre à ultrasons Grove : prise P13.</li><li>Température Grove : prise P1. La prise P0 reste vide.</li><li>Détecteur de mouvement (PIR) Grove : prise P15.</li><li>Pompe immergée prévue pour 3 à 6 V : bornes MOTOR 1.</li><li>Alimentation de la REKA:BIT : boîtier de 4 piles, 6 V au plus, branché et allumé même quand le câble USB est relié : c’est lui qui fait tourner la pompe.</li></ul>
+  <h3>Branchements</h3><ul><li>Télémètre HC-SR04P (3 à 5,5 V) : prise P13, avec un câble Grove vers fiches femelles. Noir : Gnd. Rouge : Vcc. Jaune : Trig. Blanc : Echo.</li><li>Jamais un HC-SR04 prévu seulement pour 5 V : il peut abîmer la carte.</li><li>Un télémètre Grove version 2.0 convient aussi, sur P13 : le choisir dans les réglages.</li><li>Température Grove : prise P1. La prise P0 reste vide.</li><li>Détecteur de mouvement (PIR) Grove : prise P15.</li><li>Pompe immergée prévue pour 3 à 6 V : bornes MOTOR 1.</li><li>Alimentation de la REKA:BIT : boîtier de 4 piles, 6 V au plus, branché et allumé même quand le câble USB est relié : c’est lui qui fait tourner la pompe.</li></ul>
+  <h3>Hauteur du télémètre</h3><ul><li>Avant du capteur à 4,5 cm au-dessus du bord du bac. La sécurité « plein » agit alors avant le débordement. Bac de 5,5 cm de haut : 10 cm au-dessus du fond.</li></ul>
   <h3>Eau et électricité</h3><ul><li>Jamais de secteur près du bac : piles, ou ordinateur portable sur batterie.</li><li>Éteignez la carte avant de brancher un capteur ou de toucher à l’eau.</li><li>Carte et capteurs dans une boîte, plus haut que l’eau et à l’écart.</li><li>Réserve plus petite que la place libre dans le bac : même en cas de panne, rien ne déborde.</li><li>Réserve plus basse que le bac et bout du tuyau au-dessus de l’eau : la pompe arrêtée, l’eau ne coule plus.</li></ul>
   <h3>Pour les animaux</h3><ul><li>Bac peu profond, avec des pierres pour ressortir. Changez l’eau et nettoyez-le souvent.</li></ul></div></div></details>
  <details class="panneau reglages"><summary>Réglages, pour l’adulte</summary>
-  <div class="ligne"><label>Numéro de l’équipe<select id="equipe"></select></label><label>Caméra<select id="source"><option value="webcam">webcam de l’ordinateur</option><option value="husky">HuskyLens</option></select></label><label>Cet ordinateur programme<select id="poste"><option value="deux">les deux cartes</option><option value="station">la carte 1 (le bac)</option><option value="panneau">la carte 2 (dans la classe)</option></select></label></div>
+  <div class="ligne"><label>Numéro de l’équipe<select id="equipe"></select></label><label>Télémètre<select id="telemetre"><option value="hcsr04p">HC-SR04P (4 broches)</option><option value="grove">Grove version 2.0</option></select></label><label>Caméra<select id="source"><option value="webcam">webcam de l’ordinateur</option><option value="husky">HuskyLens</option></select></label><label>Cet ordinateur programme<select id="poste"><option value="deux">les deux cartes</option><option value="station">la carte 1 (le bac)</option><option value="panneau">la carte 2 (dans la classe)</option></select></label></div>
   <p>Donne un numéro différent à chaque équipe : les cartes d’une équipe ne préviennent que les siennes. Deux élèves sur deux ordinateurs prennent le même numéro. Après un changement, renvoie le programme aux deux cartes.</p>
   <div class="ligne"><button type="button" id="enregistrer">Enregistrer le travail</button><label class="btn">Ouvrir un travail<input type="file" id="ouvrir" accept=".missions,application/json"></label><button type="button" id="zero">Nouvelle équipe : tout recommencer</button></div></details>
 </main>
 <script src="../station-animaux/webcam.js?v=20261229c"></script>
-<script src="../station-animaux/commun.js?v=20261229c"></script>
-<script src="missions.js?v=20261229c"></script>
+<script src="../station-animaux/commun.js?v=20261231a"></script>
+<script src="missions.js?v=20261231a"></script>
 </body>
 </html>
