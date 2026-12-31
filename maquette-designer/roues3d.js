@@ -48,5 +48,5 @@
       tour([[28.2, 4], [30, 2], [31.8, 2], [31.8, 18], [30, 18], [28.2, 16]], CREME, 90), prisme(cercle(28.6, 90), serie(5, a => jour(12.6, 28, a + rad(18), a + rad(90), 9.6, 15, 2.2)).concat([cercle(1.5, 20)]), 6, 14.5, CREME),
       tour([[4, 14.4], [10.4, 14.4], [9.4, 16.6], [4.4, 16.6]], CREME, 48), tour([[2.6, 0], [6, 0], [6, 6.2], [2.6, 6.2]], CREME, 48)].concat(serie(5, a => blocs(1, 11, 26, 3.4, 14.4, 15.4, [256, 246, 219], { a: a + rad(90) })))
   };
-  const pret = {}; global.VM_ROUES = { a: k => Object.hasOwn(MODELES, k), de: k => pret[k] || (pret[k] = MODELES[k]()) };
+  const pret = {}; global.VM_ROUES = { outils: { prisme, tour, cercle }, a: k => Object.hasOwn(MODELES, k), de: k => pret[k] || (pret[k] = MODELES[k]()) };
 })(window);
