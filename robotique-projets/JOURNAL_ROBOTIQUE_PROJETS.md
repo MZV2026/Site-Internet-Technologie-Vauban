@@ -6,14 +6,15 @@ Ce journal suit le dossier `robotique-projets/` : la page de section, l'atelier 
 - Pages : https://mzv2026.github.io/Site-Internet-Technologie-Vauban/robotique-projets/
 - Règle : une page dédiée par projet, sans alourdir VAUBLOCKS.
 
-## Tâches restantes (mise à jour : 29 décembre 2026)
+## Tâches restantes (Point d'eau mis à jour le 1er janvier 2027 ; le reste, le 29 décembre 2026)
 
 **À essayer sur le vrai matériel** (testé en simulation seulement)
 1. Station, mission 5 : correction du logo tactile. Recharger la page (Ctrl + F5) et renvoyer le programme à la carte.
 2. Station, mission 6 : radio entre les deux cartes de l'atelier (la radio de VAUBLOCKS est validée).
 3. Station, mission 7 : ruban Grove de 30 DEL (WS2813), sur P1.
 4. HuskyLens version 1 et capteurs Grove.
-5. Point d'eau : tout, en commençant par le télémètre (missions 1 à 3), puis la pompe. À la mission 2, relever la distance avec le bac plein, puis presque vide, pour choisir le seuil de la mission 3. L'enseignant vérifie s'il a une pompe, sinon il la commande (petit modèle immergé, 3 à 6 V, avec tuyau) ; un moteur sur MOTOR 1 peut la remplacer en attendant.
+5. Point d'eau : tout, en commençant par le **télémètre HC-SR04P avec la mission 2**, sans eau ni pompe : livre à plat à 10 cm, bouton A, la carte affiche environ 10. Ensuite les missions 1 à 3, puis la pompe. L'enseignant attend du matériel ; un moteur sur MOTOR 1 peut remplacer la pompe.
+   Avant d'imprimer : mesurer le boîtier de piles (66 × 100 × 21 mm au plus), la hauteur de la REKA:BIT avec la micro:bit (17,6 mm au plus) et la carte du télémètre (45 × 20 mm).
 6. Câblage du panneau : plan à vérifier au multimètre avant de brancher les cartes, surtout la polarité et la taille de la prise ronde de la REKA:BIT (non trouvées dans la documentation).
 
 **À réaliser**
@@ -39,13 +40,16 @@ Ce journal suit le dossier `robotique-projets/` : la page de section, l'atelier 
 - 8 missions et un bonus (la caméra), micro:bit sur REKA:BIT. Branchements fixes : télémètre P13, température P1, PIR P15, pompe MOTOR 1.
 - **Destiné à une autre équipe** : il ne remplace pas la station.
 - Choix de l'enseignant : capteurs Grove disponibles (télémètre, température, PIR), remplissage par une petite pompe, page séparée.
-- Missions : 1 Réveille la carte, 2 Mesure l'eau, 3 L'eau est basse !, 4 La pompe, 5 Il se remplit tout seul, 6 Il fait chaud, 7 Compte les visites, 8 Qui vient boire ?, 9 L'alerte à distance (deuxième carte).
+- Missions : 1 Réveille la carte, 2 Mesure l'eau, 3 L'eau est basse !, 4 La pompe, 5 Il se remplit tout seul, 6 Il fait chaud, 7 Compte les visites, 8 L'alerte à distance (deuxième carte), puis bonus : Qui vient boire ? (caméra).
 - Réglage pour deux élèves sur deux ordinateurs, même numéro d'équipe. Groupe radio : 100 + numéro d'équipe, pour ne pas gêner la station.
 - Télémètre retenu par l'enseignant le 31 décembre : **HC-SR04P** (3 à 5,5 V, 4 broches), acheté exprès pour la REKA:BIT, car son télémètre Grove n'était pas reconnu. Prise P13 par un câble Grove vers fiches femelles : noir Gnd, rouge Vcc, jaune Trig (P13), blanc Echo (P14). Réglage « Télémètre » dans la page ; le Grove version 2.0 (un seul fil de signal) reste possible. Ne jamais brancher un HC-SR04 prévu seulement pour 5 V.
 - Mission 6, demandée par l'enseignant le 31 décembre : quand il fait chaud, la pompe démarre plus tôt. Bloc « lorsqu'il fait plus de … °C et que l'eau est à plus de … cm ». Le nombre de cm doit être plus petit que celui de la mission 3 (bac de 5,5 cm : 7 en mission 3, 6 en mission 6) ; la page le rappelle sinon. Mêmes sécurités de pompe.
 - Caméra en bonus, après l'alerte à distance (devenue mission 8) : « on verra comment ils avancent ». Les travaux déjà enregistrés sont remis dans le nouvel ordre.
 - Hauteur du télémètre, corrigée le 31 décembre : avant du capteur à 4,5 cm au-dessus du bord du bac (10 cm au-dessus du fond pour le bac de 18 × 11 × 5,5 cm), pour que la sécurité « plein » (5 cm) agisse avant le débordement. Réserve : 0,5 litre au plus. Pompe : 1 ou 2 secondes à la fois.
-- Hors dépôt : diaporama de 21 diapositives, plan de câblage et matériel, support du télémètre à imprimer en 3D (pas encore imprimé).
+- Hors dépôt : diaporama de 21 diapositives, plan de câblage et matériel (PDF), modèle 3D, plan de fabrication et d'assemblage (PDF de 7 pages, 17 étapes).
+- Modèle 3D (31 décembre) : support du télémètre, et boîtier de la carte (193 × 133 × 30 mm) avec couvercle vissé et volet en plexiglas (PMMA) de 3 mm au laser. Entailles P1, P13, P15, POMPE et USB ; piles tenues par une sangle. PETG, environ 283 g, sans supports d'impression, Bambu X1. Cotes de la carte prises sur la fiche Cytron et sur une photo de l'enseignant. Prévu contre les éclaboussures, pas étanche. **Rien n'est imprimé.** Imprimer d'abord le boîtier seul.
+- Pompe conseillée depuis le 1er janvier 2027 : FIT0910, code Gotronic 38270, 3,10 €, 3 à 6 V, 370 mA au plus, 1 m de tuyau de 5 mm compris. Couper sa fiche ronde ; ne jamais la brancher dans la prise d'alimentation de la carte.
+- Achats chez Gotronic, 17,00 € hors port avec la pompe : câbles Grove femelles 30 cm 31424, vis M3 × 10 mm 11520, colliers 2,5 mm 11800, sangles 30 cm 48456, 4 piles AA 09438. Plexiglas de 3 mm à trouver ailleurs.
 - Alimentation : boîtier de 4 piles, allumé même quand le câble USB est relié. Prise P0 laissée vide.
 - Montage : réserve plus basse que le bac et plus petite que la place libre dans le bac ; bout du tuyau au-dessus de l'eau ; carte au sec ; jamais de secteur près du bac. Schéma dans la page, « Le montage, pour l'adulte ».
 - Essai avec un moteur à la place de la pompe : l'eau ne monte pas, donc la carte affiche « reserve ? » après 30 s de marche au total. C'est normal : verser de l'eau (au moins 1 cm) ou redémarrer la carte.
