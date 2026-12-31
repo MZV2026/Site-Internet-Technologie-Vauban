@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barrière de parking : les missions · VAUBAN Espace Technologie</title>
+<meta name="description" content="Missions progressives pour programmer une barrière de parking avec une carte Arduino Uno et VAUBLOCKS.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Asap:wght@500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../../../assets/vauban-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../robotique-projets/station-animaux/commun.css?v=20261229c">
+<style>
+#pas{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:14px 22px}
+#pas button{display:flex;align-items:center;gap:8px;border-radius:999px;padding:5px 14px 5px 5px;min-height:40px}
+#pas b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e6dcd2;font-size:16px}
+#pas .fait b{background:var(--vert);color:#fff}
+#pas [aria-current]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);color:#006a70}#pas [aria-current]:not(.fait) b{background:var(--teal);color:#fff}
+main{grid-template-columns:350px minmax(0,1fr);padding-top:0}
+#mission h2{font-size:23px;line-height:1.15;margin-bottom:8px}#consigne{margin:0 0 12px;font-size:16.5px}
+#buts{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}#buts li{display:grid;grid-template-columns:26px 1fr;gap:9px;align-items:start}
+#buts i{width:24px;height:24px;border:2px solid #b9aa9d;border-radius:7px;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff}
+#buts .ok i{background:var(--vert);border-color:var(--vert)}#buts .ok{color:#1d6b35}
+#bravo{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#e2f1e4;color:#1d4d27}#bravo p{margin:0 0 10px}#bravo strong{display:block;font-size:19px}
+.gros{width:100%;font-size:17px;min-height:48px}
+#indices{margin:12px 0 0;padding-left:22px;display:grid;gap:6px}#indices:empty{display:none}
+#algo{margin:10px 0 0;padding:12px;background:#f7f2ec;color:var(--ink);border:1px solid var(--line);font:14.5px/1.55 'Fira Sans',Arial,sans-serif;max-height:none}#algo div{text-indent:-14px}
+#utiles{margin:0 0 14px;font-size:14.5px}#utiles ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0}#utiles li{background:#e3eff5;color:#0d4059;border-radius:7px;padding:4px 9px}
+#sim{display:block;width:100%;height:auto;border-radius:10px;background:#e9f1f4;touch-action:manipulation}
+#sim .r{fill:#5e1a17}#sim .r.on{fill:#ff3b30;stroke:#ffb3ae;stroke-width:5}#sim .v{fill:#174a22}#sim .v.on{fill:#34d058;stroke:#b6f2c4;stroke-width:5}
+#rayon{stroke:#d9534f;stroke-width:2;stroke-dasharray:5 4}#rayon.coupe{stroke:#ffb300;stroke-width:4;stroke-dasharray:none}#bpDessin{cursor:pointer}#bpDessin.enfonce circle{fill:#5d1238}
+#lecture{margin:8px 0 10px;font-size:14.5px;color:var(--muted)}#incident{margin:0 0 10px;color:var(--err);font-weight:600}
+#essai .ligne button{flex:1 1 140px}#bp{touch-action:none;user-select:none}#essai .primary{margin-bottom:8px}
+#zone{padding:0;border-radius:0 14px 14px 14px;overflow:hidden;position:relative}#vaublocks{display:block;border:0;width:100%;height:max(620px,calc(100vh - 190px));background:var(--paper)}
+#charge{position:absolute;inset:0;margin:0;display:grid;place-items:center;background:#fff;color:var(--muted)}
+.barreHaut{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.barreHaut #reprendre{margin:0 0 6px auto}.onglets{margin-bottom:-1px;position:relative;z-index:1}
+.travail{position:sticky;top:8px}
+.reglages{grid-column:1/-1}.reglages ul{margin:12px 0 0;padding-left:20px;display:grid;gap:6px}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.travail{position:static}#pas{padding:12px}#pas span{display:none}#pas button{padding:5px}#pas [aria-current] span{display:inline}#pas [aria-current]{padding-right:14px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="fil"><a href="../../../">Accueil</a> / <a href="../../">Systèmes intelligents et connectés</a> / <a href="../">Maquettes</a></div><h1>Barrière de parking</h1></div>
+ <div class="outils"><button type="button" id="enregistrer">Enregistrer mon travail</button><label class="btn">Ouvrir<input type="file" id="ouvrir" accept=".missions,application/json"></label></div>
+</header>
+<nav aria-label="Missions"><ol id="pas"></ol></nav>
+<main>
+ <div class="cote">
+  <section class="panneau" id="mission"><h2 id="titre" tabindex="-1"></h2><p id="consigne"></p><ul id="buts"></ul><div id="utiles"><strong>Blocs utiles</strong><ul id="utilesListe"></ul></div>
+   <button type="button" id="ecouter">Écouter</button>
+   <div id="bravo" hidden role="status"><p><strong>Mission réussie !</strong><span id="defi"></span></p><button type="button" class="primary gros" id="suite"></button></div></section>
+  <section class="panneau" id="essai"><h2>Essai sans la carte</h2>
+   <svg id="sim" viewBox="0 0 340 270" role="img" aria-label="Barrière vue de face, avec le feu à droite et le bouton à gauche">
+    <rect y="108" width="340" height="162" fill="#bccdb4"/><path d="M128 108h86l106 162H22z" fill="#6c7076"/><path d="M171 114v18m0 14v24m0 18v30m0 16v36" stroke="#e8e3d6" stroke-width="4"/>
+    <g id="capteurDessin"><path id="rayon" d="M95 178H248"/><rect x="246" y="168" width="12" height="20" rx="2" fill="#1565c0"/><circle cx="249" cy="174" r="2.4" fill="#17181b"/><circle cx="249" cy="181" r="2.4" fill="#17181b"/></g>
+    <g id="derriere"></g>
+    <rect x="272" y="108" width="28" height="70" rx="5" fill="#2b2f36"/><rect x="282" y="178" width="8" height="50" fill="#8b91a3"/><circle id="feuR" class="r" cx="286" cy="126" r="10"/><circle id="feuV" class="v" cx="286" cy="158" r="10"/>
+    <path d="M270 228v-20h4v10h8v10z" fill="#8b91a3"/>
+    <g id="bras"><rect x="52" y="199" width="222" height="12" rx="6" fill="#f7f7f5" stroke="#3b2a24" stroke-width="1.2"/><path d="M96 199.6h22v10.8H96zM144 199.6h22v10.8h-22zM192 199.6h22v10.8h-22zM238 199.6h20v10.8h-20z" fill="#d8232a"/></g>
+    <rect x="48" y="196" width="36" height="34" rx="4" fill="#4d5162"/><circle cx="66" cy="205" r="5" fill="#d6d9e3"/>
+    <g id="devant"></g>
+    <g id="bpDessin"><rect x="8" y="196" width="26" height="30" rx="4" fill="#d9dde3" stroke="#5d6270"/><circle cx="21" cy="211" r="8" fill="#a13261" stroke="#4b1530" stroke-width="1.5"/><rect x="18" y="226" width="6" height="24" fill="#5d6270"/></g>
+    <g id="auto" style="display:none"><rect x="-50" y="-16" width="18" height="18" rx="4" fill="#22252a"/><rect x="32" y="-16" width="18" height="18" rx="4" fill="#22252a"/><path d="M-36-52q3-14 14-14h44q11 0 14 14z" fill="#0e5d80"/><path d="M-29-52q2-9 9-9h40q7 0 9 9z" fill="#cfe6f0"/><rect x="-55" y="-52" width="110" height="44" rx="10" fill="#0b7fb0"/><rect x="-26" y="-26" width="52" height="12" rx="2" fill="#fff" stroke="#22252a"/><text x="0" y="-16.5" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Arial,sans-serif" fill="#22252a">VB 2027</text><g id="autoAr" fill="#c62828"><rect x="-50" y="-44" width="16" height="9" rx="3"/><rect x="34" y="-44" width="16" height="9" rx="3"/></g><g id="autoAv" fill="#fff3b0"><circle cx="-41" cy="-38" r="7"/><circle cx="41" cy="-38" r="7"/></g></g>
+   </svg>
+   <p id="lecture" aria-live="polite"></p><p id="incident" role="alert" hidden></p>
+   <button type="button" class="primary gros" id="jouer">▶ Essayer mon programme</button>
+   <div class="ligne"><button type="button" id="bp">Appuyer sur le bouton</button><button type="button" id="entrer" disabled>Une voiture arrive</button><button type="button" id="sortir" disabled hidden>Une voiture sort</button></div></section>
+  <section class="panneau" id="aide"><h2>Besoin d’aide ?</h2><button type="button" id="indice">Un indice</button><ol id="indices" aria-live="polite"></ol><div id="algo" hidden></div></section>
+ </div>
+ <div class="travail">
+  <div class="barreHaut"><div class="onglets" id="onglets" role="tablist" aria-label="Espace de travail"><button type="button" role="tab" data-vue="cablage" aria-selected="false">Câblage</button><button type="button" role="tab" data-vue="programme" id="voirProg" aria-selected="false">Programme</button></div><button type="button" id="reprendre" hidden></button></div>
+  <section class="panneau" id="zone" aria-label="VAUBLOCKS"><iframe id="vaublocks" src="../../../vaublocks/?missions=barriere" title="VAUBLOCKS : câblage et programme" allow="serial"></iframe><p id="charge">Ouverture de VAUBLOCKS…</p></section>
+ </div>
+ <details class="panneau reglages"><summary>Pour le professeur</summary><ul>
+  <li>Une mission est réussie quand le programme fait ce qui est demandé dans l’essai sans la carte : plusieurs solutions sont acceptées.</li>
+  <li>Toutes les missions sont ouvertes : on peut commencer où l’on veut. Le travail reste dans le navigateur de l’ordinateur ; « Enregistrer mon travail » le met dans un fichier.</li>
+  <li>« Téléverser sur la carte » (onglet Programme) demande le serveur de compilation, comme dans VAUBLOCKS. Sinon : « Voir le code », puis « Télécharger .ino » et IDE Arduino.</li>
+  <li>Capteur de passage : Grove IR Distance Interrupter v1.2 sur D5. Son voyant s’allume quand il voit un objet ; la petite vis règle la distance.</li>
+</ul>
+  <div class="ligne" style="margin-top:12px"><button type="button" id="refaire">Recommencer cette mission</button><button type="button" id="zero">Effacer tout le travail</button></div></details>
+</main>
+<script src="simulateur.js?v=20261231a"></script>
+<script src="missions.js?v=20261231a"></script>
+</body>
+</html>

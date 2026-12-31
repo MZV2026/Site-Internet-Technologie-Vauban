@@ -9,7 +9,7 @@
 <script src="https://unpkg.com/blockly@12.3.1/blockly.min.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@12.3.1/msg/fr.js"></script>
-<script src="grove-modules.js?v=20261231a"></script>
+<script src="grove-modules.js?v=20261231b"></script>
 <script src="vaublocks-scene.js?v=20261223b"></script>
 <script src="vaublocks-pont.js?v=20261224b"></script>
 <script src="vaublocks-pont-programme.js?v=20261224b"></script>
@@ -161,6 +161,9 @@ body:not(.mode-scene) #blocklyDiv .blocklySvg{background-color:var(--cf)!importa
 .carte-nom{margin-left:auto;flex:none;padding:3px 11px;border-radius:99px;background:var(--ct);color:#fff;font:600 13px 'Fira Sans',sans-serif;white-space:nowrap}.mode-scene .carte-nom{display:none}
 .carte-seule .wiring-side .ports-head,.carte-seule .wiring-side .ports-hint,.carte-seule .wiring-side>p:first-child,.carte-seule #portTable,.carte-seule .catalogue,.carte-seule .config-wide>.note,.carte-seule .loupe-choix{display:none}
 .blocklyDropDownDiv .blocklyMenu:has(.blocklyMenuItem img){display:grid;grid-template-columns:repeat(6,auto);max-width:none}.blocklyDropDownDiv .blocklyMenu:has(img) .blocklyMenuItem{min-width:0;padding:4px}.blocklyDropDownDiv .blocklyMenu:has(img) .blocklyMenuItemCheckbox{display:none}
+/* dans une page de missions : seulement le schéma ou le programme */
+body.missions>header,.missions .modesel,.missions .scboard,.missions .boardsel,.missions .steps,.missions .toolbar,.missions .config-wide>.note,.missions .montage-bar>strong,.missions #maquetteSel,.missions #aide{display:none!important}
+body.missions main{padding:0}.missions .panel{box-shadow:none}.missions:not(.vue-cablage) .config-wide,.missions.vue-cablage .layout{display:none}.missions #blocklyDiv{height:max(420px,calc(100vh - 62px))}.missions .ws-hint{display:none}.missions .upbtns{flex-wrap:wrap}.missions .upbtns #upload,.missions .upbtns #vider{flex:1 1 100%}
 </style>
 </head>
 <body>
@@ -284,7 +287,7 @@ Blockly.defineBlocksWithJsonArray([
 // TYPES (caractéristiques des modules) : voir grove-modules.js
 // catalogue de conception (28 composants) et modules ajoutés depuis (barrettes 3 et 5 capteurs), avec le type VAUBLOCKS quand il est disponible
 const CATALOGUE=[
-['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur de distance infrarouge Sharp (4 à 30 cm)','sharp'],['Capteur suiveur de ligne','line'],['Suiveur de ligne Maker Reflect','reflect'],['Suiveur de ligne Gravity SEN0017','sen17'],['Capteur de niveaux de gris Gravity SEN0147','sen147'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Suiveur de ligne Maker Line','mline'],['Capteur IR réfléchissant'],['Capteur de température et d’humidité (DHT22)','dht'],['Capteur humidité du sol (résistif)'],['Capteur d’humidité du sol (capacitif)','moist'],['Capteur de présence d’eau','water'],['Détecteur de bruit','sound']]],
+['capteurs',[['Capteur de luminosité','light'],['Capteur de température','temp'],['Détecteur PIR','pir'],['Détecteur PIR miniature','pirmini'],['Télémètre à ultrasons','ultra'],['Capteur de distance infrarouge Sharp (4 à 30 cm)','sharp'],['Capteur suiveur de ligne','line'],['Suiveur de ligne Maker Reflect','reflect'],['Suiveur de ligne Gravity SEN0017','sen17'],['Capteur de niveaux de gris Gravity SEN0147','sen147'],['Barrette suiveuse 3 capteurs','line3'],['Barrette suiveuse 5 capteurs','line5'],['Suiveur de ligne Maker Line','mline'],['Capteur IR réfléchissant','irdist'],['Capteur de température et d’humidité (DHT22)','dht'],['Capteur humidité du sol (résistif)'],['Capteur d’humidité du sol (capacitif)','moist'],['Capteur de présence d’eau','water'],['Détecteur de bruit','sound']]],
 ['commandes manuelles',[['Bouton','button'],['Potentiomètre','pot'],['Interrupteur','switch'],['Microrupteur','microsw'],['Touche tactile','touch'],['Joystick','joy']]],
 ['affichage / signalisation',[['DEL','led'],['Buzzer','buzzer'],['Écran LCD 2 × 16 (rétroéclairage couleur)','lcd'],['Afficheur 4 digits','disp4'],['Bargraphe 10 DEL','ledbar'],['Ruban 30 DEL de couleur','ruban']]],
 ['actionneurs',[['Servomoteur 180°','servo'],['Servomoteur à rotation continue','cservo'],['Servomoteur standard 180° (MG946R)','servostd'],['Servomoteur standard à rotation continue (FS5106R)','cservostd'],['Relais','relay'],['Carte 16 servomoteurs (I²C)','pca'],['Contrôleur de 2 moteurs (I²C)','mdrv'],['Contrôleur Maker Drive (2 moteurs)','mkdrive'],['Contrôleur + 2 moteurs TT','mdrvm'],['Contrôleur + 2 motoréducteurs FIT0564','mdrvf'],['Contrôleur + 2 motoréducteurs WT751','mdrvw'],['Pompe PM3V (avec relais)','relayp']]],
@@ -321,6 +324,8 @@ const MAQUETTES=[{id:'suiveur3',name:'Suiveur de ligne : barrette 3 capteurs + 2
   // support du servomoteur, fourche d'appui, barrière fermée (de chant, vue de dessus), poteau et support des DEL
   decor:'<rect x="112.5" y="-138" width="13" height="34" rx="0.6" fill="#8b91a3" stroke="#5d6270" stroke-width="0.4"/><rect x="101" y="-38" width="9" height="12" rx="0.5" fill="#8b91a3" stroke="#5d6270" stroke-width="0.4"/><rect x="103.7" y="-141" width="3.8" height="114.5" rx="0.5" fill="#4d5162" stroke="#2f3240" stroke-width="0.4"/><text x="98.5" y="-86" font-size="2.7" fill="#302d2b" text-anchor="middle">Barrière : 0° fermée · 90° ouverte</text><rect x="91" y="-38" width="8.6" height="12" rx="0.4" fill="#8b91a3" stroke="#5d6270" stroke-width="0.4"/><rect x="46.6" y="-43.5" width="44.8" height="20" rx="0.8" fill="#8b91a3" stroke="#5d6270" stroke-width="0.4"/>'},
  places:{button:[{x:54,y:-136,side:'T'}],servocote:[{x:108,y:-137,side:'T',leg:'H'}],led:[{x:70,y:-42,side:'T',leg:'G'},{x:48,y:-42,side:'T',leg:'G'}]},tourner:-90}];
+// même barrière avec le détecteur de passage sur D5, dessiné derrière la barrière (place à confirmer par l'enseignant)
+{const m=MAQUETTES.find(x=>x.id==='barriere');MAQUETTES.push({...m,id:'barriere-passage',name:'Barrière automatisée + capteur de passage',items:[...m.items,['irdist']],noms:{...m.noms,irdist:['Capteur de passage']},ports:{...m.ports,irdist:['D5']},support:{...m.support,box:[38,-146,166,70]},places:{...m.places,irdist:[{x:142,y:-60,side:'T',leg:'G'}]}});}
 // maquette choisie, son rang dans la maquette et le nom qu'elle donne à chaque module (ex. DEL rouge, DEL verte)
 const maquetteChoisie=()=>montageKind()==='maquette'?MAQUETTES.find(m=>m.id===maquetteId):null,rangDe=i=>INSTS.filter(o=>o.type===i.type).indexOf(i);
 function affectation(m){return m&&m.ports?Object.keys(m.ports).flatMap(t=>m.ports[t].map((p,k)=>m.noms[t][k]+' '+p)).join(' · '):'';}
@@ -390,6 +395,7 @@ cservo:[['vb_cservo_run','↻ faire tourner','stmt','Fait tourner le servomoteur
 microsw:[['vb_micro_pressed','est enfoncé :','Boolean','Vrai quand le galet du microrupteur est enfoncé (fin de course, porte fermée, obstacle touché…). Le galet est au-dessus de la carte, du côté du connecteur : l’appui doit venir de ce côté-là.']],
 switch:[['vb_switch_on','est sur','Boolean','Vrai quand l’interrupteur est sur la position choisie : HAUT (niveau 1, curseur poussé à gauche) ou BAS (niveau 0, curseur à droite). Il reste dans sa position : pas besoin de garder le doigt dessus.',{drops:[['LEVEL',[['HAUT','HIGH'],['BAS','LOW']]]]}]],
 touch:[['vb_touch','est touchée :','Boolean','Vrai quand un doigt touche (ou frôle) la pastille. Fonctionne aussi à travers une fine plaque de plastique ou de carton.']],
+irdist:[['vb_passage','détecte un passage :','Boolean','Vrai quand un objet passe devant le capteur infrarouge et renvoie sa lumière. Le voyant du module s’allume en même temps. La petite vis du module règle la distance.']],
 water:[['vb_water_detect','détecte de l’eau :','Boolean','Vrai quand de l’eau relie les pistes du capteur (fuite, niveau atteint, pluie).']],
 mline:[['vb_mline_pos','position de la ligne sous','Number','Écart entre la ligne et le milieu du capteur : 0 = centrée, nombre positif = la ligne est à gauche (le robot doit tourner à gauche), nombre négatif = elle est à droite. De -80 à 80. 100 ou -100 = ligne perdue, du côté où elle a été vue en dernier (100 si rien n’a été vu depuis le départ).'],['vb_mline_cross','voit un croisement :','Boolean','Vrai quand les 5 capteurs voient la ligne en même temps : croisement ou ligne d’arrivée.'],['vb_mline_lost','a perdu la ligne :','Boolean','Vrai quand aucun des 5 capteurs ne voit la ligne.'],['vb_mline_raw','valeur brute de','Number','Mesure brute de 0 à 1023 : environ 100 quand la ligne est tout à gauche, 512 au milieu, 920 tout à droite ; plus de 972 sur un croisement.']],
 reflect:[['vb_reflect_read','réflexion (valeur brute) de','Number','Valeur de 0 à 1023 qui MONTE quand la surface est plus foncée (noir) et baisse sur le blanc. Mesure-la sur le blanc et sur la ligne (moniteur série) pour choisir ton seuil.'],['vb_reflect_black','voit du noir :','Boolean','Vrai quand la valeur dépasse 512 (surface foncée). Pour un autre seuil, compare toi-même la valeur brute.']],
@@ -642,7 +648,7 @@ function varOf(b){const id=b.getFieldValue('VAR'),map=ws.getVariableMap?ws.getVa
 if(!varInfo[id]){let c=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'');if(!c)c='variable';if(/^[0-9]/.test(c))c='v_'+c;if(C_RESERVED.has(c))c+='_var';
 const taken=Object.values(varInfo).map(x=>x.c);let u=c,n=2;while(taken.includes(u))u=c+'_'+n++;varInfo[id]={name,c:u,kinds:new Set(),set:false,used:false};}
 varInfo[id].used=true;return varInfo[id];}
-const BOOL_BLOCKS=['vb_between','logic_compare','logic_boolean','logic_operation','logic_negate','vb_line_black','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_micro_pressed','vb_switch_on','vb_touch','vb_water_detect','vb_reflect_black','vb_sen17_black','vb_gris_c1','vb_mline_cross','vb_mline_lost','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in','vb_irrec_cut','vb_irrec_signal'];
+const BOOL_BLOCKS=['vb_between','logic_compare','logic_boolean','logic_operation','logic_negate','vb_line_black','vb_button_pressed','vb_pir_detect','vb_pirmini_detect','vb_micro_pressed','vb_switch_on','vb_touch','vb_passage','vb_water_detect','vb_reflect_black','vb_sen17_black','vb_gris_c1','vb_mline_cross','vb_mline_lost','vb_joy_pressed','vb_rfid_present','vb_rfid_is','vb_rfid_in','vb_irrec_cut','vb_irrec_signal'];
 if(typeof VBMicrobit!=='undefined')BOOL_BLOCKS.push(...VBMicrobit.BOOLEENS);
 function kindOf(b){if(!b)return 'int';if(BOOL_BLOCKS.includes(b.type))return 'bool';if(b.type==='vb_temp_read'||b.type==='vb_timer'||b.type==='vb_dht_temp'||b.type==='vb_dht_hum')return 'float';if(b.type==='vb_rfid_num')return 'long';
 // calculs : une division ou une puissance donne un nombre à virgule, sinon le résultat suit les nombres utilisés
@@ -699,7 +705,7 @@ if(['vb_line3_pos','vb_line3_count','vb_line3_read'].includes(b.type)){const i=p
 if(b.type==='vb_line3_read')return '(digitalRead('+digitalPin(pinsOf(i)[+b.getFieldValue('N')-1])+') == NOIR3)';
 needs[b.type]=true;return (b.type==='vb_line3_pos'?'positionLigne3(':'nombreNoirs3(')+digitalPin(i.port)+')';}
 if(b.type==='vb_switch_on'){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == '+(b.getFieldValue('LEVEL')==='LOW'?'LOW':'HIGH')+')':'false';}
-if(['vb_micro_pressed','vb_touch'].includes(b.type)){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == HIGH)':'false';}
+if(['vb_micro_pressed','vb_touch','vb_passage'].includes(b.type)){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == HIGH)':'false';}
 if(b.type==='vb_water_detect'){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == LOW)':'false';}
 if(b.type==='vb_sen17_black'){const i=pinOf(b);return i?'(digitalRead('+digitalPin(i.port)+') == LOW)':'false';}
 if(b.type==='vb_gris_read'||b.type==='vb_sharp_raw'){const i=pinOf(b);return i?'analogRead('+i.port+')':'0';}
@@ -1223,7 +1229,7 @@ lastCrossings=cross;return {geo,x0,y0,x1,y1,paletteY};}
 function supportSVG(m){const S=m.support;return '<g aria-hidden="true"><path d="'+S.path+'" fill="#a3a8b8" stroke="#6b7080" stroke-width="0.8"/>'+
 '<path d="'+S.path+'" fill="none" stroke="#d6d9e3" stroke-width="0.5" transform="translate(0.8 0.8)" opacity="0.6"/>'+
 S.holes.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.5" fill="#f4f5f8" stroke="#5d6270" stroke-width="0.3"/>').join('')+(S.slots||[]).map(([x,y])=>'<rect x="'+(x-1)+'" y="'+(y-0.75)+'" width="2" height="1.5" fill="#f4f5f8" stroke="#5d6270" stroke-width="0.3"/>').join('')+
-(S.decor||'')+'<text x="'+(S.box[0]+8)+'" y="'+(S.box[3]-2)+'" font-size="3" fill="#55596a">'+(S.nom||'Support de la manette')+'</text></g>';}
+(document.body.classList.contains('missions')?(S.decor||'').replace(' : 0° fermée · 90° ouverte',''):S.decor||'')+'<text x="'+(S.box[0]+8)+'" y="'+(S.box[3]-2)+'" font-size="3" fill="#55596a">'+(S.nom||'Support de la manette')+'</text></g>';}
 function layout(){
 const mq=maquetteCourante();if(mq)return layoutSupport(mq);
 const placed=INSTS.filter(i=>i.port&&!canalDe(i)&&TYPES[i.type].kind!=='S');  // le shield de puissance fait partie de la carte
@@ -1579,7 +1585,8 @@ async function televerserCode(vide){if(upEnCours)return;$('upErr').hidden=true;i
  const monEtait=!!(window.VBMoniteur&&VBMoniteur.ouvert());if(monEtait)await VBMoniteur.fermer();let monRouvrir=monEtait;
  try{const r=await VBTeleverser.televerser({serveur:srv,code,carte,port,etapes:(t,f)=>upEtat(t,f,f>=1?'ok':'')});
   if(vide){upEtat('✓ Carte vidée : elle ne fait plus rien (programme vide).',1,'ok');$('status').textContent='Carte vidée.';monRouvrir=monEtait;}
-  else $('status').textContent='Programme téléversé sur la carte ('+r.octets+' octets'+(r.max?' sur '+r.max:'')+').';
+  else if(window.VBMissions&&VBMissions.surEnvoi)VBMissions.surEnvoi();
+  if(!vide)$('status').textContent='Programme téléversé sur la carte ('+r.octets+' octets'+(r.max?' sur '+r.max:'')+').';
   if(!vide&&/Serial\.begin\(9600\)/.test(code)){monRouvrir=true;if(window.VBMoniteur)VBMoniteur.vue(/Serial\.println\([^"]/.test(code)?'courbe':'texte');}}
  catch(e){if(e&&e.name==='NotFoundError'){upEtat('Aucun port choisi : clique de nouveau sur « Téléverser » et choisis la carte.',0,'err');}
   else if(e&&e.compilation){upEtat('Le programme contient une erreur : il n’a pas été envoyé. Détail ci-dessous.',0,'err');$('upErr').textContent=e.message;$('upErr').hidden=false;}
@@ -1658,6 +1665,10 @@ $('projOpen').addEventListener('click',()=>{const hasBlocks=ws.getAllBlocks&&ws.
  fetch('exemples/'+f+'?v='+ver).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{projLoad(d,f);$('montage').scrollIntoView({behavior:'smooth',block:'center'});}).catch(()=>alert('L’exemple n’a pas pu être chargé : vérifie la connexion Internet.'));}));
 $('projFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{try{projLoad(JSON.parse(t),f.name);}catch(err){alert('Ce fichier n’est pas un programme VAUBLOCKS valide.');}});});
 // --- sauvegarde automatique dans le navigateur : on retrouve montage, câblage et programme après une actualisation ---
+// page ouverte dans l'espace « missions » d'un projet (?missions) : la page du projet choisit la maquette, garde le travail et vérifie le programme
+const MISSIONS=new URLSearchParams(location.search).has('missions');
+if(MISSIONS){document.body.classList.add('missions');window.VBMissions={donnees:projData,charger:d=>projLoad(d,''),montage:()=>INSTS.map(i=>({uid:i.uid,type:i.type,nom:i.label,port:i.port})),code:()=>generate(false),
+ vue:v=>{document.body.classList.toggle('vue-cablage',v==='cablage');if(Blockly.svgResize)Blockly.svgResize(ws);},surEnvoi:null};}
 const AUTO={carte:'vb-auto-carte',scene:'vb-auto-scene',mode:'vb-auto-mode'},autoDer={};
 function autoEcrire(k,txt){if(autoDer[k]===txt)return;try{localStorage.setItem(k,txt);autoDer[k]=txt;}catch(e){if(k===AUTO.scene&&!autoDer.plein){autoDer.plein=1;$('status').textContent='Projet de scène trop lourd pour la sauvegarde automatique : pense à « Enregistrer ».';}}}
 function autoSauver(){if(!autoPret)return;try{autoEcrire(AUTO.mode,montageMode);
@@ -1675,7 +1686,7 @@ setInterval(autoSauver,2000);window.addEventListener('pagehide',autoSauver);docu
  if(m==='scene'&&avant!=='scene'&&estMicrobit()){retour=INSTS.map(i=>[i,i.port]);retour.carte=board;setBoard('uno',true);}
  sm(m);if(m!=='scene'&&avant==='scene'&&retour){const l=retour;retour=null;setBoard(l.carte,true);l.forEach(([i,p])=>{if(INSTS.includes(i))i.port=p;});refreshAll();}
  autoSauver();};}
-setTimeout(autoRestaurer,0);
+if(!MISSIONS)setTimeout(autoRestaurer,0);
 window.VB_TEST={addBlock,choisirCarte,insts:()=>INSTS,refreshAll,drawPupitre,sceneGroveCats,addInst,projData,projLoad,setBoard,board:()=>board,conn:()=>CONN,aideBloc,loadWs:st=>loadWs(st),vueHaut,codeVide,famOf:t=>CATALOGUE.findIndex(([f,items])=>items.some(x=>x[1]===t))};  // accès pour les tests automatiques
 // --- fin câblage graphique ---
 ws.addChangeListener(e=>{if(montageMode==='scene'){if(window.VBScene)VBScene.onWsEvent(e);}else if(!e.isUiEvent)generate(false);});
@@ -1684,7 +1695,7 @@ try{if(window.VBScene)VBScene.init({ws,stage:$('stage'),flag:$('scFlag'),stop:$(
 // --- mode Scène « avec la carte » : montage (Maquettes ou Libre), blocs Grove dans la scène, pupitre virtuel, liaison USB ---
 // sceneBoard : '' (sans carte), 'maquette' ou 'libre'. Les blocs Grove sont exécutés par la scène (vaublocks-scene.js) grâce à SCENE_GROVE.
 const SCENE_GROVE_BLOCKS=new Set(['vb_joy_axe','vb_joy_pressed','vb_button_pressed','vb_pot_read','vb_light_read','vb_temp_read','vb_pir_detect','vb_pirmini_detect','vb_led','vb_led_on','vb_led_off','vb_buzzer','vb_buzzer_on','vb_buzzer_off','vb_relay','vb_relay_on','vb_relay_off',
- 'vb_switch_on','vb_micro_pressed','vb_touch','vb_water_detect','vb_line_black','vb_sen17_black','vb_sound_level','vb_moist_read','vb_reflect_read','vb_reflect_black','vb_gris_read','vb_gris_c1','vb_sharp_cm','vb_sharp_raw','vb_ultra_cm','vb_dht_temp','vb_dht_hum','vb_mline_pos','vb_mline_cross','vb_mline_lost','vb_mline_raw',
+ 'vb_switch_on','vb_micro_pressed','vb_touch','vb_passage','vb_water_detect','vb_line_black','vb_sen17_black','vb_sound_level','vb_moist_read','vb_reflect_read','vb_reflect_black','vb_gris_read','vb_gris_c1','vb_sharp_cm','vb_sharp_raw','vb_ultra_cm','vb_dht_temp','vb_dht_hum','vb_mline_pos','vb_mline_cross','vb_mline_lost','vb_mline_raw',
  'vb_line3_pos','vb_line3_count','vb_line3_read','vb_line5_pos','vb_line5_count','vb_line5_read']);
 function sceneGroveCats(){const present=[...new Set(INSTS.map(i=>blocksTypeOf(i.type)))],cats=[],later=[];
 ['Capteurs Grove','Actionneurs Grove'].forEach(cat=>{const bl=[];present.filter(t=>TYPES[t]&&TYPES[t].cat===cat).forEach(t=>{const l=(GROVE_BLOCKS[t]||[]).filter(b=>SCENE_GROVE_BLOCKS.has(b[0])&&!(b[4]&&b[4].cache));if(!l.length&&GROVE_BLOCKS[t])later.push(TYPES[t].name);l.forEach(b=>bl.push({kind:'block',type:b[0]}));});
@@ -1726,7 +1737,7 @@ const mlPerdue=v=>v<90||(v>934&&v<=972);
 function mlPos(i,garder){const v=aRead(i.port),p=v>972?0:!mlPerdue(v)?Math.max(-80,Math.min(80,Math.trunc((v-102)*-160/819)+80)):v>934?-100:v>=52?100:(ligneMem[i.uid]||0)<0?-100:100;if(garder)ligneMem[i.uid]=p;return p;}
 // capteurs « vrai / faux » : broche à l'état 1 ou 0 quand l'évènement a lieu, texte des deux états, commande du pupitre virtuel (bouton ou case)
 const TOR={button:{on:1,t:['1 (vrai)','0 (faux)'],b:1},microsw:{on:1,t:['1 (enfoncé)','0 (relâché)'],b:1},touch:{on:1,t:['1 (touché)','0 (rien)'],b:1},pir:{on:1,t:['1 (vrai)','0 (faux)'],c:'mouvement'},pirmini:{on:1,t:['1 (vrai)','0 (faux)'],c:'mouvement'},
- switch:{on:1,t:['1 (HAUT)','0 (BAS)'],c:'HAUT'},water:{on:0,t:['0 (eau)','1 (sec)'],c:'eau'},line:{on:1,t:['1 (noir)','0 (blanc)'],c:'noir'},sen17:{on:0,t:['0 (noir)','1 (blanc)'],c:'noir'}};
+ switch:{on:1,t:['1 (HAUT)','0 (BAS)'],c:'HAUT'},irdist:{on:1,t:['1 (passage)','0 (rien)'],c:'passage'},water:{on:0,t:['0 (eau)','1 (sec)'],c:'eau'},line:{on:1,t:['1 (noir)','0 (blanc)'],c:'noir'},sen17:{on:0,t:['0 (noir)','1 (blanc)'],c:'noir'}};
 const BRUTS=['mline','pot','light','sound','moist','reflect','sen147'];   // capteurs à curseur 0 à 1023
 // état de départ au pupitre virtuel d'un module qu'on vient de brancher : rien n'est détecté
 const virtPret={};
@@ -1741,7 +1752,7 @@ function groveWrite(i,on){VIRT.out[i.port]=on;if(useCard())VBPont.write(pinNo(i.
 const sceneGrove={
 read(b){const i=instOf(b.fields&&b.fields.INST);if(!i||!i.port)return b.type.endsWith('_pressed')||b.type.endsWith('_detect')?false:0;
  switch(b.type){case 'vb_joy_axe':return aRead((b.fields&&b.fields.AXE)==='Y'?nextPin(i.port):i.port);case 'vb_joy_x':return aRead(i.port);case 'vb_joy_y':return aRead(nextPin(i.port));case 'vb_joy_pressed':return aRead(i.port)>=1000;
- case 'vb_button_pressed':case 'vb_pir_detect':case 'vb_pirmini_detect':case 'vb_micro_pressed':case 'vb_touch':case 'vb_line_black':return dRead(i.port)===1;
+ case 'vb_button_pressed':case 'vb_pir_detect':case 'vb_pirmini_detect':case 'vb_micro_pressed':case 'vb_touch':case 'vb_passage':case 'vb_line_black':return dRead(i.port)===1;
  case 'vb_water_detect':case 'vb_sen17_black':return dRead(i.port)===0;case 'vb_switch_on':return dRead(i.port)===((b.fields&&b.fields.LEVEL)==='LOW'?0:1);
  case 'vb_mline_pos':return mlPos(i,true);case 'vb_mline_cross':return aRead(i.port)>972;case 'vb_mline_lost':return mlPerdue(aRead(i.port));case 'vb_mline_raw':case 'vb_moist_read':case 'vb_reflect_read':case 'vb_gris_read':case 'vb_sharp_raw':return aRead(i.port);case 'vb_reflect_black':case 'vb_gris_c1':return aRead(i.port)>512;
  case 'vb_sound_level':return bruit(i.port);case 'vb_sharp_cm':return sharpCm(i.port);case 'vb_ultra_cm':return ultraCm(i.port);case 'vb_dht_temp':return (thLu(i.port)||{t:0}).t;case 'vb_dht_hum':return (thLu(i.port)||{h:0}).h;
