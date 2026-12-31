@@ -32,7 +32,19 @@ main{grid-template-columns:350px minmax(0,1fr);padding-top:0}
 #zone{padding:0;border-radius:0 14px 14px 14px;overflow:hidden;position:relative}#vaublocks{display:block;border:0;width:100%;height:max(620px,calc(100vh - 190px));background:var(--paper)}
 #charge{position:absolute;inset:0;margin:0;display:grid;place-items:center;background:#fff;color:var(--muted)}
 .barreHaut{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.barreHaut #reprendre{margin:0 0 6px auto}.onglets{margin-bottom:-1px;position:relative;z-index:1}
-.droite{align-self:stretch;min-width:0}.travail{position:sticky;top:8px}
+.droite{align-self:stretch;min-width:0}.travail{position:sticky;top:8px}.travail:has(#webcam:not([hidden])){position:static}
+#webcam{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(290px,1fr);gap:18px;padding:18px}#webcam[hidden]{display:none}#ecran{position:relative;margin-top:12px;background:#22252a;border-radius:10px;overflow:hidden;aspect-ratio:4/3}
+#ecran video,#ecran canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#ecran [hidden]{display:none}#attente{position:absolute;inset:0;margin:0;padding:24px;display:grid;place-items:center;text-align:center;color:#fff}#camErr,#listeErr{color:var(--err);font-weight:600;margin:8px 0 0}#camErr:empty,#listeErr:empty{display:none}
+.etape{font-weight:700;margin:0 0 6px}.plaque{display:block;padding:8px 12px;border:3px solid #22252a;border-radius:8px;background:#ffd91a;color:#22252a;font:700 30px/1.2 'Fira Sans',Arial,sans-serif;letter-spacing:1px;text-align:center}.plaque.blanche{background:#fff}.plaque.vide{background:#eee7e0;border-color:#b9aa9d;color:var(--muted);font-size:20px;letter-spacing:0}
+#categories{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}#categories li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fdfbf9}#categories li.prend{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.tete{display:flex;align-items:center;gap:10px}.tete strong{font-size:18px}.nb{color:var(--muted);font-size:14.5px;margin-left:auto}.croix{min-height:0;height:32px;width:32px;padding:0;margin:0;border:0;background:none;font-size:20px;line-height:1}
+.vignettes{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0 8px;min-height:14px}.vignettes canvas,#vueIA{width:100%;height:auto;border-radius:3px;border:1px solid #d8ccc1}#categories .ligne>*{flex:1 1 130px;text-align:center;justify-content:center}
+.droit{display:block;margin:8px 0 0;font-weight:600}.droit input{width:20px;height:20px;vertical-align:-4px}p.droit{font-weight:400;font-size:14.5px;color:var(--muted)}#entrainer{margin-top:12px}#progres{width:100%}#bilan{margin:8px 0;font-weight:600}#reglage{display:block}#reglage[hidden]{display:none}#reglage input{display:block;width:100%}
+.vueIA{display:grid;grid-template-columns:auto minmax(0,240px) 1fr;align-items:center;gap:10px;margin:10px 0 14px;font-size:14.5px}.vueIA small{color:var(--muted)}#barres{display:grid;gap:5px;margin:10px 0}.jauge{display:grid;grid-template-columns:90px 1fr 48px;gap:8px;align-items:center;font-size:14.5px}.jauge b{text-align:right}.fond{height:14px;border-radius:7px;background:#eee7e0;overflow:hidden}.fond i{display:block;height:100%;background:var(--teal)}.plaque.inconnue{background:#f6d9d6;border-color:#b3261e}
+#ajout{display:flex;gap:8px}#ajout[hidden]{display:none}#ajoutAutres{width:100%;margin-top:8px}#ajout input{flex:1;min-width:0;text-transform:uppercase}#ajout input,#maPlaque{font:inherit;padding:8px 10px;border:1px solid #b9aa9d;border-radius:8px;background:#fff;color:inherit}
+#reponse{margin:0;padding:10px 12px;border-radius:8px;font-weight:700;font-size:18px;background:#eee7e0;color:var(--muted)}#reponse.A{background:var(--vert);color:#fff}#reponse.R{background:#b3261e;color:#fff}#lienCarte{margin:8px 0;font-size:14.5px;color:var(--muted)}.prive{grid-column:1/-1;margin:0;font-size:14.5px;color:var(--muted)}
+#choixPlaque{display:grid;gap:4px;margin-bottom:8px}#choixPlaque[hidden]{display:none}#maPlaque{flex:1}
+@media(max-width:1150px){#webcam{grid-template-columns:minmax(0,1fr)}}
 .reglages{grid-column:1/-1}.reglages ul{margin:12px 0 0;padding-left:20px;display:grid;gap:6px}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.travail{position:static}#pas{padding:12px}#pas span{display:none}#pas button{padding:5px}#pas [aria-current] span{display:inline}#pas [aria-current]{padding-right:14px}}
 </style>
@@ -59,26 +71,43 @@ main{grid-template-columns:350px minmax(0,1fr);padding-top:0}
     <rect x="48" y="196" width="36" height="34" rx="4" fill="#4d5162"/><circle cx="66" cy="205" r="5" fill="#d6d9e3"/>
     <g id="devant"></g>
     <g id="bpDessin"><rect x="8" y="196" width="26" height="30" rx="4" fill="#d9dde3" stroke="#5d6270"/><circle cx="21" cy="211" r="8" fill="#a13261" stroke="#4b1530" stroke-width="1.5"/><rect x="18" y="226" width="6" height="24" fill="#5d6270"/></g>
-    <g id="auto" style="display:none"><rect x="-50" y="-16" width="18" height="18" rx="4" fill="#22252a"/><rect x="32" y="-16" width="18" height="18" rx="4" fill="#22252a"/><path d="M-36-52q3-14 14-14h44q11 0 14 14z" fill="#0e5d80"/><path d="M-29-52q2-9 9-9h40q7 0 9 9z" fill="#cfe6f0"/><rect x="-55" y="-52" width="110" height="44" rx="10" fill="#0b7fb0"/><rect x="-26" y="-26" width="52" height="12" rx="2" fill="#fff" stroke="#22252a"/><text x="0" y="-16.5" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Arial,sans-serif" fill="#22252a">VB 2027</text><g id="autoAr" fill="#c62828"><rect x="-50" y="-44" width="16" height="9" rx="3"/><rect x="34" y="-44" width="16" height="9" rx="3"/></g><g id="autoAv" fill="#fff3b0"><circle cx="-41" cy="-38" r="7"/><circle cx="41" cy="-38" r="7"/></g></g>
+    <g id="auto" style="display:none"><rect x="-50" y="-16" width="18" height="18" rx="4" fill="#22252a"/><rect x="32" y="-16" width="18" height="18" rx="4" fill="#22252a"/><path d="M-36-52q3-14 14-14h44q11 0 14 14z" fill="#0e5d80"/><path d="M-29-52q2-9 9-9h40q7 0 9 9z" fill="#cfe6f0"/><rect x="-55" y="-52" width="110" height="44" rx="10" fill="#0b7fb0"/><rect id="fondPlaque" x="-29" y="-27" width="58" height="13" rx="2" fill="#fff" stroke="#22252a"/><text id="txtPlaque" x="0" y="-16.5" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Arial,sans-serif" fill="#22252a">VB 2027</text><g id="autoAr" fill="#c62828"><rect x="-50" y="-44" width="16" height="9" rx="3"/><rect x="34" y="-44" width="16" height="9" rx="3"/></g><g id="autoAv" fill="#fff3b0"><circle cx="-41" cy="-38" r="7"/><circle cx="41" cy="-38" r="7"/></g></g>
    </svg>
    <p id="lecture" aria-live="polite"></p><p id="incident" role="alert" hidden></p>
    <button type="button" class="primary gros" id="jouer">▶ Essayer mon programme</button>
+   <label id="choixPlaque" hidden>Plaque de la voiture <select id="maPlaque"></select></label>
    <div class="ligne"><button type="button" id="bp">Appuyer sur le bouton</button><button type="button" id="entrer" disabled>Une voiture arrive</button><button type="button" id="sortir" disabled hidden>Une voiture sort</button></div></section>
   <section class="panneau" id="aide"><h2>Besoin d’aide ?</h2><button type="button" id="indice">Un indice</button><ol id="indices" aria-live="polite"></ol><div id="algo" hidden></div></section>
  </div>
  <div class="droite"><div class="travail">
-  <div class="barreHaut"><div class="onglets" id="onglets" role="tablist" aria-label="Espace de travail"><button type="button" role="tab" data-vue="cablage" aria-selected="false">Câblage</button><button type="button" role="tab" data-vue="programme" id="voirProg" aria-selected="false">Programme</button></div><button type="button" id="reprendre" hidden></button></div>
-  <section class="panneau" id="zone" aria-label="VAUBLOCKS"><iframe id="vaublocks" src="../../../vaublocks/?missions=barriere" title="VAUBLOCKS : câblage et programme" allow="serial"></iframe><p id="charge">Ouverture de VAUBLOCKS…</p></section>
+  <div class="barreHaut"><div class="onglets" id="onglets" role="tablist" aria-label="Espace de travail"><button type="button" role="tab" data-vue="cablage" id="voirCablage" aria-selected="false">Câblage</button><button type="button" role="tab" data-vue="programme" id="voirProg" aria-selected="false">Programme</button><button type="button" role="tab" data-vue="ia" id="voirCam" aria-selected="false" hidden>IA</button></div><button type="button" id="reprendre" hidden></button></div>
+  <section class="panneau" id="zone" aria-label="VAUBLOCKS"><iframe id="vaublocks" src="../../../vaublocks/?missions=barriere" title="VAUBLOCKS : câblage et programme" allow="serial"></iframe><div id="webcam" hidden>
+   <div class="camGauche"><div class="ligne"><button type="button" class="primary" id="camGo">Démarrer la webcam</button><label class="btn">Tester une photo<input type="file" id="camPhoto" accept="image/*"></label></div>
+    <div id="ecran"><video id="video" playsinline muted hidden></video><canvas id="cliche" hidden></canvas><canvas id="cadres"></canvas><p id="attente">Démarre la webcam, puis montre une plaque bien à plat.</p></div>
+    <p id="camErr" role="alert"></p>
+    <div class="vueIA"><span>Ce que voit l’IA</span><canvas id="vueIA" role="img" aria-label="Petite image de la plaque donnée à l’IA"></canvas><small id="vueTxt"></small></div>
+    <p class="etape">L’IA répond</p><output id="lue" class="plaque vide"></output><div id="barres" aria-label="Confiance de l’IA pour chaque plaque"></div>
+    <div id="securite"><p id="reponse" class="vide" aria-live="polite">Pas de plaque</p><p id="lienCarte"></p><button type="button" id="relier">Relier la carte</button></div></div>
+   <div class="camDroite"><p class="etape">Les plaques à apprendre</p><ul id="categories"></ul>
+    <form id="ajout"><input id="nouvelle" maxlength="14" autocomplete="off" aria-label="Numéro de la plaque à ajouter" placeholder="AA 1234"><button type="submit">Ajouter une plaque</button></form><button type="button" id="ajoutAutres" hidden>Ajouter « Autres plaques »</button><p id="listeErr" role="status"></p>
+    <button type="button" class="primary gros" id="entrainer">Entraîner l’IA</button><progress id="progres" max="1" value="0" hidden></progress><p id="bilan" role="status"></p>
+    <label id="reglage" hidden>Confiance minimale : <b id="seuilTxt"></b><input type="range" id="seuil" min="50" max="99"></label></div>
+   <p class="prive">Les images restent dans cet ordinateur : rien n’est envoyé sur Internet.</p></div><p id="charge">Ouverture de VAUBLOCKS…</p></section>
  </div></div>
  <details class="panneau reglages"><summary>Pour le professeur</summary><ul>
   <li>Une mission est réussie quand le programme fait ce qui est demandé dans l’essai sans la carte : plusieurs solutions sont acceptées.</li>
   <li>Toutes les missions sont ouvertes : on peut commencer où l’on veut. Le travail reste dans le navigateur de l’ordinateur ; « Enregistrer mon travail » le met dans un fichier.</li>
   <li>« Téléverser sur la carte » (onglet Programme) demande le serveur de compilation, comme dans VAUBLOCKS. Sinon : « Voir le code », puis « Télécharger .ino » et IDE Arduino.</li>
   <li>Capteur de passage : Grove IR Distance Interrupter v1.2 sur D5. Son voyant s’allume quand il voit un objet ; la petite vis règle la distance.</li>
+  <li>IA (missions 10 et 11) : le site repère seulement la zone de la plaque (au moins 5 caractères sombres alignés sur un fond clair). C’est l’élève qui apprend à l’IA à distinguer ses plaques, dans le navigateur ; les images restent dans l’ordinateur et dans le fichier « Enregistrer mon travail ». Une image sur cinq est gardée de côté pour le contrôle.</li>
+  <li>À faire observer : sans la catégorie « Autres plaques », une plaque inconnue est souvent confondue avec une plaque connue. La webcam doit filmer seulement la maquette.</li>
+  <li>Pour commander la vraie barrière : envoie d’abord le programme de la mission 11 dans la carte, laisse le câble USB branché, puis « Relier la carte » dans l’onglet IA (Chrome ou Edge).</li>
 </ul>
   <div class="ligne" style="margin-top:12px"><button type="button" id="refaire">Recommencer cette mission</button><button type="button" id="zero">Effacer tout le travail</button></div></details>
 </main>
-<script src="simulateur.js?v=20261231a"></script>
-<script src="missions.js?v=20261231b"></script>
+<script src="simulateur.js?v=20270101a"></script>
+<script src="ia.js?v=20270101a"></script>
+<script src="atelier-ia.js?v=20270101a"></script>
+<script src="missions.js?v=20270101a"></script>
 </body>
 </html>

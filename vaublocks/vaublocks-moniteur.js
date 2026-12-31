@@ -37,6 +37,9 @@ async function fermer(){if(!M.port){M.ouvert=false;etat();return;}M.ouvert=false
  for(let i=0;i<20&&M.lecteur;i++)await new Promise(r=>setTimeout(r,20));
  try{await M.port.close();}catch(e){}M.port=null;etat();}
 
+// envoi d'un court message à la carte (ex. page des missions : réponse de la webcam)
+async function ecrire(txt){if(!M.ouvert||!M.port||!M.port.writable||M.port.writable.locked)return false;const w=M.port.writable.getWriter();try{await w.write(new TextEncoder().encode(txt));return true;}catch(e){return false;}finally{w.releaseLock();}}
+
 // --- affichage
 let rafPrevu=false;function aDessiner(){if(rafPrevu)return;rafPrevu=true;requestAnimationFrame(()=>{rafPrevu=false;dessiner();});}
 function etat(msg){const b=$('monOuvrir');if(!b)return;b.textContent=M.ouvert?'■ Arrêter la lecture':'▶ Lire la carte';b.classList.toggle('on',M.ouvert);
@@ -114,7 +117,7 @@ function attacher(){const box=$('moniteur');if(!box)return;
  if(window.ResizeObserver)new ResizeObserver(aDessiner).observe($('monGraphe'));
  vue('texte');etat();}
 
-window.VBMoniteur={ouvrir,fermer,ouvert:()=>M.ouvert,port:()=>M.port,analyser,attacher,vue,disposition,
+window.VBMoniteur={ouvrir,fermer,ecrire,ouvert:()=>M.ouvert,port:()=>M.port,analyser,attacher,vue,disposition,
  ecouter:f=>M.ecoute.push(f),series:()=>[...M.series.values()].map(s=>({nom:s.nom,n:s.pts.length,derniere:s.pts.length?s.pts[s.pts.length-1][1]:null}))};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attacher);else attacher();
 })();

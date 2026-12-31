@@ -1,9 +1,9 @@
 // Barrière de parking — simulateur : exécute le programme en blocs de VAUBLOCKS sans la carte, avec une horloge simulée.
 // Le même moteur sert à l'essai à l'écran et à la vérification des missions (sans affichage).
-// Un « monde » : t (secondes), rouge, verte, angle (null tant que le programme n'a rien demandé), vars, trace (changements), bouton(t, monde) et passage(t, monde).
+// Un « monde » : t (secondes), rouge, verte, angle (null tant que le programme n'a rien demandé), vars, trace (changements), bouton(t, monde) et passage(t, monde), plaque(t, monde) : « A » autorisée, « R » refusée, « 0 » aucune.
 (function(){'use strict';
 const PAS=.02;   // durée d'un tour de boucle, en secondes
-function creerMonde(entrees){return {t:0,rouge:false,verte:false,angle:null,vars:{},trace:[{t:0,rouge:false,verte:false,angle:null}],zero:0,inconnus:new Set(),bouton:()=>false,passage:()=>false,...entrees};}
+function creerMonde(entrees){return {t:0,rouge:false,verte:false,angle:null,vars:{},trace:[{t:0,rouge:false,verte:false,angle:null}],zero:0,inconnus:new Set(),bouton:()=>false,passage:()=>false,plaque:()=>'0',...entrees};}
 const noter=m=>{const d=m.trace[m.trace.length-1];if(d.rouge!==m.rouge||d.verte!==m.verte||d.angle!==m.angle)m.trace.push({t:m.t,rouge:m.rouge,verte:m.verte,angle:m.angle});};
 const etat=(m,t)=>{let r=m.trace[0];for(const e of m.trace){if(e.t>t+1e-9)break;r=e;}return r;};
 
@@ -24,6 +24,7 @@ function valeur(b,m,noms){if(!b)return 0;const f=b.fields||{},v=n=>{const i=(b.i
  case 'vb_timer':return m.t-m.zero;
  case 'vb_button_pressed':return noms[id]==='Bouton-poussoir'&&!!m.bouton(m.t,m);
  case 'vb_passage':return noms[id]==='Capteur de passage'&&!!m.passage(m.t,m);
+ case 'vb_plaque':return m.plaque(m.t,m)===f.ETAT;
  default:m.inconnus.add(b.type);return 0;}}
 const compare=(o,a,b)=>o==='EQ'?a===b:o==='NEQ'?a!==b:o==='LT'?a<b:o==='LTE'?a<=b:o==='GT'?a>b:a>=b;
 

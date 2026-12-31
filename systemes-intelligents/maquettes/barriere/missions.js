@@ -94,25 +94,44 @@ const MISSIONS=[
   {t:'L’entrée avec le bouton marche toujours.',ok:c=>refermeOk(c)}],
  indices:['Garde ton programme de la mission 8 et ajoute un deuxième « si » en dessous.','Attention : en sortant, la voiture quitte le capteur avant de passer sous la barrière. Il faut attendre encore un peu.','Voici ce qu’il faut ajouter :'],
  algo:'Dans « Répéter indéfiniment », sous le premier « si »\n  Si le capteur détecte une voiture\n    Ouvrir la barrière\n    Attendre jusqu’à ce que le capteur ne détecte plus rien\n    Attendre 3 secondes\n    Fermer la barrière',
- defi:'Compte les places libres du parking avec une variable : une entrée enlève 1, une sortie ajoute 1.'}];
-const PROCHAINES=['Le badge (option)','Lis la plaque'];
+ defi:'Compte les places libres du parking avec une variable : une entrée enlève 1, une sortie ajoute 1.'},
+{nom:'Entraîne l’IA',capteur:true,webcam:true,sansProgramme:true,vue:'ia',texte:'Une IA peut remplacer le bouton : elle reconnaît la plaque avec la webcam. Mais au départ, elle ne sait rien ! Ajoute au moins 2 plaques. Pour chacune, prends des images en la bougeant et en la penchant un peu. Clique ensuite sur « Entraîner l’IA » et vérifie qu’elle reconnaît tes plaques.',
+ buts:[{t:'Au moins 2 plaques, avec 10 images chacune.',ok:()=>e.ia.cat.length>1&&e.ia.cat.every(c=>c.ex.length>=AtelierIA.MINI)},
+  {t:'L’IA est entraînée.',ok:()=>!!e.ia.modele},
+  {t:'Elle réussit au moins 9 images de contrôle sur 10.',ok:()=>!!e.ia.modele&&e.ia.modele.test[1]>0&&e.ia.modele.test[0]/e.ia.modele.test[1]>=.9}],
+ indices:['La plaque doit occuper au moins un quart de la largeur de l’image, sans reflet de lampe.','Regarde « Ce que voit l’IA » : si tu n’arrives pas à lire la plaque sur cette petite image, l’IA non plus.','Si l’IA se trompe, ajoute des images variées : plus près, plus loin, un peu penchées, avec plus ou moins de lumière. Puis entraîne-la de nouveau.'],
+ defi:'Montre à l’IA une plaque qu’elle n’a jamais vue. Que répond-elle ? Pourquoi serait-ce dangereux pour un parking ?'},
+{nom:'L’accès sécurisé',capteur:true,webcam:true,secu:true,texte:'Décide maintenant qui peut entrer. Dans l’onglet « IA », coche les plaques autorisées. Une IA choisit toujours parmi ce qu’elle connaît : apprends-lui aussi à reconnaître les « Autres plaques » pour les refuser. Programme ensuite la barrière, puis teste ton accès.',
+ blocs:['l’IA voit une plaque autorisée','si … faire','Capteur de passage détecte un passage','attendre jusqu’à ce que …','orienter Servomoteur à … °'],
+ buts:[{t:'L’IA connaît les « Autres plaques » et une plaque est autorisée.',ok:()=>!!e.ia.modele&&e.ia.cat.some(c=>c.autre)&&e.ia.cat.some(c=>c.ok)},
+  {t:'Programme : une plaque autorisée ouvre la barrière.',ok:c=>{const o=premier(plaqueOk(c),OUVERTE,1);return !!o&&o.debut>=1&&o.debut<3;}},
+  {t:'Programme : une plaque refusée, ou pas de plaque, la laisse fermée.',ok:c=>!!premier(plaqueOk(c),OUVERTE,1)&&['R','0'].every(q=>!essai(c,'non'+q,15,{plaque:t=>env(t,1,11)?q:'0'}).trace.some(e=>e.angle!==null&&e.angle>10))},
+  {t:'Programme : elle se referme une fois la voiture passée.',ok:c=>{const m=plaqueOk(c),o=premier(m,OUVERTE,1);return !!o&&env(o.fin,o.debut+5.4,o.debut+11)&&BAISSEE(etat(m,29.9));}},
+  {t:'Essai : l’IA a accepté une plaque et en a refusé une autre.',ok:()=>!!e.ia.modele&&!!e.ia.vues.A&&!!e.ia.vues.R}],
+ indices:['Dans « Autres plaques », mets des images de plusieurs plaques différentes, puis entraîne l’IA de nouveau.','C’est le programme de la mission 8 ou 9 : seule la condition du premier « si » change.','Voici l’algorithme :'],
+ algo:'Au démarrage\n  Fermer la barrière\nRépéter indéfiniment\n  Si l’IA voit une plaque autorisée\n    Ouvrir la barrière\n    Attendre jusqu’à ce que le capteur détecte la voiture\n    Attendre jusqu’à ce que le capteur ne détecte plus rien\n    Attendre 1 seconde\n    Fermer la barrière',
+ defi:'Essaie de tromper ton système : une plaque dessinée à la main, une photo sur un téléphone, une plaque à moitié cachée… Que faudrait-il ajouter pour un vrai parking ?'}];
+// une voiture autorisée est devant la webcam dès t = 1 s ; elle avance après l'ouverture et passe devant le capteur 4 s plus tard
+const plaqueOk=c=>essai(c,'plaque',30,{plaque:(t,m)=>t>=1&&t<leve(m)+1.5?'A':'0',passage:(t,m)=>{const o=leve(m);return t>=o+4&&t<o+5.5;}});
+const PROCHAINES=['Le badge (option)'];
 function minuterie(c){const m=essai(c,'min',14,{bouton:appuis(1,8)});return ['rouge','verte'].map(k=>{const p=morceaux(m,e=>e[k]).filter(x=>x.v);return p.length&&p[0].debut>=1&&p[p.length-1].fin<m.t?p:null;});}
 
 // ---- travail de l'élève, gardé dans le navigateur : un programme par mission
-const CLE='barriere-missions',neuf=()=>({mission:0,faites:[],envois:[],projets:{}});
+const CLE='barriere-missions',neuf=()=>({mission:0,faites:[],envois:[],projets:{},ia:AtelierIA.neuve()});
 let e=neuf(),vb=null,dernier='',pret=false,rang=0,ctx=null;
-const reprendre=d=>{e={...neuf(),...d};e.mission=Math.min(Math.max(0,e.mission|0),MISSIONS.length-1);['faites','envois'].forEach(k=>{if(!Array.isArray(e[k]))e[k]=[];});if(!e.projets||typeof e.projets!=='object')e.projets={};};
+const reprendre=d=>{e={...neuf(),...d};e.mission=Math.min(Math.max(0,e.mission|0),MISSIONS.length-1);['faites','envois'].forEach(k=>{if(!Array.isArray(e[k]))e[k]=[];});if(!e.projets||typeof e.projets!=='object')e.projets={};e.ia=AtelierIA.verifiee(e.ia);delete e.plaques;};
 try{const d=JSON.parse(localStorage.getItem(CLE));if(d)reprendre(d);}catch(x){}
 const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(e));}catch(x){}};
 const mission=()=>MISSIONS[e.mission],fr=t=>t.replace(/« /g,'«\u00a0').replace(/ ([»:!?;°])/g,'\u00a0$1').replace(/(mission|sur) (D?\d)/gi,'$1\u00a0$2');
 
 // programme de départ d'une mission : câblage de la maquette et blocs de démarrage
 const MODULES=[['m1','button','D2'],['m2','servocote','D3'],['m3','led','D6'],['m4','led','D7']];
-function depart(i,blocs){const k=MISSIONS[i],prec=e.projets[i-1],anc=u=>prec&&(prec.modules||[]).find(x=>x.uid===u);
+const avantM=i=>i===10?8:i-1;  // l'accès sécurisé repart du programme de la mission 9, pas de l'entraînement de l'IA
+function depart(i,blocs){const k=MISSIONS[i],prec=e.projets[avantM(i)],anc=u=>prec&&(prec.modules||[]).find(x=>x.uid===u);
  const modules=MODULES.map(([uid,type,port])=>({uid,type,port:i===0?null:(anc(uid)||{}).port||port}));
  if(k.capteur)modules.push({uid:'m5',type:'irdistd',port:i===6?null:(anc('m5')||{}).port||'D5'});
  const l=[];if(i>=5&&i!==6)l.push({type:'vb_setup',x:40,y:30});if(i)l.push({type:'vb_loop',x:40,y:i>=5&&i!==6?300:30});
- return {app:'VAUBLOCKS',format:1,carte:'uno',mode:'maquette',maquette:k.capteur?'barriere-passage':'barriere',modules,blocs:blocs||{blocks:{languageVersion:0,blocks:l}}};}
+ return {app:'VAUBLOCKS',format:1,carte:'uno',mode:'maquette',maquette:k.webcam?'barriere-plaque':k.capteur?'barriere-passage':'barriere',modules,blocs:blocs||{blocks:{languageVersion:0,blocks:l}}};}
 const nbBlocs=d=>JSON.stringify(d&&d.blocs||'').split('"type":"').length-1;
 
 // ---- buts
@@ -130,17 +149,17 @@ $('pas').append(...MISSIONS.map((k,i)=>{const li=document.createElement('li'),b=
 function pas(){[...$('pas').querySelectorAll('button:not(:disabled)')].forEach((b,i)=>{const f=e.faites.includes(i);b.classList.toggle('fait',f);b.firstChild.textContent=f?'✓':i+1;b.setAttribute('aria-label','Mission '+(i+1)+' : '+MISSIONS[i].nom+(f?', réussie':''));if(i===e.mission)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});}
 // onglet Câblage : le cadre prend la hauteur du schéma, sans vide en dessous
 function hauteur(){const p=cadre.contentDocument.querySelector('.config-wide'),h=p?Math.ceil(p.getBoundingClientRect().height):0;cadre.style.height=h?Math.max(420,h+2)+'px':'';}
-function vue(v){vb.vue(v);hauteur();document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.vue===v));}
+function vue(v){const w=v==='ia';$('webcam').hidden=!w;$('vaublocks').style.display=w?'none':'';if(!w){vb.vue(v);hauteur();}document.querySelectorAll('#onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.vue===v));}
 $('onglets').onclick=x=>{const b=x.target.closest('[data-vue]');if(b&&vb)vue(b.dataset.vue);};
 function aller(i){if(pret)surveiller();taire();arreter();pret=false;e.mission=i;sauver();const k=mission();
  $('titre').textContent=(i+1)+'. '+k.nom;$('consigne').textContent=fr(k.texte);$('defi').textContent=fr(k.defi);$('suite').textContent=i<MISSIONS.length-1?'Mission suivante':'Retour aux maquettes';
  $('utiles').hidden=!k.blocs;$('utilesListe').replaceChildren(...(k.blocs||[]).map(t=>{const li=document.createElement('li');li.textContent=fr(t);return li;}));
  rang=0;$('indices').replaceChildren();$('algo').hidden=true;$('indice').disabled=false;$('indice').textContent='Un indice';
- $('essai').hidden=i===0;$('capteurDessin').style.display=k.capteur?'':'none';$('sortir').hidden=!k.capteur;
+ $('essai').hidden=i===0||!!k.sansProgramme;$('capteurDessin').style.display=k.capteur?'':'none';$('sortir').hidden=!k.capteur;$('voirCam').hidden=$('choixPlaque').hidden=!k.webcam;$('bp').hidden=!!k.webcam;$('voirCablage').hidden=!!k.sansProgramme;if(k.webcam){AtelierIA.ouvrir(e.ia);choix();}else AtelierIA.arreter();
  (((e.projets[i]||{}).modules)||[]).forEach(m=>{if(m.type==='irdist')m.type='irdistd';});  // travaux du 31 décembre
- $('voirProg').hidden=i===0;vb.charger(e.projets[i]||depart(i));dernier='';vue(k.vue||'programme');pret=true;surveiller();}
-function majReprendre(){const i=e.mission,p=e.projets[i-1];$('reprendre').hidden=!(i>1&&p&&nbBlocs(p)>2&&nbBlocs(e.projets[i])<=2);$('reprendre').textContent='Partir des blocs de la mission '+i;}
-$('reprendre').onclick=()=>{const p=e.projets[e.mission-1],d=depart(e.mission,p.blocs);const a=e.projets[e.mission];if(a)d.modules=a.modules;pret=false;vb.charger(d);dernier='';pret=true;surveiller();};
+ $('voirProg').hidden=i===0||!!k.sansProgramme;vb.charger(e.projets[i]||depart(i));dernier='';vue(k.vue||'programme');pret=true;surveiller();}
+function majReprendre(){const i=e.mission,p=e.projets[avantM(i)];$('reprendre').hidden=!(i>1&&!mission().sansProgramme&&p&&nbBlocs(p)>2&&nbBlocs(e.projets[i])<=2);$('reprendre').textContent='Partir des blocs de la mission '+(avantM(i)+1);}
+$('reprendre').onclick=()=>{const p=e.projets[avantM(e.mission)],d=depart(e.mission,p.blocs);const a=e.projets[e.mission];if(a)d.modules=a.modules;pret=false;vb.charger(d);dernier='';pret=true;surveiller();};
 $('indice').onclick=()=>{const k=mission(),li=document.createElement('li');li.textContent=fr(k.indices[rang++]);$('indices').append(li);
  if(k.algo&&rang>=k.indices.length){$('algo').replaceChildren(...k.algo.split('\n').map(l=>{const x=document.createElement('div');x.textContent=fr(l.trim());x.style.paddingLeft=(l.length-l.trimStart().length)*9+14+'px';return x;}));$('algo').hidden=false;}
  if(rang>=k.indices.length)$('indice').disabled=true;else $('indice').textContent='Un autre indice';};
@@ -152,12 +171,18 @@ $('ecouter').onclick=()=>{if(voix.speaking){taire();return;}const u=new SpeechSy
 // ---- essai à l'écran, sans la carte. La voiture va de z = 0 (devant la barrière) à z = 1 (dans le parking) ; la barrière est à 0,35, le capteur de 0,5 à 0,72
 let jeu=null,appui=false,relache=0,voiture=null,angleVu=0,avant=0;
 const devantCapteur=()=>!!voiture&&voiture.z>.5&&voiture.z<.72;
-function demarrer(){arreter();ctx=lire();const m=creerMonde({bouton:()=>appui||performance.now()<relache,passage:devantCapteur});jeu={m,g:programme(ctx.blocs,m,ctx.noms),reveil:0,fini:false};voiture=null;message('');$('jouer').textContent='■ Arrêter';$('entrer').disabled=$('sortir').disabled=false;avant=performance.now();requestAnimationFrame(image);}
+// réponse de l'IA si la webcam (ou une photo) marche ; sinon, droit de la voiture dessinée quand elle est devant la barrière
+const droit=p=>!p?'0':e.ia.cat.some(c=>c.ok&&c.nom===p)?'A':'R';
+const plaqueVue=()=>!mission().webcam?'0':AtelierIA.active()?AtelierIA.reponse():droit(voiture&&voiture.sens>0&&voiture.z>.08&&voiture.z<.3&&voiture.plaque);
+// plaques proposées pour la voiture dessinée
+function choix(){const s=$('maPlaque'),v=s.value;s.replaceChildren(...[...e.ia.cat.filter(c=>!c.autre).map(c=>[c.nom,c.nom+(c.ok?' (autorisée)':' (refusée)')]),['XX 9999','Plaque inconnue']].map(([a,t])=>{const x=document.createElement('option');x.value=a;x.textContent=t;return x;}));if([...s.options].some(x=>x.value===v))s.value=v;}
+function demarrer(){arreter();ctx=lire();const m=creerMonde({bouton:()=>appui||performance.now()<relache,passage:devantCapteur,plaque:plaqueVue});jeu={m,g:programme(ctx.blocs,m,ctx.noms),reveil:0,fini:false};voiture=null;message('');$('jouer').textContent='■ Arrêter';$('entrer').disabled=$('sortir').disabled=false;avant=performance.now();requestAnimationFrame(image);}
 function arreter(){jeu=null;voiture=null;angleVu=0;$('jouer').textContent='▶ Essayer mon programme';$('entrer').disabled=$('sortir').disabled=true;message('');dessiner();}
 const message=t=>{$('incident').textContent=t;$('incident').hidden=!t;};
 function image(t){if(!jeu)return;const dt=Math.min(.1,(t-avant)/1000);avant=t;const {m,g}=jeu,fin=m.t+Math.max(0,dt);let n=0;
  while(!jeu.fini&&jeu.reveil<=fin&&n++<500){m.t=Math.max(m.t,jeu.reveil);const r=g.next();if(r.done)jeu.fini=true;else jeu.reveil=m.t+(r.value||.001);}m.t=fin;
  const but=m.angle===null?angleVu:m.angle,pasA=300*dt;angleVu+=Math.max(-pasA,Math.min(pasA,but-angleVu));
+ if(mission().webcam&&!voiture&&AtelierIA.active()&&AtelierIA.nom())venir(AtelierIA.nom());  // la plaque montrée à la webcam fait arriver une voiture
  if(voiture){const v=voiture,libre=angleVu>=70,s=v.sens,arret=s>0?(v.z<=.16&&v.z+.35*dt>.14&&!libre):(v.z>=.58&&v.z-.35*dt<.6&&!libre);
   if(!arret&&!v.choc)v.z+=s*.35*dt;
   if(v.z>.27&&v.z<.43&&angleVu<55&&!v.choc){v.choc=true;message('La barrière est retombée sur la voiture ! Corrige ton programme, puis recommence.');}
@@ -168,13 +193,15 @@ function dessiner(){const m=jeu&&jeu.m,z=voiture?voiture.z:0,k=1-.55*z,y=262-122
  const a=$('auto');a.style.display=voiture?'':'none';a.setAttribute('transform','translate('+(170+3*z)+' '+y.toFixed(1)+') scale('+k.toFixed(3)+')');$('autoAr').style.display=voiture&&voiture.sens<0?'none':'';$('autoAv').style.display=voiture&&voiture.sens<0?'':'none';
  const cible=z>.35?$('derriere'):$('devant');if(a.parentNode!==cible)cible.append(a);
  $('rayon').setAttribute('class',m&&devantCapteur()?'coupe':'');$('bpDessin').setAttribute('class',appui?'enfonce':'');
- const t=!m?'Clique sur « Essayer mon programme ».':'Feu : '+(m.rouge&&m.verte?'rouge et vert':m.rouge?'rouge':m.verte?'vert':'éteint')+'. Barrière : '+(angleVu<=10?'fermée':env(angleVu,80,100)?'ouverte':'entre les deux')+'.';if($('lecture').textContent!==t)$('lecture').textContent=t;}
+ const t=!m?'Clique sur « Essayer mon programme ».':'Feu : '+(m.rouge&&m.verte?'rouge et vert':m.rouge?'rouge':m.verte?'vert':'éteint')+'. Barrière : '+(angleVu<=10?'fermée':env(angleVu,80,100)?'ouverte':'entre les deux')+'.'+(mission().webcam&&plaqueVue()!=='0'?' Plaque '+(plaqueVue()==='A'?'autorisée':'refusée')+'.':'');if($('lecture').textContent!==t)$('lecture').textContent=t;}
 $('jouer').onclick=()=>jeu?arreter():demarrer();
 const presser=v=>{if(v&&!jeu)demarrer();if(!v&&appui)relache=performance.now()+150;appui=v;dessiner();};
 ['bp','bpDessin'].forEach(i=>{const b=$(i);b.addEventListener('pointerdown',x=>{x.preventDefault();presser(true);});});
 $('bp').addEventListener('keydown',x=>{if((x.key===' '||x.key==='Enter')&&!x.repeat){x.preventDefault();presser(true);}});$('bp').addEventListener('keyup',()=>presser(false));$('bp').addEventListener('blur',()=>presser(false));
 ['pointerup','pointercancel'].forEach(n=>window.addEventListener(n,()=>presser(false)));
-$('entrer').onclick=()=>{message('');voiture={z:-.1,sens:1};};$('sortir').onclick=()=>{message('');voiture={z:1,sens:-1};};
+const venir=(p,sortie)=>{message('');voiture=sortie?{z:1,sens:-1,plaque:p}:{z:-.1,sens:1,plaque:p};$('txtPlaque').textContent=p==='Inconnue'||p==='XX 9999'?'? ? ?':p;$('fondPlaque').setAttribute('fill',/-/.test(p)||p==='VB 2027'?'#fff':'#ffd91a');};
+const maPlaque=()=>mission().webcam?$('maPlaque').value:'VB 2027';
+$('entrer').onclick=()=>venir(maPlaque());$('sortir').onclick=()=>venir(maPlaque(),true);
 
 // ---- travail : enregistrer, ouvrir, recommencer
 $('enregistrer').onclick=()=>{surveiller();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'BARRIERE',format:1,...e},null,1)],{type:'application/json'}));a.download='barriere.missions';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);};
@@ -189,5 +216,6 @@ const cadre=$('vaublocks');let essais=0;
  if(w){vb=w;vb.surEnvoi=()=>{if(!e.envois.includes(e.mission))e.envois.push(e.mission);sauver();};new cadre.contentWindow.ResizeObserver(hauteur).observe(cadre.contentDocument.querySelector('.config-wide'));$('charge').hidden=true;aller(e.mission);return;}
  if(++essais>150){$('charge').textContent='VAUBLOCKS ne s’ouvre pas : vérifie la connexion Internet, puis recharge la page.';}
  setTimeout(attendre,100);})();
+AtelierIA.init({changer:()=>{sauver();if(vb&&pret){choix();verifier();}},verifie:()=>!!mission().secu,envoyer:t=>vb?vb.envoyer(t):false,reliee:()=>!!vb&&vb.reliee(),relier:()=>vb.relier()});
 window.MISSIONS_TEST={MISSIONS,aller,etat:()=>e,surveiller,charger:blocs=>{const d=vb.donnees();d.blocs=blocs;vb.charger(d);surveiller();},demarrer,jeu:()=>jeu,voiture:()=>voiture};
 })();

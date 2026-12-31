@@ -351,10 +351,10 @@ window.MODELES = [
   },
   {
     id: 'support-capteur-grove',
-    nom: 'Support debout pour module Grove',
+    nom: 'Support pour module Grove',
     categorie: 'Supports de capteurs',
     etat: 'valide',
-    usage: 'Se visse sur une maquette ; le module Grove de 20 × 20 mm se glisse debout dans les rainures. Exemple : le capteur de passage de la barrière de parking.',
+    usage: 'Se visse sur une maquette, debout ou couché ; le module Grove de 20 × 20 mm se glisse dans les rainures. Exemple : le capteur de passage de la barrière de parking.',
     stl: '../stl/support-capteur-grove.stl',
     apercu: 'apercus/support-capteur-grove.png',
     fiche: [
