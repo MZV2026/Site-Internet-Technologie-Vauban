@@ -10,14 +10,14 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 
 À savoir : l'adresse reste `maquette-designer/` ; `vaublocks/grove-modules.js` sert aussi à VauMaker (changer son numéro `?v=` dans les deux pages) ; tests dans `maquette-designer/tests/` (mode d'emploi en tête de chaque fichier).
 
-## Tâches restantes VauMaker (mise à jour : 29 décembre 2026)
+## Tâches restantes VauMaker (mise à jour : 1er janvier 2027)
 
 1. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; redessinées le 22 décembre d'après les plans ; vérifier au premier montage l'entraxe de la WL-BTU-N20 (15 mm ± 1) et de la W420 (40 ou 40,6 mm).
 2. **Modèles 3D à imprimer** (24 dans la galerie, 4 validés : FIT0564, G16, WT751, support pour module Grove). **L'enseignant n'a pas d'imprimante avant début janvier.** À imprimer d'abord, une pièce de chaque : équerre pour un microrupteur (valide aussi la double), plaque isolante MDD10, support Maker Line, cadre Maker Drive, équerres du télémètre et du Sharp. Puis : entretoise du driver (version du 25 décembre, deux sens), support de la Uno, support arrière du WT751 / GM25, support arrière FIT0564 / G16, support des servomoteurs, patte en T, cales, supports des barrettes 3 et 5 capteurs. Aussi, téléchargées depuis VauMaker : coque, lame de sumo, entretoises des petits capteurs de ligne. Passer ensuite leur état à `valide` dans `maquette-designer/modeles/modeles.js`.
     - **Mesures attendues** : 3 entraxes des trous de fixation du support de la Uno (48,2, 38,4 et 62 mm relevés sur photo) ; équerre métal du GM25 (hauteur de l'axe, trous, sens de la semelle) ; trous de l'équerre MPSH02 du Sharp ; épaisseur du SEN0017 (8 mm supposés) ; moteurs N20 de l'enseignant ; portée réelle du SEN0147 posé sur le châssis.
     - **Coque** : première version en ligne le 23 décembre, à imprimer (pas avant début janvier). Suite : style (pente, arrondis, aérations, prénom en relief), puis base à finir dans Tinkercad.
     - **À confirmer** : couleur réelle du DF9GMS ; liens Cytron et AliExpress des fiches ; hauteurs des montages MDD10 (28 et 43 mm supposées) ; côté de la prise de la batterie de secours ; version du capteur de température de la classe (le dessin montre l'ancienne, avec une perle ; la V1.2 a une sonde à plat).
-    - **Prochaine étape : modéliser en 3D** les moteurs (FIT0564, G16, WT751, GM25, TT), puis les batteries et les autres roues, d'après les images que l'enseignant enverra.
+    - **Prochaine étape : modéliser en 3D** les moteurs WT751, GM25 et TT (FIT0564 et G16 faits le 31 décembre), puis les batteries et les autres roues, d'après les images que l'enseignant enverra.
     - **Tests à adapter** : `test-coque.py` et `test-page.py`, arrêtés sur le bouton de la coque grisée.
 3. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
     - support imprimé pour servomoteur standard (FS5106R, MG946R) — **fait le 17 décembre pour le FS5106R, pas encore imprimé** ; premier essai d'impression du train avant directeur ;
@@ -34,6 +34,15 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 7. Le dépôt est partagé avec d'autres fils (site complet, VAUBLOCKS, Concours Robotique Francfort) : récupérer `main` avant toute modification.
 
 # Journal — du plus récent au plus ancien
+
+## 31 décembre 2026 et 1er janvier 2027 — Moteurs FIT0564 et G16 en 3D (Claude)
+
+- **Modélisés d'après les photos de l'enseignant** (nouveau fichier `moteurs3d.js`), seuls et dans leurs supports, avant et arrière. Les supports ont leur vraie forme, relevée sur nos fichiers STL. Réducteurs aussi redessinés sur le plan.
+- **Sens de montage lu sur les supports** : le G16 est tenu sur la tranche dans le support principal, à plat dans le support arrière ; le FIT0564 est à plat.
+- **Carte avec prise du G16** : vendue à part, soudée par l'enseignant. **En option** (bouton « Carte avec prise soudée à l'arrière » du panneau, propriété `prise`) ; par défaut, le G16 est dessiné tel que vendu (choix de l'enseignant). L'option suit la copie et le changement de support.
+- **Relevé sur la photo avec la règle, à 0,5 mm près** : 38 mm de la façade au bout de la prise, 6,5 mm de dépassement sur un côté, prise ouverte sur le côté. L'outil prévient si elle touche un autre élément de la même face ; la place du fil n'est pas comptée. « Retourner » change la carte de côté.
+- **Estimés** : épaisseur du réducteur du FIT0564 (10 mm), place des engrenages, cosses arrière du G16 sans carte.
+- **Test ajouté** : `test-moteurs3d.py`.
 
 ## 1er janvier 2027 — Support pour module Grove (Claude)
 
