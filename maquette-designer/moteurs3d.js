@@ -22,6 +22,8 @@
     g16: () => [ // réducteur rond nickelé à façade en laiton ; corps tenu sur la tranche, comme dans le support ; carte et prise au bout
       axe(), tour([[0, -1.2], [1.95, -1.2], [1.95, 0.1], [0, 0.1]], LAITON, 32), tour([[0, 0], [7.5, 0], [7.75, 0.25], [7.75, 1], [0, 1]], LAITON, 60), tour([[0, 1], [7.65, 1], [7.75, 1.2], [7.75, 10.9], [7.6, 11], [0, 11]], NICKEL, 60),
       prisme(corps(6, 9, 0.95), [], 11, 11.5, ZINC), prisme(corps(6, 9), [], 11.5, 27.6, ZINC), prisme(corps(6, 9, 0.985), [], 27.6, 29.6, NOIR), boite(-6.05, -5.8, -4.2, -3, 26, 27.7, NOIR), boite(-6.05, -5.8, 3, 4.2, 26, 27.7, NOIR), boite(5.8, 6.05, -4.2, -3, 26, 27.7, NOIR), boite(5.8, 6.05, 3, 4.2, 26, 27.7, NOIR),
+      boite(-0.9, 0.9, -5.6, -5.2, 29.6, 32, LAITON), boite(-0.9, 0.9, 5.2, 5.6, 29.6, 32, LAITON)], // cosses à souder : position estimée
+    prise: () => [ // carte vendue à part, soudée par l'enseignant
       boite(-3, 3, -5, 5, 29.5, 30.3, NOIR), prisme([[-5.4, -5.6], [4.5, -6.6], [12.6, -5.4], [12.6, 5.4], [4.5, 6.6], [-5.4, 5.6]], [], 30.2, 31.8, CARTE), // cotes relevées sur la photo avec la règle (1er janvier 2027)
       flanc([[4.5, 31.8], [12, 31.8], [12, 38], [6.2, 38], [4.5, 36.1]], -4.4, -3.6), flanc([[4.5, 31.8], [12, 31.8], [12, 38], [6.2, 38], [4.5, 36.1]], 3.6, 4.4), flanc([[4.5, 31.8], [12, 31.8], [12, 32.6], [6.5, 32.6], [6.5, 37.2], [12, 37.2], [12, 38], [6.2, 38], [4.5, 36.1]], -3.7, 3.7), // prise ouverte sur le côté
       boite(6.4, 11, -1.3, -0.7, 34.6, 35.2, LAITON), boite(6.4, 11, 0.7, 1.3, 34.6, 35.2, LAITON)]
@@ -41,5 +43,5 @@
     supfitar: ARRIERE, supg16ar: ARRIERE
   };
   const POUR = { fit0564: ['fit0564', 0], g16: ['g16', 0], supfit: ['fit0564', 2], supg16: ['g16', 2], supfitar: ['fit0564', -13.5], supg16ar: ['g16', -13.5, true] }; // composant : moteur, décalage le long de l'axe, moteur couché sur son méplat
-  const pret = {}; global.VM_MOTEURS = { a: k => Object.hasOwn(POUR, k), y: k => POUR[k][1], de: k => pret[k] || (pret[k] = MODELES[POUR[k][0]]().map(s => (POUR[k][2] ? { t: s.t.map(f => f.map(p => [-p[1], p[0], p[2]])), c: s.c } : s))), support: k => (!SUPPORTS[k] ? [] : pret[k + '+'] || (pret[k + '+'] = SUPPORTS[k]())) };
+  const pret = {}; global.VM_MOTEURS = { a: k => Object.hasOwn(POUR, k), y: k => POUR[k][1], de: (k, prise) => { const cle = k + (prise && POUR[k][0] === 'g16' ? '*' : ''); return pret[cle] || (pret[cle] = MODELES[POUR[k][0]]().concat(cle === k ? [] : MODELES.prise()).map(s => (POUR[k][2] ? { t: s.t.map(f => f.map(p => [-p[1], p[0], p[2]])), c: s.c } : s))); }, support: k => (!SUPPORTS[k] ? [] : pret[k + '+'] || (pret[k + '+'] = SUPPORTS[k]())) };
 })(window);
