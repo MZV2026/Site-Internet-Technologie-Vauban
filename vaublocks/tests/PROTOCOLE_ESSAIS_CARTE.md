@@ -222,6 +222,7 @@ Pour chacun : ajouter le module en mode Libre, le brancher, écrire le petit pro
 | 40 | REKA:BIT + 4 piles AA, roues en l'air — à tester | avancer à 30 %, attendre 2 s, arrêter ; servomoteur S1 à 90° ; DEL de couleur ; un module Grove | moteur gauche sur MOTOR 1, droit sur MOTOR 2 ; roue à l'envers : inverser ses 2 fils, carte éteinte |
 | 41 | REKA:BIT + Grove Infrared Reflective Sensor (3,3 V) — à tester | si « voit du noir » alors allumer une DEL de l'écran sinon l'éteindre | régler la petite vis : voyant allumé sur le blanc, éteint sur le noir |
 | 42 | SUMO:BIT, roues en l'air — à tester (début janvier) | moteurs ; main devant chaque capteur d'adversaire ; Maker Reflect sur P1 et P0 ; Sharp sur P2 | gauche et droite justes ; distance affichée à 10 cm : ___ et à 20 cm : ___ |
+| 43 | Abribus connecté (présence D5, luminosité A0, DEL D8, D7 et D6, écran LCD sur I2C) — à tester | afficher un texte ; allumer les 3 DEL une par une ; puis « si luminosité faible et présence détectée, allumer, sinon éteindre » | DEL gauche, centre et droite à leur place ; seuil de luminosité retenu : ___ |
 
 **En mode Scène, avec la carte** : ultrasons, DHT22 et Sharp **validés le 24/12** ; SEN0017 à tester.
 

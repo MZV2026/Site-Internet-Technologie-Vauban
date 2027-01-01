@@ -45,6 +45,11 @@ Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des mod�
 
 # Journal — du plus récent au plus ancien
 
+## 1er janvier 2027 — Rubrique « Maquettes » : abribus connecté (Claude)
+
+- Carte « Abribus connecté » dans la rubrique et page `systemes-intelligents/maquettes/abribus/` : maquette, ports conseillés, plan provisoire de 6 missions marqué « En préparation ». **Missions à développer plus tard** (décision de l'enseignant).
+- Détail de la maquette dans le journal VAUBLOCKS.
+
 ## 1er janvier 2027 — Barrière de parking : l'élève entraîne l'IA (Claude)
 
 - Mission 10 « Entraîne l'IA » et mission 11 « L'accès sécurisé » en ligne. Choix de l'enseignant : l'élève fait lui-même l'apprentissage, choisit les plaques autorisées, puis teste. Un lecteur de caractères tout prêt a été essayé puis écarté.

@@ -7,13 +7,13 @@
 
 Ce journal suit la plateforme de programmation par blocs VAUBLOCKS (Arduino Uno R3 + Grove Base Shield V2) : câblage graphique, modules Grove, blocs, génération du code, tests et charte graphique. Les entrées antérieures au 11 décembre 2026 ont été déplacées depuis le journal du site, sans modification.
 
-## Tâches restantes VAUBLOCKS (mise à jour : 29 décembre 2026)
+## Tâches restantes VAUBLOCKS (mise à jour : 1er janvier 2027)
 
 1. **Maquette « Manette joystick »** : essai dans l'interface réelle (vrai Blockly) avec la manette en main.
 2. **Interfaçage manette ↔ jeu** (Mission Labyrinthe partie 2) : solution retenue le 15 décembre = mode Scène « avec la carte » (programme pont Arduino + liaison USB Web Serial, pupitre virtuel sans carte) ; **essayé avec la vraie manette le 23 décembre** : valeurs, sens des axes et les deux boutons validés. Déplacement du lutin confirmé le 23 décembre au soir.
 3. **Essai sur carte Arduino** (protocole `vaublocks/tests/PROTOCOLE_ESSAIS_CARTE.md`) — **validés du 19 au 23 décembre** sur la Uno avec le téléversement intégré : DEL, luminosité, joystick X/Y, température, PIR miniature, ultrasons, bouton, potentiomètre, buzzer, afficheur 4 digits, contrôleur de moteurs, microrupteur, interrupteur, touche tactile, DHT22, bruit, présence d'eau, humidité du sol, écran LCD, bargraphe, relais, barrettes 3 et 5 capteurs, Maker Reflect, SEN0147, Sharp ; manette en mode Scène. **Validés le 24 décembre** : bloc « répéter … fois », ultrasons, DHT22 et Sharp en mode Scène, Maker Line (sortie AN), shield de puissance MDD10 avec le shield Grove au-dessus, Maker Drive avec les blocs de déplacement. **Restent** : SEN0017 (carte et scène), RFID, servomoteur avec vitesse sur un servomoteur de meilleure qualité (le DF9GMS saccade même avec l'exemple « balayage »).
-4. **En attente de l'enseignant** : liste des maquettes (mode Maquettes) et photos.
-5. **micro:bit V2** : intégrée le 28 décembre (MicroPython, envoi par USB sans serveur), seule ou avec le BitMaker V2, la REKA:BIT ou la SUMO:BIT. **Validés sur la vraie carte le 28** : étape 1 avec le BitMaker, radio entre deux cartes avec les blocs « lorsque… ». **Restent à essayer** : REKA:BIT (prévu le 30 décembre), SUMO:BIT (carte disponible début janvier), autres blocs propres à la micro:bit (essais 39 à 42 du protocole). Ensuite : autres modules Grove un par un (DHT22, PIR…).
+4. **Maquettes** : barrière automatisée (31 décembre) et abribus (1er janvier) faites d'après ses modèles SolidWorks, à essayer sur les vraies maquettes ; autres maquettes : attendre ses modèles.
+5. **micro:bit V2** : intégrée le 28 décembre (MicroPython, envoi par USB sans serveur), seule ou avec le BitMaker V2, la REKA:BIT ou la SUMO:BIT. **Validés sur la vraie carte le 28** : étape 1 avec le BitMaker, radio entre deux cartes avec les blocs « lorsque… ». **Restent à essayer** : REKA:BIT (pas encore de retour de l'enseignant), SUMO:BIT (carte disponible début janvier), autres blocs propres à la micro:bit (essais 39 à 42 du protocole). Ensuite : autres modules Grove un par un (DHT22, PIR…).
 6. **Modules suivants** : écran LCD, interrupteur, touche tactile **faits le 21 décembre** (avec microrupteur, présence d'eau, humidité du sol, son, DHT22, bargraphe) ; bloc « répéter … fois » **fait et validé le 24 décembre**. Autres montages avec la carte Uno annoncés par l'enseignant : attendre ses références.
    **Suiveur de ligne** : essai de l'enseignant prévu sur un robot avec la barrette 3 capteurs, le shield de puissance et les blocs de déplacement ; puis PID (réglage de Kp et Kd, distance d'arrêt).
 7. **Mode Scène** : voir la liste « ce qui n'est pas encore pris en charge » ci-dessous.
@@ -73,6 +73,15 @@ Les blocs ci-dessous sont retirés à l’ouverture ; la barre d’état en donn
 - Lien avec la carte : **fait le 15 décembre pour l’Arduino Uno / Nano** (voir l’entrée du jour) ; restent la micro:bit, et dans la scène les modules qui demandent de compléter le programme pont : télémètre à ultrasons, DHT22, RFID, servomoteurs, moteurs, afficheur 4 digits, écran LCD, bargraphe. Joystick et bouton essayés sur une vraie Uno le 23 décembre.
 
 # Journal — du plus récent au plus ancien
+
+## 1er janvier 2027 — Maquette de l'abribus connecté (Claude, demandes de l'enseignant)
+
+- **Maquette `abribus`** refaite d'après les captures du modèle SolidWorks de l'enseignant : PIR miniature (D5), capteur de luminosité (A0), 3 DEL (D8, D7, D6), écran LCD à rétroéclairage de couleur (I2C). Modules confirmés par l'enseignant ; ports proposés par Claude. Toit vu de dessus en haut, abribus vu de face en bas ; cotes estimées d'après la taille de la Uno (socle de 200 × 80 mm environ). Aucun croisement de câbles avec ces ports. Pas proposée en mode Scène (écran LCD).
+- **Travail enregistré avec une ancienne version d'une maquette** : complété à l'ouverture (`completerMaquette`), ports gardés. Cause du défaut signalé par l'enseignant : la sauvegarde automatique rechargeait l'abribus provisoire.
+- **Arduino Uno choisie automatiquement** avec une maquette ; les autres cartes sont refusées avec un message qui propose le mode Libre (demande de l'enseignant).
+- Nouveaux réglages des maquettes : `dep` (départ du câble à côté du connecteur), `null` en hauteur dans `via`, `sansLegende`, `delBlanche`.
+- **Affichage vérifié par l'enseignant le soir même** (« tout fonctionne »). Rien d'essayé sur la vraie maquette (essai 43).
+- Test : `tests/test-maquette-abribus.py`.
 
 ## 1er janvier 2027 — Bloc « l'IA voit une plaque » (Claude)
 
