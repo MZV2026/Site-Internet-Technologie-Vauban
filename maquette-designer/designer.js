@@ -433,6 +433,11 @@ LIB.supmkdrive = { name: 'Contrôleur Maker Drive (2 moteurs), sur 4 entretoises
   pieces: z => [[0.5, 0.5, 36.5, 5, z, 2, '#5a9fd6', '#1b5688'], [0.5, 39.6, 36.5, 5, z, 2, '#5a9fd6', '#1b5688'], [0.5, 5.5, 5, 34.1, z, 2, '#5a9fd6', '#1b5688'], [32, 5.5, 5, 34.1, z, 2, '#5a9fd6', '#1b5688']]
     .concat([[0, 0], [30.5, 0], [0, 38.1], [30.5, 38.1]].map(([x, y]) => [x + 0.3, y + 0.3, 6.4, 6.4, z + 2, 6, '#5a9fd6', '#1b5688']), [[0.96, 0.96, 35.56, 43.18, z + 8, 1.6, '#6a2c91', '#3e1757'], [27.6, 7.5, 8.4, 10, z + 9.6, 10, '#2b2d31', '#111'], [27.6, 17.7, 8.4, 10, z + 9.6, 10, '#2e9e5b', '#111'], [27.6, 27.9, 8.4, 10, z + 9.6, 10, '#2b2d31', '#111'], [18, 31, 6, 6, z + 9.6, 6, '#c9ced3', '#6f767d'], [3.2, 15, 2.5, 15.5, z + 9.6, 8.5, '#d9a520', '#7a5a10']]),
   draw: () => '<path fill-rule="evenodd" d="M0.5 0.5H37V44.6H0.5zM5.5 5.5V39.6H32V5.5z" fill="#5a9fd6" stroke="#1b5688" stroke-width="0.4"/><svg x="0.96" y="0.96" width="35.56" height="43.18" viewBox="24 1 35.56 43.18">' + DRAW.mkdrive() + '</svg>' };
+// sortie des câbles : 1 cm réservé derrière ces moteurs, seuls ou avec support (demande de l'enseignant, 1er janvier 2027)
+const FILS = 10; [['fit0564', 15.5], ['g16', 15.5], ['wt751', 25], ['gm25nu', 25], ['gm25', 25], ['supfit', 15.5], ['supfitar', 15.5], ['supg16', 15.5], ['supg16ar', 15.5], ['supwt', 25], ['supwtar', 25], ['supgmar', 25]].forEach(([k, l]) => { const L = LIB[k]; L.fils = { x: L.bouts[0][0] - l / 2, y: L.h, w: l, h: FILS }; });
+['g16', 'supg16'].forEach(k => { const q = LIB[k].prise; LIB[k].filsPrise = { x: q.x + q.w, y: q.y + 1.5, w: FILS, h: q.h - 1.5 }; }); // prise du G16 ouverte sur le côté : même réserve à cet endroit
+const zonesFils = c => { const L = LIB[c.type]; return L.fils ? [L.fils].concat(c.prise && L.filsPrise ? [L.filsPrise] : []) : []; };
+const filsSVG = c => zonesFils(c).map((q, i) => { const o = 'fill="none" stroke-width="0.9" stroke-linecap="round" pointer-events="none"', f = (d, k) => { const x = q.x + (i ? 0 : q.w / 2 + d), y = q.y + (i ? q.h / 2 + d : 0); return '<path d="M' + x + ' ' + y + (i ? 'c3 ' + d + ' 5 ' + -d + ' 8.5 ' + d : 'c' + d + ' 3 ' + -d + ' 5 ' + d + ' 8.5') + '" stroke="' + k + '" ' + o + '/>'; }; return '<g class="fils" pointer-events="none"><rect x="' + q.x + '" y="' + q.y + '" width="' + q.w + '" height="' + q.h + '" fill="#f0a030" fill-opacity="0.16" stroke="#c77700" stroke-width="0.4" stroke-dasharray="1.6 1.2"/>' + f(-1.6, '#c62828') + f(1.6, '#222') + '</g>'; }).join('');
 const AVEC_SUPPORT = { g_microsw: 'microswd', g_ultra: 'ultrad', g_sharp: 'sharpimp', g_servo: 'supservo', g_cservo: 'supcservo', cservostd: 'supcservostd', fit0564: 'supfit', g16: 'supg16', wt751: 'supwt' };
 const BANQUES = { libG: ['Cartes', 'Alimentation', 'Modules Grove'], libD: ['Motorisation'] }; // électronique à gauche, mécanique à droite
 // dans chaque famille, rangement par fonction (puis ordre alphabétique)
@@ -768,6 +773,10 @@ function problems() {
   });
   const prises = rects.filter(r => r.c.prise && LIB[r.c.type].prise).map(r => { const q = LIB[r.c.type].prise; return { c: r.c, ...zone(r.c, q.x, q.y, q.w, q.h) }; }), touche2 = (a, b) => a.c !== b.c && a.c.face === b.c.face && Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5;
   prises.forEach((q, i) => { const b = prises.find((p, j) => j > i && touche2(q, p)) || rects.find(r => touche2(q, r) && !touche2(rects.find(o => o.c === q.c), r) && !(LIB[r.c.type].wheel && motorOf(r.c) === q.c)); if (b) list.push({ id: q.c.id, msg: 'La carte et la prise du moteur G16 touchent « ' + LIB[b.c.type].name + ' » : elles dépassent derrière le moteur et sur un côté. Écarte-les, ou retourne le moteur (« Retourner »).' }); });
+  rects.forEach(m => { // deux réserves de câbles peuvent se partager la même place ; un élément, non
+    const b = zonesFils(m.c).map(q => ({ c: m.c, ...zone(m.c, q.x, q.y, q.w, q.h) })).map(q => rects.find(r => touche2(q, r) && !touche2(m, r) && !(LIB[r.c.type].wheel && motorOf(r.c) === m.c))).find(Boolean);
+    if (b) list.push({ id: m.c.id, msg: 'Sortie des câbles de « ' + LIB[m.c.type].name + ' » : laisse 1 cm libre ' + (m.c.prise ? 'derrière le moteur et à côté de sa prise' : 'derrière le moteur') + ', « ' + LIB[b.c.type].name + ' » est dans cette zone.' });
+  });
   for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
     const a = rects[i], b = rects[j];
     if (a.c.face !== b.c.face) continue;
@@ -927,7 +936,12 @@ function solides(seul) { // seul : un composant à montrer sans le châssis
   out.forEach(s => { s.t = s.t.map(q => q.map(p => [dot(p, e), -dot(p, f), dot(p, n)])); }); let bas = Infinity; out.forEach(s => s.t.forEach(q => q.forEach(p => { bas = Math.min(bas, p[2]); }))); out.forEach(s => s.t.forEach(q => q.forEach(p => { p[2] -= bas; })));
   return out;
 }
-function vue3() { vue3att = 0; const cv = $('vue3'); if (!window.VM3D || !cv.clientWidth || trace) return; try { window.VM3D.rendre(cv, solides(), cam); } catch (err) { console.error('vue 3D', err); } }
+const vueGrande = () => $('persp').classList.contains('grand'); let vueBouge = false;
+function tailleVue(cv) { // en plein écran : image à la taille de l'écran, allégée pendant qu'on la fait tourner
+  let w = 680, h = 480; if (vueGrande()) { const r = cv.getBoundingClientRect(), k = Math.min(window.devicePixelRatio || 1, Math.sqrt(1.8e6 / (r.width * r.height))) * (vueBouge ? 0.5 : 1); w = Math.max(2, Math.round(r.width * k)); h = Math.max(2, Math.round(r.height * k)); }
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+}
+function vue3() { vue3att = 0; const cv = $('vue3'); if (!window.VM3D || !cv.clientWidth || trace) return; tailleVue(cv); try { window.VM3D.rendre(cv, solides(), cam); } catch (err) { console.error('vue 3D', err); } }
 const seulDe = k => ({ id: 'image', type: k === 'uno' ? 'unoimg' : k, x: 0, y: 0, rot: 0, face: LIB[k].haut ? 'dessous' : 'dessus' });
 function image3D(cv, k, n = 0) { // la texture du dessus arrive un peu après : on redessine
   if (!window.VM3D || !cv.isConnected) return; try { window.VM3D.rendre(cv, solides(seulDe(k)), { lacet: LIB[k].debout || LIB[k].msw || (window.VM_MOTEURS && window.VM_MOTEURS.a(k)) || /^sharp(imp|met)$/.test(k) ? 3.7 : 0.55, site: LIB[k].wheel ? 0.3 : 0.55 }) /* équerres et moteurs : vus de l'avant */; } catch (err) { cv.closest('figure').hidden = true; return; } if (n < 3) setTimeout(() => image3D(cv, k, n + 1), 120 * (n + 1));
@@ -1309,7 +1323,7 @@ function render(keepView) {
   const fond = s;
   // composants dessous (sous la plaque, en transparence)
   const drawComp = cc => { const L = LIB[cc.type], d = dims(cc), dn = cc.face === 'dessous';
-    return '<g class="comp" data-kind="comp" data-id="' + cc.id + '"' + (dn ? ' opacity="0.95"' : '') + '><g transform="' + compTransform(cc) + '">' + (cc.prise && L.prise ? L.dessinPrise() : '') + L.draw(cc.mir) + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#hatch)"/>' : '') + '</g>' +
+    return '<g class="comp" data-kind="comp" data-id="' + cc.id + '"' + (dn ? ' opacity="0.95"' : '') + '><g transform="' + compTransform(cc) + '">' + filsSVG(cc) + (cc.prise && L.prise ? L.dessinPrise() : '') + L.draw(cc.mir) + (dn ? '<rect width="' + L.w + '" height="' + L.h + '" fill="url(#hatch)"/>' : '') + '</g>' +
       '<rect x="' + cc.x + '" y="' + cc.y + '" width="' + d.w + '" height="' + d.h + '" fill="transparent" stroke="' + (ch.includes(cc.id) ? '#008e96' : 'none') + '" stroke-width="0.8" stroke-dasharray="' + (dn ? '2 1.2' : 'none') + '"/></g>'; };
   vus.filter(cc => cc.face === 'dessous').forEach(cc => { s += drawComp(cc); });
   // plaque
@@ -1954,8 +1968,8 @@ $('mission').addEventListener('change', ev => { snapshot(); if (ev.target.value)
 { // vue en perspective : glisser pour tourner
   let g = null; const cv = $('vue3');
   cv.addEventListener('pointerdown', ev => { g = [ev.clientX, ev.clientY]; cv.setPointerCapture(ev.pointerId); });
-  cv.addEventListener('pointermove', ev => { if (!g) return; cam.lacet -= (ev.clientX - g[0]) * 0.011; cam.site = Math.max(-1.45, Math.min(1.45, cam.site + (ev.clientY - g[1]) * 0.009)); g = [ev.clientX, ev.clientY]; demander3D(); });
-  ['pointerup', 'pointercancel'].forEach(k => cv.addEventListener(k, () => { g = null; }));
+  cv.addEventListener('pointermove', ev => { if (!g) return; vueBouge = true; cam.lacet -= (ev.clientX - g[0]) * 0.011; cam.site = Math.max(-1.45, Math.min(1.45, cam.site + (ev.clientY - g[1]) * 0.009)); g = [ev.clientX, ev.clientY]; demander3D(); });
+  ['pointerup', 'pointercancel'].forEach(k => cv.addEventListener(k, () => { g = null; if (vueBouge) { vueBouge = false; if (vueGrande()) demander3D(); } }));
   document.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => { [cam.lacet, cam.site] = b.dataset.cam.split(',').map(Number); demander3D(); }));
 }
 { // vue en perspective : dans le coin inférieur droit du plan, réductible, ou à côté de la vue de côté (choix gardés dans ce navigateur)
@@ -1968,6 +1982,20 @@ $('mission').addEventListener('change', ev => { snapshot(); if (ev.target.value)
   placer();
   $('perspLieu').addEventListener('click', () => { bas = !bas; garder('vm-persp', bas ? 'bas' : 'plan'); placer(); render(true); });
   const efface = o => p.classList.toggle('efface', o); $('plan').addEventListener('pointerdown', () => efface(true)); ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, () => efface(false), true));
+  // vue 3D en plein écran : celui du navigateur s'il existe, sinon elle recouvre la page
+  const zoom = k => { cam.zoom = Math.max(0.5, Math.min(6, (cam.zoom || 1) * k)); demander3D(); };
+  const agrandir = o => { if (o === vueGrande()) return; p.classList.toggle('grand', o); delete cam.zoom; const b = $('perspPlein'); b.textContent = o ? '✕ Fermer' : '⛶'; b.title = o ? 'Revenir au plan (Échap)' : 'Vue 3D en plein écran'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', String(o)); demander3D(); if (!o) b.focus({ preventScroll: true }); };
+  const fermerVue = () => { agrandir(false); if (document.fullscreenElement === p) document.exitFullscreen().catch(() => {}); };
+  $('perspPlein').addEventListener('click', () => { if (vueGrande()) { fermerVue(); return; } agrandir(true); if (p.requestFullscreen) p.requestFullscreen().catch(() => {}); });
+  document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement !== p) agrandir(false); });
+  document.querySelectorAll('[data-zoom3]').forEach(b => b.addEventListener('click', () => zoom(+b.dataset.zoom3)));
+  $('vue3').addEventListener('wheel', ev => { if (!vueGrande()) return; ev.preventDefault(); zoom(Math.exp(-ev.deltaY * 0.0012)); }, { passive: false });
+  addEventListener('resize', () => { if (vueGrande()) demander3D(); });
+  document.addEventListener('keydown', ev => { // le plan est caché : ses raccourcis (Suppr, flèches…) ne doivent pas agir
+    if (!vueGrande()) return; const k = ev.key; if (k === 'Tab' || k === 'Enter' || k === ' ' || /^F\d/.test(k)) return;
+    if (k === 'Escape') fermerVue(); else if (k === 'ArrowLeft' || k === 'ArrowRight') { cam.lacet += k === 'ArrowLeft' ? 0.15 : -0.15; demander3D(); } else if (k === 'ArrowUp' || k === 'ArrowDown') { cam.site = Math.max(-1.45, Math.min(1.45, cam.site + (k === 'ArrowUp' ? -0.12 : 0.12))); demander3D(); } else if (!ev.ctrlKey && (k === '+' || k === '-')) zoom(k === '+' ? 1.25 : 0.8); else if (ev.ctrlKey && !/^[zyxvacd]$/i.test(k)) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+  }, true);
   $('perspPetit').addEventListener('click', () => { petit = !petit; garder('vm-persp-petit', petit ? '1' : '0'); placer(); demander3D(); });
 }
 { // étapes : quatre onglets, un seul panneau ouvert ; bibliothèque : électronique ou mécanique (choix gardés dans ce navigateur)

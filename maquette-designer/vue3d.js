@@ -11,7 +11,7 @@
     const cy = Math.cos(cam.lacet), sy = Math.sin(cam.lacet), cp = Math.cos(cam.site), sp = Math.sin(cam.site);
     const vue = p => { const x = p[0] - C[0], y = p[1] - C[1], z = p[2] - C[2], a = x * cy + y * sy, b = -x * sy + y * cy; return [a, z * cp + b * sp, D + b * cp - z * sp]; }; // droite, haut, profondeur
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; solides.forEach(s => s.t.forEach(f => f.forEach(p => { const v = vue(p), a = v[0] / v[2], b = v[1] / v[2]; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); })));
-    const e = Math.min(W * 0.9 / (x1 - x0), H * 0.88 / (y1 - y0)), ox = W / 2 - e * (x0 + x1) / 2, oy = H / 2 + e * (y0 + y1) / 2;
+    const e = Math.min(W * 0.9 / (x1 - x0), H * 0.88 / (y1 - y0)) * (cam.zoom || 1), ox = W / 2 - e * (x0 + x1) / 2, oy = H / 2 + e * (y0 + y1) / 2;
     const ecran = p => { const v = vue(p), w = 1 / v[2]; return [ox + e * v[0] * w, oy - e * v[1] * w, w]; };
     function tri(a, b, c, col, uv, tex, k, trame) {
       const A = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (Math.abs(A) < 1e-6) return;
