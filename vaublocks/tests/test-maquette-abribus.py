@@ -25,6 +25,15 @@ with sync_playwright() as p:
     d = pg.evaluate("VB_TEST.projData()")
     pg.check('input[name="montageMode"][value="libre"]'); assert blanc() == 0 and 'DEL 1 D8' in noms(), noms()
     pg.evaluate("d=>VB_TEST.projLoad(d,'essai.vaublocks')", d); assert noms() == cable and blanc() == 3
+    # travail gardé avec l'ancienne maquette (2 DEL, autre détecteur, pas d'écran) : complété, ports gardés
+    v = dict(d, maquette='abribus', carte='microbit', modules=[dict(uid='m1', type='led', port='D8'), dict(uid='m2', type='led', port=None), dict(uid='m3', type='pir', port='D5'), dict(uid='m4', type='light', port=None)])
+    pg.evaluate("d=>VB_TEST.projLoad(d,'ancien.vaublocks')", v); assert noms() == ['Présence (PIR) D5', 'Luminosité null', 'DEL gauche D8', 'DEL centre null', 'DEL droite null', 'Écran LCD null'], noms()
+    assert pg.evaluate("VB_TEST.board()") == 'uno' and '2 modules à brancher' in pg.inner_text('#wiringMsg'), pg.inner_text('#wiringMsg')
+    # choisir une maquette fait passer sur l'Arduino Uno ; on ne peut plus prendre une autre carte ensuite
+    for c in ('microbit', 'seeed'):
+        pg.check('input[name="montageMode"][value="libre"]'); pg.evaluate("c=>VB_TEST.choisirCarte(c)", c); assert pg.evaluate("VB_TEST.board()") == c
+        pg.check('input[name="montageMode"][value="maquette"]'); pg.select_option('#maquetteSel', 'abribus'); assert pg.evaluate("VB_TEST.board()") == 'uno' and len(noms()) == 6 and 'Arduino Uno choisie' in pg.inner_text('#wiringMsg')
+        pg.evaluate("c=>VB_TEST.choisirCarte(c)", c); assert pg.evaluate("VB_TEST.board()") == 'uno' and 'mode Libre' in pg.inner_text('#wiringMsg')
     pg.check('input[name="montageMode"][value="scene"]'); pg.check('input[name="sceneBoard"][value="maquette"]')
     assert pg.locator('#maquetteSel option[value="abribus"]').count() == 0  # écran LCD pas pris en charge par la scène
     assert not err, err

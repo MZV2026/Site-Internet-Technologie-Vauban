@@ -1473,7 +1473,8 @@ ws.updateToolbox({kind:'categoryToolbox',contents:[{kind:'category',name:'Démar
 function majCartes(){const b=puissance==='grove'?'empile':puissance?'puissance':board;document.querySelectorAll('.board-card[data-board]').forEach(c=>c.setAttribute('aria-checked',c.dataset.board===b));$('unoCarte').setAttribute('aria-checked',board==='uno');$('mbCarte').setAttribute('aria-checked',estMicrobit());document.body.dataset.carte=estMicrobit()?'microbit':board;document.body.classList.toggle('carte-seule',board==='mbseule');document.querySelectorAll('.carte-nom').forEach(n=>{n.textContent=BOARDS[board].name.replace(' R3','');});{const mb=estMicrobit();$('codeLang').textContent=mb?'Python':'Arduino';$('download').textContent=mb?'Télécharger .hex':'Télécharger .ino';$('download').title=mb?'Fichier à glisser sur le lecteur MICROBIT, si l’envoi direct ne marche pas':'';$('upload').title=mb?'Envoyer le programme à la micro:bit branchée en USB (Chrome ou Edge)':'Compiler le programme et l’envoyer sur la carte branchée en USB (Chrome ou Edge)';}
  // la carte Uno garde le dessin et le nom du dernier montage choisi dans son menu
  document.querySelectorAll('.uno-choix').forEach(c=>{const on=c.dataset.board===b;c.setAttribute('aria-checked',on);if(on){const m=c.closest('.uno-menu');m.querySelector('.menu-icone').innerHTML=c.querySelector('svg').outerHTML;m.querySelector('.menu-court').textContent=c.dataset.court;}});$('boardSub').innerHTML=BOARDS[board].name+'<br>'+(puissance==='grove'?'Shield de puissance + shield Grove':puissance?'Shield de puissance SHIELD-MDD10':BOARDS[board].shield);}
-function choisirCarte(b){const mdd=INSTS.find(i=>TYPES[i.type].kind==='S'),ty=b==='empile'?'mdd10g':'mdd10';
+function choisirCarte(b){if(montageMode==='maquette'&&maquetteId&&/^(seeed|mb|microbit)/.test(b)){wiringMsg('Cette maquette est faite pour l’Arduino Uno. Pour utiliser une autre carte, passe en mode Libre.');return;}
+ const mdd=INSTS.find(i=>TYPES[i.type].kind==='S'),ty=b==='empile'?'mdd10g':'mdd10';
  if(b==='puissance'||b==='empile'){if(mdd&&board==='uno'){if(mdd.type===ty)return;
    // même shield de puissance : on pose ou on retire seulement le shield Grove du dessus
    const avant=INSTS.filter(i=>i.port).length;mdd.type=ty;picked=null;majPuissance();const nb=avant-INSTS.filter(i=>i.port).length;
@@ -1510,7 +1511,8 @@ if(e.key==='Escape'){const k=openFam;openFam=null;buildMontage();const b=$('mont
 if(e.key==='ArrowDown'||e.key==='ArrowUp'){const l=[...$('montage').querySelectorAll('.cat-pop .cat-item')],x=l.indexOf(document.activeElement);if(!l.length)return;e.preventDefault();const n=l[(x+(e.key==='ArrowDown'?1:-1)+l.length)%l.length];n.focus();}});
 document.addEventListener('click',e=>{if(openFam!==null&&!e.target.closest('.cat-fam')){openFam=null;buildMontage();}});
 $('montage').addEventListener('change',e=>{
-if(e.target.id==='maquetteSel'){maquetteId=e.target.value;INSTS=[];const m=MAQUETTES.find(x=>x.id===maquetteId),missing=[];if(m)m.items.forEach(([t,name])=>{if(t&&TYPES[t])addInst(t);else missing.push(name);});wiringMsg(m?'Maquette « '+m.name+' » : branche chaque module.'+(missing.length?' Pas encore disponible dans VAUBLOCKS : '+missing.join(', ')+'.':''):'');picked=null;buildMontage();$('maquetteSel').focus();refreshAll();}
+if(e.target.id==='maquetteSel'){maquetteId=e.target.value;INSTS=[];const m=MAQUETTES.find(x=>x.id===maquetteId),missing=[],change=m&&montageMode==='maquette'&&board!=='uno';if(change)setBoard('uno',true);  // les maquettes sont faites pour l'Arduino Uno
+ if(m)m.items.forEach(([t,name])=>{if(t&&TYPES[t])addInst(t);else missing.push(name);});wiringMsg(m?(change?'Carte Arduino Uno choisie pour cette maquette. ':'')+'Maquette « '+m.name+' » : branche chaque module.'+(missing.length?' Pas encore disponible dans VAUBLOCKS : '+missing.join(', ')+'.':''):'');picked=null;buildMontage();$('maquetteSel').focus();refreshAll();}
 });
 
 // --- retour visuel des boutons : onde au clic, confirmation « ✓ » sur les actions principales, barre d'état qui s'illumine ---
@@ -1673,18 +1675,23 @@ async function projSave(){if(montageMode==='scene')return;const txt=JSON.stringi
  if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:projName,types:[{description:'Programme VAUBLOCKS',accept:{'application/json':['.vaublocks']}}]});const w=await h.createWritable();await w.write(txt);await w.close();projName=h.name;$('status').textContent='Programme enregistré : '+h.name;return;}catch(e){if(e&&e.name==='AbortError')return;}}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=projName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  $('status').textContent='Programme enregistré dans Téléchargements : '+projName;}
+// travail enregistré avec une ancienne version d'une maquette : on garde les modules communs (et leurs ports), on ajoute ceux qui manquent, on retire les autres
+function completerMaquette(){const m=MAQUETTES.find(x=>x.id===maquetteId);if(!m)return 0;let n=0;
+ const reste=INSTS.slice(),pris=m.items.filter(([t])=>t&&TYPES[t]).map(([t])=>{let k=reste.findIndex(i=>i.type===t);if(k<0&&t==='pirmini')k=reste.findIndex(i=>i.type==='pir');  // l'abribus avait d'abord l'autre détecteur de présence
+  if(k>=0){const i=reste.splice(k,1)[0];i.type=t;return i;}n++;return {uid:'m'+(++uidSeq),type:t,port:null};});
+ INSTS=pris.concat(reste.filter(i=>TYPES[i.type].kind==='S'));return n;}
 function projLoad(d,name){if(!d||d.app!=='VAUBLOCKS'||!Array.isArray(d.modules))throw new Error('format');
  const m=d.mode==='maquette'?'maquette':'libre';
  INSTS=[];if(d.carte==='nano')d.carte='seeed';  // anciens fichiers « Arduino Nano » : mêmes ports
- setBoard(BOARDS[d.carte]&&!BOARDS[d.carte].soon?d.carte:'uno',true);
+ setBoard(m!=='maquette'&&BOARDS[d.carte]&&!BOARDS[d.carte].soon?d.carte:'uno',true);
  if(montageMode!==m){setMode(m);const r=document.querySelector('.modesel input[value="'+m+'"]');if(r)r.checked=true;}
  const ok=d.modules.filter(x=>x&&TYPES[x.type]),lost=d.modules.length-ok.length;
  INSTS=ok.map(x=>({uid:String(x.uid||''),type:x.type,port:x.port||null,cav:!x.port&&TYPES[x.type].kind==='S'&&Array.isArray(x.cav)?CAVALIERS.map(([,l],n)=>l.includes(x.cav[n])?x.cav[n]:null):null}));
  INSTS.forEach(i=>{if(!/^m\d+$/.test(i.uid))i.uid='';});uidSeq=Math.max(0,...INSTS.map(i=>+(i.uid||'m0').slice(1)));INSTS.forEach(i=>{if(!i.uid)i.uid='m'+(++uidSeq);});
- maquetteId=m==='maquette'?(d.maquette||''):'';relabel();picked=null;openFam=null;buildMontage();refreshAll();
+ maquetteId=m==='maquette'?(d.maquette||''):'';const ajouts=m==='maquette'?completerMaquette():0;relabel();picked=null;openFam=null;buildMontage();refreshAll();
  const ev=Blockly.Events.isEnabled&&Blockly.Events.isEnabled();if(Blockly.Events.disable)Blockly.Events.disable();try{loadWs(d.blocs);}finally{if(ev&&Blockly.Events.enable)Blockly.Events.enable();}
  syncLabels();generate(false);if(name)projName=name.replace(/\.json$/i,'.vaublocks');
- wiringMsg('Programme « '+(name||'sans nom')+' » ouvert'+(lost?' · '+lost+' module(s) inconnu(s) ignoré(s)':'')+'.');
+ wiringMsg('Programme « '+(name||'sans nom')+' » ouvert'+(lost?' · '+lost+' module(s) inconnu(s) ignoré(s)':'')+(ajouts?' · maquette mise à jour : '+ajouts+' module'+(ajouts>1?'s':'')+' à brancher':'')+'.');
  $('status').textContent='Programme ouvert : '+(name||'');}
 $('projSave').addEventListener('click',projSave);
 $('projOpen').addEventListener('click',()=>{const hasBlocks=ws.getAllBlocks&&ws.getAllBlocks(false).length;if((hasBlocks||INSTS.length)&&!confirm('Ouvrir un programme remplacera le montage et le programme actuels. Continuer ?'))return;$('projFile').value='';$('projFile').click();});
