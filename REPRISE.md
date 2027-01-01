@@ -6,6 +6,8 @@ Mise à jour : 1er janvier 2027. À lire en premier, puis `JOURNAL_PROJET.md`, `
 
 - **Dépôt de référence : `MZV2026/Site-Internet-Technologie-Vauban` (branche `main`).** L'ancien dépôt `Site-internet` n'est plus le site de travail : ne rien y envoyer.
 
+- **Page « Nouveautés » (menu du haut, depuis le 1er janvier 2027)** : à chaque mise en ligne visible par les élèves (page, mission, tutoriel, outil, modèle 3D), ajouter une ligne en tête de `nouveautes/nouveautes.js` (date, rubrique, titre, une phrase, lien) et changer son numéro `?v=` dans `nouveautes/index.html`. Ne pas y mettre ce qui est grisé ou « en préparation ».
+
 - Site : https://mzv2026.github.io/Site-Internet-Technologie-Vauban/ (GitHub Pages, branche `main`, environ 1 à 2 minutes après l'envoi).
 - Branche de travail : `claude/maquette-supports-moteur`. Tester, montrer un aperçu, demander l'accord, puis envoyer sur `main`.
 - Changer le numéro `?v=` d'un fichier JavaScript modifié. `vaublocks/grove-modules.js` sert aussi à VauMaker (ex-Maquette Designer, dossier `maquette-designer/`) : changer le numéro dans les deux pages.

@@ -45,6 +45,14 @@ Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des mod�
 
 # Journal — du plus récent au plus ancien
 
+## 1er janvier 2027 (soir) — Menu du haut : « Ressources » remplacé par « Nouveautés » (Claude, fil « Réalisation du site technologie ») — mis en ligne avec l'accord de l'enseignant
+
+- **Demande de l'enseignant** : enlever « Ressources », qui ne servait pas, et mettre à la place une rubrique des derniers ajouts. « À propos » sera revu ensuite.
+- Nouvelle page `nouveautes/` : liste tirée de `nouveautes/nouveautes.js` (13 ajouts du 18 décembre au 1er janvier), du plus récent au plus ancien, regroupée par mois, filtres par rubrique, pastille « Nouveau » pendant 7 jours. L'abribus (en préparation) et les séquences grisées n'y sont pas.
+- Lien « Nouveautés » (étoile) dans le menu des 7 pages qui avaient « Ressources » : accueil, Mes séquences en cours (2 pages), Tutoriels (2 pages), Robotique et projets, galerie des modèles 3D. Les pages de Systèmes intelligents ont leur propre menu : inchangées.
+- **Règle ajoutée dans `REPRISE.md`** : chaque fil ajoute une ligne dans `nouveautes/nouveautes.js` à chaque mise en ligne visible par les élèves.
+- Vérifié : 13 liens valides, aucune erreur JavaScript, captures en largeur ordinateur et téléphone.
+
 ## 1er janvier 2027 — Rubrique « Maquettes » : abribus connecté (Claude)
 
 - Carte « Abribus connecté » dans la rubrique et page `systemes-intelligents/maquettes/abribus/` : maquette, ports conseillés, plan provisoire de 6 missions marqué « En préparation ». **Missions à développer plus tard** (décision de l'enseignant).
