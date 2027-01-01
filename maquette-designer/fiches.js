@@ -50,6 +50,7 @@ window.VM_FICHES = {
     supmkdrive: 'https://www.cytron.io/p-maker-drive-simplifying-h-bridge-motor-driver-for-beginner',
     supmline: 'https://www.cytron.io/p-maker-line-simplifying-line-sensor-for-beginner',
     supligne5: 'https://fr.aliexpress.com/item/1005006579229157.html',
+    ligne3nue: 'https://forum.fritzing.org/t/need-tcrt5000-3-channel-tracking-module/33427',
     ligne3: 'https://forum.fritzing.org/t/need-tcrt5000-3-channel-tracking-module/33427',
     unomdd: 'https://www.cytron.io/p-10amp-7v-30v-dc-motor-driver-shield-for-arduino-2-channels', unomddg: 'https://www.cytron.io/p-10amp-7v-30v-dc-motor-driver-shield-for-arduino-2-channels', unomddsup: 'https://www.cytron.io/p-10amp-7v-30v-dc-motor-driver-shield-for-arduino-2-channels', unomddgsup: 'https://www.cytron.io/p-10amp-7v-30v-dc-motor-driver-shield-for-arduino-2-channels',
     unosup: 'https://technologieservices.fr/ts_fr/275979.html',

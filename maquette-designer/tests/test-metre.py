@@ -7,7 +7,7 @@ racine = pathlib.Path(sys.argv[1]).resolve().parents[1]; srv = http.server.Threa
 W = "http://127.0.0.1:%d/" % srv.server_port; out = pathlib.Path(sys.argv[2]); out.mkdir(exist_ok=True); err = []; ko = []
 def ok(nom, v): print(("✓ " if v else "✗ ") + nom); v or ko.append(nom)
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome"); pg = b.new_page(viewport={"width": 1536, "height": 800}); pg.on("pageerror", lambda e: err.append(str(e))); pg.on("console", lambda m: err.append(m.text) if m.type == "error" and "ERR_" not in m.text else None)
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome"); pg = b.new_page(viewport={"width": 1536, "height": 800}); pg.add_init_script("try{localStorage.setItem('vm-autres','1')}catch(e){}"); pg.on("pageerror", lambda e: err.append(str(e))); pg.on("console", lambda m: err.append(m.text) if m.type == "error" and "ERR_" not in m.text else None)
     pg.add_init_script("try{localStorage.setItem('vm-persp-petit','1')}catch(e){}"); pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(W) else r.continue_()); pg.goto(W + "maquette-designer/index.html"); E = pg.evaluate
     def ec(x, y): return E("([x,y])=>{const s=document.querySelector('#plan'),p=s.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(s.getScreenCTM());return [q.x,q.y]}", [x, y])
     def clic(x, y, ctrl=False):

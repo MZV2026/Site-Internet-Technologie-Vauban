@@ -10,7 +10,7 @@ KO, err = [], []
 def ok(n, c, d=""): print("ok " if c else "KO ", n, d); c or KO.append(n)
 PX = b'<svg xmlns="http://www.w3.org/2000/svg" width="700" height="525"><rect width="700" height="525" fill="#cfe3f5"/></svg>'
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"]); cx = b.new_context(viewport={"width": 1440, "height": 900}); g = cx.new_page(); g.on("pageerror", lambda e: err.append(str(e)))
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"]); cx = b.new_context(viewport={"width": 1440, "height": 900}); g = cx.new_page(); g.add_init_script("try{localStorage.setItem('vm-autres','1')}catch(e){}"); g.on("pageerror", lambda e: err.append(str(e)))
     coupe = [False]
     def photo(r):
         f = photos and os.path.join(photos, os.path.basename(r.request.url))
@@ -55,6 +55,6 @@ with sync_playwright() as p:
     E("()=>{MD_TEST.setTemplate('vide');Object.assign(MD_TEST.addComp('g_ultra'),{x:60,y:40});MD_TEST.select(null)}"); g.mouse.move(700, 5); g.wait_for_timeout(400); va(75, 50); g.wait_for_timeout(1300); ok("photo au survol du plan", g.locator("#fiche .reelle").count() == 1); g.screenshot(path=out + "/5-survol.png")
     coupe[0] = True; g.mouse.move(700, 5); g.wait_for_timeout(400); q = g.locator('[data-lib="g_buzzer"]'); q.scroll_into_view_if_needed(); q.hover(); g.wait_for_timeout(1200); ok("sans réseau : la photo disparaît, la fiche reste", g.locator("#fiche .reelle").count() == 0 and g.locator("#fiche").is_visible())
     # tablette
-    c2 = b.new_context(viewport={"width": 1024, "height": 768}, has_touch=True, is_mobile=True); t = c2.new_page(); t.on("pageerror", lambda e: err.append(str(e))); t.goto(g.url); t.tap('[data-etape="2"]'); t.evaluate("MD_TEST.setTemplate('vide')"); t.tap('[data-lib="g_light"]'); ok("au doigt : ajout direct", t.evaluate("MD_TEST.state().comps.length") == 1 and t.evaluate("MD_TEST.porte()") is None)
+    c2 = b.new_context(viewport={"width": 1024, "height": 768}, has_touch=True, is_mobile=True); t = c2.new_page(); t.add_init_script("try{localStorage.setItem('vm-autres','1')}catch(e){}"); t.on("pageerror", lambda e: err.append(str(e))); t.goto(g.url); t.tap('[data-etape="2"]'); t.evaluate("MD_TEST.setTemplate('vide')"); t.tap('[data-lib="g_light"]'); ok("au doigt : ajout direct", t.evaluate("MD_TEST.state().comps.length") == 1 and t.evaluate("MD_TEST.porte()") is None)
     b.close()
 print("KO :", KO, "erreurs :", err); sys.exit(bool(KO or err))
