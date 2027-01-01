@@ -1,0 +1,43 @@
+// VAUBAN · VauMaker — cartes REKA:BIT et SUMO:BIT (Cytron) avec leur micro:bit, vues de dessus ; dessins repris de VAUBLOCKS (vaublocks/index.html) : reporter ici tout changement fait là-bas
+(function(global){
+'use strict';const SH={x:0,y:0};
+function microbitSVG(X=SH.x,Y=SH.y,nu){const R=(x,y,w,h,c,rx,x2)=>'<rect x="'+(X+x)+'" y="'+(Y+y)+'" width="'+w+'" height="'+h+'" rx="'+(rx||0.3)+'" fill="'+c+'"'+(x2||'')+'/>',T=(x,y,s,c,x2)=>'<text x="'+(X+x)+'" y="'+(Y+y)+'" font-size="'+s+'" fill="'+(c||'#fff')+'" text-anchor="middle"'+(x2||'')+'>';
+let t=R(22.2,-2,7.6,3.4,'#c9ced3',0.5,' stroke="#7d848b" stroke-width="0.3"')+R(0,0,52,42,'#17191c',2.6,' stroke="#0a0b0d" stroke-width="0.6"')+'<path d="M'+(X+0.4)+' '+(Y+9)+'V'+(Y+2.6)+'Q'+(X+0.4)+' '+(Y+0.4)+' '+(X+2.6)+' '+(Y+0.4)+'H'+(X+16)+'L'+(X+12)+' '+(Y+4.4)+'L'+(X+8.4)+' '+(Y+0.8)+'Z" fill="#e6005c"/>';
+t+='<rect x="'+(X+21.8)+'" y="'+(Y+5)+'" width="8.4" height="4.6" rx="2.3" fill="#17191c" stroke="#d9b45a" stroke-width="0.9"/><circle cx="'+(X+24.4)+'" cy="'+(Y+7.3)+'" r="0.7" fill="#d9b45a"/><circle cx="'+(X+27.6)+'" cy="'+(Y+7.3)+'" r="0.7" fill="#d9b45a"/>';
+[[2.6,'A'],[43.4,'B']].forEach(([x,n])=>{t+=R(x,18,6,6,'#d6d6d6',0.6,' stroke="#8c8c8c" stroke-width="0.25"')+'<circle cx="'+(X+x+3)+'" cy="'+(Y+21)+'" r="1.8" fill="#1b1b1b"/>'+T(x+3,16.8,2.4,'#fff',' font-weight="700"')+n+'</text>';});
+for(let k=0;k<25;k++)t+=R(17+k%5*4.1,12.6+Math.floor(k/5)*4.1,1.6,2.4,'#ff5a45',0.3);
+['0','1','2','3V','GND'].forEach((n,k)=>{const x=5.2+k*10.4;t+=R(x-3.2,34.4,6.4,7.4,'#d9b45a',0.6)+'<circle cx="'+(X+x)+'" cy="'+(Y+36.9)+'" r="2" fill="#fff" stroke="#a5822f" stroke-width="0.4"/>'+T(x,41.3,1.9,'#3b2410',' font-weight="700"')+n+'</text>';if(k<4)[3.9,5.5].forEach(d=>{t+=R(x+d,37.4,1,4.4,'#d9b45a',0.1);});});
+return t;}
+const outilsCarte=(X,Y)=>({R:(x,y,w,h,c,rx,x2)=>'<rect x="'+(X+x)+'" y="'+(Y+y)+'" width="'+w+'" height="'+h+'" rx="'+(rx||0.3)+'" fill="'+c+'"'+(x2||'')+'/>',T:(x,y,s,q,c,x2)=>'<text x="'+(X+x)+'" y="'+(Y+y)+'" font-size="'+s+'" fill="'+(c||'#fff')+'" text-anchor="middle" font-weight="700"'+(x2||'')+'>'+q+'</text>',C:(x,y,r,c,x2)=>'<circle cx="'+(X+x)+'" cy="'+(Y+y)+'" r="'+r+'" fill="'+c+'"'+(x2||'')+'/>'});
+function rekabitSVG(){const X=SH.x,Y=SH.y,{R,T,C}=outilsCarte(X,Y);let t=R(0,0,103.8,71.8,'#c4161c',2.5,' stroke="#8e0f14" stroke-width="0.6"')+R(0.4,0.4,25.5,30.6,'#f7f5f1',2.2);
+[[4,11.6],[99.6,11.6],[4,59.8],[99.6,59.8]].forEach(([x,y])=>{t+=C(x,y,2.1,'#fff',' stroke="#9b9b9b" stroke-width="0.3"');});
+t+=R(12.2,-3,9.2,17.4,'#1c1d20',0.8)+T(16.8,17.4,1.6,'3,6 à 6 V','#c4161c')+T(6.9,17.6,1.4,'OFF','#333')+R(4.6,18.6,4.6,8.2,'#d9d9d9',0.4,' stroke="#8c8c8c" stroke-width="0.25"')+R(5.9,20.4,2,3,'#222',0.2)+T(6.9,28.8,1.4,'ON','#333');
+[['POWER','#6fdc3c'],['LOW','#ddd'],['HIGH','#ddd']].forEach(([n,c],k)=>{t+=R(11.2,20+k*3.6,3.4,1.9,c,0.2,' stroke="#999" stroke-width="0.2"')+T(19.4,21.6+k*3.6,1.6,n,'#c4161c');});
+t+=C(4.4,35.4,3.1,'#e8e8e8',' stroke="#777" stroke-width="0.4"')+C(21.4,35.4,3.1,'#e8e8e8',' stroke="#777" stroke-width="0.4"')+R(1.6,41,6.4,6.4,'#3b3e44',0.5)+R(11,41,6.4,6.4,'#3b3e44',0.5)+T(12.4,52.4,2.7,'REKA:BIT');
+t+=microbitSVG(X+26.2,Y-1.6,true)+R(25.2,34.6,54,12.6,'#26282c',0.6);for(let k=0;k<33;k++)t+=R(26.4+k*1.58,43.8,0.8,3,'#cfcfcf',0.1);
+// servomoteurs (S, +, −), borniers des moteurs, boutons de test
+t+=R(79.8,1.2,17.4,13,'#f7f5f1',0.6)+T(82.2,8.6,1.7,'SERVO','#c4161c',' transform="rotate(-90 '+(X+82.2)+' '+(Y+8.1)+')"');[1,2,3,4].forEach((n,k)=>{const x=85+k*2.54;t+=R(x-1.1,2.2,2.2,7.6,'#1b1b1b',0.2)+T(x,12.4,1.5,'S'+n,'#222');['#e0c050','#e0c050','#e0c050'].forEach((c,j)=>{t+=C(x,3.5+j*2.5,0.55,c);});});['S','+','−'].forEach((q,j)=>{t+=T(95.6,4.1+j*2.5,1.7,q,'#222');});
+[['MOTOR 2',17,['M2B','M2A']],['MOTOR 1',31,['M1B','M1A']]].forEach(([n,y,b])=>{t+=R(90.4,y-0.4,3.4,11.2,'#f7f5f1',0.4)+T(92.1,y+5.2,1.7,n,'#c4161c',' transform="rotate(-90 '+(X+92.1)+' '+(Y+y+4.7)+')"')+R(94.4,y,8.6,10.4,'#17191c',0.5);b.forEach((q,k)=>{t+=C(98.7,y+2.7+k*5,1.7,'#c9ced3',' stroke="#777" stroke-width="0.3"')+R(97.4,y+2.5+k*5,2.6,0.4,'#666',0.1)+R(84.4,y+0.5+k*5.2,4.2,3.6,'#e9e9e9',0.4)+C(86.5,y+2.3+k*5.2,0.9,'#555')+T(82,y+2.8+k*5.2,1.3,q);});});
+t+=R(80.4,43,18.2,11.4,'#f7f5f1',0.6)+T(89.5,45,1.3,'état des broches','#c4161c');['P0','P1','P2','P8','P9','P12','P13','P14','P15','P16'].filter(p=>p!=='P8').forEach((p,k)=>{const x=82.4+k*1.8;t+=R(x-0.5,46,1,1.7,'#d8d2bd',0.1)+T(x+0.5,51,1.3,p,'#222',' transform="rotate(-90 '+(X+x+0.5)+' '+(Y+50.8)+')"');});
+[[5.4,0],[98.3,1]].forEach(([x,n])=>{t+=R(x-2,63.6,4,4,'#f2f2f2',0.4,' stroke="#9aa0a6" stroke-width="0.25"')+C(x,65.6,1.35,'#cfd9e2')+T(x,70.4,1.9,n)+T(x,62.8,1.4,'P8');});
+[['P0','P1',17.4],['P1','P9',31.3],['P2','P12',45.1],['P13','P14',58.7],['P15','P16',72.7],['SCL','SDA',86.6]].forEach(([p,p2,x])=>{t+=R(x-5.3,62.4,10.6,7,'#f2eee6',0.5,' stroke="#a9a294" stroke-width="0.3"')+R(x-3.9,65.2,7.8,4.2,'#d9d3c6',0.3);['GND','3V3',p2,p].forEach((q,k)=>{const u=x-3.2+k*2.13;t+=C(u,64,0.5,'#d9b45a')+T(u+0.4,61.4,1.3,q,'#fff',' transform="rotate(-90 '+(X+u+0.4)+' '+(Y+60.9)+')"');});});
+return t;}
+function sumobitSVG(){const X=SH.x,Y=SH.y,W=125,H=80,O=outilsCarte(X,Y),R=(x,y,w,h,...a)=>O.R(W-x-w,H-y-h,w,h,...a),T=(x,y,s,...a)=>O.T(W-x,H-y+0.7*s,s,...a),C=(x,y,...a)=>O.C(W-x,H-y,...a);
+let t='<path transform="rotate(180 '+(X+W/2)+' '+(Y+H/2)+')" d="M'+X+' '+(Y+2.5)+'q0 -2.5 2.5 -2.5h120q2.5 0 2.5 2.5v75q0 2.5 -2.5 2.5h-31.1q-2.5 0 -2.5 -2.5v-9h-73.6v9q0 2.5 -2.5 2.5h-10.3q-2.5 0 -2.5 -2.5z" fill="#d8232a" stroke="#97151a" stroke-width="0.6"/>';
+[[2.65,36.75],[2.65,77],[122.35,36.75],[122.35,77]].forEach(([x,y])=>{t+=C(x,y,1.6,'#fff',' stroke="#9b9b9b" stroke-width="0.3"');});
+[['P1','EDGE-L',12.9,'bord','gauche'],['P16','OPP-L',22.5,'adversaire','à gauche'],['P15','OPP-FL',32,'devant','à gauche'],['P14','OPP-FC',41.6,'adversaire','devant'],['P2','P2',83.2,'distance','(Sharp)'],['P13','OPP-FR',92.7,'devant','à droite'],['P12','OPP-R',102.2,'adversaire','à droite'],['P0','EDGE-R',111.7,'bord','droit']].forEach(([p,n,x,a,b])=>{const v=p==='P2';
+ t+=R(x-4.3,0.3,8.6,28,v?'#d8232a':'#f7f5f1',0.4,v?' stroke="#fff" stroke-width="0.35"':'')+T(x,5.2,2,p,v?'#fff':'#c4161c');[-2.54,0,2.54].forEach((d,k)=>{t+=R(x+d-0.3,7.6,0.6,7.6,'#e0b432',0.1)+R(x+d-1.2,15,2.4,3,'#1b1b1b',0.3)+O.T(W-x-d+0.5,H-20.2,1.3,['S','5V','GND'][k],v?'#fff':'#444',' transform="rotate(-90 '+(X+W-x-d+0.5)+' '+(Y+H-20.6)+')"');});
+ t+=R(x-3.9,24.4,7.8,2.7,v?'#f7f5f1':'#c4161c',0.4)+T(x,26.4,1.6,n,v?'#c4161c':'#fff')+(true?'':O.T(W-x,H+2.6,1.7,a,'#77716c')+(b?O.T(W-x,H+4.8,1.7,b,'#77716c'):''));});
+t+=R(53,0.3,18.8,5.4,'#f7f5f1',0.4)+T(58,2.4,1.5,'LEFT','#c4161c')+T(67,2.4,1.5,'RIGHT','#c4161c');[55.2,64.3].forEach((x,k)=>{t+=R(x,6.4,5.8,21,'#1b1b1b',0.3);for(let j=0;j<16;j++)t+=C(x+1.6+j%2*2.6,7.9+Math.floor(j/2)*2.56,0.5,'#d9b45a');});t+=T(62.5,30,1.5,'cartes moteurs MD13S, dessous');
+[[0.9,9.8],[118.2,17.8]].forEach(([x,y])=>{t+=R(x,y,5.8,7.6,'#1b1b1b',0.3);});
+t+=R(10.5,31.4,23,15.8,'#f7f5f1',0.6)+R(12.6,37.2,4.4,3.4,'#e2dccb',0.6,' stroke="#999" stroke-width="0.25"')+C(25.8,38.8,2.5,'#efe3b0',' stroke="#999" stroke-width="0.3"')+T(22,45.2,1.7,'MOTOR ALIGNMENT','#c4161c');
+// interrupteurs MODE, prise pour manette, alimentation
+t+=T(7,62.9,1.7,'MODE')+R(1.5,64.4,11,7.6,'#2a2f3a',0.4);[1,2,3,4].forEach((n,k)=>{t+=R(2.4+k*2.5,65.8,1.7,4.6,'#f2f2f2',0.2)+T(3.25+k*2.5,74.4,1.4,n);});t+=T(24.6,52.6,1.6,'JOYSTICK')+R(17.6,54.2,14,14,'#e9e9e9',0.6,' stroke="#a8a8a8" stroke-width="0.35"');
+t+=C(98.4,45.2,4.6,'#e9e6d8',' stroke="#333" stroke-width="1.2"')+C(109.4,45.2,3,'#e9e6d8',' stroke="#333" stroke-width="1"')+C(108.4,34.6,3.8,'#a9adb3')+R(116.6,41,8.9,10,'#dcdcdc',0.8,' stroke="#8c8c8c" stroke-width="0.3"')+T(119.4,39.4,1.3,'mise à jour')+T(108.6,62,3.6,'SUMO:BIT');
+t+=R(91.6,66.6,8.8,13,'#f7f5f1',0.4)+T(96,69,1.6,'OFF','#c4161c')+R(94.4,69.9,3.2,6.8,'#cfcfcf',0.3)+R(95.1,72.4,1.8,2.4,'#222',0.2)+T(96,78.9,1.6,'ON','#c4161c')+R(110.8,72.6,8,5.4,'#1b1b1b',0.3);[0,1].forEach(j=>{[0,1,2].forEach(k=>{t+=C(112.3+k*2.5,74+j*2.6,0.55,'#e0c050');});t+=T(108.8,74.7+j*2.6,1.7,j+1);});t+=T(114.8,71.8,1.4,'GND 5V S')+T(112.4,79.8,1.4,'SERVO');
+[[4.1,0],[121,1]].forEach(([x,n])=>{t+=R(x-2.1,3.2,4.2,4.2,'#f2f2f2',0.4,' stroke="#9aa0a6" stroke-width="0.25"')+C(x,5.3,1.4,'#cfd9e2')+T(x,2.4,1.7,n);});
+// micro:bit couchée sur la carte, à l'endroit
+t+=microbitSVG(X+36.9,Y,true)+R(33.4,31.6,57.6,12.6,'#26282c',0.6);for(let k=0;k<35;k++)t+=R(35.2+k*1.56,31.8,0.8,2.6,'#cfcfcf',0.1);
+return t;}
+const garde={};global.VM_CARTES={reka:()=>garde.r||(garde.r=rekabitSVG()),sumo:()=>garde.s||(garde.s=sumobitSVG())};
+})(window);

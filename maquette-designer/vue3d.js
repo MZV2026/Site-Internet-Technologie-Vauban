@@ -5,12 +5,12 @@
   function rendre(cv, solides, cam) {
     const W = cv.width, H = cv.height, ctx = cv.getContext('2d'), im = ctx.createImageData(W, H), px = im.data, zb = new Float32Array(W * H);
     for (let i = 0; i < W * H; i++) { px[4 * i] = 251; px[4 * i + 1] = 249; px[4 * i + 2] = 246; px[4 * i + 3] = 255; }
-    let mi = [1e9, 1e9, 1e9], ma = [-1e9, -1e9, -1e9]; solides.forEach(s => s.t.forEach(f => f.forEach(p => { for (let k = 0; k < 3; k++) { mi[k] = Math.min(mi[k], p[k]); ma[k] = Math.max(ma[k], p[k]); } })));
+    let mi = [1e9, 1e9, 1e9], ma = [-1e9, -1e9, -1e9]; solides.forEach(s => !s.sol && s.t.forEach(f => f.forEach(p => { for (let k = 0; k < 3; k++) { mi[k] = Math.min(mi[k], p[k]); ma[k] = Math.max(ma[k], p[k]); } })));
     if (ma[0] < mi[0]) { ctx.putImageData(im, 0, 0); return; }
     const C = [0, 1, 2].map(k => (mi[k] + ma[k]) / 2), R = Math.hypot(ma[0] - mi[0], ma[1] - mi[1], ma[2] - mi[2]) / 2, D = R * 5;
     const cy = Math.cos(cam.lacet), sy = Math.sin(cam.lacet), cp = Math.cos(cam.site), sp = Math.sin(cam.site);
     const vue = p => { const x = p[0] - C[0], y = p[1] - C[1], z = p[2] - C[2], a = x * cy + y * sy, b = -x * sy + y * cy; return [a, z * cp + b * sp, D + b * cp - z * sp]; }; // droite, haut, profondeur
-    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; solides.forEach(s => s.t.forEach(f => f.forEach(p => { const v = vue(p), a = v[0] / v[2], b = v[1] / v[2]; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); })));
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; solides.forEach(s => !s.sol && s.t.forEach(f => f.forEach(p => { const v = vue(p), a = v[0] / v[2], b = v[1] / v[2]; x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); })));
     const e = Math.min(W * 0.9 / (x1 - x0), H * 0.88 / (y1 - y0)) * (cam.zoom || 1), ox = W / 2 - e * (x0 + x1) / 2, oy = H / 2 + e * (y0 + y1) / 2;
     const ecran = p => { const v = vue(p), w = 1 / v[2]; return [ox + e * v[0] * w, oy - e * v[1] * w, w]; };
     function tri(a, b, c, col, uv, tex, k, trame) {
@@ -24,7 +24,7 @@
       }
     }
     // ombre portée sur le sol, puis les solides
-    if (cam.site > 0) solides.forEach(s => !s.trame && s.t.forEach(f => { const q = f.map(p => ecran([p[0] + p[2] * 0.35, p[1] + p[2] * 0.25, 0])).map(p => [p[0], p[1], p[2] * 1e-3]); tri(q[0], q[1], q[2], [224, 217, 208], null, null, 1); }));
+    if (cam.site > 0) solides.forEach(s => !s.trame && !s.sol && s.t.forEach(f => { const q = f.map(p => ecran([p[0] + p[2] * 0.35, p[1] + p[2] * 0.25, 0])).map(p => [p[0], p[1], p[2] * 1e-3]); tri(q[0], q[1], q[2], [224, 217, 208], null, null, 1); }));
     const L = [-0.42, -0.5, 0.76], oeil = [C[0] + D * sy * cp, C[1] - D * cy * cp, C[2] + D * sp];
     solides.forEach(s => s.t.forEach((f, i) => {
       const u = [0, 1, 2].map(k => f[1][k] - f[0][k]), v = [0, 1, 2].map(k => f[2][k] - f[0][k]); let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map(x => x / l);

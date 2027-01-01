@@ -100,6 +100,7 @@
 [data-zoom3]{display:none}.persp.grand{position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;z-index:90;display:flex;flex-direction:column;box-sizing:border-box;margin:0;padding:10px;gap:10px;background:#fbf9f6;border:0;border-radius:0;opacity:1;pointer-events:auto}.persp.grand canvas{flex:1 1 0;min-height:0;width:100%;height:0;aspect-ratio:auto;border-radius:0}.persp.grand .btns{flex:none;flex-wrap:wrap;justify-content:center;gap:8px;margin:0}.persp.grand .btns button{display:inline-flex!important;align-items:center;padding:8px 14px;font-size:14px;min-height:40px}
 @media (max-width:700px){.duo{grid-template-columns:1fr}}
 #conseils{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px}#conseils li{padding:6px 8px;border-radius:8px;background:#fff8dc;color:#5d4a00}#conseils li[data-goto]{cursor:pointer}#conseils li.ok{background:#e7f5f2;color:#126b5f}.mission{margin-top:10px}
+.pieces{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}.pieces button{width:100%;text-align:left;padding:7px 10px;font-size:13px;min-height:36px;font-weight:500}.pieces b{color:#006a70}
 .coque-note{margin:0 0 6px;padding:6px 8px;border-radius:8px;background:#fff1e6;color:#7a3c00;font-size:13px}
 
 /* ---------- une seule page : étapes en onglets, plan toujours visible ---------- */
@@ -191,7 +192,7 @@
         <h3>Trous et découpes</h3>
         <div class="choutils"><span class="paire"><button type="button" id="addHole">+ Perçage</button><select id="holeD" aria-label="Diamètre des perçages (mm)" title="Diamètre des perçages (mm)"><option value="2.2">Ø 2,2 (vis M2)</option><option value="3.2" selected>Ø 3,2 (vis M3)</option><option value="4.2">Ø 4,2 (vis M4)</option><option value="6">Ø 6</option><option value="10">Ø 10 (passage de fils)</option></select></span><span class="paire"><button type="button" id="addSlot">+ Découpe</button><select id="slotD" aria-label="Découpe, longueur × largeur (mm)" title="Découpe, longueur × largeur (mm)"><option value="69x28">69 × 28 (roue Ø 65)</option><option value="30x10" selected>30 × 10 (passage de fils)</option><option value="20x6">20 × 6 (collier)</option></select></span><label class="f fixe" title="Arduino, supports, pattes en T, roues folles"><input type="checkbox" id="fix" checked> Percer les fixations</label></div>
         <h3>Repères (non découpés)</h3>
-        <div class="choutils"><button type="button" id="addTrait" aria-pressed="false" title="Repère en pointillés : ni découpé, ni exporté, ni imprimé">┄ Trait pointillé</button><button type="button" id="addMaxi" title="Cadre en pointillés aux dimensions maximales du robot ; il devient rouge si le robot dépasse">┄ Cadre maxi</button><button type="button" id="addAxe" title="Trait pointillé au milieu de la plaque : contrôle que les moteurs, les perçages et la plaque sont symétriques">⇅ Axe de symétrie</button><label class="f fixe" title="Longueur de chaque côté d'un contour libre"><input type="checkbox" id="cotesOn" checked> Cotes des côtés</label></div>
+        <div class="choutils"><button type="button" id="addTrait" aria-pressed="false" title="Repère en pointillés : ni découpé, ni exporté, ni imprimé">┄ Trait pointillé</button><button type="button" id="addLigne" title="Ligne de la piste, d'épaisseur réglable : montre quels capteurs la voient. Ni découpée, ni exportée, ni imprimée">▬ Ligne noire</button><button type="button" id="addMaxi" title="Cadre en pointillés aux dimensions maximales du robot ; il devient rouge si le robot dépasse">┄ Cadre maxi</button><button type="button" id="addAxe" title="Trait pointillé au milieu de la plaque : contrôle que les moteurs, les perçages et la plaque sont symétriques">⇅ Axe de symétrie</button><label class="f fixe" title="Longueur de chaque côté d'un contour libre"><input type="checkbox" id="cotesOn" checked> Cotes des côtés</label></div>
       </section>
       <section id="etape2" role="tabpanel" aria-labelledby="onglet2" hidden>
         <div class="banques" role="group" aria-label="Bibliothèque"><button type="button" data-banque="libG" aria-pressed="true">Électronique</button><button type="button" data-banque="libD" aria-pressed="false">Mécanique</button></div>
@@ -203,10 +204,11 @@
         <ul id="conseils" aria-label="Conseils"></ul>
         <div class="info" id="info" style="margin:10px 0"></div>
         <div class="btns">
-          <button type="button" class="main" id="expSTL">STL (impression 3D)</button>
+          <button type="button" class="main" id="expSTL">STL de la plaque (impression 3D)</button>
           <button type="button" class="main" id="expSVG">SVG (découpe laser)</button>
           <button type="button" class="main" id="expPrint">Imprimer à l'échelle 1</button>
         </div>
+        <div id="pieces" hidden></div>
         <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="engrave" checked> SVG : graver l'emplacement des composants (trait bleu)</label>
         <div class="btns" style="margin-top:10px"><button type="button" class="main" id="expFiche" title="Une page A4 : titre, vue de dessus, vue de côté, vue de face, liste des pièces et, si coché, mode d'emploi d'assemblage">Imprimer la fiche de conception</button></div>
         <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:#4c4143"><input type="checkbox" id="ficheNotice" checked> Fiche : ajouter le mode d'emploi d'assemblage</label>
@@ -260,11 +262,12 @@
 <script src="geometrie.js?v=20261216b"></script>
 <div id="menuPlan" class="menu-plan" role="menu" hidden></div>
 <div id="fiche" class="fiche-comp" hidden></div>
-<script src="fiches.js?v=20261229c"></script>
-<script src="vue3d.js?v=3"></script>
+<script src="fiches.js?v=20270101a"></script>
+<script src="vue3d.js?v=4"></script>
+<script src="cartes-microbit.js?v=1"></script>
 <script src="roues3d.js?v=2"></script>
 <script src="moteurs3d.js?v=3"></script>
 <script src="coque.js?v=1"></script>
-<script src="designer.js?v=20270101d"></script>
+<script src="designer.js?v=20270101e"></script>
 </body>
 </html>

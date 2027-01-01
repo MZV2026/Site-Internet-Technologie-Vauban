@@ -19,6 +19,7 @@ window.VM_FICHES = {
   legendes: { ultrad: 'Photo du capteur seul', uno: 'Photo du shield Grove seul', unosup: 'Photo du shield Grove seul', unomdrv: 'Photo du contrôleur seul', unomdrvsup: 'Photo du contrôleur seul' },
   // pages vérifiées ; les modules Grove prennent leur lien dans vaublocks/grove-modules.js
   liens: {
+    mbreka: 'https://www.cytron.io/p-rekabit-simplifying-robotics-w-microbit', mbsumo: 'https://uk.robotshop.com/products/sumobit-expansion-board-microbit',
     uno: 'https://www.gotronic.fr/art-module-grove-base-shield-sld12148p-19068.htm', unomdrv: 'https://www.gotronic.fr/art-commande-i2c-de-2-moteurs-cc-grove-108020103-29016.htm',
     fit0564: 'https://www.gotronic.fr/art-motoreducteur-fit0564-36483.htm', wt751: 'https://www.gotronic.fr/art-motoreducteur-wt751-17751.htm', g16: 'https://www.cytron.io/p-6v-680rpm-g16-dc-micro-metal-gearmotor-enclosed-gear?r=1', gm25nu: 'https://www.cytron.io/p-12v-580rpm-3.5kgfcm-high-power-brushed-dc-geared-motor',
     supfit: 'https://www.gotronic.fr/art-motoreducteur-fit0564-36483.htm', supfitar: 'https://www.gotronic.fr/art-motoreducteur-fit0564-36483.htm', supwt: 'https://www.gotronic.fr/art-motoreducteur-wt751-17751.htm', supwtar: 'https://www.gotronic.fr/art-motoreducteur-wt751-17751.htm',
