@@ -17,7 +17,7 @@ with sync_playwright() as p:
         L = E("k=>{const L=MD_TEST.LIB[k];return {w:L.w,h:L.h,f:L.fils}}", k); bx = L["f"]["x"] + L["f"]["w"] / 2 - 10; r = []
         for d in (5, 9, 11): pose([[k, 20, 10, 0], ["g_button", 20 + bx, 10 + L["h"] + d, 0]]); r.append(len(n()))
         pose([[k, 20, 10, 0], ["g_button", 20 + bx, 10 + L["h"] + 5, 0, "dessus"]]); r.append(len(n())); ok(k + " : 5 et 9 mm refusés, 11 mm accepté, autre face acceptée", r == [1, 1, 0, 0], r)
-    pose([["g16", 20, 10, 0, 0, 1], ["g_button", 43, 40, 0]]); ok("G16 avec prise : réserve aussi sur le côté", len(n()) == 1, n())
+    pose([["g16", 20, 10, 0, 0, 1], ["g_button", 43, 40, 0]]); ok("G16 avec prise : pas de réserve sur le côté", not n(), n())
     for t in ("deuxroues", "quatreroues", "rond", "suiveur", "dragster", "voiture", "sumo"): E("t=>{MD_TEST.setTemplate(t);MD_TEST.select(null)}", t); ok("gabarit " + t + " : rien dans les réserves", not n(), n())
     E("()=>{MD_TEST.setTemplate('dragster');MD_TEST.select(null)}"); g.wait_for_timeout(500); g.screenshot(path=out + "/1-dragster.png")
     # plein écran

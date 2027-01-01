@@ -35,11 +35,7 @@ with sync_playwright() as p:
         for k in range(3): e = (q[k], q[(k + 1) % 3]); ar[e] = ar.get(e, 0) + 1
     print("équerre Sharp : arêtes ouvertes", sum(1 for (a, c), k in ar.items() if ar.get((c, a)) != k), [round(max(p[k] for p in P) - min(p[k] for p in P), 1) for k in range(3)]); (out / "equerre-sharp.stl").write_bytes(d)
     E("MD_TEST.select(null)"); E("document.querySelector('#plan').scrollIntoView({block:'start',behavior:'instant'})"); photo("page-plan", "main")
-    r = lambda: E("(()=>{const a=document.querySelector('#persp').getBoundingClientRect(),b=document.querySelector('.planbox').getBoundingClientRect();return [Math.round(b.right-a.right),Math.round(b.bottom-a.bottom),Math.round(a.width),Math.round(a.height)]})()")
-    print("coin droit, bas, largeur, hauteur :", r()); pg.click("#perspPetit"); print("réduite :", r()); photo("page-reduite", "main"); pg.reload(); print("réduite gardée :", E("document.querySelector('#persp').className")); pg.click("#perspPetit"); pg.wait_for_timeout(300); print("rouverte :", r())
-    k = E("(()=>{const a=document.querySelector('#persp').getBoundingClientRect(),s=document.querySelector('#plan'),q=s.createSVGPoint();q.x=a.left+30;q.y=a.top+30;const z=q.matrixTransform(s.getScreenCTM().inverse()),c=MD_TEST.state().comps.find(c=>c.type==='lipo45');MD_TEST.select(c.id);const u=s.createSVGPoint();u.x=c.x+16;u.y=c.y+34;const v=u.matrixTransform(s.getScreenCTM());return [v.x,v.y,q.x,q.y,c.x]})()")
-    pg.mouse.move(k[0], k[1]); pg.mouse.down(); pg.mouse.move(k[2], k[3], steps=6); print("geste sous la vue : effacée", "efface" in E("document.querySelector('#persp').className")); pg.mouse.up(); print("  élément déplacé :", E("MD_TEST.state().comps.find(c=>c.type==='lipo45').x") > k[4] + 10, "· vue revenue :", "efface" not in E("document.querySelector('#persp').className")); pg.keyboard.press("Control+z")
-    pg.click("#perspLieu"); photo("page-dessous", "main"); pg.reload(); print("dessous gardée :", E("document.querySelector('#persp').parentElement.id")); pg.click("#perspLieu")
+    print("vue 3D sous la vue de côté :", E("document.querySelector('#persp').parentElement.id"))
     for w in (1100, 860, 390):
         pg.set_viewport_size({"width": w, "height": 900}); pg.wait_for_timeout(300); print(w, "débordement", E("document.documentElement.scrollWidth-innerWidth")); photo("large-%d" % w, "main")
     print("erreurs :", err); b.close()

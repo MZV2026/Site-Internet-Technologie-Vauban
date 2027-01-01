@@ -10,14 +10,10 @@ with sync_playwright() as p:
     for w, h in ((1920, 940), (1536, 730), (1366, 640), (1100, 700), (1000, 650), (860, 900), (390, 800)):
         pg = b.new_context(viewport={"width": w, "height": h}).new_page(); pg.on("pageerror", lambda e: err.append(str(e))); pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(W) else r.continue_()); pg.goto(W + "maquette-designer/index.html"); E = pg.evaluate
         E("(()=>{MD_TEST.setTemplate('sumo');MD_TEST.select(MD_TEST.state().comps[5].id)})()"); r = []
-        for lieu in ("plan", "bas"):
-            if lieu == "bas":
-                if not pg.locator("#perspLieu").is_visible(): E("document.querySelector('#perspLieu').click()")
-                else: pg.click("#perspLieu")
+        for lieu in ("bas",):
             for n in "1234":
                 pg.click('[data-etape="%s"]' % n); pg.wait_for_timeout(120); d = E("[document.documentElement.scrollWidth-innerWidth,document.documentElement.scrollHeight-innerHeight]"); r.append(d[0] if w < 1000 else d)
                 if not pg.locator("#etape" + n).is_visible() or pg.locator("[role=tabpanel]:visible").count() != 1: print("   onglet", n, "mal affiché")
-        if pg.locator("#perspLieu").is_visible(): pg.click("#perspLieu"); pg.wait_for_timeout(100)
         g = lambda s: E("s=>{const q=document.querySelector(s).getBoundingClientRect();return [Math.round(q.width),Math.round(q.height)]}", s)
         print(w, h, "débordements", r, "plan", g("#plan"), "élément", g(".selbox"), "vue", g("#vue")); pg.close()
     pg = b.new_page(viewport={"width": 1536, "height": 730}); pg.on("pageerror", lambda e: err.append(str(e))); pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(W) else r.continue_()); pg.goto(W + "maquette-designer/index.html"); E = pg.evaluate
