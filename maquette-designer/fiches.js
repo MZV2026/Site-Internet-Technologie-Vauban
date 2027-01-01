@@ -48,10 +48,11 @@ window.VM_FICHES = {
     aa4: 'https://www.cytron.io/c-connectors/p-4xaa-battery-holder',
     ligne5: 'https://fr.aliexpress.com/item/1005006579229157.html',
     supmkdrive: 'https://www.cytron.io/p-maker-drive-simplifying-h-bridge-motor-driver-for-beginner',
+    mlinenue: 'https://www.cytron.io/p-maker-line-simplifying-line-sensor-for-beginner',
     supmline: 'https://www.cytron.io/p-maker-line-simplifying-line-sensor-for-beginner',
     supligne5: 'https://fr.aliexpress.com/item/1005006579229157.html',
-    ligne3nue: 'https://forum.fritzing.org/t/need-tcrt5000-3-channel-tracking-module/33427',
-    ligne3: 'https://forum.fritzing.org/t/need-tcrt5000-3-channel-tracking-module/33427',
+    ligne3nue: 'https://www.pixelelectric.com/sensors/light-sound/line-sensor/tcrt5000-3-channel-infrared-line-track-sensor/',
+    ligne3: 'https://www.pixelelectric.com/sensors/light-sound/line-sensor/tcrt5000-3-channel-infrared-line-track-sensor/',
     unomdd: 'https://www.cytron.io/p-10amp-7v-30v-dc-motor-driver-shield-for-arduino-2-channels', unomddg: 'https://www.cytron.io/p-10amp-7v-30v-dc-motor-driver-shield-for-arduino-2-channels', unomddsup: 'https://www.cytron.io/p-10amp-7v-30v-dc-motor-driver-shield-for-arduino-2-channels', unomddgsup: 'https://www.cytron.io/p-10amp-7v-30v-dc-motor-driver-shield-for-arduino-2-channels',
     unosup: 'https://technologieservices.fr/ts_fr/275979.html',
     unomdrvsup: 'https://technologieservices.fr/ts_fr/275979.html'
