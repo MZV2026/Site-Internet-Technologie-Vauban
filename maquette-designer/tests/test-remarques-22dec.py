@@ -33,7 +33,7 @@ with sync_playwright() as p:
     pg.click("#montrer"); print("réaffiché :", pg.locator("#plan .comp").count() == n)
     clic(120, 60); print("bouton :", pg.inner_text("#masq")); pg.click("#masq"); print("masqué au bouton :", pg.locator("#plan .comp").count() == n - 1); pg.keyboard.press("Control+z"); print("annulé :", pg.locator("#plan .comp").count() == n)
     # perçage aimanté sur un module Grove
-    gab("vide"); E("(()=>{MD_TEST.addComp('g_mdrv')})()"); c = E("(()=>{const c=MD_TEST.state().comps[0];return [c.x,c.y]})()"); pg.click("#addHole"); t = E("MD_TEST.trousLibres()"); print("trous proposés :", t, c)
+    gab("vide"); E("(()=>{MD_TEST.addComp('g_mdrv')})()"); c = E("(()=>{const c=MD_TEST.state().comps[0];return [c.x,c.y]})()"); pg.locator("#addHole").press("Enter"); t = E("MD_TEST.trousLibres()"); print("trous proposés :", t, c)
     h0 = E("(()=>{const h=MD_TEST.state().holes.slice(-1)[0];return [h.x,h.y,h.d]})()"); glisse(h0[:2], (t[0]["x"] + 1.5, t[0]["y"] + 1)); print("perçage :", h0, "->", E("(()=>{const h=MD_TEST.state().holes.slice(-1)[0];return [h.x,h.y,h.d]})()")); photo("percage")
     glisse((t[0]["x"], t[0]["y"]), (20, 20)); print("éloigné :", E("(()=>{const h=MD_TEST.state().holes.slice(-1)[0];return [h.x,h.y,h.d]})()"))
     # côté droit supprimé puis redessiné en pointe

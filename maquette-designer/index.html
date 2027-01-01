@@ -192,7 +192,7 @@
         <h3>Trous et découpes</h3>
         <div class="choutils"><span class="paire"><button type="button" id="addHole">+ Perçage</button><select id="holeD" aria-label="Diamètre des perçages (mm)" title="Diamètre des perçages (mm)"><option value="2.2">Ø 2,2 (vis M2)</option><option value="3.2" selected>Ø 3,2 (vis M3)</option><option value="4.2">Ø 4,2 (vis M4)</option><option value="6">Ø 6</option><option value="10">Ø 10 (passage de fils)</option></select></span><span class="paire"><button type="button" id="addSlot">+ Découpe</button><select id="slotD" aria-label="Découpe, longueur × largeur (mm)" title="Découpe, longueur × largeur (mm)"><option value="69x28">69 × 28 (roue Ø 65)</option><option value="30x10" selected>30 × 10 (passage de fils)</option><option value="20x6">20 × 6 (collier)</option></select></span><label class="f fixe" title="Arduino, supports, pattes en T, roues folles"><input type="checkbox" id="fix" checked> Percer les fixations</label></div>
         <h3>Repères (non découpés)</h3>
-        <div class="choutils"><button type="button" id="addTrait" aria-pressed="false" title="Repère en pointillés : ni découpé, ni exporté, ni imprimé">┄ Trait pointillé</button><button type="button" id="addLigne" title="Ligne de la piste, d'épaisseur réglable : montre quels capteurs la voient. Ni découpée, ni exportée, ni imprimée">▬ Ligne noire</button><button type="button" id="addMaxi" title="Cadre en pointillés aux dimensions maximales du robot ; il devient rouge si le robot dépasse">┄ Cadre maxi</button><button type="button" id="addAxe" title="Trait pointillé au milieu de la plaque : contrôle que les moteurs, les perçages et la plaque sont symétriques">⇅ Axe de symétrie</button><label class="f fixe" title="Longueur de chaque côté d'un contour libre"><input type="checkbox" id="cotesOn" checked> Cotes des côtés</label></div>
+        <div class="choutils"><button type="button" id="addTrait" aria-pressed="false" title="Repère en pointillés : ni découpé, ni exporté, ni imprimé">┄ Trait pointillé</button><button type="button" id="addLigne" title="Ligne de la piste, de largeur réglable : montre quels capteurs la voient. Ni découpée, ni exportée, ni imprimée">▬ Ligne noire</button><button type="button" id="addMaxi" title="Cadre en pointillés aux dimensions maximales du robot ; il devient rouge si le robot dépasse">┄ Cadre maxi</button><button type="button" id="addAxe" title="Trait pointillé au milieu de la plaque : contrôle que les moteurs, les perçages et la plaque sont symétriques">⇅ Axe de symétrie</button><label class="f fixe" title="Longueur de chaque côté d'un contour libre"><input type="checkbox" id="cotesOn" checked> Cotes des côtés</label></div>
       </section>
       <section id="etape2" role="tabpanel" aria-labelledby="onglet2" hidden>
         <div class="banques" role="group" aria-label="Bibliothèque"><button type="button" data-banque="libG" aria-pressed="true">Électronique</button><button type="button" data-banque="libD" aria-pressed="false">Mécanique</button></div>
@@ -268,6 +268,6 @@
 <script src="roues3d.js?v=2"></script>
 <script src="moteurs3d.js?v=3"></script>
 <script src="coque.js?v=1"></script>
-<script src="designer.js?v=20270101e"></script>
+<script src="designer.js?v=20270101f"></script>
 </body>
 </html>

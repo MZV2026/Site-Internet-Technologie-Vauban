@@ -64,7 +64,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Control+z")
     res["annuler : revenu en place"] = [m for m in pg.evaluate("MD_TEST.problems().map(p=>p.msg)") if "Télémètre" in m] == [] or "(chevauchement possible)"
     # perçage sur le bord : export bloqué
-    pg.click("#addHole"); h = pg.evaluate("MD_TEST.state().holes.slice(-1)[0].id")
+    pg.locator("#addHole").press("Enter"); h = pg.evaluate("MD_TEST.state().holes.slice(-1)[0].id")
     pg.evaluate("id=>{const h=MD_TEST.state().holes.find(x=>x.id===id);h.x=1;h.y=50;MD_TEST.select(id);}", h)
     res["perçage au bord : STL bloqué"] = pg.locator("#expSTL").is_disabled()
     res["message"] = pg.locator("#checks li.block").first.inner_text()
@@ -157,7 +157,7 @@ with sync_playwright() as p:
     res["aimant par défaut"] = pg.evaluate("document.querySelector('#aimant').value")
     for t, x, y, att in [("g_ultra", 31.7, 12.1, [30, 10, 0]), ("g_ultra", 108, 78.3, [107, 77, 2]), ("g_ultra", 54.5, 22, [53.5, 20, 1])]:
         pg.evaluate("MD_TEST.setTemplate('vide')"); i = pg.evaluate("t=>MD_TEST.addComp(t).id", t); v = glisse(i, x, y); res["aimant %s %s" % (x, y)] = v == att or v
-    pg.evaluate("MD_TEST.setTemplate('vide')"); pg.click("#addHole"); v = glisse(pg.evaluate("MD_TEST.state().holes[0].id"), 32, 18.4); res["aimant perçage"] = v == [30, 20, 0] or v
+    pg.evaluate("MD_TEST.setTemplate('vide')"); pg.locator("#addHole").press("Enter"); v = glisse(pg.evaluate("MD_TEST.state().holes[0].id"), 32, 18.4); res["aimant perçage"] = v == [30, 20, 0] or v
     for tpl in ["deuxroues", "quatreroues", "rond", "suiveur", "dragster"]:  # chaque roue retrouve la place prévue dans le gabarit
         pg.evaluate("k=>MD_TEST.setTemplate(k)", tpl); bon = []
         for w in pg.evaluate("MD_TEST.state().comps.filter(c=>MD_TEST.LIB[c.type].wheel).map(c=>[c.id,c.x,c.y])"):
