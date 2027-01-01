@@ -13,10 +13,10 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 ## Tâches restantes VauMaker (mise à jour : 1er janvier 2027)
 
 1. **Maquette Designer — roues folles** : les 4 modèles de la classe sont dans l'outil ; redessinées le 22 décembre d'après les plans ; vérifier au premier montage l'entraxe de la WL-BTU-N20 (15 mm ± 1) et de la W420 (40 ou 40,6 mm).
-2. **Modèles 3D à imprimer** (24 dans la galerie, 4 validés : FIT0564, G16, WT751, support pour module Grove). **L'enseignant n'a pas d'imprimante avant début janvier.** À imprimer d'abord, une pièce de chaque : équerre pour un microrupteur (valide aussi la double), plaque isolante MDD10, support Maker Line, cadre Maker Drive, équerres du télémètre et du Sharp. Puis : entretoise du driver (version du 25 décembre, deux sens), support de la Uno, support arrière du WT751 / GM25, support arrière FIT0564 / G16, support des servomoteurs, patte en T, cales, supports des barrettes 3 et 5 capteurs. Aussi, téléchargées depuis VauMaker : coque, lame de sumo, entretoises des petits capteurs de ligne. Passer ensuite leur état à `valide` dans `maquette-designer/modeles/modeles.js`.
+2. **Modèles 3D à imprimer** (24 dans la galerie, 4 validés : FIT0564, G16, WT751, support pour module Grove). **L'enseignant n'a pas d'imprimante avant début janvier.** À imprimer d'abord, une pièce de chaque : équerre pour un microrupteur (valide aussi la double), plaque isolante MDD10, support Maker Line, cadre Maker Drive, équerres du télémètre et du Sharp. Puis : entretoise du driver (version du 25 décembre, deux sens), support de la Uno, support arrière du WT751 / GM25, support arrière FIT0564 / G16, support des servomoteurs, patte en T, cales, supports des barrettes 3 et 5 capteurs. Aussi, téléchargées depuis VauMaker : entretoises des barrettes sans support, coque, lame de sumo, entretoises des petits capteurs de ligne. Passer ensuite leur état à `valide` dans `maquette-designer/modeles/modeles.js`.
     - **Mesures attendues** : 3 entraxes des trous de fixation du support de la Uno (48,2, 38,4 et 62 mm relevés sur photo) ; équerre métal du GM25 (hauteur de l'axe, trous, sens de la semelle) ; trous de l'équerre MPSH02 du Sharp ; épaisseur du SEN0017 (8 mm supposés) ; moteurs N20 de l'enseignant ; portée réelle du SEN0147 posé sur le châssis.
     - **Coque** : première version en ligne le 23 décembre, à imprimer (pas avant début janvier). Suite : style (pente, arrondis, aérations, prénom en relief), puis base à finir dans Tinkercad.
-    - **À confirmer** : couleur réelle du DF9GMS ; liens Cytron et AliExpress des fiches ; hauteurs des montages MDD10 (28 et 43 mm supposées) ; côté de la prise de la batterie de secours ; version du capteur de température de la classe (le dessin montre l'ancienne, avec une perle ; la V1.2 a une sonde à plat).
+    - **À confirmer** : couleur réelle du DF9GMS ; liens Cytron et AliExpress des fiches ; hauteurs des montages MDD10 (28 et 43 mm supposées), de la REKA:BIT (21 mm) et de la SUMO:BIT (35 mm), entretoises comprises ; épaisseur des composants sous la Maker Line (3 mm) ; côté de la prise de la batterie de secours ; version du capteur de température de la classe (le dessin montre l'ancienne, avec une perle ; la V1.2 a une sonde à plat).
     - **Prochaine étape : modéliser en 3D** les moteurs WT751, GM25 et TT (FIT0564 et G16 faits le 31 décembre), puis les batteries et les autres roues, d'après les images que l'enseignant enverra.
     - **Tests à adapter** : `test-coque.py` et `test-page.py`, arrêtés sur le bouton de la coque grisée.
 3. **Maquette Designer — prochaines réalisations** (idées notées le 15 décembre) :
@@ -34,6 +34,24 @@ Ce journal suit VauMaker, l'outil de conception de châssis de robot (bibliothè
 7. Le dépôt est partagé avec d'autres fils (site complet, VAUBLOCKS, Concours Robotique Francfort) : récupérer `main` avant toute modification.
 
 # Journal — du plus récent au plus ancien
+
+## 1er janvier 2027 (après-midi et soir) — Capteurs de ligne, pièces à imprimer, cartes micro:bit, saisie sur le plan (Claude)
+
+Toutes les demandes viennent de l'enseignant. Testé dans Chrome et en ligne ; rien n'est encore imprimé ni monté.
+
+- **Vues** : vue 3D en plein écran ; elle reste toujours sous la vue de côté (l'ancien réglage « dans le coin du plan » est supprimé).
+- **Câbles des moteurs** : 1 cm réservé derrière chaque moteur, seul ou avec support (`LIB[k].fils`), partageable entre deux moteurs dos à dos ; moteur TT non concerné. Avec la carte à prise soudée du G16, les fils ne sont plus dessinés, la place reste.
+- **Ligne noire** (repère `g: 'ligne'`, largeur `ep`, 19 mm par défaut) : ni découpée, ni imprimée ; point rouge sur les capteurs qui la voient (`CAPT` : position des capteurs et de la prise de chaque module).
+- **Ouverture pour les câbles** : 14 × 8 mm, percée automatiquement près de la prise de tout capteur de ligne placé sous la plaque (`ouvertures()`). La déplacer en fait une découpe ordinaire, qui ne suit plus le capteur ; `c.ouv = false` la désactive.
+- **Pièces à imprimer** (onglet Fabrication) : liste avec quantités, un STL par pièce ou tout en .zip (`pieces()`, `zip()`). L'ancien bouton ne donnait que la plaque.
+- **Cartes REKA:BIT et SUMO:BIT** avec leur micro:bit (`cartes-microbit.js`) : dessins **recopiés** de `vaublocks/index.html`, à reporter si on les change là-bas. Cotes et trous des fiches Cytron ; **hauteurs estimées** (21 et 35 mm, entretoises comprises).
+- **Découpes et perçages** : tenus au bout de la souris jusqu'au clic ; huit poignées autour d'une découpe ; **cotes du plan modifiables en cliquant dessus** (ligne, découpes, traits, cadre maxi, châssis ; pas les côtés d'un châssis dessiné point par point). Corrigé : une valeur tapée dans le panneau était perdue si on cliquait ensuite sur le plan.
+- **Liste réduite à la robotique** : 18 modules Grove derrière « Autres modules » (`AUTRES` dans `designer.js`).
+- **Barrettes sans support** : 3 capteurs (`ligne3nue`) et Maker Line (`mlinenue`), en plus de la HW-871. Cotes dans `BARRE3`, `BARRE5`, `BARREMK`. Sous la plaque sur deux entretoises, ou à plat dessus, capteurs vers le sol devant le bord (avant, ils n'avaient pas d'épaisseur dans ce cas).
+- **Mesuré par l'enseignant** : encoches de la barrette 3 capteurs à **60 mm** de centre à centre. Lien vendeur : Pixel Electric.
+- **Fenêtre de l'élément sélectionné** réorganisée : nom dans le titre, réglages d'abord, fiche technique repliée, bouton « Agrandir ».
+- **À mesurer** : hauteur de la REKA:BIT et de la SUMO:BIT avec la micro:bit, place des cartes moteurs sous la SUMO:BIT, épaisseur des composants sous la Maker Line (3 mm supposés).
+- **Tests ajoutés** : `test-cables-plein3d.py`, `test-ligne-pieces.py`, `test-poignees.py`, `test-cotes-autres.py`, `test-barrettes.py`, `test-fenetre-element.py`.
 
 ## 31 décembre 2026 et 1er janvier 2027 — Moteurs FIT0564 et G16 en 3D (Claude)
 
