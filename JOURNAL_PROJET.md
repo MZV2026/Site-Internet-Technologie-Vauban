@@ -6,7 +6,7 @@
 
 Ce journal suit l'ensemble du site : portail, Systèmes intelligents et connectés, Mes activités, Robotique et projets, et Tutoriels. **VAUBLOCKS, VauMaker et VauPilot ont leur propre journal : [`appli-bluetooth/JOURNAL_VAUPILOT.md`](appli-bluetooth/JOURNAL_VAUPILOT.md), [`vaublocks/JOURNAL_VAUBLOCKS.md`](vaublocks/JOURNAL_VAUBLOCKS.md) et [`maquette-designer/JOURNAL_VAUMAKER.md`](maquette-designer/JOURNAL_VAUMAKER.md).** Robotique et projets (FIRST LEGO League) aussi, depuis le 29 décembre : [`robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md`](robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md).
 
-## Tâches restantes (mise à jour : 27 décembre 2026)
+## Tâches restantes (mise à jour : 1er janvier 2027)
 
 Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches restantes » et dans le journal [Mission Labyrinthe](https://github.com/MZV2026/Site-Internet-Technologie-Vauban/blob/main/projet-jeu-video-4e/JOURNAL_PROJET_MISSION_LABYRINTHE.md).
 
@@ -17,13 +17,14 @@ Tous projets ; détail dans l'entrée « 15 décembre 2026 — Bilan et tâches 
 3 bis. **Serveur de compilation VAUBLOCKS** à faire installer au lycée par le service informatique (pas avant mi-janvier) : note `vaublocks/serveur-compilation/LISEZMOI.md`, et en attendant `tester-sur-mon-pc.bat` sur le PC de l'enseignant.
 4. **Fiches d'activités à déposer** : Mission Labyrinthe partie 2 (activités 1 à 4), Ariane (5e EIST), musée des objets techniques (4e), robot mBot (3e : fiches 2, 3 et travail à la maison déposées le 25 décembre, fiche 4 le 27, toutes grisées) ; liens à renseigner dans `activites/sequences.js`.
 5. **Barème** de Mission Labyrinthe (probablement sur 40).
-6. **Organisation du site** (à décider) : menu du haut (« Ressources », « À propos ») ; pages Ariane, ébullition et musée à ranger dans un dossier par activité, avec redirection.
+6. **Organisation du site** : accueil en trois lignes (29 décembre) et « Nouveautés » à la place de « Ressources » (1er janvier) faits. Restent **« À propos »** (contenu à définir avec l'enseignant, prévu le 2 janvier) et les pages Ariane, ébullition et musée à ranger dans un dossier par activité, avec redirection. Tenir à jour `nouveautes/nouveautes.js` à chaque mise en ligne.
 7. **Systèmes intelligents** : fiches des autres modules Grove (potentiomètre, joystick, PIR miniature, RFID…), page Actionneurs à compléter avec le matériel de la classe, illustrations à l'échelle.
 8. **Fiche des liens directs** (PDF et fiche du Projet) à mettre à jour : Mes séquences en cours, séquence 3e, galerie.
 9. Rubrique **Tutoriels** : autres tutoriels à ajouter (suiveur de ligne PID : tutoriel et diaporama à jour depuis le 18 décembre ; roue de dragster en ligne le 29 décembre, prototype à valider : voir l'entrée du 29 décembre).
 10. **VauMaker (ex-Maquette Designer), galerie 3D et modèles à imprimer** : liste détaillée dans [`maquette-designer/JOURNAL_VAUMAKER.md`](maquette-designer/JOURNAL_VAUMAKER.md).
 11. **VauPilot (appli Bluetooth pour téléphone)** : robot validé le 25 décembre ; prochaine étape, le lien avec VAUBLOCKS. Liste dans [`appli-bluetooth/JOURNAL_VAUPILOT.md`](appli-bluetooth/JOURNAL_VAUPILOT.md).
-12. **Robotique et projets (FIRST LEGO League)** : ateliers Station animaux et Point d'eau en ligne ; matrice et missions 8 et 9 de la station ajoutées le 30 décembre ; panneau et boîtiers dessinés, à fabriquer ; essais sur le matériel à faire. Liste dans [`robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md`](robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md).
+12. **Rubrique « Maquettes »** (Systèmes intelligents) : barrière de parking à essayer sur la vraie maquette (sens du servomoteur, niveau du capteur), avec une vraie webcam pour l'IA ; badge RFID (mission 12) remis à plus tard ; missions de l'abribus connecté à développer plus tard (page « en préparation »).
+13. **Robotique et projets (FIRST LEGO League)** : ateliers Station animaux et Point d'eau en ligne ; matrice et missions 8 et 9 de la station ajoutées le 30 décembre ; panneau et boîtiers dessinés, à fabriquer ; essais sur le matériel à faire. Liste dans [`robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md`](robotique-projets/JOURNAL_ROBOTIQUE_PROJETS.md).
 
 ## Règles de mise à jour
 
@@ -44,6 +45,12 @@ Les entrées consacrées à VAUBLOCKS (28 novembre → 11 décembre 2026 : logo 
 Les entrées consacrées à Maquette Designer / VauMaker, à la galerie des modèles 3D et aux supports imprimés (10 → 21 décembre 2026) sont dans [`maquette-designer/JOURNAL_VAUMAKER.md`](maquette-designer/JOURNAL_VAUMAKER.md).
 
 # Journal — du plus récent au plus ancien
+
+## 1er janvier 2027 — Bilan de fin de journée (Claude, fil « Réalisation du site technologie »)
+
+- **En ligne aujourd'hui** : barrière de parking (missions 10 et 11, l'élève entraîne l'IA), page Abribus connecté « en préparation », VauMaker (capteurs de ligne, pièces à imprimer, cartes micro:bit, saisie sur le plan, support de module Grove), menu « Nouveautés ».
+- **Liste des tâches mise à jour** : organisation du site (reste « À propos »), nouvelle ligne pour la rubrique Maquettes.
+- **Prochaine séance** : contenu de la page « À propos » (2 janvier, fin de journée).
 
 ## 1er janvier 2027 (soir) — Menu du haut : « Ressources » remplacé par « Nouveautés » (Claude, fil « Réalisation du site technologie ») — mis en ligne avec l'accord de l'enseignant
 
